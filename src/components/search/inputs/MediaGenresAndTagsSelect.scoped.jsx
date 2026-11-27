@@ -6,8 +6,6 @@ import { GenreIcon, TagsIcon } from "@/assets/icons.jsx";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
 import { createAnilistFetcher, sendAnilistFetcher } from "@/api/fetcherUtils.js";
 import { queries } from "@/api/api.js";
-import { tabTime } from "@/state/globalState.js";
-import { timeStringToMs } from "@/utils/timeUtils.js";
 
 // Anilist doesn't provide descriptions for genres, only for tags
 const genreDescriptions = {
@@ -50,12 +48,7 @@ export function MediaGenresAndTagsSelect() {
 
     sendAnilistFetcher(genresAndTagsFetcher, {
       name: "Anilist genres and tags",
-      active: (res, settings) => {
-        if (!res) return true;
-        if (settings.debug) return false;
-        // Only update external sources once a day
-        return (tabTime - res.modified) > timeStringToMs("1d");
-      },
+      freshFor: "1d",
       onStart: () => setGenresAndTagsLoading(true),
       onStop: () => setGenresAndTagsLoading(false),
       onFetch: () => genresAndTagsController.disable(),

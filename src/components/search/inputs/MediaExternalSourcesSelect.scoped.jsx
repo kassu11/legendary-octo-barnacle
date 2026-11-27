@@ -8,8 +8,6 @@ import "./MediaExternalSourcesSelect.scoped.css"
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
 import { createAnilistFetcher, sendAnilistFetcher } from "@/api/fetcherUtils.js";
 import { queries } from "@/api/api.js";
-import { tabTime } from "@/state/globalState.js";
-import { timeStringToMs } from "@/utils/timeUtils.js";
 
 export const [externalSourcesData, setExternalSourcesData] = createSignal(undefined, { equals: false });
 
@@ -32,12 +30,7 @@ export function MediaExternalSourcesSelect() {
 
     sendAnilistFetcher(externalSourcesFetcher, {
       name: "Anilist external sources",
-      active: (res, settings) => {
-        if (!res) return true;
-        if (settings.debug) return false;
-        // Only update external sources once a day
-        return (tabTime - res.modified) > timeStringToMs("1d");
-      },
+      freshFor: "1d",
       onStart: () => setExternalSourcesLoading(true),
       onStop: () => setExternalSourcesLoading(false),
       onFetch: () => externalSourcesController.disable(),

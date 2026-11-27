@@ -8,6 +8,8 @@ import { setFetcherValueToStorage } from "@/utils/storageUtils";
 import { createStore } from "solid-js/store";
 
 export const tabTime = getOrInsertSessionStorageInt("LOB-session-time", new Date().getTime());
+export const [onReloadedView, setOnReloadedView] = createSignal(sessionStorage.getItem("LOB-reloaded") === "true");
+sessionStorage.removeItem("LOB-reloaded");
 
 export const [mediaWithMalId, storeMediaWithMalId] = createStore({});
 

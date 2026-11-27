@@ -1,13 +1,14 @@
 import { assertTypeArray, assertTypeString } from "@/utils/asserts";
 import { localizations, modes } from "@/constants/constants";
 import { addFetcherToRateLimit, getRateLimitFromFetcher, setFetchResponseToRateLimit } from "@/api/fetchRateLimits";
-import { allActiveTokens, logoutUser, setMainLoadingCount, tabTime, token2 } from "@/state/globalState";
+import { allActiveTokens, logoutUser, onReloadedView, setMainLoadingCount, tabTime, token2 } from "@/state/globalState";
 import { addApplicationNotification } from "@/state/notifications";
 import { isTypeFunction } from "@/utils/functionUtils";
 import { hashKeyFNV32 } from "@/utils/hashUtils";
 import { safeStringifyJson } from "@/utils/jsonUtils";
 import { isTypeObject, mergeObjects } from "@/utils/objectUtils";
 import { getFetcherValueFromStorage, setFetcherValueToStorage } from "@/utils/storageUtils";
+import { timeStringToMs } from "@/utils/timeUtils";
 
 export function createFetcher(url, params, encode = baseEncoding) {
   assertTypeString(url);
@@ -260,9 +261,15 @@ const requestQueue = [
 const baseSettings = {
   active: (res, settings) => {
     if (!res) return true;
-    else if (settings.debug) return false;
-    return !(res.modified >= tabTime);
+    if (settings.debug) return false;
+    const age = Date.now() - res.modified;
+    if (onReloadedView()) return age > timeStringToMs(settings.reloadCooldown);
+    if (settings.freshFor === "session") return res.modified < tabTime;
+    return age > timeStringToMs(settings.freshFor);
   },
+  freshFor: "session",
+  reloadCooldown: "10s",
+  cacheOnly: false,
   debug: modes.debug,
   loadingBar: true,
   cache: {
@@ -327,14 +334,14 @@ export async function sendFetcher(fetcher, settings = {}) {
   if (settings.alwaysUseQuickCache && fetcher.cacheKey in quickCache) res = quickCache[fetcher.cacheKey];
   else res = await settings.cache?.get?.(fetcher, settings);
 
-  const active = settings.active?.(res, settings);
+  const [url, { signal }] = fetcher;
+  const active = !settings.cacheOnly && settings.active?.(res, settings) && signal?.aborted !== true;
 
-  if (res) settings.setValue(res, { fetcher, settings });
+  if (res) settings.setValue(res, { fetcher, settings, refetching: active });
 
   if (settings.alwaysUseQuickCache && res) quickCache[fetcher.cacheKey] = res;
 
   // Fetcher is not active, so it can't fetch, early exit
-  const [url, { signal }] = fetcher;
   if (!active || signal?.aborted === true) {
     settings.onStop?.(performance.now() - start);
     return;
