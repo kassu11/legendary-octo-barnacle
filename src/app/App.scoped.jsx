@@ -1,7 +1,7 @@
 import "./App.scoped.css"
 import { InstallPWAInfoPanel } from "@/components/InstallPWAInfoPanel.scoped.jsx";
 import { createEffect, Show } from "solid-js";
-import { useParams } from "@solidjs/router";
+import { useBeforeLeave, useParams } from "@solidjs/router";
 import { localizations } from "@/constants/constants";
 import { MainNavigation } from "./MainNavigation.scoped.jsx";
 import { MainFooter } from "./MainFooter.scoped.jsx";
@@ -9,7 +9,7 @@ import { MainLoadingBar } from "./MainLoadingBar.scoped";
 import { ApplicationNotifications } from "./ApplicationNotifications.scoped";
 import { createParsedSearchParams } from "@/components/search/parsedSearchParams";
 import { ParsedSearchParamsContext } from "@/state/providers";
-import { settingsShowDevBranch } from "@/state/globalState";
+import { setOnReloadedView, settingsShowDevBranch } from "@/state/globalState";
 import { createCleanUpAbortController } from "@/utils/abortUtils";
 
 const portIsOpen = port => fetch("http://localhost:" + port, { signal: AbortSignal.timeout(100) }).then(() => true).catch(() => false);
@@ -22,6 +22,12 @@ function App(props) {
   createEffect(() => {
     controller.abortAndRenew();
     window.addEventListener("keydown", debugKeymaps, { signal: controller.signal });
+  });
+
+  useBeforeLeave(e => {
+    // Leaving the reloaded page ends the reload. Redirects like "/" -> "/anime" still count as the reloaded page,
+    // but filter changes also use replace, so a replace counts as leaving when the search params change
+    if (!e.options?.replace || new URL(e.to, location.href).search !== location.search) setOnReloadedView(false);
   });
 
   return (
