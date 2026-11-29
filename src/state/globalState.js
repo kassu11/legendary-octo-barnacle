@@ -5,7 +5,7 @@ import { createOneTimeSessionStorageJsonSignal, createOneTimeSessionStorageSigna
 import { createAnilistFetcher, sendAnilistFetcher } from "@/api/fetcherUtils";
 import { queries } from "@/api/api";
 import { setFetcherValueToStorage } from "@/utils/storageUtils";
-import { createStore } from "solid-js/store";
+import { createStore, reconcile } from "solid-js/store";
 
 export const tabTime = getOrInsertSessionStorageInt("LOB-session-time", new Date().getTime());
 export const [onReloadedView, setOnReloadedView] = createSignal(sessionStorage.getItem("LOB-reloaded") === "true");
@@ -38,6 +38,7 @@ export const logoutUser = () => {
   batch(() => {
     setToken2(null);
     setAuthUserData(null);
+    storeGlobalEditedMedia(reconcile({}));
   });
 };
 
