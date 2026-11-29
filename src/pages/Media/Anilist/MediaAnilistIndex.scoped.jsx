@@ -29,7 +29,8 @@ import { setFetcherValueToStorage } from "@/utils/storageUtils.js";
 import { createTimer } from "@/hooks/createTimer.js";
 import { MediaPageApiSwitcher } from "@/pages/Media/MediaPageApiSwitcher.scoped.jsx";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
-import { globalEditedMedia, mediaPageAnilistData, setMediaPageAnilistData } from "@/state/globalState";
+import { authUserData, globalEditedMedia, mediaPageAnilistData, setMediaPageAnilistData } from "@/state/globalState";
+import { ListEntryQuickEdit } from "./ListEntryQuickEdit.scoped.jsx";
 import { GridReelAutoFill } from "@/components/ui/GridReelAutoFill.scoped.jsx";
 
 export function MediaInfoContent(props) {
@@ -163,6 +164,15 @@ export function MediaInfoContent(props) {
     }
   };
 
+  const updateMediaListEntry = entry => {
+    if (mediaPageAnilistData()?.data.data.Media?.id === entry?.media.id) {
+      mutateBothAnilistData(api => {
+        api.data.data.Media.mediaListEntry = entry;
+        return api;
+      });
+    }
+  };
+
   return (
     <ErrorBoundary fallback="Media page error">
       <MediaInfoContext.Provider value={{ anilistData: mediaPageAnilistData, mediaListEntry, mutateBothAnilistData, jikanData }}>
@@ -172,22 +182,20 @@ export function MediaInfoContent(props) {
             <Show when={mediaPageAnilistData()}>
               <img src={mediaPageAnilistData()?.data.data.Media?.coverImage.extraLarge} alt="Cover" class="media-page-cover" />
               <MediaPageApiSwitcher anilistData={mediaPageAnilistData} jikanData={jikanData} />
-              {/* <QuickEdit /> */}
               <MediaPageScores />
               <Show when={accessToken()}>
-                <button onClick={() => {
-                  openEditor(mediaPageAnilistData()?.data.data.Media, {
-                    setIsFavourite: mutateBothFavourite,
-                    mutateMedia: response => {
-                      if (mediaPageAnilistData()?.data.data.Media?.id === response?.media.id) {
-                        mutateBothAnilistData(api => {
-                          api.data.data.Media.mediaListEntry = response;
-                          return api;
-                        });
-                      }
-                    }
-                  });
-                }}>{mediaListEntry()?.status || "Edit"}</button>
+                <ListEntryQuickEdit
+                  media={mediaPageAnilistData().data.data.Media}
+                  entry={mediaListEntry()}
+                  scoreFormat={authUserData()?.data.mediaListOptions.scoreFormat}
+                  afterMutation={updateMediaListEntry}
+                  onEdit={() => {
+                    openEditor(mediaPageAnilistData()?.data.data.Media, {
+                      setIsFavourite: mutateBothFavourite,
+                      mutateMedia: updateMediaListEntry,
+                    });
+                  }}
+                />
                 <FavouriteToggleOld
                   checked={isFavourite()}
                   onChange={setIsFavourite}
@@ -324,12 +332,3 @@ function StreamingEpisodes(props) {
   );
 }
 
-// function QuickEdit() {
-//   return (
-//     <div>
-//       <button>-</button>
-//       <input type="number" name="" id="" />
-//       <button>+</button>
-//     </div>
-//   );
-// }

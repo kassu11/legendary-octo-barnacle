@@ -4,11 +4,15 @@ import "./ScoreInput.scoped.css";
 import EmojiByScore from "@/components/EmojiByScore.scoped.jsx";
 import { asserts } from "@/utils/utils.js";
 
+/**
+ * @param {Object} props
+ * @param {boolean} [props.compact] Smaller stars and emojis without the background, for narrow spaces
+ */
 function ScoreInput(props) {
   asserts.assertTruthy(props.format, "Score format is missing");
   asserts.assertTruthy(props.onChange, "onChange is missing (give signal)");
   props = mergeProps({name: "score", id: "score", value: 0}, props);
-  const [local, scoping] = splitProps(props, ["label", "format", "onChange"]);
+  const [local, scoping] = splitProps(props, ["label", "format", "onChange", "compact"]);
   const [info] = splitProps(props, ["id", "name", "value"]);
 
   const updateValue = {
@@ -52,12 +56,12 @@ function ScoreInput(props) {
           }} />
         </Match>
         <Match when={local.format === "POINT_5"}>
-          <div {...scoping} class="score-input stars">
+          <div {...scoping} classList={{ "score-input": true, stars: true, compact: local.compact }}>
             <StarRadioRange {...info} onChange={local.onChange} />
           </div>
         </Match>
         <Match when={local.format === "POINT_3"}>
-          <div {...scoping} class="score-input emojis">
+          <div {...scoping} classList={{ "score-input": true, emojis: true, compact: local.compact }}>
             <EmojiRadioRange {...info} onChange={local.onChange} />
           </div>
         </Match>

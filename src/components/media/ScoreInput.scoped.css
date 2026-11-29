@@ -37,3 +37,17 @@
     transition: .2s color;
   }
 }
+
+.score-input.compact {
+  background-color: transparent;
+  padding: 0;
+  gap: .1rem;
+
+  .score-star {
+    width: 1.15rem;
+  }
+
+  &.emojis svg {
+    height: 1.5rem;
+  }
+}
