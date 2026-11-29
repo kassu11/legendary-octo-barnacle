@@ -37,13 +37,13 @@ function Friends() {
     });
   });
 
-  const { anilistData } = useMediaInfo();
+  const { anilistData, mediaListEntry } = useMediaInfo();
   const [ownProfileInfo, setOwnProfileInfo] = createSignal();
 
   createRenderEffect(() => {
-    if (anilistData()?.data.data.Media?.mediaListEntry && authUserData()) {
+    if (mediaListEntry() && authUserData()) {
       setOwnProfileInfo({
-        ...anilistData().data.data.Media?.mediaListEntry,
+        ...mediaListEntry(),
         user: authUserData().data,
       });
     } else {

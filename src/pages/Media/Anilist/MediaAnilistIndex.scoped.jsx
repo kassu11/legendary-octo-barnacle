@@ -29,7 +29,7 @@ import { setFetcherValueToStorage } from "@/utils/storageUtils.js";
 import { createTimer } from "@/hooks/createTimer.js";
 import { MediaPageApiSwitcher } from "@/pages/Media/MediaPageApiSwitcher.scoped.jsx";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
-import { mediaPageAnilistData, setMediaPageAnilistData } from "@/state/globalState";
+import { globalEditedMedia, mediaPageAnilistData, setMediaPageAnilistData } from "@/state/globalState";
 import { GridReelAutoFill } from "@/components/ui/GridReelAutoFill.scoped.jsx";
 
 export function MediaInfoContent(props) {
@@ -75,6 +75,12 @@ export function MediaInfoContent(props) {
       return mutate;
     });
   }
+
+  const mediaListEntry = createMemo(() => {
+    const media = mediaPageAnilistData()?.data.data.Media;
+    const editedEntry = globalEditedMedia[media?.id];
+    return editedEntry === undefined ? media?.mediaListEntry : editedEntry;
+  });
 
   createRenderEffect(on(mediaPageAnilistData, apiResponse => {
     setIsFavourite(apiResponse?.data.data.Media?.isFavourite ?? false);
@@ -159,7 +165,7 @@ export function MediaInfoContent(props) {
 
   return (
     <ErrorBoundary fallback="Media page error">
-      <MediaInfoContext.Provider value={{ anilistData: mediaPageAnilistData, mutateBothAnilistData, jikanData }}>
+      <MediaInfoContext.Provider value={{ anilistData: mediaPageAnilistData, mediaListEntry, mutateBothAnilistData, jikanData }}>
         <MediaBanner scoped class="media-banner" src={mediaPageAnilistData()?.data.data.Media?.bannerImage} loading={loading()} />
         <div class="media-page-content" classList={{loading: loading()}}>
           <aside class="media-page-left-aside">
@@ -181,7 +187,7 @@ export function MediaInfoContent(props) {
                       }
                     }
                   });
-                }}>{mediaPageAnilistData()?.data.data.Media.mediaListEntry?.status || "Edit"}</button>
+                }}>{mediaListEntry()?.status || "Edit"}</button>
                 <FavouriteToggleOld
                   checked={isFavourite()}
                   onChange={setIsFavourite}
