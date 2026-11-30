@@ -1,5 +1,7 @@
 @layer layout {
   .recommendations-preview {
+    min-width: 0;
+
     .header {
       display: flex;
       justify-content: space-between;
