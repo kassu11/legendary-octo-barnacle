@@ -144,9 +144,6 @@ query media($id: Int, $idMal: Int, $type: MediaType, $isAdult: Boolean) {
       }
     }
     recommendations(perPage: 7, sort: [RATING_DESC, ID]) {
-      pageInfo {
-        total
-      }
       nodes {
         id
         rating
@@ -205,13 +202,6 @@ query media($id: Int, $idMal: Int, $type: MediaType, $isAdult: Boolean) {
                 name
               }
             }
-          }
-        }
-        user {
-          id
-          name
-          avatar {
-            large
           }
         }
       }

@@ -15,6 +15,9 @@ export function MediaNavigation(props) {
         <li>
           <A scoped class="navigation-link" classList={{ selected: props.sub === "staff" }} noScroll href={mediaUrl(props.media) + "/staff"}>Staff</A>
         </li>
+        <li>
+          <A scoped class="navigation-link" classList={{ selected: props.sub === "recommendations" }} noScroll href={mediaUrl(props.media) + "/recommendations"}>Recommendations</A>
+        </li>
       </ul>
     </nav>
   );

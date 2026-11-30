@@ -36,14 +36,9 @@
   }
 
   .media-page-watch-episodes {
-    /* This fixes the scroll snapping of the child reel */
-    position: relative;
-
     .grid-reel-auto-fill {
-      --column-width: 11rem;
+      --column-width: 12rem;
       --padding-inline: 0px;
-      /* Setting background color to the same as background because otherwise the scroll snapping will break ¯\_(ツ)_/¯ */
-      background-color: var(--background-200-old);
 
       > div {
         position: relative;

@@ -6,10 +6,6 @@ query media($id: Int, $page: Int) {
     }
     recommendations(page: $page, sort: [RATING_DESC, ID]) {
       pageInfo {
-        total
-        perPage
-        currentPage
-        lastPage
         hasNextPage
       }
       nodes {
@@ -70,13 +66,6 @@ query media($id: Int, $page: Int) {
                 name
               }
             }
-          }
-        }
-        user {
-          id
-          name
-          avatar {
-            large
           }
         }
       }

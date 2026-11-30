@@ -6,6 +6,7 @@ import { addApplicationNotification } from "@/state/notifications";
 import { leadingAndTrailingDebounce } from "@/utils/scheduleUtils";
 import { Tooltip } from "@/components/Tooltip.scoped";
 import { ThumbDownIcon, ThumbUpIcon } from "@/assets/icons.jsx";
+import { compactNumber } from "@/utils/formatUtils.js";
 
 const ratingValue = userRating => {
   if (userRating === "RATE_UP") return 1;
@@ -60,9 +61,9 @@ export function MediaCardRecommendationRating(props) {
           <Tooltip placements={["bottom", "top"]}>Dislike recommendation</Tooltip>
         </button>
       </div>
-      <span class="rating" classList={{ good: rating() > 0, average: rating() === 0, bad: rating() < 0 }}>
+      <span class="rating" classList={{ good: rating() > 0, average: rating() === 0 }}>
         <Show when={rating() > 0}>+</Show>
-        {rating()}
+        {compactNumber(rating())}
       </span>
     </div>
   );

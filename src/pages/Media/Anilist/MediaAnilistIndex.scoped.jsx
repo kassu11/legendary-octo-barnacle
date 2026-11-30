@@ -6,7 +6,7 @@ import { Markdown } from "@/components/Markdown.scoped.jsx";
 import { StaffPreview } from "./StaffPreview.scoped.jsx";
 import Friends from "@/pages/Media/Anilist/Friends.scoped.jsx";
 import AnimeThemes from "@/components/media/AnimeThemes.scoped.jsx";
-import { Recommendations } from "./Recommendations.scoped.jsx";
+import { RecommendationsPreview } from "./RecommendationsPreview.scoped.jsx";
 import { MediaInfoContext, useAuthentication, useEditMediaEntries, useMediaInfo } from "@/state/providers.js";
 import { AnilistMediaInfo } from "./MediaInfo.scoped.jsx";
 import { Tags } from "@/pages/Media/Anilist/Tags.scoped.jsx";
@@ -17,7 +17,7 @@ import { ExternalLinks } from "@/pages/Media/ExternalLinks.scoped.jsx";
 import { MediaPageScores } from "@/pages/Media/Scores.scoped.jsx";
 import "./MediaAnilistIndex.scoped.css";
 import { queries } from "@/api/api.js";
-import { formatTitleToUrl } from "@/utils/formatUtils.js";
+import { formatTitleToUrl, mediaUrl } from "@/utils/formatUtils.js";
 import { navigationUtils } from "@/utils/utils.js";
 import { MediaNavigation } from "./MediaNavigation.scoped.jsx";
 import { MediaBanner } from "./Banner.scoped.jsx";
@@ -283,8 +283,9 @@ export function MediaInfoHome() {
         </Show>
         <AnimeThemes />
         <StreamingEpisodes streamingEpisodes={anilistData().data.data.Media.streamingEpisodes} />
-        <Recommendations
+        <RecommendationsPreview
           mediaId={anilistData().data.data.Media.id}
+          href={mediaUrl(anilistData().data.data.Media) + "/recommendations"}
           recommendations={anilistData().data.data.Media.recommendations}
           mutateCache={(i, node) => {
             mutateBothAnilistData(api => {
