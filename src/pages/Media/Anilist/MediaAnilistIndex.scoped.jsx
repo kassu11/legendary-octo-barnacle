@@ -284,6 +284,7 @@ export function MediaInfoHome() {
         <AnimeThemes />
         <StreamingEpisodes streamingEpisodes={anilistData().data.data.Media.streamingEpisodes} />
         <Recommendations
+          mediaId={anilistData().data.data.Media.id}
           recommendations={anilistData().data.data.Media.recommendations}
           mutateCache={(i, node) => {
             mutateBothAnilistData(api => {

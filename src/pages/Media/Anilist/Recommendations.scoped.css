@@ -1,14 +1,29 @@
-.recommendations {
-  --grid-column-width: 8rem;
-  --gap: 16px;
-  --line-clamp: 2;
+@layer layout {
+  .recommendations {
+    .cards {
+      list-style: none;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+      gap: 4.25rem 32px;
+      margin-bottom: 4.25rem;
+      --line-clamp: 2;
 
-  li {
-    position: relative;
-  }
+      @media (width < 60em) {
+        gap: 3.5rem 16px;
+        margin-bottom: 3.5rem;
+      }
 
-  img {
-    aspect-ratio: 5.5/8;
-    object-fit: cover;
+      @media (width < 40em) {
+        grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+        gap: 3.5rem 8px;
+      }
+
+      @media (width < 30em) {
+        grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+        gap: 3.25rem 8px;
+        margin-bottom: 3.25rem;
+      }
+    }
   }
 }

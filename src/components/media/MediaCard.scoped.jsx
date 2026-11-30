@@ -12,6 +12,7 @@ import { MediaBadges } from "./MediaBadges.scoped";
 import { MediaCardFooter } from "./MediaCardFooter.scoped";
 import { MediaCardCharacterRole } from "./MediaCardCharacterRole.scoped";
 import { MediaCardStaffRole } from "./MediaCardStaffRole.scoped";
+import { MediaCardRecommendationRating } from "./MediaCardRecommendationRating.scoped";
 import { CheckIcon } from "@/assets/icons.jsx";
 
 /**
@@ -44,11 +45,14 @@ import { CheckIcon } from "@/assets/icons.jsx";
  * @param {Object} [props.characterRole] Character media edge, shows the role and voice actors at the bottom of the cover
  * @param {string[]} [props.voiceActorLanguages] Languages of the voice actors shown with the character role
  * @param {Object} [props.staffRole] Roles of a staff member in the media, shows the voiced characters and staff roles at the bottom of the cover
+ * @param {Object} [props.recommendation] Anilist recommendation node, shows its rating with like and dislike buttons at the bottom of the cover
+ * @param {number} [props.recommendationMediaId] Id of the media the recommendation was made for, use with recommendation
+ * @param {Function} [props.afterRecommendationRating] Called with the saved recommendation after it has been rated
  * @param {boolean} [props.selectable] Card is clicked as a whole for selecting it, links and quick actions are disabled
  * @param {boolean} [props.selected] Use with selectable
  */
 export function MediaCard(props) {
-  const [badges, local, scoping] = splitProps(props, ["showAdult", "showRepeats", "showNotes", "showHaltedStatus"], ["media", "mediaListEntry", "coverFadeIn", "loading", "cardZoomIn", "rank", "showScore", "showStatus", "showFooter", "scoreFormat", "progressIncrement", "showAdvancedScores", "afterProgressMutation", "quickActions", "otherUsersEntry", "afterMutation", "afterDelete", "hoverCard", "showDates", "characterRole", "voiceActorLanguages", "staffRole", "selectable", "selected", "children"]);
+  const [badges, local, scoping] = splitProps(props, ["showAdult", "showRepeats", "showNotes", "showHaltedStatus"], ["media", "mediaListEntry", "coverFadeIn", "loading", "cardZoomIn", "rank", "showScore", "showStatus", "showFooter", "scoreFormat", "progressIncrement", "showAdvancedScores", "afterProgressMutation", "quickActions", "otherUsersEntry", "afterMutation", "afterDelete", "hoverCard", "showDates", "characterRole", "voiceActorLanguages", "staffRole", "recommendation", "recommendationMediaId", "afterRecommendationRating", "selectable", "selected", "children"]);
 
   // We don't want these to be reactive, because if they switch between animation, the animation will stop
   const { cardZoomIn } = local;
@@ -117,7 +121,7 @@ export function MediaCard(props) {
         <div class="body">
           <ImageLoader scoped class="cover" fadeIn={local.coverFadeIn} src={local.media.coverImage?.extraLarge || local.media.coverImage?.large} />
         </div>
-        <Show when={(local.showFooter && mediaListEntry()) || local.characterRole || local.staffRole}>
+        <Show when={(local.showFooter && mediaListEntry()) || local.characterRole || local.staffRole || local.recommendation}>
           <div class="footer">
             <ImageLoader scoped class="cover" fadeIn={local.coverFadeIn} src={local.media.coverImage?.extraLarge || local.media.coverImage?.large} />
             <Show when={local.showFooter && mediaListEntry()}>
@@ -128,6 +132,9 @@ export function MediaCard(props) {
             </Show>
             <Show when={local.staffRole}>
               <MediaCardStaffRole role={local.staffRole} media={local.media} />
+            </Show>
+            <Show when={local.recommendation}>
+              <MediaCardRecommendationRating recommendation={local.recommendation} mediaId={local.recommendationMediaId} afterMutation={local.afterRecommendationRating} />
             </Show>
           </div>
         </Show>

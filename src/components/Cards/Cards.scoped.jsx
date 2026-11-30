@@ -1,7 +1,7 @@
 import { A } from "@solidjs/router";
 import { queries } from "@/api/api.js";
 import { asserts, urlUtils } from "@/utils/utils.js";
-import { CalendarIcon, CheckIcon, EditIcon, PlayIcon, RepeatIcon, StarIcon, ThumbDownIcon, ThumbUpIcon } from "@/assets/icons.jsx";
+import { CalendarIcon, CheckIcon, EditIcon, PlayIcon, RepeatIcon, StarIcon } from "@/assets/icons.jsx";
 import { useEditMediaEntries } from "@/state/providers.js";
 import { QuickActionButton } from "@/components/Buttons.scoped.jsx";
 import "./Cards.scoped.css";
@@ -9,41 +9,6 @@ import { Match, Show, Switch } from "solid-js";
 import { createAnilistFetcher, fetcherToFetch } from "@/api/fetcherUtils.js";
 import { addApplicationNotification } from "@/state/notifications";
 import { mediaWithMalId, token2 } from "@/state/globalState.js";
-import { createHover, HoverPortal } from "@/hooks/createHover";
-import { MediaHoverCard } from "@/components/media/MediaHoverCard.scoped.jsx";
-
-function AnilistMediaCardListBody(props) {
-  const hover = createHover({ placements: ["right-start", "right-end", "left-start", "left-end", "bottom", "top"], offset: 25, alignOffset: 25 });
-
-  return (
-    <li class="cp-media-card inline-container" data-index={props["data-index"]} classList={{ skeleton: props.skeleton, loading: props.loading, "loading-end": !props.loading }} style={{ "--card-cover-url": `url("${props.media?.coverImage?.large}")`, "--media-background-color": props.media?.coverImage?.color }} ref={props.ref}>
-      <Show when={!props.skeleton}>
-        <A class="block-link" href={urlUtils.anilistMediaUrl(props.media)} ref={hover.triggerRef}>
-          <div class="wrapper">
-            <img class="absolute-inset" src={props.media.coverImage.extraLarge || props.media.coverImage.large} alt="Cover." />
-            <Show when={props.media.averageScore}>
-              <div class="score">
-                <StarIcon scoped /> {(props.media.averageScore / 10)}
-              </div>
-            </Show>
-            {props.children}
-          </div>
-          <p class="line-clamp">
-            <Show when={props.media.mediaListEntry?.status}>
-              <div class="list-status" attr:data-status={props.media.mediaListEntry.status}></div>
-            </Show>
-            {props.media.title.userPreferred}
-          </p>
-        </A>
-        <Show when={hover.isOpen()}>
-          <HoverPortal>
-            <MediaHoverCard media={props.media} ref={hover.floatingRef} />
-          </HoverPortal>
-        </Show>
-      </Show>
-    </li>
-  )
-}
 
 function JikanMediaCardListBody(props) {
   asserts.assertTruthy(props.media, "Missing media");
@@ -138,35 +103,6 @@ function QuickActionItemList(props) {
         </li>
       </ul>
     </Show>
-  );
-}
-
-export function AnilistMediaRecommendationCard(props) {
-  asserts.assertTruthy(props.node, "Missing node");
-  asserts.assertTypeFunction(props.handleRateUp, "handleRateUp is not type of function");
-  asserts.assertTypeFunction(props.handleRateDown, "handleRateDown is not type of function");
-  asserts.assertTypeString(props.userRating, "userRating is not type of string");
-  asserts.assertTypeInteger(props.rating, "rating is not type of integer");
-
-  return (
-    <AnilistMediaCardListBody media={props.node.mediaRecommendation}>
-      <div class="absolute-inset recommendation-rating-wrapper">
-        <div class="flex-space-between">
-          <div>
-            <button classList={{active: props.userRating === "RATE_UP"}} style={{"--color": "lime"}} onClick={props.handleRateUp}>
-              <ThumbUpIcon scoped />
-            </button>
-            <button classList={{active: props.userRating === "RATE_DOWN"}} style={{"--color": "crimson"}} onClick={props.handleRateDown}>
-              <ThumbDownIcon scoped />
-            </button>
-          </div>
-          <span>
-            <Show when={props.rating > 0}>+</Show>
-            {props.rating}
-          </span>
-        </div>
-      </div>
-    </AnilistMediaCardListBody>
   );
 }
 

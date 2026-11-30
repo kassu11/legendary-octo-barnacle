@@ -157,14 +157,25 @@ query media($id: Int, $idMal: Int, $type: MediaType, $isAdult: Boolean) {
           type
           bannerImage
           averageScore
+          popularity
+          description
+          isAdult
           title {
             userPreferred
           }
           mediaListEntry {
+            id
             status
           }
           startDate {
             year
+            month
+            day
+          }
+          endDate {
+            year
+            month
+            day
           }
           status(version: 2)
           chapters
@@ -178,6 +189,7 @@ query media($id: Int, $idMal: Int, $type: MediaType, $isAdult: Boolean) {
           countryOfOrigin
           nextAiringEpisode {
             airingAt
+            timeUntilAiring
             episode
           }
           coverImage {

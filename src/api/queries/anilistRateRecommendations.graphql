@@ -11,18 +11,5 @@ mutation (
     id
     rating
     userRating
-    mediaRecommendation {
-      id
-      title {
-        userPreferred
-      }
-      format
-      type
-      status(version: 2)
-      bannerImage
-      coverImage {
-        large
-      }
-    }
   }
 }

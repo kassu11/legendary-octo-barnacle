@@ -1,21 +1,18 @@
-import { useParams } from "@solidjs/router";
-import { asserts, scheduleUtils } from "@/utils/utils";
+import { asserts } from "@/utils/utils";
 import { queries } from "@/api/api";
 import "./Recommendations.scoped.css";
 import { batch, createEffect, createSignal, For, Match, on, Show, Switch, untrack } from "solid-js";
-import { AnilistMediaRecommendationCard } from "@/components/Cards/Cards.scoped";
-import { createAnilistFetcher, fetcherToFetch, sendAnilistFetcher } from "@/api/fetcherUtils";
-import { addApplicationNotification } from "@/state/notifications";
+import { MediaCard } from "@/components/media/MediaCard.scoped";
+import { createAnilistFetcher, sendAnilistFetcher } from "@/api/fetcherUtils";
 import { Intersection } from "@/components/utils/Intersection.scoped";
 import { setFetcherValueToStorage } from "@/utils/storageUtils";
 import { createCleanUpAbortController } from "@/utils/abortUtils";
 
 export function Recommendations(props) {
-  const params = useParams();
   const [showMore, setShowMore] = createSignal(false);
   const [id, setId] = createSignal();
 
-  createEffect(on(() => params.id, id => {
+  createEffect(on(() => props.mediaId, id => {
     setShowMore(false);
     setId(id);
   }));
@@ -34,10 +31,10 @@ export function Recommendations(props) {
             </Show>
           </div>
         </div>
-        <ol class="grid-column-auto-fill recommendations">
+        <ol class="cards">
           <Switch>
             <Match when={!showMore()}>
-              <RecommendationCards nodes={props.recommendations.nodes} mutateCache={props.mutateCache} />
+              <RecommendationCards mediaId={id()} nodes={props.recommendations.nodes} mutateCache={props.mutateCache} />
             </Match>
             <Match when={showMore()}>
               <RecommendationsPage id={id()} page={1} mutateOldCardsCache={props.mutateCache} oldCards={props.recommendations.nodes} />
@@ -84,8 +81,8 @@ function RecommendationsPage(props) {
   return (
     <>
       <Intersection onIntersection={() => setId(props.id)}>
-        <Show when={anilistRecommendationsData()?.data?.data.Media.recommendations.nodes} fallback={<RecommendationCards nodes={props.oldCards || []} mutateCache={props.mutateCache} />}>
-          <RecommendationCards nodes={anilistRecommendationsData().data.data.Media.recommendations.nodes} mutateCache={mutateCache} mutateOldCardsCache={props.mutateOldCardsCache} oldCards={props.oldCards} />
+        <Show when={anilistRecommendationsData()?.data?.data.Media.recommendations.nodes} fallback={<RecommendationCards mediaId={props.id} nodes={props.oldCards || []} mutateCache={props.mutateCache} />}>
+          <RecommendationCards mediaId={props.id} nodes={anilistRecommendationsData().data.data.Media.recommendations.nodes} mutateCache={mutateCache} mutateOldCardsCache={props.mutateOldCardsCache} oldCards={props.oldCards} />
         </Show>
       </Intersection>
       <Show when={!anilistRecommendationsLoading() && anilistRecommendationsData()?.data?.data.Media.recommendations.pageInfo.hasNextPage}>
@@ -101,77 +98,29 @@ function RecommendationCards(props)  {
   return (
     <For each={props.nodes}>{(node, i) => (
       <Show when={node.mediaRecommendation}>
-        <RecommendationCard node={node} mutateCache={n => {
-          batch(() => {
-            if (i() < props.oldCards?.length) {
-              props.mutateOldCardsCache(i(), n);
-            }
-            props.mutateCache(i(), n);
-          });
-        }} />
+        <li>
+          <MediaCard
+            media={node.mediaRecommendation}
+            coverFadeIn
+            showScore
+            showStatus
+            showHaltedStatus
+            quickActions
+            hoverCard
+            recommendation={node}
+            recommendationMediaId={props.mediaId}
+            afterRecommendationRating={savedRecommendation => {
+              const updatedNode = { ...node, rating: savedRecommendation.rating, userRating: savedRecommendation.userRating };
+              batch(() => {
+                if (i() < props.oldCards?.length) {
+                  props.mutateOldCardsCache(i(), updatedNode);
+                }
+                props.mutateCache?.(i(), updatedNode);
+              });
+            }}
+          />
+        </li>
       </Show>
     )}</For>
   );
 }
-
-function RecommendationCard(props) {
-  const params = useParams();
-  const [userRating, setUserRating] = createSignal(props.node.userRating);
-  const [rating, setRating] = createSignal(props.node.rating);
-
-  let localRating = props.node.userRating;
-  const triggerLikeRating = scheduleUtils.leadingAndTrailingDebounce(async (id, rating, mediaId, mediaRecommendationId) => {
-    if (rating !== localRating) {
-      const fetcher = createAnilistFetcher(queries.anilistRateRecommendations, { id, rating, mediaId, mediaRecommendationId }, AbortSignal.timeout(30_000));
-      const res = await fetcherToFetch(fetcher);
-      if (res.status === 200) {
-        const json = await res.json();
-        props.mutateCache(json.data.SaveRecommendation);
-      } else {
-        addApplicationNotification({ type: "error", message: "Rating recommendation failed", duration: 30_000 });
-      }
-    }
-
-    localRating = rating
-  }, 1000);
-
-  const handleRateUp = e => {
-    e.preventDefault();
-    setUserRating(rating => {
-      if(rating === "RATE_UP") {
-        triggerLikeRating(props.node.id, "NO_RATING", params.id, props.node.mediaRecommendation.id);
-        setRating(v => v - 1);
-        return "NO_RATING";
-      } else {
-        triggerLikeRating(props.node.id, "RATE_UP", params.id, props.node.mediaRecommendation.id);
-        setRating(v => v + 1);
-        return "RATE_UP";
-      }
-    });
-  };
-
-  const handleRateDown = e => {
-    e.preventDefault();
-    setUserRating(rating => {
-      if(rating === "RATE_DOWN") {
-        triggerLikeRating(props.node.id, "NO_RATING", params.id, props.node.mediaRecommendation.id);
-        setRating(v => v + 1);
-        return "NO_RATING";
-      } else {
-        triggerLikeRating(props.node.id, "RATE_DOWN", params.id, props.node.mediaRecommendation.id);
-        setRating(v => v - 1);
-        return "RATE_DOWN";
-      }
-    });
-  }
-
-  return (
-    <AnilistMediaRecommendationCard
-      node={props.node}
-      rating={rating()}
-      userRating={userRating()}
-      handleRateUp={handleRateUp}
-      handleRateDown={handleRateDown}
-    />
-  )
-};
