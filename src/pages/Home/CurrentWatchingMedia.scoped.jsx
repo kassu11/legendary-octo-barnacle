@@ -1,116 +1,128 @@
 import { createEffect, createSignal, For } from "solid-js";
-import { CurrentCardsScoped } from "./CurrentCards.scoped.jsx";
+import { A } from "@solidjs/router";
 import "./CurrentWatchingMedia.scoped.css";
 import { queries } from "@/api/api.js";
 import { createAnilistFetcher, sendAnilistFetcher } from "@/api/fetcherUtils.js";
-import { authedUserId, token2 } from "@/state/globalState.js";
-import { isTypeFunction } from "@/utils/functionUtils.js";
-import { createTimer } from "@/hooks/createTimer.js";
-import { formatMSToString } from "@/utils/timeUtils.js";
+import { authedUserId, authUserData, token2 } from "@/state/globalState.js";
 import { setFetcherValueToStorage } from "@/utils/storageUtils.js";
+import { mergeObjects } from "@/utils/objectUtils.js";
 import { weekInSeconds } from "@/constants/time.js";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
+import { MediaCard } from "@/components/media/MediaCard.scoped.jsx";
+import { GridReelAutoFill } from "@/components/ui/GridReelAutoFill.scoped.jsx";
+import { ArrowRightIcon } from "@/assets/icons.jsx";
 
 export function CurrentWatchingMediaScoped() {
-  const [data, setData] = createSignal();
-  const [loading, setLoading] = createSignal(false);
-  const [time, startTimer, stopTimer] = createTimer();
+  const [currentMediaData, setCurrentMediaData] = createSignal();
+  const [currentMediaLoading, setCurrentMediaLoading] = createSignal(false);
 
   const controller = createCleanUpAbortController();
+  let fetcher;
   let cacheData;
   createEffect(() => {
     const id = authedUserId();
-    const t = token2();
-    if (!t || !id) return;
+    if (!token2() || !id) return;
 
     const signal = controller.abortAndRenew();
-
-    const fetcher = createAnilistFetcher(queries.anilistCurrentWachingMedia2, {
-      "userId": id,
-      "statusIn": ["CURRENT", "REPEATING"]
-    }, signal);
+    fetcher = createAnilistFetcher(queries.anilistCurrentWachingMedia2, { userId: id, statusIn: ["CURRENT", "REPEATING"] }, signal);
 
     sendAnilistFetcher(fetcher, {
       name: "Currently watching",
-      // debug: false,
-      // file: "watching.json",
       onFetch: () => controller.disable(),
-      onStart: time => {
-        setLoading(true);
-        startTimer(time);
-      },
-      onStop: time => {
-        setLoading(false);
-        stopTimer(time);
-      },
-      setValue: res => {
+      onStart: () => setCurrentMediaLoading(true),
+      onStop: () => setCurrentMediaLoading(false),
+      setValue: (res, { fetcher: f }) => {
+        if (f.cacheKey !== fetcher.cacheKey) return;
         cacheData = res;
-        setData(parseCurrentlyWatching(res));
+        setCurrentMediaData(parseCurrentlyWatching(res));
       }
     });
   });
 
-  const mutateCache = (mutation) => {
-    if (!cacheData?.cacheKey) return;
-    mutation = isTypeFunction(mutation) ? mutation(cacheData) : mutation;
-    if (mutation) setFetcherValueToStorage(mutation);
-  }
+  const updateEntry = (mediaId, savedEntry) => {
+    updateCachedEntry(cacheData, mediaId, savedEntry);
+    setCurrentMediaData(parseCurrentlyWatching(cacheData));
+  };
 
   return (
-    <>
-      <div class="pg-home-current">
-        <p>{formatMSToString(time())}</p>
-        <For each={data()}>{row => (
-          <CurrentCardsScoped cards={row.entries} mutateCache={mutateCache} loading={loading()} />
-        )}</For>
-      </div>
-    </>
+    <div class="current-media">
+      <For each={currentMediaData()}>{list => (
+        <section>
+          <div class="header">
+            <h2>
+              <A class="link" href={list.href}>{list.name}</A>
+            </h2>
+            <A scoped class="show-all" href={list.href}>
+              <span>Show all</span>
+              <ArrowRightIcon scoped />
+            </A>
+          </div>
+          <GridReelAutoFill scoped class="grid-reel-auto-fill">
+            <For each={list.entries}>{entry => (
+              <MediaCard media={entry.media} mediaListEntry={entry} loading={currentMediaLoading()} coverFadeIn showScore hoverCard showDates showAdult showRepeats showNotes showHaltedStatus showFooter showAdvancedScores scoreFormat={authUserData()?.data.mediaListOptions.scoreFormat} progressIncrement quickActions afterMutation={savedEntry => updateEntry(entry.media.id, savedEntry)} afterProgressMutation={savedEntry => updateCachedEntry(cacheData, entry.media.id, savedEntry)} afterDelete={() => updateEntry(entry.media.id)} />
+            )}</For>
+          </GridReelAutoFill>
+        </section>
+      )}</For>
+    </div>
   );
 }
+
+// Saves the edited entry to the cached response. Entries that were deleted or are no longer current are removed
+export function updateCachedEntry(cacheData, mediaId, savedEntry) {
+  if (!cacheData?.cacheKey) return;
+  for (const { lists } of Object.values(cacheData.data.data)) {
+    for (const list of lists) {
+      list.entries = list.entries.filter(entry => {
+        if (entry.media.id !== mediaId) return true;
+        if (!savedEntry) return false;
+        mergeObjects(entry, savedEntry);
+        return entry.status === "CURRENT" || entry.status === "REPEATING";
+      });
+    }
+  }
+  setFetcherValueToStorage(cacheData);
+}
+
+// Airing times in the cache can be weeks old, so assume that the series has kept releasing weekly since then
+export function skipAiredEpisodes(media, now) {
+  if (!(media.nextAiringEpisode?.airingAt < now)) return;
+  // How many episodes can still air (if not known cap to 99999)
+  const max = Math.max((media.episodes || 99999) - media.nextAiringEpisode.episode, 0);
+  const weeksBehind = Math.min(Math.ceil((now - media.nextAiringEpisode.airingAt) / weekInSeconds), max);
+  if (weeksBehind === max) {
+    media.nextAiringEpisode = null;
+  } else {
+    media.nextAiringEpisode.airingAt += weekInSeconds * weeksBehind;
+    media.nextAiringEpisode.episode += weeksBehind;
+  }
+}
+
+export const byNextAiring = (a, b) => a.media.nextAiringEpisode.airingAt - b.media.nextAiringEpisode.airingAt;
 
 function parseCurrentlyWatching(res) {
   const lists = [];
   const splitCount = 5;
-  const now = new Date() / 1000;
+  const now = Date.now() / 1000;
 
-  // 1. Loop manga and anime lists
-  for (const row of Object.values(res.data.data)) {
-    // 2. Loop all type specific lists like watching, rewatching etc.
+  for (const [type, row] of Object.entries(res.data.data)) {
     for (const { name, entries } of row.lists) {
       const airing = [];
-      const list = { name, entries: [] };
+      const list = { name, href: `/current/${type}?list=${encodeURIComponent(name)}`, entries: [] };
       entries.sort((a, b) => b.updatedAt - a.updatedAt);
       for (const entry of entries) {
-        // 3. Check if entry episode has already aired
-        if (entry.media.nextAiringEpisode?.airingAt < now) {
-          // 3.1 How many episodes can still air (if not known cap to 99999)
-          const max = Math.max((entry.media.episodes || 99999) - entry.media.nextAiringEpisode.episode, 0);
-          // 3.2 How many weeks is entry behind
-          const over = Math.min(Math.ceil((now - entry.media.nextAiringEpisode.airingAt) / weekInSeconds), max);
-          // 3.3 Entry is so far back that all episodes should be out. Remove nextAiringInfo
-          if (over === max) {
-            entry.media.nextAiringEpisode = null;
-          } else {
-            // 3.4 We are behind, so add missing episode and cooldown timers (assume that series releases weekly)
-            entry.media.nextAiringEpisode.airingAt += weekInSeconds * over;
-            entry.media.nextAiringEpisode.episode += over;
-          }
-        }
-
-        // 4. Add entry to airing list
+        skipAiredEpisodes(entry.media, now);
         if (entry.media.nextAiringEpisode) airing.push(entry);
         else list.entries.push(entry);
       }
 
-      airing.sort((a, b) => {
-        return a.media.nextAiringEpisode.airingAt - b.media.nextAiringEpisode.airingAt;
-      });
+      airing.sort(byNextAiring);
 
-      // 5. There is multiple airing anime, so lets split them
+      // Many airing entries get their own reel
       if (airing.length < splitCount) list.entries.unshift(...airing);
-      else lists.push({ name: name + " (Airing)", entries: airing })
+      else lists.push({ name: name + " (Airing)", href: `/current/${type}?status=RELEASING`, entries: airing });
 
-      lists.push(list);
+      if (list.entries.length) lists.push(list);
     }
   }
 

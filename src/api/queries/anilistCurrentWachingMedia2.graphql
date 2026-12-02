@@ -13,21 +13,63 @@ fragment mediaListCollection on MediaListCollection {
     entries {
       id
       status
+      score
       progress
       progressVolumes
+      repeat
+      private
+      notes
+      advancedScores
       updatedAt
+      startedAt {
+        year
+        month
+        day
+      }
+      completedAt {
+        year
+        month
+        day
+      }
       media {
         id
         type
         status(version: 2)
         format
         episodes
+        volumes
         chapters
+        duration
+        averageScore
+        isAdult
+        countryOfOrigin
+        season
+        seasonYear
+        genres
+        bannerImage
+        synonyms
         title {
           userPreferred
+          romaji
+          english
+          native
         }
         coverImage {
+          extraLarge
           large
+          color
+        }
+        startDate {
+          year
+        }
+        studios(isMain: true) {
+          edges {
+            isMain
+            node {
+              id
+              name
+            }
+          }
         }
         nextAiringEpisode {
           airingAt

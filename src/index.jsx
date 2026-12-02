@@ -3,6 +3,7 @@ import { Router, Route, Navigate } from "@solidjs/router";
 import "./index.css"
 import App from "./app/App.scoped.jsx"
 import { Home } from "./pages/Home/HomeIndex.scoped.jsx"
+import { CurrentMediaList } from "./pages/Home/CurrentMediaListIndex.scoped.jsx";
 import Authentication from "./pages/Authentication/AuthenticationIndex.jsx";
 import { AuthenticationProvider } from "./state/AuthenticationContext.jsx";
 import { ResponsiveProvider } from "./state/ResponsiveContext";
@@ -56,6 +57,7 @@ render(
         <EditMediaEntriesProvider>
           <Router root={App} base={__BASE__}>
             <Route path="/" component={Home} />
+            <Route path="/current/:type" matchFilters={{ type: ["anime", "manga"] }} component={CurrentMediaList} />
             <Route path="/authentication" component={Authentication} />
             <Route path="/notifications" component={Notifications} />
             <Route path="/settings" component={SettingsPage} />
