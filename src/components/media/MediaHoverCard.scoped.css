@@ -44,6 +44,13 @@
       color: var(--text-muted);
     }
 
+    .episodes-behind {
+      font-weight: 500;
+      margin-top: -15px;
+      text-shadow: 0 0 5px black;
+      color: color-mix(in oklch, var(--red-400), var(--text) 30%);
+    }
+
     .body {
       display: flex;
       flex-direction: column;

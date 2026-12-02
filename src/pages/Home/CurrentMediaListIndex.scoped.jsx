@@ -109,7 +109,7 @@ export function CurrentMediaList() {
         <Show when={entries().length} fallback={<p class="empty">No entries found</p>}>
           <Show when={currentMediaListCardStyle() === "rows"} fallback={
             <VirtualGrid each={entries()}>{entry => (
-              <MediaCard media={entry.media} mediaListEntry={entry} loading={currentMediaLoading()} coverFadeIn showScore hoverCard showDates showAdult showRepeats showNotes showHaltedStatus showFooter showAdvancedScores scoreFormat={authUserData()?.data.mediaListOptions.scoreFormat} progressIncrement quickActions afterMutation={savedEntry => updateEntry(entry.media.id, savedEntry)} afterProgressMutation={savedEntry => updateCachedEntry(currentMediaData(), entry.media.id, savedEntry)} afterDelete={() => updateEntry(entry.media.id)} />
+              <MediaCard media={entry.media} mediaListEntry={entry} loading={currentMediaLoading()} coverFadeIn showScore hoverCard showDates showAdult showRepeats showNotes showHaltedStatus showFooter showEpisodesBehind showAdvancedScores scoreFormat={authUserData()?.data.mediaListOptions.scoreFormat} progressIncrement quickActions afterMutation={savedEntry => updateEntry(entry.media.id, savedEntry)} afterProgressMutation={savedEntry => updateCachedEntry(currentMediaData(), entry.media.id, savedEntry)} afterDelete={() => updateEntry(entry.media.id)} />
             )}</VirtualGrid>
           }>
             <VirtualList each={entries()}>{entry => (

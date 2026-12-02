@@ -1,5 +1,5 @@
 import { A } from "@solidjs/router";
-import { createMemo, Show, splitProps } from "solid-js";
+import { createEffect, createMemo, createSignal, on, Show, splitProps } from "solid-js";
 import { urlUtils } from "@/utils/utils";
 import "./MediaCard.scoped.css";
 import { ImageLoader } from "./ImageLoader.scoped";
@@ -36,6 +36,7 @@ import { CheckIcon } from "@/assets/icons.jsx";
  * @param {Function} [props.afterProgressMutation] Called with the saved list entry after the progress has been increased through the footer
  * @param {Function} [props.afterMutation] Called with the saved list entry after the media has been edited through the quick actions
  * @param {Function} [props.afterDelete] Called after the list entry has been deleted through the quick actions
+ * @param {boolean} [props.showEpisodesBehind] Red segment for each aired episode of an airing anime the user hasn't watched yet at the bottom of the cover, and the count in the hover card
  * @param {boolean} [props.hoverCard] Media info popup when hovering the card
  * @param {boolean} [props.showDates] Users start and completion dates at the bottom of the hover card
  * @param {boolean} [props.showAdult] 18+ badge for adult media
@@ -52,7 +53,7 @@ import { CheckIcon } from "@/assets/icons.jsx";
  * @param {boolean} [props.selected] Use with selectable
  */
 export function MediaCard(props) {
-  const [badges, local, scoping] = splitProps(props, ["showAdult", "showRepeats", "showNotes", "showHaltedStatus"], ["media", "mediaListEntry", "coverFadeIn", "loading", "cardZoomIn", "rank", "showScore", "showStatus", "showFooter", "scoreFormat", "progressIncrement", "showAdvancedScores", "afterProgressMutation", "quickActions", "otherUsersEntry", "afterMutation", "afterDelete", "hoverCard", "showDates", "characterRole", "voiceActorLanguages", "staffRole", "recommendation", "recommendationMediaId", "afterRecommendationRating", "selectable", "selected", "children"]);
+  const [badges, local, scoping] = splitProps(props, ["showAdult", "showRepeats", "showNotes", "showHaltedStatus"], ["media", "mediaListEntry", "coverFadeIn", "loading", "cardZoomIn", "rank", "showScore", "showStatus", "showFooter", "scoreFormat", "progressIncrement", "showAdvancedScores", "afterProgressMutation", "showEpisodesBehind", "quickActions", "otherUsersEntry", "afterMutation", "afterDelete", "hoverCard", "showDates", "characterRole", "voiceActorLanguages", "staffRole", "recommendation", "recommendationMediaId", "afterRecommendationRating", "selectable", "selected", "children"]);
 
   // We don't want these to be reactive, because if they switch between animation, the animation will stop
   const { cardZoomIn } = local;
@@ -101,6 +102,19 @@ export function MediaCard(props) {
   const quickActionsAfterMutation = () => local.otherUsersEntry ? undefined : local.afterMutation;
   const quickActionsAfterDelete = () => local.otherUsersEntry ? undefined : local.afterDelete;
 
+  // Footer increments update this right away, before the saved entry comes back
+  const [progress, setProgress] = createSignal(mediaListEntry()?.progress);
+  createEffect(on(mediaListEntry, entry => setProgress(entry?.progress), { defer: true }));
+
+  const episodesBehind = createMemo(() => {
+    const nextEpisode = local.media?.nextAiringEpisode?.episode;
+    if (!local.showEpisodesBehind || !nextEpisode || progress() == null) {
+      return 0;
+    }
+
+    return Math.max(nextEpisode - 1 - progress(), 0);
+  });
+
   // Hover tracking polls every frame, so only create it when something uses it
   const hover = (local.hoverCard || local.quickActions) && createHover({ placements: ["right-start", "right-end", "left-start", "left-end", "bottom", "top"], offset: 25, alignOffset: 25 });
 
@@ -121,11 +135,14 @@ export function MediaCard(props) {
         <div class="body">
           <ImageLoader scoped class="cover" fadeIn={local.coverFadeIn} src={local.media.coverImage?.extraLarge || local.media.coverImage?.large} />
         </div>
+        <Show when={episodesBehind()}>
+          <div class="episodes-behind" role="img" aria-label={`${episodesBehind()} episode${episodesBehind() === 1 ? "" : "s"} behind`} style={{ "--episodes-behind": episodesBehind() }} />
+        </Show>
         <Show when={(local.showFooter && mediaListEntry()) || local.characterRole || local.staffRole || local.recommendation}>
           <div class="footer">
             <ImageLoader scoped class="cover" fadeIn={local.coverFadeIn} src={local.media.coverImage?.extraLarge || local.media.coverImage?.large} />
             <Show when={local.showFooter && mediaListEntry()}>
-              <MediaCardFooter scoped class="media-card-footer" media={local.media} entry={mediaListEntry()} scoreFormat={local.scoreFormat} progressIncrement={local.progressIncrement} showAdvancedScores={local.showAdvancedScores} afterProgressMutation={local.afterProgressMutation} />
+              <MediaCardFooter scoped class="media-card-footer" media={local.media} entry={mediaListEntry()} scoreFormat={local.scoreFormat} progressIncrement={local.progressIncrement} showAdvancedScores={local.showAdvancedScores} afterProgressMutation={local.afterProgressMutation} onProgressChange={(key, value) => key === "progress" && setProgress(value)} />
             </Show>
             <Show when={local.characterRole}>
               <MediaCardCharacterRole edge={local.characterRole} languages={local.voiceActorLanguages} media={local.media} />
@@ -159,7 +176,7 @@ export function MediaCard(props) {
         <Show when={hover?.isOpen()}>
           <Show when={local.hoverCard}>
             <HoverPortal>
-              <MediaHoverCard media={local.media} entry={mediaListEntry()} showDates={local.showDates} loading={local.loading} ref={hover.floatingRef} />
+              <MediaHoverCard media={local.media} entry={mediaListEntry()} episodesBehind={episodesBehind()} showDates={local.showDates} loading={local.loading} ref={hover.floatingRef} />
             </HoverPortal>
           </Show>
         </Show>

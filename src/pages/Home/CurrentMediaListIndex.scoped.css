@@ -1,4 +1,10 @@
 @layer layout {
+  /* Remove this background hack when styling refactoring is done */
+  /* eslint-disable-next-line local-css/no-unscoped-selector */
+  _body:has(*) {
+    background: var(--bg-dark);
+  }
+
   .current-media-list {
     max-width: min(100% - 1rem, 90rem);
     margin-inline: auto;

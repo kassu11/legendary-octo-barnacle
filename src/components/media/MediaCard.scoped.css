@@ -160,6 +160,31 @@
       }
     }
 
+    .episodes-behind {
+      --scoped-gap: 3px;
+      z-index: 1;
+      grid-row: 1;
+      grid-column: 1;
+      align-self: end;
+      height: 6px;
+      margin: 0 8px 6px;
+      pointer-events: none;
+      border-radius: 999px;
+      overflow: hidden;
+      box-shadow: 0 0 0px 4px #000000b0;
+      transition: opacity .2s, filter .2s;
+      /* The gradient is one gap wider than the bar, so the gap after the last segment is cut off */
+      background: repeating-linear-gradient(90deg,
+        var(--media-background-color) 0 calc(100% / var(--episodes-behind) - var(--scoped-gap)),
+        #000000b0 0 calc(100% / var(--episodes-behind))
+      ) 0 0 / calc(100% + var(--scoped-gap)) 100% no-repeat;
+
+      .media-card.loading & {
+        filter: grayscale(.5);
+        opacity: .8;
+      }
+    }
+
     .actions {
       grid-row: 1;
       grid-column: 1;

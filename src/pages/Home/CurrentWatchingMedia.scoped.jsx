@@ -59,7 +59,7 @@ export function CurrentWatchingMediaScoped() {
           </div>
           <GridReelAutoFill scoped class="grid-reel-auto-fill">
             <For each={list.entries}>{entry => (
-              <MediaCard media={entry.media} mediaListEntry={entry} loading={currentMediaLoading()} coverFadeIn showScore hoverCard showDates showAdult showRepeats showNotes showHaltedStatus showFooter showAdvancedScores scoreFormat={authUserData()?.data.mediaListOptions.scoreFormat} progressIncrement quickActions afterMutation={savedEntry => updateEntry(entry.media.id, savedEntry)} afterProgressMutation={savedEntry => updateCachedEntry(cacheData, entry.media.id, savedEntry)} afterDelete={() => updateEntry(entry.media.id)} />
+              <MediaCard media={entry.media} mediaListEntry={entry} loading={currentMediaLoading()} coverFadeIn showScore hoverCard showDates showAdult showRepeats showNotes showHaltedStatus showFooter showEpisodesBehind showAdvancedScores scoreFormat={authUserData()?.data.mediaListOptions.scoreFormat} progressIncrement quickActions afterMutation={savedEntry => updateEntry(entry.media.id, savedEntry)} afterProgressMutation={savedEntry => updateCachedEntry(cacheData, entry.media.id, savedEntry)} afterDelete={() => updateEntry(entry.media.id)} />
             )}</For>
           </GridReelAutoFill>
         </section>

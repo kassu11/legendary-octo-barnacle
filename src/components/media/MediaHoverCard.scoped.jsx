@@ -19,6 +19,11 @@ export function MediaHoverCard(props) {
           } />
         </p>
       </Show>
+      <Show when={props.episodesBehind}>
+        <p class="episodes-behind">
+          {props.episodesBehind} episode{plural(props.episodesBehind)} behind
+        </p>
+      </Show>
       <div class="body">
         <Show when={props.media?.studios?.edges.length}>
           <div class="studios shadow">

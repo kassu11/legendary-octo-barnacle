@@ -19,9 +19,10 @@ import { PlusIcon } from "@/assets/icons.jsx";
  * @param {boolean} [props.progressIncrement] Makes the progress a button that increases it by one
  * @param {boolean} [props.showAdvancedScores] Users advanced scores as a tooltip when hovering the score, shown in the same score format
  * @param {Function} [props.afterProgressMutation] Called with the saved list entry after the progress has been increased
+ * @param {Function} [props.onProgressChange] Called with the progress key and new value right when the progress is increased, before it is saved
  */
 export function MediaCardFooter(props) {
-  const [local, scoping] = splitProps(props, ["media", "entry", "scoreFormat", "progressIncrement", "afterProgressMutation", "showAdvancedScores"]);
+  const [local, scoping] = splitProps(props, ["media", "entry", "scoreFormat", "progressIncrement", "afterProgressMutation", "onProgressChange", "showAdvancedScores"]);
 
   // Unscored advanced score categories are stored as 0, so they are left out
   const advancedScores = () => Object.entries(local.entry.advancedScores || {}).filter(([, score]) => score);
@@ -100,6 +101,7 @@ function ProgressInfo(props) {
           e.preventDefault();
           const progress = Math.min(max() || count() + 1, count() + 1);
           setCount(progress);
+          props.onProgressChange?.(props.progressKey, progress);
           saveProgress(progress);
         }}
       >
