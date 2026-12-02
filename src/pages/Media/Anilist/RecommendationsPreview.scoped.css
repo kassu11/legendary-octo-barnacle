@@ -54,10 +54,10 @@
     }
 
     .grid-reel-auto-fill {
-      --column-width: 10rem;
+      --column-width: 9rem;
       --padding-inline: 0px;
       --spill-ratio: 0;
-      --gap: 32px;
+      --gap: 16px;
       --line-clamp: 2;
       padding-block: 16px 3.5rem;
       overflow-y: clip;
