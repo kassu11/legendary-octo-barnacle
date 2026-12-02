@@ -64,6 +64,7 @@ export function MediaCardFooter(props) {
 function ProgressInfo(props) {
   const [count, setCount] = createSignal(props.entry[props.progressKey]);
   const max = () => props.media[props.maxProgressKey];
+  let latestClickedProgress;
 
   createEffect(on(() => props.entry, entry => setCount(entry[props.progressKey]), { defer: true }));
 
@@ -78,6 +79,11 @@ function ProgressInfo(props) {
 
     const json = await res.json();
     const entry = json.data.SaveMediaListEntry;
+    // Clicks made while this request was running are saved by the next request, so an older response would rewind the count
+    if (entry[props.progressKey] !== latestClickedProgress) {
+      return;
+    }
+
     batch(() => {
       props.afterProgressMutation?.(entry);
       storeGlobalEditedMedia(entry.mediaId, entry);
@@ -100,6 +106,7 @@ function ProgressInfo(props) {
         onClick={e => {
           e.preventDefault();
           const progress = Math.min(max() || count() + 1, count() + 1);
+          latestClickedProgress = progress;
           setCount(progress);
           props.onProgressChange?.(props.progressKey, progress);
           saveProgress(progress);
