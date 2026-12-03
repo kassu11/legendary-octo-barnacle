@@ -1,23 +1,14 @@
-import { A } from "@solidjs/router";
 import { For, Show } from "solid-js";
 import "./RecommendationsPreview.scoped.css";
 import { MediaCard } from "@/components/media/MediaCard.scoped";
 import { GridReelAutoFill } from "@/components/ui/GridReelAutoFill.scoped.jsx";
-import { ArrowRightIcon } from "@/assets/icons.jsx";
+import { SectionHeader } from "@/components/ui/SectionHeader.scoped.jsx";
 
 export function RecommendationsPreview(props) {
   return (
     <Show when={props.recommendations?.nodes.length > 0}>
       <section class="recommendations-preview">
-        <div class="header">
-          <h2>
-            <A href={props.href} class="link">Recommendations</A>
-          </h2>
-          <A scoped href={props.href} class="view-all">
-            <span>View all</span>
-            <ArrowRightIcon scoped />
-          </A>
-        </div>
+        <SectionHeader href={props.href} title="Recommendations" />
         <GridReelAutoFill scoped class="grid-reel-auto-fill">
           <For each={props.recommendations.nodes}>{(node, i) => (
             <Show when={node.mediaRecommendation}>

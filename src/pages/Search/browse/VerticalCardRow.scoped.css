@@ -3,6 +3,14 @@
     display: grid;
     gap: 16px;
 
+    .section-header {
+      padding-inline: 64px;
+
+      @media (width < 40em) {
+        padding-inline: 16px;
+      }
+    }
+
     .vertical-search-card-row {
       display: grid;
       grid-template-columns: auto 4rem 1fr repeat(3, auto);

@@ -1,5 +1,4 @@
 import { createEffect, createSignal, For } from "solid-js";
-import { A } from "@solidjs/router";
 import "./CurrentWatchingMedia.scoped.css";
 import { queries } from "@/api/api.js";
 import { createAnilistFetcher, sendAnilistFetcher } from "@/api/fetcherUtils.js";
@@ -10,7 +9,7 @@ import { weekInSeconds } from "@/constants/time.js";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
 import { MediaCard } from "@/components/media/MediaCard.scoped.jsx";
 import { GridReelAutoFill } from "@/components/ui/GridReelAutoFill.scoped.jsx";
-import { ArrowRightIcon } from "@/assets/icons.jsx";
+import { SectionHeader } from "@/components/ui/SectionHeader.scoped.jsx";
 
 export function CurrentWatchingMediaScoped() {
   const [currentMediaData, setCurrentMediaData] = createSignal();
@@ -48,15 +47,7 @@ export function CurrentWatchingMediaScoped() {
     <div class="current-media">
       <For each={currentMediaData()}>{list => (
         <section>
-          <div class="header">
-            <h2>
-              <A class="link" href={list.href}>{list.name}</A>
-            </h2>
-            <A scoped class="show-all" href={list.href}>
-              <span>Show all</span>
-              <ArrowRightIcon scoped />
-            </A>
-          </div>
+          <SectionHeader scoped class="section-header" href={list.href} title={list.name} />
           <GridReelAutoFill scoped class="grid-reel-auto-fill">
             <For each={list.entries}>{entry => (
               <MediaCard media={entry.media} mediaListEntry={entry} loading={currentMediaLoading()} coverFadeIn showScore hoverCard showDates showAdult showRepeats showNotes showHaltedStatus showFooter hideFooterScore showEpisodesBehind progressIncrement quickActions afterMutation={savedEntry => updateEntry(entry.media.id, savedEntry)} afterProgressMutation={savedEntry => updateCachedEntry(cacheData, entry.media.id, savedEntry)} afterDelete={() => updateEntry(entry.media.id)} />

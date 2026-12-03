@@ -1,7 +1,7 @@
 import { For } from "solid-js";
 import "./VerticalCardRow.scoped.css";
 import { asserts } from "@/utils/utils.js";
-import { BrowsePageHeaderLinks } from "./BrowsePageHeaderLinks.scoped.jsx";
+import { SectionHeader } from "@/components/ui/SectionHeader.scoped.jsx";
 import { MediaRowCard } from "@/components/media/MediaRowCard.scoped.jsx";
 
 export function VerticalCardRowScoped(props) {
@@ -10,7 +10,7 @@ export function VerticalCardRowScoped(props) {
 
   return (
     <section>
-      <BrowsePageHeaderLinks {...props} />
+      <SectionHeader scoped class="section-header" href={props.href} title={props.title} />
       <ol class="vertical-search-card-row">
         {/* Empty row cards are skeletons until the data has loaded */}
         <For each={props.data || Array(10).fill(null)}>{(card, i) => (

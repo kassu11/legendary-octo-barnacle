@@ -1,0 +1,43 @@
+@layer component {
+  div {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 8px;
+
+    h2 {
+      /* Firefox will line wrap h2 without this */
+      flex-grow: 1;
+    }
+
+    .view-all {
+      display: flex;
+      place-items: center;
+      gap: 8px;
+      padding: 4px 16px;
+      border-radius: 8px;
+      background-color: var(--bg);
+      color: var(--text-muted);
+      font-weight: 500;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: .2s background-color, .2s color;
+
+      &:hover, &:focus-visible {
+        background-color: var(--bg-light);
+        color: var(--text);
+
+        svg {
+          translate: 4px 1px;
+        }
+      }
+
+      svg {
+        width: 10px;
+        height: 100%;
+        translate: 0 1px;
+        transition: .2s translate;
+      }
+    }
+  }
+}
