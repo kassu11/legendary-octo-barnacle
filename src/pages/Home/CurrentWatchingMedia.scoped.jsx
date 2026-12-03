@@ -3,7 +3,7 @@ import { A } from "@solidjs/router";
 import "./CurrentWatchingMedia.scoped.css";
 import { queries } from "@/api/api.js";
 import { createAnilistFetcher, sendAnilistFetcher } from "@/api/fetcherUtils.js";
-import { authedUserId, authUserData, token2 } from "@/state/globalState.js";
+import { authedUserId, token2 } from "@/state/globalState.js";
 import { setFetcherValueToStorage } from "@/utils/storageUtils.js";
 import { mergeObjects } from "@/utils/objectUtils.js";
 import { weekInSeconds } from "@/constants/time.js";
@@ -59,7 +59,7 @@ export function CurrentWatchingMediaScoped() {
           </div>
           <GridReelAutoFill scoped class="grid-reel-auto-fill">
             <For each={list.entries}>{entry => (
-              <MediaCard media={entry.media} mediaListEntry={entry} loading={currentMediaLoading()} coverFadeIn showScore hoverCard showDates showAdult showRepeats showNotes showHaltedStatus showFooter showEpisodesBehind showAdvancedScores scoreFormat={authUserData()?.data.mediaListOptions.scoreFormat} progressIncrement quickActions afterMutation={savedEntry => updateEntry(entry.media.id, savedEntry)} afterProgressMutation={savedEntry => updateCachedEntry(cacheData, entry.media.id, savedEntry)} afterDelete={() => updateEntry(entry.media.id)} />
+              <MediaCard media={entry.media} mediaListEntry={entry} loading={currentMediaLoading()} coverFadeIn showScore hoverCard showDates showAdult showRepeats showNotes showHaltedStatus showFooter hideFooterScore showEpisodesBehind progressIncrement quickActions afterMutation={savedEntry => updateEntry(entry.media.id, savedEntry)} afterProgressMutation={savedEntry => updateCachedEntry(cacheData, entry.media.id, savedEntry)} afterDelete={() => updateEntry(entry.media.id)} />
             )}</For>
           </GridReelAutoFill>
         </section>

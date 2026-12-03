@@ -15,6 +15,7 @@ import { PlusIcon } from "@/assets/icons.jsx";
  * @param {Object} props
  * @param {Object} props.media Anilist media
  * @param {Object} props.entry Users media list entry
+ * @param {boolean} [props.hideScore] Leaves the score out, showing only the progress
  * @param {string} [props.scoreFormat] Score format of the entry owner, defaults to POINT_10_DECIMAL
  * @param {boolean} [props.progressIncrement] Makes the progress a button that increases it by one
  * @param {boolean} [props.showAdvancedScores] Users advanced scores as a tooltip when hovering the score, shown in the same score format
@@ -22,7 +23,7 @@ import { PlusIcon } from "@/assets/icons.jsx";
  * @param {Function} [props.onProgressChange] Called with the progress key and new value right when the progress is increased, before it is saved
  */
 export function MediaCardFooter(props) {
-  const [local, scoping] = splitProps(props, ["media", "entry", "scoreFormat", "progressIncrement", "afterProgressMutation", "onProgressChange", "showAdvancedScores"]);
+  const [local, scoping] = splitProps(props, ["media", "entry", "hideScore", "scoreFormat", "progressIncrement", "afterProgressMutation", "onProgressChange", "showAdvancedScores"]);
 
   // Unscored advanced score categories are stored as 0, so they are left out
   const advancedScores = () => Object.entries(local.entry.advancedScores || {}).filter(([, score]) => score);
@@ -45,18 +46,20 @@ export function MediaCardFooter(props) {
           </Match>
         </Switch>
       </p>
-      <Score highlight score={local.entry.score} format={local.scoreFormat || "POINT_10_DECIMAL"}>
-        <Show when={local.showAdvancedScores && advancedScores().length}>
-          <Tooltip placements={["top", "bottom"]}>
-            <For each={advancedScores()}>{([name, score]) => (
-              <div class="advanced-score">
-                {name}:
-                <Score score={score} format={local.scoreFormat || "POINT_10_DECIMAL"} />
-              </div>
-            )}</For>
-          </Tooltip>
-        </Show>
-      </Score>
+      <Show when={!local.hideScore}>
+        <Score highlight score={local.entry.score} format={local.scoreFormat || "POINT_10_DECIMAL"}>
+          <Show when={local.showAdvancedScores && advancedScores().length}>
+            <Tooltip placements={["top", "bottom"]}>
+              <For each={advancedScores()}>{([name, score]) => (
+                <div class="advanced-score">
+                  {name}:
+                  <Score score={score} format={local.scoreFormat || "POINT_10_DECIMAL"} />
+                </div>
+              )}</For>
+            </Tooltip>
+          </Show>
+        </Score>
+      </Show>
     </div>
   );
 }

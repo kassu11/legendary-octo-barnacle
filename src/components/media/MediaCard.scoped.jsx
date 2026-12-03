@@ -30,6 +30,7 @@ import { CheckIcon } from "@/assets/icons.jsx";
  * @param {boolean} [props.quickActions] Edit and list status buttons when hovering the card
  * @param {boolean} [props.otherUsersEntry] mediaListEntry belongs to another user, so the quick actions edit the viewers own entry instead
  * @param {boolean} [props.showFooter] Users list progress and score at the bottom of the cover
+ * @param {boolean} [props.hideFooterScore] Leaves the users score out of the footer, showing only the progress
  * @param {string} [props.scoreFormat] Score format used by the footer, defaults to POINT_10_DECIMAL
  * @param {boolean} [props.progressIncrement] Footer progress becomes a button that increases it by one
  * @param {boolean} [props.showAdvancedScores] Users advanced scores as a tooltip when hovering the footer score
@@ -53,7 +54,7 @@ import { CheckIcon } from "@/assets/icons.jsx";
  * @param {boolean} [props.selected] Use with selectable
  */
 export function MediaCard(props) {
-  const [badges, local, scoping] = splitProps(props, ["showAdult", "showRepeats", "showNotes", "showHaltedStatus"], ["media", "mediaListEntry", "coverFadeIn", "loading", "cardZoomIn", "rank", "showScore", "showStatus", "showFooter", "scoreFormat", "progressIncrement", "showAdvancedScores", "afterProgressMutation", "showEpisodesBehind", "quickActions", "otherUsersEntry", "afterMutation", "afterDelete", "hoverCard", "showDates", "characterRole", "voiceActorLanguages", "staffRole", "recommendation", "recommendationMediaId", "afterRecommendationRating", "selectable", "selected", "children"]);
+  const [badges, local, scoping] = splitProps(props, ["showAdult", "showRepeats", "showNotes", "showHaltedStatus"], ["media", "mediaListEntry", "coverFadeIn", "loading", "cardZoomIn", "rank", "showScore", "showStatus", "showFooter", "hideFooterScore", "scoreFormat", "progressIncrement", "showAdvancedScores", "afterProgressMutation", "showEpisodesBehind", "quickActions", "otherUsersEntry", "afterMutation", "afterDelete", "hoverCard", "showDates", "characterRole", "voiceActorLanguages", "staffRole", "recommendation", "recommendationMediaId", "afterRecommendationRating", "selectable", "selected", "children"]);
 
   // We don't want these to be reactive, because if they switch between animation, the animation will stop
   const { cardZoomIn } = local;
@@ -142,7 +143,7 @@ export function MediaCard(props) {
           <div class="footer">
             <ImageLoader scoped class="cover" fadeIn={local.coverFadeIn} src={local.media.coverImage?.extraLarge || local.media.coverImage?.large} />
             <Show when={local.showFooter && mediaListEntry()}>
-              <MediaCardFooter scoped class="media-card-footer" media={local.media} entry={mediaListEntry()} scoreFormat={local.scoreFormat} progressIncrement={local.progressIncrement} showAdvancedScores={local.showAdvancedScores} afterProgressMutation={local.afterProgressMutation} onProgressChange={(key, value) => key === "progress" && setProgress(value)} />
+              <MediaCardFooter scoped class="media-card-footer" media={local.media} entry={mediaListEntry()} hideScore={local.hideFooterScore} scoreFormat={local.scoreFormat} progressIncrement={local.progressIncrement} showAdvancedScores={local.showAdvancedScores} afterProgressMutation={local.afterProgressMutation} onProgressChange={(key, value) => key === "progress" && setProgress(value)} />
             </Show>
             <Show when={local.characterRole}>
               <MediaCardCharacterRole edge={local.characterRole} languages={local.voiceActorLanguages} media={local.media} />

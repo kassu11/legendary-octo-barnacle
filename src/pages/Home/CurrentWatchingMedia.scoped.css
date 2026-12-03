@@ -13,6 +13,10 @@
         align-items: flex-end;
         gap: 8px;
 
+        @media (width < 40em) {
+          padding-inline: 8px;
+        }
+
         h2 {
           flex-grow: 1;
           font-size: var(--fs-600);
@@ -50,10 +54,10 @@
       }
 
       .grid-reel-auto-fill {
-        padding-block: 16px;
-        padding-bottom: 5rem;
+        padding-block: 8px;
+        padding-bottom: 3rem;
         --spill-ratio: 0;
-        --column-width: 9rem;
+        --column-width: 7.5rem;
         --padding-inline: 0px;
         --gap: 16px;
         --line-clamp: 2;
@@ -62,8 +66,9 @@
 
         @media (width < 40em) {
           --gap: 8px;
-          --column-width: 7rem;
-          --spill-ratio: 0.5;
+          --column-width: 6.5rem;
+          --spill-ratio: 0.1;
+          --padding-inline: 8px;
         }
       }
     }
