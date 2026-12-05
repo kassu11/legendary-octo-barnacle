@@ -4,6 +4,7 @@ import { useParsedSearchParams } from "@/state/providers";
 import { capitalize } from "@/utils/formatUtils";
 import { arrayUtils } from "@/utils/utils";
 import { isSeasonHeader } from "@/utils/searchHeaderUtils";
+import { getSeasonInfo } from "@/utils/seasonUtils";
 import { ChevronLeftIcon, ChevronRightIcon, ChevronsLeftIcon, ChevronsRightIcon } from "@/assets/icons.jsx";
 import "./SeasonControls.scoped.css";
 
@@ -20,21 +21,30 @@ export function SeasonControls() {
     let search = location.search || "";
     if (search.length < 2) return "";
 
-    search = search.replace(/[?&](season|year)=[^&]*/gi, "");
+    search = search.replace(/[?&](season|year|yearLesser|yearGreater)=[^&]*/gi, "");
 
     return search.length < 2 ? "" : "?" + search.substring(1);
   });
 
+  const { season: currentSeason, seasonYear: currentYear, nextSeason, nextYear } = getSeasonInfo();
+
+  const headerUrl = header => `/${params.api}/${params.mode}/${params.type}/${header}${searchWithoutSeasonsOrYear()}`;
+
   // Other headers, like "top", are kept and the season goes to the search params
-  const seasonUrl = (season, year) => {
-    if (params.header && !isSeasonHeader(params.header)) {
-      const search = new URLSearchParams(location.search);
-      search.set("season", season);
-      search.set("year", year);
-      return `${location.pathname}?${search}`;
-    }
-    return `/${params.api}/${params.mode}/${params.type}/${season}-${year}${searchWithoutSeasonsOrYear()}`;
+  const keepsOtherHeader = () => params.header && !isSeasonHeader(params.header);
+  const searchParamsUrl = (season, year) => {
+    const search = new URLSearchParams(location.search);
+    search.set("season", season);
+    search.delete("year");
+    search.delete("yearLesser");
+    search.delete("yearGreater");
+    if (year) search.set("year", year);
+    return `${location.pathname}?${search}`;
   };
+
+  const seasonUrl = (season, year) => keepsOtherHeader() ? searchParamsUrl(season, year) : headerUrl(`${season}-${year}`);
+  const quickLinkUrl = (header, season, year) => keepsOtherHeader() ? searchParamsUrl(season, year) : headerUrl(header);
+  const isSeasonSelected = (season, year) => parsedSearchParams().season === season && parsedSearchParams().year === year;
 
   const seasonUrlByDelta = (delta) => {
     const i = index();
@@ -68,9 +78,9 @@ export function SeasonControls() {
       </Show>
       <Show when={params.type === "anime"}>
         <nav class="quick-links" aria-label="Season shortcuts">
-          <A scoped href="/ani/search/anime/this-season" end>Current Season</A>
-          <A scoped href="/ani/search/anime/next-season" end>Upcoming Season</A>
-          <A scoped href="/ani/search/anime/tba" end>TBA</A>
+          <A scoped href={quickLinkUrl("this-season", currentSeason.toLowerCase(), currentYear)} classList={{ selected: isSeasonSelected(currentSeason.toLowerCase(), currentYear) }}>Current Season</A>
+          <A scoped href={quickLinkUrl("next-season", nextSeason.toLowerCase(), nextYear)} classList={{ selected: isSeasonSelected(nextSeason.toLowerCase(), nextYear) }}>Upcoming Season</A>
+          <A scoped href={quickLinkUrl("tba", "tba")} classList={{ selected: parsedSearchParams().season === "tba" }}>TBA</A>
         </nav>
       </Show>
     </div>
