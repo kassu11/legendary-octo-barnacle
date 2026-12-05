@@ -4,6 +4,7 @@ import { useParsedSearchParams } from "@/state/providers.js";
 import { FilterSelect } from "@/components/filters/FilterSelect.scoped.jsx";
 import { SeasonIcon } from "@/assets/icons.jsx";
 import { useNavigateAndSearch } from "@/utils/urlUtils.js";
+import { isSeasonHeader } from "@/utils/searchHeaderUtils.js";
 
 export function MediaSeasonSelect() {
   const parsedSearchParams = useParsedSearchParams();
@@ -28,7 +29,6 @@ export function MediaSeasonSelect() {
 
     const [season] = seasonValues();
     const header = params.header;
-    const hasSpecialSeasonControlsOpen = parsedSearchParams().seasonPage;
     const year = parsedSearchParams().year;
 
     // 1. Selected already active season, remove all seasons
@@ -36,7 +36,7 @@ export function MediaSeasonSelect() {
       return navigate(path => path.replace(/\/this-season|next-season|winter-\d+|spring-\d+|summer-\d+|fall-\d+|tba/, ""), { season: undefined }, { replace: true });
     }
     // 2. Already in seasons header, update header
-    else if (hasSpecialSeasonControlsOpen) {
+    else if (isSeasonHeader(header)) {
 
       if (id === "tba") return navigate(path => path.replace(header, "tba"), { season: undefined }, { replace: true });
       if (!year) return navigate(path => path.replace(header, "this-season"), { season: id }, { replace: true });

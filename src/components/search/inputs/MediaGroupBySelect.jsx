@@ -1,12 +1,10 @@
 import { createMemo } from "solid-js";
-import { useParams } from "@solidjs/router";
 import { useParsedSearchParams } from "@/state/providers";
 import { setSearchPageGroupBy, setSearchPageGroupSeasonalBy, setSearchPageGroupTBABy } from "@/state/globalState";
 import { FilterSelect } from "@/components/filters/FilterSelect.scoped.jsx";
 import { GroupIcon } from "@/assets/icons.jsx";
 
 export function MediaGroupBySelect() {
-  const params = useParams();
   const parsedSearchParams = useParsedSearchParams();
 
   // Only anime have seasons
@@ -23,7 +21,7 @@ export function MediaGroupBySelect() {
 
   // Seasonal and TBA pages have their own default, so they change their own value
   const setGroupBy = value => {
-    if (params.header === "tba") setSearchPageGroupTBABy(value);
+    if (parsedSearchParams().season === "tba") setSearchPageGroupTBABy(value);
     else if (parsedSearchParams().seasonPage) setSearchPageGroupSeasonalBy(value);
     else setSearchPageGroupBy(value);
   };

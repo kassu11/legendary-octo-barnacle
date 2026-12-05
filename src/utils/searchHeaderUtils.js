@@ -10,7 +10,7 @@ const seasonTitle = ({ season, year }, typeName) => {
 
 // Search page headers (the "top" in "/ani/search/anime/top") are presets for the search params
 // types:      media types the header route exists for
-// seasonPage: header opens the season page (season controls and grouping entries by format)
+// seasonHeader: header selects a season, the season controls switch between these headers
 // params:     search params the header sets, the url search params can override them
 // title:      page title, returned only while the search params still match the header,
 //             so the title doesn't describe the results wrong after the user has changed the filters
@@ -65,7 +65,7 @@ const searchHeaders = {
   },
   "this-season": {
     types: ["anime"],
-    seasonPage: true,
+    seasonHeader: true,
     params: () => {
       const { seasonYear, season } = getSeasonInfo();
       return { year: seasonYear, season: season.toLowerCase() };
@@ -74,7 +74,7 @@ const searchHeaders = {
   },
   "next-season": {
     types: ["anime"],
-    seasonPage: true,
+    seasonHeader: true,
     params: () => {
       const { nextYear, nextSeason } = getSeasonInfo();
       return { year: nextYear, season: nextSeason.toLowerCase() };
@@ -83,7 +83,7 @@ const searchHeaders = {
   },
   "tba": {
     types: ALL_TYPES,
-    seasonPage: true,
+    seasonHeader: true,
     params: () => ({ season: "tba" }),
     title: seasonTitle,
   },
@@ -93,7 +93,7 @@ const searchHeaders = {
 const SEASON_YEAR_HEADER = /^(winter|spring|summer|fall)-\d+$/;
 const seasonYearHeader = {
   types: ["anime"],
-  seasonPage: true,
+  seasonHeader: true,
   params: header => {
     const [season, year] = header.split("-");
     return { year: +year, season };
@@ -111,16 +111,17 @@ export function isSearchHeaderForType(header, type) {
   return getSearchHeader(header)?.types.includes(type) ?? false;
 }
 
-export function isSeasonPageHeader(header) {
-  return getSearchHeader(header)?.seasonPage ?? false;
+export function isSeasonHeader(header) {
+  return getSearchHeader(header)?.seasonHeader ?? false;
 }
 
 export function getSearchHeaderParams(header) {
   const searchHeader = getSearchHeader(header);
   if (!searchHeader) return {};
-  return { ...searchHeader.params(header), ...(searchHeader.seasonPage && { seasonPage: true }) };
+  return searchHeader.params(header);
 }
 
 export function getSearchHeaderTitle(header, type, searchParams) {
-  return getSearchHeader(header)?.title(searchParams, capitalize(type)) || undefined;
+  const typeName = capitalize(type);
+  return getSearchHeader(header)?.title(searchParams, typeName) || (searchParams.seasonPage && seasonTitle(searchParams, typeName)) || undefined;
 }

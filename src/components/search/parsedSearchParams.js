@@ -20,7 +20,6 @@ export function createParsedSearchParams(options) {
   const [searchStore, setSearchStore] = createStore({});
 
   const searchObject = createMemo(() => {
-    const { header } = params;
     const type = options.type();
 
     const obj = {
@@ -45,7 +44,7 @@ export function createParsedSearchParams(options) {
     const groupSeasonalBy = searchPageGroupSeasonalBy();
     const groupTBABy = searchPageGroupTBABy();
 
-    Object.assign(obj, getSearchHeaderParams(header));
+    Object.assign(obj, getSearchHeaderParams(params.header));
 
     if (obj.q) obj.sortBySearchMatch = searchParams.skipSortByMatch !== "true";
 
@@ -90,9 +89,12 @@ export function createParsedSearchParams(options) {
     if (searchParams.lengthGreater) obj.lengthGreater = +wrapToArray(searchParams.lengthGreater).at(-1);
     if (searchParams.length && !obj.lengthLesser && !obj.lengthGreater) obj.length = +wrapToArray(searchParams.length).at(-1);
 
+    // TBA, or one anime season of one year, opens the season page with the season controls
+    if (obj.season === "tba" || (type === "anime" && obj.season && obj.year > 0)) obj.seasonPage = true;
+
     // Seasonal and TBA pages remember their own grouping, other pages share one
     // The sort for the grouping is added to the search variables, so it doesn't end up in the url or in the sort select
-    const pageGroupBy = header === "tba" ? groupTBABy : obj.seasonPage ? groupSeasonalBy : groupBy;
+    const pageGroupBy = obj.season === "tba" ? groupTBABy : obj.seasonPage ? groupSeasonalBy : groupBy;
     // Only anime have seasons. The choice is kept, so it comes back when switching back to anime
     if (Object.hasOwn(MEDIA_GROUPS, pageGroupBy) && (pageGroupBy !== "season" || type === "anime")) obj.groupBy = pageGroupBy;
 

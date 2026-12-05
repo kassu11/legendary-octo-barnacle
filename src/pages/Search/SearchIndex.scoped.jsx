@@ -7,7 +7,7 @@ import { createStore, reconcile } from "solid-js/store";
 import "./SearchIndex.scoped.css";
 import { useParsedSearchParams, useResponsive } from "@/state/providers";
 import { capitalize } from "@/utils/formatUtils";
-import { getSearchHeaderTitle, isSeasonPageHeader } from "@/utils/searchHeaderUtils";
+import { getSearchHeaderTitle } from "@/utils/searchHeaderUtils";
 import { SearchBar } from "@/components/search/SearchBar.scoped";
 import { SearchActiveQueries } from "@/components/search/SearchActiveQueries.scoped";
 import { CardStyleToggle } from "@/components/search/CardStyleToggle.scoped";
@@ -76,7 +76,6 @@ export function SearchPage() {
     });
   });
 
-  const isSeasonHeader = () => isSeasonPageHeader(params.header);
   const pageTitle = createMemo(() => getSearchHeaderTitle(params.header, params.type, parsedSearchParams()));
 
   return (
@@ -117,7 +116,7 @@ export function SearchPage() {
               </div>
             </Show>
 
-            <Show when={isSeasonHeader()}>
+            <Show when={parsedSearchParams().seasonPage}>
               <SeasonControls />
             </Show>
 

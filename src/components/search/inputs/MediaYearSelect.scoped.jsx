@@ -4,6 +4,7 @@ import { useParsedSearchParams } from "@/state/providers.js";
 import { FilterSelect } from "@/components/filters/FilterSelect.scoped.jsx";
 import { YearIcon } from "@/assets/icons.jsx";
 import { useNavigateAndSearch } from "@/utils/urlUtils.js";
+import { isSeasonHeader } from "@/utils/searchHeaderUtils.js";
 
 export function MediaYearSelect() {
   const parsedSearchParams = useParsedSearchParams();
@@ -46,8 +47,8 @@ export function MediaYearSelect() {
     const header = params.header;
     const season = validSeason();
 
-    // We have season page open, don't add year to query, but change the header
-    if (parsedSearchParams().seasonPage && header !== "tba") {
+    // A season header is open, don't add year to query, but change the header
+    if (isSeasonHeader(header) && header !== "tba") {
       navigate(path => path.replace(header, `${season}-${target}`),     { season: undefined, year: undefined, yearLesser: undefined,    yearGreater: undefined    }, { replace: true });
     }
     else {
