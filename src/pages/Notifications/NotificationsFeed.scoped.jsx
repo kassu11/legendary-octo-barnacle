@@ -1,9 +1,7 @@
-import { A } from "@solidjs/router";
-import { createEffect, createMemo, createRenderEffect, createSignal, Match, Show, Switch } from "solid-js";
+import { createEffect, createMemo, createRenderEffect, createSignal, Match, onCleanup, Show, Switch, untrack } from "solid-js";
 import { debounce } from "@solid-primitives/scheduled";
 import "./NotificationsFeed.scoped.css";
-import { mediaUrl } from "@/utils/formatUtils.js";
-import { CreatedAt } from "@/components/CreatedAt.jsx";
+import { NotificationCard } from "@/components/NotificationCard.scoped.jsx";
 import { queries } from "@/api/api.js";
 import { LoaderCircle } from "@/components/LoaderCircle.scoped.jsx";
 import { Tooltip } from "@/components/Tooltip.scoped";
@@ -24,8 +22,13 @@ function typeToTypes(type) {
 }
 
 const LOADER = 0;
+const HISTORY_PLACEHOLDER = null;
 const REQUESTED_PER_PAGE = 50;
 const MAX_STALE_CHUNKS = 5;
+
+// List lengths by the pageless cache key. The cache is loaded asynchronously, so placeholders of the same length
+// keep the page height when navigating back, and the browser can restore the scroll position
+const feedLayouts = {};
 
 // Index of the first notification whose id is lower than the given id. Notifications are ordered from the highest id
 function indexBelowId(notifications, id, start = 0) {
@@ -90,6 +93,7 @@ export function NotificationsFeed(props) {
   const [pagelessCacheData, setPagelessCacheData] = createSignal(undefined, { equals: false });
   const [hasNextPage, setHasNextPage] = createSignal(true);
   const [loadingPage, setLoadingPage] = createSignal();
+  const [previousHistoryCount, setPreviousHistoryCount] = createSignal();
   const notificationsController = createCleanUpAbortController();
   let pagelessFetcher, notificationsFetcher, types, listRef, perPage;
   // Page numbers shift when new notifications arrive, so they are only trusted until the first page is fetched again
@@ -111,6 +115,7 @@ export function NotificationsFeed(props) {
 
     pagelessFetcher = createAnilistFetcher(queries.anilistUserNotifications, { types, page: "pageless2" });
     const cacheKey = pagelessFetcher.cacheKey;
+    if (untrack(previousHistoryCount) === undefined) setPreviousHistoryCount(feedLayouts[cacheKey] ?? 0);
     const data = await getFetcherValueFromStorage(pagelessFetcher, null, { sessionCache: false });
     if (cacheKey !== pagelessFetcher.cacheKey) return;
 
@@ -122,6 +127,7 @@ export function NotificationsFeed(props) {
       cacheKey,
     });
     setPagelessCacheLoading(false);
+    setPreviousHistoryCount(0);
     fetchVisibleStalePage();
   });
 
@@ -204,14 +210,25 @@ export function NotificationsFeed(props) {
   window.addEventListener("scroll", fetchVisibleStalePage, { signal, passive: true });
 
   const freshCount = () => pagelessCacheData()?.data.fresh.length ?? 0;
+  const pinnedCount = () => pagelessCacheData()?.data.pinnedCount ?? 0;
   const notifications = createMemo(() => {
     const data = pagelessCacheData()?.data;
-    if (pagelessCacheLoading() || !data) return [];
+    if (pagelessCacheLoading() || !data) return Array(previousHistoryCount() ?? 0).fill(HISTORY_PLACEHOLDER);
 
     const items = [...data.fresh];
     for (const chunk of data.stale) items.push(...chunk);
     if (hasNextPage()) items.push(LOADER);
     return items;
+  });
+
+  onCleanup(() => {
+    const entry = pagelessCacheData();
+    if (entry && !pagelessCacheLoading()) feedLayouts[entry.cacheKey] = entry.data.fresh.length + entry.data.stale.reduce((count, chunk) => count + chunk.length, 0) + (hasNextPage() ? 1 : 0);
+  });
+
+  const listCacheKey = createMemo(() => {
+    const types = typeToTypes(props.type);
+    if (types !== null) return createAnilistFetcher(queries.anilistUserNotifications, { types, page: "pageless2" }).cacheKey;
   });
 
   const fetchIndex = (notification, index) => {
@@ -226,76 +243,24 @@ export function NotificationsFeed(props) {
           <Tooltip placements={["bottom", "top"]}>Fetching fresh notifications</Tooltip>
         </LoaderCircle>
       </Show>
-      <VirtualList scoped class="notifications-container" each={notifications()}>{(notification, index) => (
-        <Show when={notification !== LOADER} fallback={
-          <div class="notification-loader" data-fetch-index={freshCount()}>
-            <LoaderCircle scoped class="loader-circle new">
-              <Tooltip placements={["bottom", "top"]}>Loading notifications</Tooltip>
-            </LoaderCircle>
-          </div>
-        }>
-          <div class="notification" data-fetch-index={fetchIndex(notification, index())}>
-            <Switch fallback={"Notification type \"" + notification.type + "\" not supported."}>
-              <Match when={notification.type === "RELATED_MEDIA_ADDITION"}>
-                <A href={mediaUrl(notification.media)}>
-                  <img src={notification.media.coverImage.large} alt="Media cover" />
-                </A>
-                <div class="content">
-                  <p>
-                    <A href={mediaUrl(notification.media)}>
-                      {notification.media.title.userPreferred}
-                    </A>
-                    {notification.context}
-                  </p>
-                  <CreatedAt scoped class="created-at" createdAt={notification.createdAt} />
-                </div>
-              </Match>
-              <Match when={notification.type === "AIRING"}>
-                <A href={mediaUrl(notification.media)}>
-                  <img src={notification.media.coverImage.large} alt="Media cover" />
-                </A>
-                <div class="content">
-                  <p>
-                    {notification.contexts[0]}
-                    {notification.episode}
-                    {notification.contexts[1]}
-                    <A href={mediaUrl(notification.media)}>
-                      {notification.media.title.userPreferred}
-                    </A>
-                    {notification.contexts[2]}
-                  </p>
-                  <CreatedAt scoped class="created-at" createdAt={notification.createdAt} />
-                </div>
-              </Match>
-              <Match when={notification.type === "ACTIVITY_REPLY_LIKE" || notification.type === "ACTIVITY_LIKE" || notification.type === "ACTIVITY_REPLY"}>
-                <A href={"/user/" + notification.user.name}>
-                  <img src={notification.user.avatar.large} alt="Media cover" />
-                </A>
-                <div class="content">
-                  <A href={"/activity/" + notification.activityId}>
-                    {notification.user.name}
-                    {notification.context}
-                  </A>
-                  <CreatedAt scoped class="created-at" createdAt={notification.createdAt} />
-                </div>
-              </Match>
-              <Match when={notification.type === "FOLLOWING"}>
-                <A href={"/user/" + notification.user.name}>
-                  <img src={notification.user.avatar.large} alt="Media cover" />
-                </A>
-                <div class="content">
-                  <p>
-                    <A href={"/user/" + notification.user.name}>
-                      {notification.user.name}
-                    </A>
-                    {notification.context}
-                  </p>
-                  <CreatedAt scoped class="created-at" createdAt={notification.createdAt} />
-                </div>
-              </Match>
-            </Switch>
-          </div>
-        </Show>
+      <VirtualList scoped class="notifications-container" cacheKey={listCacheKey()} each={notifications()}>{(notification, index) => (
+        <Switch>
+          <Match when={notification === HISTORY_PLACEHOLDER}>
+            <div class="notification-placeholder" />
+          </Match>
+          <Match when={notification === LOADER}>
+            <div class="notification-loader" data-fetch-index={freshCount()}>
+              <LoaderCircle scoped class="loader-circle new">
+                <Tooltip placements={["bottom", "top"]}>Loading notifications</Tooltip>
+              </LoaderCircle>
+            </div>
+          </Match>
+          <Match when>
+            <div class="notification" data-fetch-index={fetchIndex(notification, index())}>
+              <NotificationCard notification={notification} type={notification.type} pinned={index() < pinnedCount()} showTime />
+            </div>
+          </Match>
+        </Switch>
       )}</VirtualList>
     </div>
   );

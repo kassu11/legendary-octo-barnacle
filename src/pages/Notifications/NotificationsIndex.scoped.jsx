@@ -1,8 +1,17 @@
-import { createSignal, Show } from "solid-js";
+import { createSignal, For, Show } from "solid-js";
 import "./NotificationsIndex.scoped.css";
 import { signals } from "@/utils/utils.js";
 import { modes } from "@/constants/constants.js";
 import { NotificationsFeed } from "./NotificationsFeed.scoped.jsx";
+
+const tabs = [
+  { type: "all", label: "All" },
+  { type: "airing", label: "Airing" },
+  { type: "activity", label: "Activity" },
+  { type: "forum", label: "Forum" },
+  { type: "follows", label: "Follows" },
+  { type: "media", label: "Media" },
+];
 
 export default function Notifications() {
   const [type, setType] = createSignal("all");
@@ -12,17 +21,21 @@ export default function Notifications() {
 
   return (
     <div class="notification-page">
-      <ol class="flex-space-between">
-        <li><button onClick={() => setType("all")}>All</button></li>
-        <li><button onClick={() => setType("airing")}>Airing</button></li>
-        <li><button onClick={() => setType("activity")}>Activity</button></li>
-        <li><button onClick={() => setType("forum")}>Forum</button></li>
-        <li><button onClick={() => setType("follows")}>Follows</button></li>
-        <li><button onClick={() => setType("media")}>Media</button></li>
+      <div class="header">
+        <h1>Notifications</h1>
+        <Show when={modes.debug}>
+          <button class="debug-toggle" classList={{ off: isDebug() }} aria-pressed={!isDebug()} onClick={() => setIsDebug(s => !s)}>
+            Page fetches: {isDebug() ? "off" : "on"}
+          </button>
+        </Show>
+      </div>
+      <ol class="type-tabs" aria-label="Notification type">
+        <For each={tabs}>{tab => (
+          <li>
+            <button classList={{ selected: type() === tab.type }} aria-pressed={type() === tab.type} onClick={() => setType(tab.type)}>{tab.label}</button>
+          </li>
+        )}</For>
       </ol>
-      <Show when={modes.debug}>
-        <button onClick={() => setIsDebug(s => !s)}>Page fetches: {isDebug() ? "off" : "on"}</button>
-      </Show>
       <NotificationsFeed type={type()} fetchesDisabled={isDebug()} />
     </div>
   );

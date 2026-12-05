@@ -345,6 +345,15 @@
             opacity: .5;
           }
 
+          [data-scope-root].hide-title & {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+          }
+
           [data-scope-root]:not(.loading):where(_:hover, :has(_:focus-visible)) & {
             color: color-mix(var(--media-background-color, var(--text)), var(--text) 70%);
             text-shadow: 0 0 2px black;

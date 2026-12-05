@@ -14,15 +14,7 @@ query ($page: Int, $perPage: Int, $types: [NotificationType]) {
         episode
         contexts
         media {
-          id
-          type
-          bannerImage
-          title {
-            userPreferred
-          }
-          coverImage {
-            large
-          }
+          ...media
         }
         createdAt
       }
@@ -31,15 +23,7 @@ query ($page: Int, $perPage: Int, $types: [NotificationType]) {
         type
         context
         media {
-          id
-          type
-          bannerImage
-          title {
-            userPreferred
-          }
-          coverImage {
-            large
-          }
+          ...media
         }
         createdAt
       }
@@ -261,15 +245,7 @@ query ($page: Int, $perPage: Int, $types: [NotificationType]) {
         type
         context
         media {
-          id
-          type
-          bannerImage
-          title {
-            userPreferred
-          }
-          coverImage {
-            large
-          }
+          ...media
         }
         reason
         createdAt
@@ -279,15 +255,7 @@ query ($page: Int, $perPage: Int, $types: [NotificationType]) {
         type
         context
         media {
-          id
-          type
-          bannerImage
-          title {
-            userPreferred
-          }
-          coverImage {
-            large
-          }
+          ...media
         }
         deletedMediaTitles
         reason
@@ -310,15 +278,7 @@ query ($page: Int, $perPage: Int, $types: [NotificationType]) {
         createdAt
         submittedTitle
         media {
-          id
-          type
-          bannerImage
-          title {
-            userPreferred
-          }
-          coverImage {
-            large
-          }
+          ...media
         }
       }
       ... on StaffSubmissionUpdateNotification {
@@ -354,6 +314,62 @@ query ($page: Int, $perPage: Int, $types: [NotificationType]) {
             large
           }
         }
+      }
+    }
+  }
+}
+
+fragment media on Media {
+  id
+  title {
+    userPreferred
+  }
+  coverImage {
+    extraLarge
+    large
+    color
+  }
+  startDate {
+    year
+    month
+    day
+  }
+  endDate {
+    year
+    month
+    day
+  }
+  bannerImage
+  season
+  seasonYear
+  description
+  type
+  format
+  status(version: 2)
+  episodes
+  duration
+  chapters
+  volumes
+  genres
+  countryOfOrigin
+  isAdult
+  averageScore
+  popularity
+  mediaListEntry {
+    id
+    status
+  }
+  nextAiringEpisode {
+    airingAt
+    timeUntilAiring
+    episode
+  }
+  studios(isMain: true) {
+    edges {
+      isMain
+      node {
+        id
+        name
       }
     }
   }

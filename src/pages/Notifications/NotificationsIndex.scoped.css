@@ -1,9 +1,83 @@
-.notification-page {
-  width: min(100% - 1rem, 50rem);
-  display: grid;
-  gap: 1rem;
-  margin-inline: auto;
-  .flex-space-between {
-    justify-content: left;
+@layer layout {
+  /* Remove this background hack when styling refactoring is done */
+  /* eslint-disable-next-line local-css/no-unscoped-selector */
+  _body:has(*) {
+    background: var(--bg-dark);
+  }
+
+  .notification-page {
+    display: grid;
+    gap: 16px;
+    width: min(100% - 32px, 50rem);
+    margin-inline: auto;
+    padding-block: 16px;
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 16px;
+
+      h1 {
+        font-size: var(--fs-700);
+        color: var(--text);
+      }
+
+      .debug-toggle {
+        padding: 6px 12px;
+        border: none;
+        border-radius: 8px;
+        background-color: var(--bg);
+        color: var(--text-muted);
+        transition: .2s background-color, .2s color;
+
+        &:hover {
+          background-color: var(--bg-light);
+          color: var(--text);
+        }
+
+        &.off {
+          color: var(--red-400);
+        }
+      }
+    }
+
+    .type-tabs {
+      display: flex;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 8px;
+      background-color: var(--bg);
+      overflow-x: auto;
+      scrollbar-width: none;
+
+      li {
+        flex: 1;
+        list-style: none;
+      }
+
+      button {
+        width: 100%;
+        padding: 6px 12px;
+        border: none;
+        border-radius: 4px;
+        background-color: transparent;
+        color: var(--text-muted);
+        font-weight: 500;
+        white-space: nowrap;
+        transition: .2s background-color, .2s color;
+
+        &:hover {
+          background-color: color-mix(in oklab, var(--bg), var(--bg-light) 50%);
+          color: var(--text);
+        }
+
+        &.selected {
+          background-color: var(--bg-light);
+          color: var(--text);
+        }
+      }
+    }
   }
 }

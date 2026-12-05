@@ -1,46 +1,31 @@
-[data-scope-root] {
-  .loader-circle {
-    left: 50%;
-    transform: translateX(-50%);
+@layer layout {
+  [data-scope-root] {
+    position: relative;
 
-    &.refresh {
-      position: absolute;
-      z-index: 1;
-      margin-top: 3rem;
-    }
+    .loader-circle {
+      left: 50%;
+      transform: translateX(-50%);
 
-    &.new {
-      margin-top: 1rem;
-    }
-  }
-
-  .notifications-container {
-    gap: .25rem;
-
-    .notification {
-      display: grid;
-      grid-template-columns: 4rem 1fr;
-      background-color: var(--background-400-old);
-      gap: .5rem;
-
-      img {
-        aspect-ratio: 5.5/7;
-        width: 100%;
-        object-fit: cover;
+      &.refresh {
+        position: absolute;
+        z-index: 2;
+        top: 8px;
       }
 
-      .content {
-        display: grid;
-        grid-template-columns: 1fr auto;
-        padding: .25rem;
-        align-items: center;
-        gap: .5rem;
-        text-decoration: none;
-        color: inherit;
+      &.new {
+        margin-block: 16px;
       }
+    }
 
-      .created-at {
-        place-self: start;
+    .notifications-container {
+      container-type: inline-size;
+      gap: 8px;
+
+      .notification-placeholder {
+        height: 5.5rem;
+        border-radius: 8px;
+        background-color: var(--bg);
+        opacity: .5;
       }
     }
   }
