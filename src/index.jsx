@@ -59,7 +59,7 @@ render(
             <Route path="/" component={Home} />
             <Route path="/current/:type" matchFilters={{ type: ["anime", "manga"] }} component={CurrentMediaList} />
             <Route path="/authentication" component={Authentication} />
-            <Route path="/notifications" component={Notifications} />
+            <Route path="/notifications/:type?" matchFilters={{ type: ["airing", "activity", "forum", "follows", "media"] }} component={Notifications} />
             <Route path="/settings" component={SettingsPage} />
             <Route path="/activity/:id" matchFilters={idFilter} component={ActivityPage} />
             {/* <Route path="/compare/:type" matchFilters={{ type: ["anime", "manga"] }} component={ComparePage} /> */}

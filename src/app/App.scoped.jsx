@@ -1,7 +1,7 @@
 import "./App.scoped.css"
 import { InstallPWAInfoPanel } from "@/components/InstallPWAInfoPanel.scoped.jsx";
 import { createEffect, Show } from "solid-js";
-import { useBeforeLeave, useParams } from "@solidjs/router";
+import { useBeforeLeave, useLocation, useNavigate, useParams } from "@solidjs/router";
 import { localizations } from "@/constants/constants";
 import { MainNavigation } from "./MainNavigation.scoped.jsx";
 import { MainFooter } from "./MainFooter.scoped.jsx";
@@ -18,6 +18,17 @@ function App(props) {
   const params = useParams();
   const parsedSearchParams = createParsedSearchParams({ type: () => params.type, defaultSort: "popularity_desc" });
   const controller = createCleanUpAbortController();
+  const routerLocation = useLocation();
+  const navigate = useNavigate();
+
+  // Links only get their active class when the url has no trailing slash, so it is removed from every url
+  createEffect(() => {
+    const path = routerLocation.pathname.slice(__BASE__.length);
+    const trimmedPath = path.replace(/\/+$/, "");
+    if (trimmedPath && trimmedPath !== path) {
+      navigate(trimmedPath + routerLocation.search + routerLocation.hash, { replace: true, scroll: false, state: routerLocation.state });
+    }
+  });
 
   createEffect(() => {
     controller.abortAndRenew();

@@ -1,20 +1,21 @@
-import { createSignal, For, Show } from "solid-js";
+import { For, Show } from "solid-js";
+import { A, useParams } from "@solidjs/router";
 import "./NotificationsIndex.scoped.css";
 import { signals } from "@/utils/utils.js";
 import { modes } from "@/constants/constants.js";
 import { NotificationsFeed } from "./NotificationsFeed.scoped.jsx";
 
 const tabs = [
-  { type: "all", label: "All" },
-  { type: "airing", label: "Airing" },
-  { type: "activity", label: "Activity" },
-  { type: "forum", label: "Forum" },
-  { type: "follows", label: "Follows" },
-  { type: "media", label: "Media" },
+  { href: "/notifications", label: "All" },
+  { href: "/notifications/airing", label: "Airing" },
+  { href: "/notifications/activity", label: "Activity" },
+  { href: "/notifications/forum", label: "Forum" },
+  { href: "/notifications/follows", label: "Follows" },
+  { href: "/notifications/media", label: "Media" },
 ];
 
 export default function Notifications() {
-  const [type, setType] = createSignal("all");
+  const params = useParams();
   const [isDebug, setIsDebug] = signals.debug();
 
   document.title = "Notifications - LOB";
@@ -32,11 +33,11 @@ export default function Notifications() {
       <ol class="type-tabs" aria-label="Notification type">
         <For each={tabs}>{tab => (
           <li>
-            <button classList={{ selected: type() === tab.type }} aria-pressed={type() === tab.type} onClick={() => setType(tab.type)}>{tab.label}</button>
+            <A scoped class="tab" href={tab.href} end>{tab.label}</A>
           </li>
         )}</For>
       </ol>
-      <NotificationsFeed type={type()} fetchesDisabled={isDebug()} />
+      <NotificationsFeed type={params.type ?? "all"} fetchesDisabled={isDebug()} />
     </div>
   );
 }
