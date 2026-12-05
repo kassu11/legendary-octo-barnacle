@@ -1,69 +1,40 @@
-import { batch, createRenderEffect, createSignal, onCleanup, Show, splitProps, } from "solid-js";
+import { batch, createRenderEffect, createSignal, onCleanup, Show, splitProps, untrack } from "solid-js";
 import "./ImageLoader.scoped.css";
 
-// We want to cancel the image loading, but img.src = "" causes problems: https://humanwhocodes.com/blog/2009/11/30/empty-image-src-can-destroy-your-site/
-// Because of this, we will set the image to a real image, so the previous image fetching is stopped
-const EMPTY_IMG = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'/>";
+const MAX_ACTIVE_LOADS = 25;
+const MAX_LOAD_ATTEMPTS = 3;
+
+const loadedSources = new Set();
+const pendingLoads = [];
+let activeLoadCount = 0;
 
 export function ImageLoader(props) {
   const [local, scoping] = splitProps(props, ["src", "fadeIn", "waitBeforeFade", "class"]);
   const [loaderSrc, setLoaderSrc] = createSignal("");
   const [fadeIn, setFadeIn] = createSignal();
 
-  const controller = new AbortController();
-
-  onCleanup(() => {
-    controller.abort();
-    img.src = EMPTY_IMG;
-  });
-
-  let fade = false;
-  const img = new Image();
-  img.addEventListener("load", async () => {
-    if (img.src === EMPTY_IMG) {
-      return;
-    }
-    batch(() => {
-      setFadeIn(fade);
-      setLoaderSrc(img.src);
-    });
-  }, { signal: controller.signal });
-
   createRenderEffect(() => {
-
     const src = local.src;
-
-    if (img.src == src) {
-      return;
-    }
 
     if (!src) {
       return;
     }
 
-    img.src = src;
+    const requestTime = performance.now();
+    const showImage = () => untrack(() => {
+      const wait = local.waitBeforeFade;
+      batch(() => {
+        setFadeIn(local.fadeIn && (!wait || performance.now() - requestTime >= wait));
+        setLoaderSrc(src);
+      });
+    });
 
-    const fadeIn = local.fadeIn;
-    const wait = local.waitBeforeFade;
-
-    if (wait) {
-
-      fade = false;
-
-      const updateIfSourceNotChanged = () => {
-        if (src === img.src) {
-          fade = fadeIn;
-        }
-      }
-
-      setTimeout(updateIfSourceNotChanged, wait);
-
-    } else {
-
-      fade = fadeIn;
-
+    if (loadedSources.has(src)) {
+      showImage();
+      return;
     }
 
+    onCleanup(queueImageLoad(src, showImage));
   });
 
   return (
@@ -71,4 +42,46 @@ export function ImageLoader(props) {
       <div {...scoping} data-scope-root classList={{ "image-loader": !local.class, [local.class]: !!local.class, "fade-in": fadeIn() }} style={{ "background-image": `url("${local.src}")` }} />
     </Show>
   );
+}
+
+function startPendingLoads() {
+  while (activeLoadCount < MAX_ACTIVE_LOADS && pendingLoads.length) {
+    const load = pendingLoads.shift();
+    const img = new Image();
+    activeLoadCount++;
+
+    img.addEventListener("load", () => {
+      activeLoadCount--;
+      loadedSources.add(load.src);
+      if (!load.cancelled) {
+        load.onLoad();
+      }
+      startPendingLoads();
+    }, { once: true });
+
+    img.addEventListener("error", () => {
+      activeLoadCount--;
+      load.attempts++;
+      if (!load.cancelled && load.attempts < MAX_LOAD_ATTEMPTS) {
+        pendingLoads.push(load);
+      }
+      startPendingLoads();
+    }, { once: true });
+
+    img.src = load.src;
+  }
+}
+
+function queueImageLoad(src, onLoad) {
+  const load = { src, onLoad, attempts: 0, cancelled: false };
+  pendingLoads.push(load);
+  startPendingLoads();
+
+  return () => {
+    load.cancelled = true;
+    const index = pendingLoads.indexOf(load);
+    if (index !== -1) {
+      pendingLoads.splice(index, 1);
+    }
+  };
 }
