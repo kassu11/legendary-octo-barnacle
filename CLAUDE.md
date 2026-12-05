@@ -62,6 +62,7 @@ CSS cascade layers are declared in `src/index.css`: `reset, base, utility, compo
   
   They also handle per-host rate limits (`fetchRateLimits.js`), request deduplication, the global loading bar and error notifications.
 - Caching: in production, cached entries are refetched once per session. On localhost (`modes.debug`) a cached entry is used without refetching, so live reloading doesn't get AniList to rate limit the app. Because the query and variables are part of the cache key, changing a query creates a new entry. Pass `cache: null` for requests that shouldn't be cached (mutations etc.).
+- Cached entries are also copied to sessionStorage by default, only so small responses open instantly. Its quota is small, and when it fills up the whole sessionStorage is cleared. Pass `sessionCache: false` (as a `sendFetcher` setting, or in the options of `getFetcherValueFromStorage` / `setFetcherValueToStorage`) for anything large or growing: full media lists, pageless caches that collect several pages, etc.
 - Mutations and other one-off requests use `fetcherToFetch(fetcher)`, which returns the response directly and skips the cache.
 - Standard pattern in components (see `src/pages/Activity/ActivityIndex.scoped.jsx`):
 
