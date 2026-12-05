@@ -26,12 +26,13 @@ import { CheckIcon } from "@/assets/icons.jsx";
  * @param {boolean} [props.cardZoomIn] Zoom in animation when the card is mounted (not reactive)
  * @param {boolean} [props.coverFadeIn] Fade in the cover image when it has loaded
  * @param {boolean} [props.showScore] Global average score badge in the top right corner
+ * @param {boolean} [props.showScoreDelta] Badge in the top right corner with the difference between the users score and the global average score
  * @param {boolean} [props.showStatus] Users list status icon next to the title
  * @param {boolean} [props.quickActions] Edit and list status buttons when hovering the card
  * @param {boolean} [props.otherUsersEntry] mediaListEntry belongs to another user, so the quick actions edit the viewers own entry instead
  * @param {boolean} [props.showFooter] Users list progress and score at the bottom of the cover
  * @param {boolean} [props.hideFooterScore] Leaves the users score out of the footer, showing only the progress
- * @param {string} [props.scoreFormat] Score format used by the footer, defaults to POINT_10_DECIMAL
+ * @param {string} [props.scoreFormat] Score format of the list entry, used by the footer and score delta, defaults to POINT_10_DECIMAL
  * @param {boolean} [props.progressIncrement] Footer progress becomes a button that increases it by one
  * @param {boolean} [props.showAdvancedScores] Users advanced scores as a tooltip when hovering the footer score
  * @param {Function} [props.afterProgressMutation] Called with the saved list entry after the progress has been increased through the footer
@@ -55,7 +56,7 @@ import { CheckIcon } from "@/assets/icons.jsx";
  * @param {boolean} [props.selected] Use with selectable
  */
 export function MediaCard(props) {
-  const [badges, local, scoping] = splitProps(props, ["showAdult", "showRepeats", "showNotes", "showHaltedStatus"], ["media", "mediaListEntry", "coverFadeIn", "loading", "cardZoomIn", "rank", "showScore", "showStatus", "showFooter", "hideFooterScore", "scoreFormat", "progressIncrement", "showAdvancedScores", "afterProgressMutation", "showEpisodesBehind", "quickActions", "otherUsersEntry", "afterMutation", "afterDelete", "hoverCard", "showDates", "characterRole", "voiceActorLanguages", "staffRole", "recommendation", "recommendationMediaId", "afterRecommendationRating", "hideTitle", "selectable", "selected", "children", "class"]);
+  const [badges, local, scoping] = splitProps(props, ["showAdult", "showRepeats", "showNotes", "showHaltedStatus"], ["media", "mediaListEntry", "coverFadeIn", "loading", "cardZoomIn", "rank", "showScore", "showScoreDelta", "showStatus", "showFooter", "hideFooterScore", "scoreFormat", "progressIncrement", "showAdvancedScores", "afterProgressMutation", "showEpisodesBehind", "quickActions", "otherUsersEntry", "afterMutation", "afterDelete", "hoverCard", "showDates", "characterRole", "voiceActorLanguages", "staffRole", "recommendation", "recommendationMediaId", "afterRecommendationRating", "hideTitle", "selectable", "selected", "children", "class"]);
 
   // We don't want these to be reactive, because if they switch between animation, the animation will stop
   const { cardZoomIn } = local;
@@ -165,7 +166,7 @@ export function MediaCard(props) {
         {/* Score is its own badge group, so it stays in the top right while the other badges wrap next to it */}
         <div class="top">
           <MediaBadges {...badges} scoped class="media-badges" media={local.media} entry={mediaListEntry()} />
-          <MediaBadges scoped class="media-badges score" media={local.media} showScore={local.showScore} />
+          <MediaBadges scoped class="media-badges score" media={local.media} entry={mediaListEntry()} showScore={local.showScore} showScoreDelta={local.showScoreDelta} scoreFormat={local.scoreFormat} />
         </div>
         <Show when={local.rank}>
           <div class="rank">#{local.rank}</div>

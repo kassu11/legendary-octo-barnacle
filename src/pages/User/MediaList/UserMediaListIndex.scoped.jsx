@@ -100,6 +100,7 @@ export function UserMediaList() {
   const behindFilter = () => searchParams.behind;
   const sortParam = multiParam("sort");
   const sort = () => sortParam().length ? sortParam() : ["score"];
+  const sortedByScoreDelta = createMemo(() => sort().some(value => value === "scoreDelta" || value === "scoreDelta_reverse"));
   const userStatus = multiParam("userStatus");
   const studio = multiParam("studio");
   const tag = multiParam("tag");
@@ -350,6 +351,7 @@ export function UserMediaList() {
           selectedIds={selectedIds()}
           setSelectedIds={setSelectedIds}
           shownScores={shownScores()}
+          showScoreDelta={sortedByScoreDelta()}
           onMouseSelect={focusScoreInput}
         />
       </div>
