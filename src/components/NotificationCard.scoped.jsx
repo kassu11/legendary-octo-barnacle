@@ -5,7 +5,8 @@ import { CommentIcon, EditIcon, HeartIcon, InfoIcon, PlayIcon, PlusIcon, TrashIc
 import { CreatedAt } from "@/components/CreatedAt.jsx";
 import { Link } from "@/components/ui/Link.scoped.jsx";
 import { MediaCard } from "@/components/media/MediaCard.scoped.jsx";
-import { setMediaPageAnilistData } from "@/state/globalState.js";
+import { MediaQuickActions } from "@/components/media/MediaQuickActions.scoped.jsx";
+import { globalEditedMedia, setMediaPageAnilistData } from "@/state/globalState.js";
 import "./NotificationCard.scoped.css";
 
 const userUrl = user => "/user/" + user.name;
@@ -67,6 +68,8 @@ export function NotificationCard(props) {
     if (target().media) setMediaPageAnilistData({ data: { data: { Media: target().media } } });
   };
 
+  const mediaListEntry = () => globalEditedMedia[target().media.id] ?? target().media.mediaListEntry;
+
   return (
     <article {...scoping} data-scope-root data-category={category()} classList={{ "notification-card": !local.class, [local.class]: !!local.class, "pinned": local.pinned }}>
       <Switch>
@@ -77,10 +80,22 @@ export function NotificationCard(props) {
           <A scoped class="card-link" href={target().href} aria-label="Open notification" onClick={preloadMedia} />
         </Match>
       </Switch>
-      <div class="image-container" classList={{ avatar: target().avatar, media: !!target().media }}>
+      <span class="category-icon">
+        <Switch>
+          <Match when={category() === "airing"}><PlayIcon scoped /></Match>
+          <Match when={category() === "like"}><HeartIcon scoped /></Match>
+          <Match when={category() === "comment"}><CommentIcon scoped /></Match>
+          <Match when={category() === "follow"}><UserIcon scoped /></Match>
+          <Match when={category() === "addition"}><PlusIcon scoped /></Match>
+          <Match when={category() === "change"}><EditIcon scoped /></Match>
+          <Match when={category() === "deletion"}><TrashIcon scoped /></Match>
+          <Match when><InfoIcon scoped /></Match>
+        </Switch>
+      </span>
+      <div class="image-container" classList={{ avatar: target().avatar }}>
         <Switch fallback={<div class="image-placeholder" />}>
           <Match when={target().media}>
-            <MediaCard media={target().media} hideTitle quickActions hoverCard />
+            <MediaCard media={target().media} hideTitle hoverCard />
           </Match>
           <Match when={target().avatar}>
             <A scoped class="image-link" href={userUrl(local.notification.user)} aria-label={local.notification.user.name}>
@@ -91,18 +106,6 @@ export function NotificationCard(props) {
             <img src={target().image} alt="" />
           </Match>
         </Switch>
-        <span class="category-icon">
-          <Switch>
-            <Match when={category() === "airing"}><PlayIcon scoped /></Match>
-            <Match when={category() === "like"}><HeartIcon scoped /></Match>
-            <Match when={category() === "comment"}><CommentIcon scoped /></Match>
-            <Match when={category() === "follow"}><UserIcon scoped /></Match>
-            <Match when={category() === "addition"}><PlusIcon scoped /></Match>
-            <Match when={category() === "change"}><EditIcon scoped /></Match>
-            <Match when={category() === "deletion"}><TrashIcon scoped /></Match>
-            <Match when><InfoIcon scoped /></Match>
-          </Switch>
-        </span>
       </div>
       <div class="content">
         <p class="text">
@@ -130,6 +133,9 @@ export function NotificationCard(props) {
             <CreatedAt scoped class="time" createdAt={local.notification.createdAt} />
           </Show>
         </div>
+      </Show>
+      <Show when={target().media}>
+        <MediaQuickActions scoped class="quick-actions" horizontal media={target().media} mediaListEntry={mediaListEntry()} status={mediaListEntry()?.status} />
       </Show>
     </article>
   );
