@@ -1,5 +1,5 @@
 @layer component {
-  .media-row-card {
+  [data-scope-root] {
     /* Layout switches to the narrow layout by the nearest container */
     container-type: inline-size;
 
@@ -70,7 +70,7 @@
         grid-template-columns: auto 4rem 1fr 10rem 8rem 9rem;
       }
 
-      .media-row-card.subgrid & {
+      [data-scope-root].subgrid & {
         grid-template-columns: subgrid;
         grid-column: 1 / -1;
       }
@@ -129,7 +129,7 @@
           filter: brightness(1.1);
         }
 
-        .media-row-card.selectable & {
+        [data-scope-root].selectable & {
           cursor: pointer;
           user-select: none;
           outline: 3px solid transparent;
@@ -142,7 +142,7 @@
           }
         }
 
-        .media-row-card.selected & {
+        [data-scope-root].selected & {
           outline-color: var(--light-blue-400);
         }
 
@@ -167,14 +167,14 @@
             height: .75rem;
           }
 
-          .media-row-card.selected & {
+          [data-scope-root].selected & {
             border-color: var(--light-blue-400);
             background-color: var(--light-blue-400);
             color: var(--bg-dark);
           }
         }
 
-        .media-row-card.loading & {
+        [data-scope-root].loading & {
           filter: grayscale(.6);
 
           /* Same moving gradient as the skeleton card, faintly over the content */
@@ -219,7 +219,7 @@
             border-radius: 4px;
             transition: filter .3s;
 
-            .media-row-card.loading & {
+            [data-scope-root].loading & {
               filter: grayscale(.8) opacity(.15);
             }
           }

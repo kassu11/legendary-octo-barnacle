@@ -7,7 +7,7 @@ export function SectionHeader(props) {
   const [local, scoping] = splitProps(props, ["href", "title", "class"]);
 
   return (
-    <div {...scoping} classList={{ "section-header": !local.class, [local.class]: !!local.class }}>
+    <div {...scoping} data-scope-root classList={{ "section-header": !local.class, [local.class]: !!local.class }}>
       <h2>
         <A href={local.href} class="link">{local.title}</A>
       </h2>

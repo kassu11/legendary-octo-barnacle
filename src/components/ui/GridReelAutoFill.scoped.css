@@ -1,5 +1,5 @@
 @layer component {
-  div {
+  [data-scope-root] {
     --column-width: 20rem;
     --max-column-count: 999;
     --spill-ratio: 0.5;

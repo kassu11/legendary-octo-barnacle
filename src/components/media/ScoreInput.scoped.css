@@ -1,53 +1,58 @@
-.score-input:is(.stars, .emojis) {
-  display: flex;
-  background-color: var(--background-500-old);
-  gap: .25rem;
-  padding: .25rem;
-  justify-content: space-around;
-  place-items: center;
-  label:not(.selected) svg {
-    color: var(--background-700-old);
-  }
-}
+@layer component {
+  [data-scope-root] {
+    &:is(.stars, .emojis) {
+      display: flex;
+      background-color: var(--background-500-old);
+      gap: .25rem;
+      padding: .25rem;
+      justify-content: space-around;
+      place-items: center;
+    }
 
-.selected {
-  .score-input.stars & {
-    color: var(--gold-400);
-  }
-}
+    &.compact {
+      background-color: transparent;
+      padding: 0;
+      gap: .1rem;
+    }
 
-.radio-container {
-  cursor: pointer;
-  user-select: none;
-}
+    .radio-container {
+      cursor: pointer;
+      user-select: none;
 
-.radio {
-  all: unset;
-  position: absolute;
-  pointer-events: none;
-}
+      &:not(.selected) svg {
+        color: var(--background-700-old);
+      }
 
-.score-star {
-  width: 2rem;
-}
+      &.selected {
+        [data-scope-root].stars & {
+          color: var(--gold-400);
+        }
+      }
 
-.score-input.emojis {
-  svg {
-    height: 2.5rem;
-    transition: .2s color;
-  }
-}
+      .radio {
+        all: unset;
+        position: absolute;
+        pointer-events: none;
+      }
 
-.score-input.compact {
-  background-color: transparent;
-  padding: 0;
-  gap: .1rem;
+      .score-star {
+        width: 2rem;
 
-  .score-star {
-    width: 1.15rem;
-  }
+        [data-scope-root].compact & {
+          width: 1.15rem;
+        }
+      }
 
-  &.emojis svg {
-    height: 1.5rem;
+      svg {
+        [data-scope-root].emojis & {
+          height: 2.5rem;
+          transition: .2s color;
+        }
+
+        [data-scope-root].compact.emojis & {
+          height: 1.5rem;
+        }
+      }
+    }
   }
 }

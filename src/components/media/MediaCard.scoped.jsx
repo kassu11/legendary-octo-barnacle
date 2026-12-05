@@ -120,7 +120,7 @@ export function MediaCard(props) {
   const hover = (local.hoverCard || local.quickActions) && createHover({ placements: ["right-start", "right-end", "left-start", "left-end", "bottom", "top"], offset: 25, alignOffset: 25 });
 
   return (
-    <div {...scoping} ref={hover?.triggerRef} classList={{ "media-card": true, "zoom-in": cardZoomIn, "loading": local.loading, "selectable": local.selectable, "selected": local.selected, [local.class]: !!local.class }} style={{ "--media-background-color": local.media?.coverImage?.color }}>
+    <div {...scoping} data-scope-root ref={hover?.triggerRef} classList={{ "media-card": !local.class, [local.class]: !!local.class, "zoom-in": cardZoomIn, "loading": local.loading, "selectable": local.selectable, "selected": local.selected }} style={{ "--media-background-color": local.media?.coverImage?.color }}>
       <Show when={local.media}>
         <div class="title-container">
           <A scoped class="title line-clamp" href={urlUtils.anilistMediaUrl(local.media)} data-status={status()} onClick={handleClick}>

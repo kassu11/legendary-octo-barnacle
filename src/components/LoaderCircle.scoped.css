@@ -1,5 +1,5 @@
 @layer component {
-  span {
+  [data-scope-root] {
     position: relative;
     width: var(--loader-size, 3rem);
     display: inline-block;

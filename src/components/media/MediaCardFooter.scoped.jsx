@@ -23,13 +23,13 @@ import { PlusIcon } from "@/assets/icons.jsx";
  * @param {Function} [props.onProgressChange] Called with the progress key and new value right when the progress is increased, before it is saved
  */
 export function MediaCardFooter(props) {
-  const [local, scoping] = splitProps(props, ["media", "entry", "hideScore", "scoreFormat", "progressIncrement", "afterProgressMutation", "onProgressChange", "showAdvancedScores"]);
+  const [local, scoping] = splitProps(props, ["media", "entry", "hideScore", "scoreFormat", "progressIncrement", "afterProgressMutation", "onProgressChange", "showAdvancedScores", "class"]);
 
   // Unscored advanced score categories are stored as 0, so they are left out
   const advancedScores = () => Object.entries(local.entry.advancedScores || {}).filter(([, score]) => score);
 
   return (
-    <div {...scoping} classList={{ "media-card-footer": true, [props.class]: !!props.class }}>
+    <div {...scoping} data-scope-root classList={{ "media-card-footer": !local.class, [local.class]: !!local.class }}>
       <p>
         <Switch>
           <Match when={local.media.type === "ANIME" && local.media.format === "MOVIE"}>

@@ -17,10 +17,10 @@ import { formatMediaStatus } from "@/utils/formatUtils";
  * @param {boolean} [props.showHaltedStatus] Media release status when it is on hiatus or cancelled
  */
 export function MediaBadges(props) {
-  const [local, scoping] = splitProps(props, ["media", "entry", "showAdult", "showRepeats", "showNotes", "showScore", "showHaltedStatus"]);
+  const [local, scoping] = splitProps(props, ["media", "entry", "showAdult", "showRepeats", "showNotes", "showScore", "showHaltedStatus", "class"]);
 
   return (
-    <div {...scoping} classList={{ "media-badges": true, [props.class]: !!props.class }}>
+    <div {...scoping} data-scope-root classList={{ "media-badges": !local.class, [local.class]: !!local.class }}>
       <Show when={local.showAdult && local.media?.isAdult}>
         <div class="badge adult">18+</div>
       </Show>

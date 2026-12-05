@@ -1,5 +1,5 @@
 @layer component {
-  .media-badges {
+  [data-scope-root] {
     display: flex;
     flex-wrap: wrap;
     gap: 4px;

@@ -1,5 +1,5 @@
 @layer component {
-  div {
+  [data-scope-root] {
     width: 1.5em;
     height: 1.5em;
     border-radius: 2px;

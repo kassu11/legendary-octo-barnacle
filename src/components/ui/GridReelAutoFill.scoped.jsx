@@ -229,6 +229,6 @@ export function GridReelAutoFill(props) {
   });
 
   return (
-    <div {...scoping} ref={handleRef} classList={{ "grid-reel-auto-fill": !local.class, [local.class]: !!local.class }} />
+    <div {...scoping} data-scope-root ref={handleRef} classList={{ "grid-reel-auto-fill": !local.class, [local.class]: !!local.class }} />
   );
 }

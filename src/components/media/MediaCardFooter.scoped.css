@@ -1,5 +1,5 @@
 @layer component {
-  .media-card-footer {
+  [data-scope-root] {
     padding: 8px;
     display: flex;
     justify-content: space-between;

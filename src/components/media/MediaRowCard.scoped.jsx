@@ -41,7 +41,7 @@ export function MediaRowCard(props) {
   const [local, scoping] = splitProps(props, ["media", "mediaListEntry", "showStatus", "otherUsersEntry", "afterMutation", "afterDelete", "rank", "type", "loading", "subgrid", "class", "characterRole", "voiceActorLanguages", "staffRole", "showDates", "showProgress", "showType", "showUserScore", "scoreFormat", "selectable", "selected"]);
 
   return (
-    <div {...scoping} classList={{ "media-row-card": true, "subgrid": local.subgrid, "loading": local.loading, "selectable": local.selectable, "selected": local.selected, [local.class]: !!local.class }}>
+    <div {...scoping} data-scope-root classList={{ "media-row-card": !local.class, [local.class]: !!local.class, "subgrid": local.subgrid, "loading": local.loading, "selectable": local.selectable, "selected": local.selected }}>
       <Show when={local.media}>
         <MediaRowCardContent media={local.media} mediaListEntry={local.mediaListEntry} showStatus={local.showStatus} otherUsersEntry={local.otherUsersEntry} afterMutation={local.afterMutation} afterDelete={local.afterDelete} rank={local.rank} type={local.type} loading={local.loading} characterRole={local.characterRole} voiceActorLanguages={local.voiceActorLanguages} staffRole={local.staffRole} showDates={local.showDates} showProgress={local.showProgress} showType={local.showType} showUserScore={local.showUserScore} scoreFormat={local.scoreFormat} selectable={local.selectable} />
       </Show>
