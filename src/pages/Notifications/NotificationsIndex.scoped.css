@@ -24,17 +24,9 @@
 }
 
 .notifications-container {
-  display: grid;
-  list-style: none;
-  padding: 0;
   gap: .25rem;
 
-  &.loading {
-    opacity: .5;
-    filter: grayscale(.5);
-  }
-
-  li {
+  .notification {
     display: grid;
     grid-template-columns: 4rem 1fr;
     background-color: var(--background-400-old);

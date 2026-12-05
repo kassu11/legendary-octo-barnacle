@@ -1,5 +1,5 @@
-query ($page: Int, $types: [NotificationType]) {
-  Page(page: $page, perPage: 15) {
+query ($page: Int, $perPage: Int, $types: [NotificationType]) {
+  Page(page: $page, perPage: $perPage) {
     pageInfo {
       total
       perPage
@@ -44,6 +44,33 @@ query ($page: Int, $types: [NotificationType]) {
         createdAt
       }
       ... on FollowingNotification {
+        id
+        type
+        context
+        user {
+          id
+          name
+          avatar {
+            large
+          }
+        }
+        createdAt
+      }
+      ... on FollowRequestNotification {
+        id
+        type
+        context
+        pending
+        user {
+          id
+          name
+          avatar {
+            large
+          }
+        }
+        createdAt
+      }
+      ... on FollowRequestAcceptedNotification {
         id
         type
         context
@@ -273,6 +300,60 @@ query ($page: Int, $types: [NotificationType]) {
         deletedMediaTitle
         reason
         createdAt
+      }
+      ... on MediaSubmissionUpdateNotification {
+        id
+        type
+        contexts
+        status
+        notes
+        createdAt
+        submittedTitle
+        media {
+          id
+          type
+          bannerImage
+          title {
+            userPreferred
+          }
+          coverImage {
+            large
+          }
+        }
+      }
+      ... on StaffSubmissionUpdateNotification {
+        id
+        type
+        contexts
+        status
+        notes
+        createdAt
+        staff {
+          id
+          name {
+            userPreferred
+          }
+          image {
+            large
+          }
+        }
+      }
+      ... on CharacterSubmissionUpdateNotification {
+        id
+        type
+        contexts
+        status
+        notes
+        createdAt
+        character {
+          id
+          name {
+            userPreferred
+          }
+          image {
+            large
+          }
+        }
       }
     }
   }
