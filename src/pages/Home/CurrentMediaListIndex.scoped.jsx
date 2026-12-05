@@ -17,7 +17,8 @@ import { FilterSearchInput } from "@/components/filters/FilterLayout.scoped.jsx"
 import { ActiveQueries } from "@/components/filters/ActiveQueries.scoped.jsx";
 import { CardStyleToggle } from "@/components/search/CardStyleToggle.scoped.jsx";
 import { ListIcon, StatusIcon } from "@/assets/icons.jsx";
-import { byNextAiring, skipAiredEpisodes, updateCachedEntry } from "./CurrentWatchingMedia.scoped.jsx";
+import { skipAiredEpisodes } from "@/utils/timeUtils.js";
+import { byNextAiring, updateCachedEntry } from "./CurrentWatchingMedia.scoped.jsx";
 
 export function CurrentMediaList() {
   const params = useParams();

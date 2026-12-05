@@ -1,5 +1,6 @@
 import { fuse } from "@/utils/stringUtils.js";
 import { COMBINED_LIST } from "@/constants/mediaLists.js";
+import { skipAiredEpisodes } from "@/utils/timeUtils.js";
 
 onmessage = ({ data: { data, type, ...filtering } }) => {
   modifyMediaListData(data, type, filtering);
@@ -34,12 +35,14 @@ function modifyMediaListData(listData, type, options) {
   const startedYears = new Set();
   const completedYears = new Set();
   const maxScore = maxScores[listData.user.mediaListOptions.scoreFormat] ?? 10;
+  const now = Date.now() / 1000;
   listData.indecies = {};
   listData.lists.forEach((list, i) => {
     let tail = 0;
     list.entries.forEach((entry, j, arr) => {
       if (entry.startedAt?.year) startedYears.add(entry.startedAt.year);
       if (entry.completedAt?.year) completedYears.add(entry.completedAt.year);
+      skipAiredEpisodes(entry.media, now);
       entry.scoreDelta = entry.score && entry.media.averageScore ? entry.score * 100 / maxScore - entry.media.averageScore : null;
       listData.indecies[entry.media.id] ??= []
       listData.indecies[entry.media.id].push([i, j]);
@@ -202,6 +205,12 @@ function filter(entry, filterObject) {
   if (!matchesToggle(filterObject.score, entry.score > 0)) {
     return false;
   }
+  if (!matchesToggle(filterObject.unfinished, isUnfinished(entry))) {
+    return false;
+  }
+  if (!matchesToggle(filterObject.behind, entry.progress < entry.media.nextAiringEpisode?.episode - 1)) {
+    return false;
+  }
   if (!matchesAny(filterObject.studio, name => entry.media.studios.edges.some(studio => studio.isMain && studio.node.name === name))) {
     return false;
   }
@@ -210,4 +219,11 @@ function filter(entry, filterObject) {
   }
 
   return true;
+}
+
+// Media without a known length can't be finished
+function isUnfinished({ media, progress, progressVolumes }) {
+  if (media.type === "ANIME") return !media.episodes || progress < media.episodes;
+  if (media.format === "NOVEL") return !media.volumes || progressVolumes < media.volumes;
+  return !media.chapters || progress < media.chapters;
 }

@@ -1,4 +1,5 @@
 import { plural } from "./formatUtils";
+import { weekInSeconds } from "@/constants/time.js";
 
 export function formatMSToString(ms) {
   if (ms < 1000) return `${Math.round(ms)} ms`;
@@ -29,4 +30,18 @@ export function timeStringToMs(string) {
   string.replace(/(\d+)y/,  (_, num) => sum += +num * 60_000 * 60 * 24 * 365);
 
   return sum;
+}
+
+// Airing times in the cache can be weeks old, so assume that the series has kept releasing weekly since then
+export function skipAiredEpisodes(media, now) {
+  if (!(media.nextAiringEpisode?.airingAt < now)) return;
+  // How many episodes can still air (if not known cap to 99999)
+  const max = Math.max((media.episodes || 99999) - media.nextAiringEpisode.episode, 0);
+  const weeksBehind = Math.min(Math.ceil((now - media.nextAiringEpisode.airingAt) / weekInSeconds), max);
+  if (weeksBehind === max) {
+    media.nextAiringEpisode = null;
+  } else {
+    media.nextAiringEpisode.airingAt += weekInSeconds * weeksBehind;
+    media.nextAiringEpisode.episode += weeksBehind;
+  }
 }

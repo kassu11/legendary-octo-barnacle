@@ -108,5 +108,9 @@ fragment mediaListEntry on MediaList {
     endDate {
       year
     }
+    nextAiringEpisode {
+      airingAt
+      episode
+    }
   }
 }

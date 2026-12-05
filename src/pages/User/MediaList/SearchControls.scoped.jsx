@@ -10,7 +10,7 @@ import { addClearAllActiveQuery, createActiveQuery, createToggleActiveQueries, c
 import { FilterSelect, SORT_REVERSE_SUFFIX } from "@/components/filters/FilterSelect.scoped.jsx";
 import { arrayUtils } from "@/utils/utils.js";
 import { scrollYBelowNavigation } from "@/utils/scrollUtils.js";
-import { AgeIcon, CalendarIcon,CountryIcon, FormatIcon, GenreIcon, ListIcon, NotesIcon, OnListIcon, PrivateIcon, ProgressIcon as TagIcon, RepeatOutlineIcon, ScoreIcon, SearchIcon, SortIcon, StatusIcon, StudioIcon, TagsIcon, YearIcon } from "@/assets/icons.jsx";
+import { AgeIcon, BehindIcon, CountryIcon, EndDateIcon, FormatIcon, GenreIcon, ListIcon, NotesIcon, OnListIcon, PrivateIcon, ProgressIcon as TagIcon, RepeatOutlineIcon, ScoreIcon, SearchIcon, SortIcon, StartDateIcon, StatusIcon, StudioIcon, TagsIcon, UnfinishedIcon, YearIcon } from "@/assets/icons.jsx";
 import "./SearchControls.scoped.css";
 
 const animeFormatOptions = [
@@ -139,10 +139,12 @@ export function SearchControlsScoped(props) {
     queries.push(...createValueActiveQueries ("startedYear",     props.startedYear(),        excludableValueActiveQuery("Start Year",  YearIcon),                                            setSearchParams));
     queries.push(...createValueActiveQueries ("completedYear",   props.completedYear(),      excludableValueActiveQuery("End Year",    YearIcon),                                            setSearchParams));
     queries.push(...createToggleActiveQueries("score",           props.scoreFilter(),        { included: "Has score",          excluded: "Missing score",                  icon: ScoreIcon         }, setSearchParams));
-    queries.push(...createToggleActiveQueries("startDate",       props.startDateFilter(),    { included: "Has start date",     excluded: "Missing start date",             icon: CalendarIcon      }, setSearchParams));
-    queries.push(...createToggleActiveQueries("endDate",         props.endDateFilter(),      { included: "Has end date",       excluded: "Missing end date",               icon: CalendarIcon      }, setSearchParams));
+    queries.push(...createToggleActiveQueries("startDate",       props.startDateFilter(),    { included: "Has start date",     excluded: "Missing start date",             icon: StartDateIcon     }, setSearchParams));
+    queries.push(...createToggleActiveQueries("endDate",         props.endDateFilter(),      { included: "Has end date",       excluded: "Missing end date",               icon: EndDateIcon       }, setSearchParams));
     queries.push(...createToggleActiveQueries("notes",           props.notesFilter(),        { included: "Has notes",          excluded: "No notes",                       icon: NotesIcon         }, setSearchParams));
     queries.push(...createToggleActiveQueries("repeat",          props.rewatchedFilter(),    { included: watched,              excluded: "Not " + watched.toLowerCase(),   icon: RepeatOutlineIcon }, setSearchParams));
+    queries.push(...createToggleActiveQueries("unfinished",      props.unfinishedFilter(),   { included: "Unfinished",         excluded: "Finished",                       icon: UnfinishedIcon    }, setSearchParams));
+    queries.push(...createToggleActiveQueries("behind",          props.behindFilter(),       { included: "Behind",             excluded: "Not behind",                     icon: BehindIcon        }, setSearchParams));
     queries.push(...createToggleActiveQueries("private",         props.privateFilter(),      { included: "Private",            excluded: "Not private",                    icon: PrivateIcon       }, setSearchParams));
 
     addClearAllActiveQuery(queries, setSearchParams);
@@ -206,10 +208,14 @@ export function SearchControlsScoped(props) {
           </FilterGroup>
           <FilterGroup title="Entry details">
             <ListToggle param="score"     value={ props.scoreFilter() }     icon={ <ScoreIcon />         } label="Score"                                            tooltip="Click once to show only entries with a score, twice to show only entries without a score" />
-            <ListToggle param="startDate" value={ props.startDateFilter() } icon={ <CalendarIcon />      } label="Start date"                                       tooltip="Click once to show only entries with a start date, twice to show only entries without a start date" />
-            <ListToggle param="endDate"   value={ props.endDateFilter() }   icon={ <CalendarIcon />      } label="End date"                                         tooltip="Click once to show only entries with an end date, twice to show only entries without an end date" />
+            <ListToggle param="startDate" value={ props.startDateFilter() } icon={ <StartDateIcon />     } label="Start date"                                       tooltip="Click once to show only entries with a start date, twice to show only entries without a start date" />
+            <ListToggle param="endDate"   value={ props.endDateFilter() }   icon={ <EndDateIcon />       } label="End date"                                         tooltip="Click once to show only entries with an end date, twice to show only entries without an end date" />
             <ListToggle param="notes"     value={ props.notesFilter() }     icon={ <NotesIcon />         } label="Notes"                                            tooltip="Click once to show only entries with notes, twice to show only entries without notes" />
             <ListToggle param="repeat"    value={ props.rewatchedFilter() } icon={ <RepeatOutlineIcon /> } label={params.type === "anime" ? "Rewatched" : "Reread"} tooltip={`Click once to show only ${params.type === "anime" ? "rewatched" : "reread"} entries, twice to hide them`} />
+            <ListToggle param="unfinished" value={ props.unfinishedFilter() } icon={ <UnfinishedIcon /> } label="Unfinished" tooltip={`Click once to show only entries whose progress is below the ${params.type === "anime" ? "episode" : "chapter or volume"} count, or that have no known count. Click twice to show only finished entries`} />
+            <Show when={params.type === "anime"}>
+              <ListToggle param="behind" value={ props.behindFilter() } icon={ <BehindIcon /> } label="Behind" tooltip="Click once to show only airing entries with aired episodes the user hasn't watched yet, twice to hide them" />
+            </Show>
             <Show when={isOwnProfile()}>
               <ListToggle param="private" value={ props.privateFilter() }   icon={ <PrivateIcon />       } label="Private"                                          tooltip="Click once to show only private entries, twice to hide private entries" />
             </Show>

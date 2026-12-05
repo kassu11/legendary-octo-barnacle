@@ -96,6 +96,8 @@ export function UserMediaList() {
   const startDateFilter = () => searchParams.startDate;
   const endDateFilter = () => searchParams.endDate;
   const scoreFilter = () => searchParams.score;
+  const unfinishedFilter = () => searchParams.unfinished;
+  const behindFilter = () => searchParams.behind;
   const sortParam = multiParam("sort");
   const sort = () => sortParam().length ? sortParam() : ["score"];
   const userStatus = multiParam("userStatus");
@@ -127,6 +129,8 @@ export function UserMediaList() {
         private: privateFilter(),
         notes: notesFilter(),
         repeat: rewatchedFilter(),
+        unfinished: unfinishedFilter(),
+        behind: behindFilter(),
         sort: sort(),
         studio: studio(),
         type: params.type,
@@ -327,6 +331,8 @@ export function UserMediaList() {
           startDateFilter={startDateFilter}
           endDateFilter={endDateFilter}
           scoreFilter={scoreFilter}
+          unfinishedFilter={unfinishedFilter}
+          behindFilter={behindFilter}
           sort={sort}
           userStatus={userStatus}
           studio={studio}

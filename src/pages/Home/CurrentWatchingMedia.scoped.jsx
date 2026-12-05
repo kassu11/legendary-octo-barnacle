@@ -5,8 +5,8 @@ import { createAnilistFetcher, sendAnilistFetcher } from "@/api/fetcherUtils.js"
 import { authedUserId, token2 } from "@/state/globalState.js";
 import { setFetcherValueToStorage } from "@/utils/storageUtils.js";
 import { mergeObjects } from "@/utils/objectUtils.js";
-import { weekInSeconds } from "@/constants/time.js";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
+import { skipAiredEpisodes } from "@/utils/timeUtils.js";
 import { MediaCard } from "@/components/media/MediaCard.scoped.jsx";
 import { GridReelAutoFill } from "@/components/ui/GridReelAutoFill.scoped.jsx";
 import { SectionHeader } from "@/components/ui/SectionHeader.scoped.jsx";
@@ -74,20 +74,6 @@ export function updateCachedEntry(cacheData, mediaId, savedEntry) {
     }
   }
   setFetcherValueToStorage(cacheData, { sessionCache: false });
-}
-
-// Airing times in the cache can be weeks old, so assume that the series has kept releasing weekly since then
-export function skipAiredEpisodes(media, now) {
-  if (!(media.nextAiringEpisode?.airingAt < now)) return;
-  // How many episodes can still air (if not known cap to 99999)
-  const max = Math.max((media.episodes || 99999) - media.nextAiringEpisode.episode, 0);
-  const weeksBehind = Math.min(Math.ceil((now - media.nextAiringEpisode.airingAt) / weekInSeconds), max);
-  if (weeksBehind === max) {
-    media.nextAiringEpisode = null;
-  } else {
-    media.nextAiringEpisode.airingAt += weekInSeconds * weeksBehind;
-    media.nextAiringEpisode.episode += weeksBehind;
-  }
 }
 
 export const byNextAiring = (a, b) => a.media.nextAiringEpisode.airingAt - b.media.nextAiringEpisode.airingAt;

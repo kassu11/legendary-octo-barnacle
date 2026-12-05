@@ -478,6 +478,22 @@ export const RepeatOutlineIcon = props => (
   <OutlineSvg {...props}><path d="m17 2 4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3" /></OutlineSvg>
 );
 
+export const StartDateIcon = props => (
+  <OutlineSvg {...props}><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M8 2v4M16 2v4M3 10h18" /></OutlineSvg>
+);
+
+export const EndDateIcon = props => (
+  <OutlineSvg {...props}><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M8 2v4M16 2v4M3 10h18M9 16l2 2 4-4" /></OutlineSvg>
+);
+
+export const UnfinishedIcon = props => (
+  <OutlineSvg {...props}><path d="M10.1 2.182a10 10 0 0 1 3.8 0M13.9 21.818a10 10 0 0 1-3.8 0M17.609 3.721a10 10 0 0 1 2.69 2.7M2.182 13.9a10 10 0 0 1 0-3.8M20.279 17.609a10 10 0 0 1-2.7 2.69M21.818 10.1a10 10 0 0 1 0 3.8M3.721 6.391a10 10 0 0 1 2.7-2.69M6.391 20.279a10 10 0 0 1-2.69-2.7" /></OutlineSvg>
+);
+
+export const BehindIcon = props => (
+  <OutlineSvg {...props}><path d="M5 22h14M5 2h14M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" /></OutlineSvg>
+);
+
 export const MissingDateIcon = props => (
   <OutlineSvg {...props}><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M8 2v4M16 2v4M3 10h18M14 14l-4 4M10 14l4 4" /></OutlineSvg>
 );
