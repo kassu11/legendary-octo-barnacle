@@ -24,7 +24,7 @@ const SCROLL_END_DELAY = 150;
 // The reel is dragged with mouse or touch, flings with momentum and snaps the columns to the left padding.
 // Snapping is done here instead of CSS scroll snap, which kills the momentum.
 export function GridReelAutoFill(props) {
-  const [local, others] = splitProps(props, ["ref"]);
+  const [local, scoping] = splitProps(props, ["ref", "class"]);
 
   const controller = new AbortController();
   const { signal } = controller;
@@ -229,6 +229,6 @@ export function GridReelAutoFill(props) {
   });
 
   return (
-    <div {...others} ref={handleRef} />
+    <div {...scoping} ref={handleRef} classList={{ "grid-reel-auto-fill": !local.class, [local.class]: !!local.class }} />
   );
 }

@@ -1,5 +1,5 @@
 @layer component {
-  .media-status-icon {
+  [data-scope-root] {
     width: 1em;
     height: 1em;
     padding: 3px;

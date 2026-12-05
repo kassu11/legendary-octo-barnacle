@@ -19,7 +19,7 @@ import { Tooltip } from "@/components/Tooltip.scoped";
  * @param {boolean} [props.horizontal] Lay the buttons out in a row that expands to the left, instead of a column that expands upwards
  */
 export function MediaQuickActions(props) {
-  const [local, scoping] = splitProps(props, ["media", "mediaListEntry", "status", "afterMutation", "afterDelete", "horizontal"]);
+  const [local, scoping] = splitProps(props, ["media", "mediaListEntry", "status", "afterMutation", "afterDelete", "horizontal", "class"]);
   const { openEditor } = useEditMediaEntries();
 
   const handleClick = status => async e => {
@@ -45,7 +45,7 @@ export function MediaQuickActions(props) {
 
   return (
     <Show when={token2()}>
-      <div {...scoping} data-status={local.status} classList={{ "media-quick-actions": true, horizontal: local.horizontal, [scoping.class]: !!scoping.class }} ref={hover.triggerRef}>
+      <div {...scoping} data-scope-root data-status={local.status} classList={{ "media-quick-actions": !local.class, [local.class]: !!local.class, horizontal: local.horizontal }} ref={hover.triggerRef}>
 
         <QuickActionButton label="Edit media" placements={tooltipPlacements()} onClick={e => {
           e.preventDefault();

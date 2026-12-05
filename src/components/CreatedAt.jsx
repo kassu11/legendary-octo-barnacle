@@ -3,7 +3,7 @@ import { plural } from "@/utils/formatUtils.js";
 import { Tooltip } from "@/components/Tooltip.scoped.jsx";
 
 export function CreatedAt(props) {
-  const [local, scoping] = splitProps(props, ["createdAt"]);
+  const [local, scoping] = splitProps(props, ["createdAt", "class"]);
   const [time, setTime] = createSignal(Math.max(1, Math.abs(new Date() / 1000 - local.createdAt)));
 
   let interval = null;
@@ -17,7 +17,7 @@ export function CreatedAt(props) {
   return (
     <time
       {...scoping}
-      class="created-at"
+      classList={{ "created-at": !local.class, [local.class]: !!local.class }}
       dateTime={(new Date(local.createdAt * 1000)).toISOString()}>
       <Switch>
         <Match when={Math.floor(time() / 3600 / 24 / 365.25)} children={years => (<>{years} years{plural(years())} ago </>)} />

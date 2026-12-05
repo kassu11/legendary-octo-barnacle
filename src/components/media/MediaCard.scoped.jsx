@@ -54,7 +54,7 @@ import { CheckIcon } from "@/assets/icons.jsx";
  * @param {boolean} [props.selected] Use with selectable
  */
 export function MediaCard(props) {
-  const [badges, local, scoping] = splitProps(props, ["showAdult", "showRepeats", "showNotes", "showHaltedStatus"], ["media", "mediaListEntry", "coverFadeIn", "loading", "cardZoomIn", "rank", "showScore", "showStatus", "showFooter", "hideFooterScore", "scoreFormat", "progressIncrement", "showAdvancedScores", "afterProgressMutation", "showEpisodesBehind", "quickActions", "otherUsersEntry", "afterMutation", "afterDelete", "hoverCard", "showDates", "characterRole", "voiceActorLanguages", "staffRole", "recommendation", "recommendationMediaId", "afterRecommendationRating", "selectable", "selected", "children"]);
+  const [badges, local, scoping] = splitProps(props, ["showAdult", "showRepeats", "showNotes", "showHaltedStatus"], ["media", "mediaListEntry", "coverFadeIn", "loading", "cardZoomIn", "rank", "showScore", "showStatus", "showFooter", "hideFooterScore", "scoreFormat", "progressIncrement", "showAdvancedScores", "afterProgressMutation", "showEpisodesBehind", "quickActions", "otherUsersEntry", "afterMutation", "afterDelete", "hoverCard", "showDates", "characterRole", "voiceActorLanguages", "staffRole", "recommendation", "recommendationMediaId", "afterRecommendationRating", "selectable", "selected", "children", "class"]);
 
   // We don't want these to be reactive, because if they switch between animation, the animation will stop
   const { cardZoomIn } = local;
@@ -120,7 +120,7 @@ export function MediaCard(props) {
   const hover = (local.hoverCard || local.quickActions) && createHover({ placements: ["right-start", "right-end", "left-start", "left-end", "bottom", "top"], offset: 25, alignOffset: 25 });
 
   return (
-    <div {...scoping} ref={hover?.triggerRef} classList={{ "media-card": true, "zoom-in": cardZoomIn, "loading": local.loading, "selectable": local.selectable, "selected": local.selected, [props.class]: !!props.class }} style={{ "--media-background-color": local.media?.coverImage?.color }}>
+    <div {...scoping} ref={hover?.triggerRef} classList={{ "media-card": true, "zoom-in": cardZoomIn, "loading": local.loading, "selectable": local.selectable, "selected": local.selected, [local.class]: !!local.class }} style={{ "--media-background-color": local.media?.coverImage?.color }}>
       <Show when={local.media}>
         <div class="title-container">
           <A scoped class="title line-clamp" href={urlUtils.anilistMediaUrl(local.media)} data-status={status()} onClick={handleClick}>

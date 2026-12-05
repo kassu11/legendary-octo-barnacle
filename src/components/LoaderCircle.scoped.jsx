@@ -5,6 +5,6 @@ export function LoaderCircle(props) {
   const [local, scoping] = splitProps(props, ["class"]);
 
   return (
-    <span {...scoping} classList={{ "loader-circle": true, [local.class]: !!local.class }} />
+    <span {...scoping} classList={{ "loader-circle": !local.class, [local.class]: !!local.class }} />
   );
 }

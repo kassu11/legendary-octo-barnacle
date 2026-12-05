@@ -7,12 +7,12 @@ import { formatMSToString } from "@/utils/timeUtils";
 import { translateToInternalSearchParams } from "@/api/apiTranslations";
 
 export function AnilistMediaInfo(props) {
-  const [local, scoping] = splitProps(props, ["time"]);
+  const [local, scoping] = splitProps(props, ["time", "class"]);
   const { anilistData } = useMediaInfo();
 
   return (
     <ErrorBoundary fallback="Anilist media page info error">
-      <div {...scoping} class="anilist-media-info">
+      <div {...scoping} data-scope-root classList={{ "anilist-media-info": !local.class, [local.class]: !!local.class }}>
         <Show when={anilistData()}>
           <p class="time">{formatMSToString(local.time())}</p>
           <h1>{anilistData()?.data.data.Media.title.userPreferred}</h1>
@@ -76,5 +76,5 @@ export function AnilistMediaInfo(props) {
         </Show>
       </div>
     </ErrorBoundary>
-  )
+  );
 }

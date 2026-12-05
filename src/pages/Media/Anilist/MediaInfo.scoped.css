@@ -1,12 +1,14 @@
-.anilist-media-info {
-  .time {
-    position: absolute;
-    transform: translateY(-50%);
-  }
+@layer component {
+  [data-scope-root] {
+    .time {
+      position: absolute;
+      transform: translateY(-50%);
+    }
 
-  h1 {
-    @media (width < 50em) {
-      font-size: 1.2rem;
+    h1 {
+      @media (width < 50em) {
+        font-size: 1.2rem;
+      }
     }
   }
 }

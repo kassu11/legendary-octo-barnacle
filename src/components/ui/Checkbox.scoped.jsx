@@ -3,11 +3,10 @@ import { CheckIcon, MinusIcon, PlusIcon } from "@/assets/icons.jsx";
 import "./Checkbox.scoped.css";
 
 export function Checkbox(props) {
-
-  const [local, scoping] = splitProps(props, ["checked", "radio", "exclude", "include"]);
+  const [local, scoping] = splitProps(props, ["checked", "radio", "exclude", "include", "class"]);
 
   return (
-    <div {...scoping} classList={{ checkbox: true, ...local, [props.class]: !!props.class }}>
+    <div {...scoping} classList={{ checkbox: !local.class, [local.class]: !!local.class, checked: local.checked, radio: local.radio, exclude: local.exclude, include: local.include }}>
       <Switch>
         <Match when={local.exclude}>
           <MinusIcon scoped />
@@ -21,6 +20,5 @@ export function Checkbox(props) {
       </Switch>
     </div>
   );
-
 }
 

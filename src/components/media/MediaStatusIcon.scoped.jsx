@@ -3,11 +3,11 @@ import "./MediaStatusIcon.scoped.css";
 import { CalendarIcon, CheckIcon, PauseIcon, PlayIcon, RepeatIcon, TrashIcon } from "@/assets/icons.jsx";
 
 export function MediaStatusIcon(props) {
-  const [local, scoping] = splitProps(props, ["status"]);
+  const [local, scoping] = splitProps(props, ["status", "class"]);
 
   return (
     <Show when={local.status}>
-      <div {...scoping} classList={{ "media-status-icon": true, [scoping.class]: !!scoping.class }} data-status={local.status}>
+      <div {...scoping} data-scope-root classList={{ "media-status-icon": !local.class, [local.class]: !!local.class }} data-status={local.status}>
         <Switch>
           <Match when={local.status === "COMPLETED"}>
             <CheckIcon scoped />
@@ -30,5 +30,5 @@ export function MediaStatusIcon(props) {
         </Switch>
       </div>
     </Show>
-  )
+  );
 }

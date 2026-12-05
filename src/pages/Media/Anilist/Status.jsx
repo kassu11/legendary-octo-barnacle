@@ -1,11 +1,10 @@
 import { Switch, Match, Show, splitProps } from "solid-js";
 
 function Status(props) {
-
-  const [local, scoping] = splitProps(props, ["friend", "type", "media"]);
+  const [local, scoping] = splitProps(props, ["friend", "type", "media", "class"]);
 
   return (
-    <p {...scoping} classList={{ status: true, [props.class]: !!props.class }}>
+    <p {...scoping} classList={{ status: !local.class, [local.class]: !!local.class }}>
       <Switch fallback={local.friend.status}>
         <Match when={local.friend.status === "COMPLETED"}>Completed</Match>
         <Match when={local.friend.status === "CURRENT"}>

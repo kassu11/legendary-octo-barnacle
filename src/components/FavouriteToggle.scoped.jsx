@@ -23,7 +23,7 @@ import { asserts } from "@/utils/utils.js";
  * @param {boolean} [props.anilistLoading] Anilist favourite count is still loading
  */
 export function FavouriteToggle(props) {
-  const [local, scoping] = splitProps(props, ["checked", "idType", "variableId", "onChange", "mutateCache", "showAnilist", "anilistValue", "anilistLoading"]);
+  const [local, scoping] = splitProps(props, ["checked", "idType", "variableId", "onChange", "mutateCache", "showAnilist", "anilistValue", "anilistLoading", "class"]);
 
   let localChecked = null;
   const triggerLikeToggle = leadingAndTrailingDebounce(async (variables, checked) => {
@@ -56,7 +56,7 @@ export function FavouriteToggle(props) {
   };
 
   return (
-    <label {...scoping} classList={{ "favourite-toggle": true, disabled: disabled(), [scoping.class]: !!scoping.class }}>
+    <label {...scoping} data-scope-root classList={{ "favourite-toggle": !local.class, [local.class]: !!local.class, disabled: disabled() }}>
       <input type="checkbox" disabled={disabled()} checked={local.checked} onChange={handleChange} />
       <span class="visually-hidden">Favourite</span>
       <HeartIcon scoped class="heart" />

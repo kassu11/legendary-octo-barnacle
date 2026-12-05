@@ -140,7 +140,7 @@ export function VirtualList(props) {
   onCleanup(() => itemObserver.disconnect());
 
   return (
-    <div {...scoping} ref={elem => ref = elem} classList={{ "virtual-list": true, [local.class]: !!local.class }}>
+    <div {...scoping} data-scope-root ref={elem => ref = elem} classList={{ "virtual-list": !local.class, [local.class]: !!local.class }}>
       <Show when={topSpace() > 0}>
         <div class="spacer" data-spacer style={{ height: `${topSpace()}px` }} />
       </Show>

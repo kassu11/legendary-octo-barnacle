@@ -6,7 +6,7 @@ import "./ImageLoader.scoped.css";
 const EMPTY_IMG = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'/>";
 
 export function ImageLoader(props) {
-  const [local, scoping] = splitProps(props, ["src", "fadeIn", "waitBeforeFade"]);
+  const [local, scoping] = splitProps(props, ["src", "fadeIn", "waitBeforeFade", "class"]);
   const [loaderSrc, setLoaderSrc] = createSignal("");
   const [fadeIn, setFadeIn] = createSignal();
 
@@ -68,7 +68,7 @@ export function ImageLoader(props) {
 
   return (
     <Show when={loaderSrc() === local.src && local.src}>
-      <div {...scoping} classList={{ "image-loader": true, "fade-in": fadeIn(), [props.class]: !!props.class }} style={{ "background-image": `url("${local.src}")` }} />
+      <div {...scoping} data-scope-root classList={{ "image-loader": !local.class, [local.class]: !!local.class, "fade-in": fadeIn() }} style={{ "background-image": `url("${local.src}")` }} />
     </Show>
   );
 }

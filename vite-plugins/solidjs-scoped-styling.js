@@ -14,7 +14,7 @@ export const transform = (src, id, warn = console.warn) => {
   if (id.endsWith(".scoped.jsx")) {
     const hash = localHashFromFilePath(id);
     const attribute = localDataAttributeFromHash(hash);
-    return scopeCssVariables(src, hash).replace(/(<[^>=+< /"'$]+)|(\$createComponent\([^{]+\{[^}{]*)scoped:\s?true/g, (_, tag, createComponent) => {
+    return scopeRootMarker(scopeCssVariables(src, hash), "data-scope-root", hash).replace(/(<[^>=+< /"'$]+)|(\$createComponent\([^{]+\{[^}{]*)scoped:\s?true/g, (_, tag, createComponent) => {
       if (tag) {
         return `${tag} ${attribute}`
       } else {
@@ -192,6 +192,11 @@ export const transform = (src, id, warn = console.warn) => {
         }
         // Position starts either attribute or string selector
         else if (src[i - 1] !== "\\" && src[i] in attributeScopeCharacters) {
+          // The root marker is already unique to this file, so the compound selector doesn't need scoping
+          if (equalsforwards("[data-scope-root]", src, i)) {
+            scopeCurrentSelector = false;
+          }
+          hasSelector = true;
           attributeScope.push(src[i]);
           returnQuery += src[i];
         }
@@ -284,13 +289,18 @@ export const transform = (src, id, warn = console.warn) => {
       });
     });
 
-    return scopeCssVariables(returnQuery, hash);
+    return scopeRootMarker(scopeCssVariables(returnQuery, hash), "[data-scope-root]", hash);
   }
 };
 
 // Replace the "--scoped" prefix of css variable names with the file hash
 // --scoped-color becomes --9f86d081-color
 const scopeCssVariables = (src, hash) => src.replace(/(?<![\w-])--scoped/g, `--${hash}`);
+
+// Replace the root marker attribute with a file specific attribute
+// <div data-scope-root> becomes <div data-k-9f86d081-root> and [data-scope-root] becomes [data-k-9f86d081-root]
+// The class of the root stays free to be replaced by the parent, and the parent's CSS can't reach the child's root marker
+const scopeRootMarker = (src, marker, hash) => src.replaceAll(marker, marker.replace("data-scope-root", `data-k-${hash}-root`));
 
 const lineNumber = (src, index) => src.substring(0, index).split("\n").length;
 

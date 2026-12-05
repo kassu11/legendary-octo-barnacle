@@ -2,20 +2,20 @@ import { Show, splitProps } from "solid-js";
 import { useUser } from "@/state/providers.js";
 import { queries } from "@/api/api.js";
 import { asserts } from "@/utils/utils.js";
-import "./DeleteFavourite.scoped.css"
+import "./DeleteFavourite.scoped.css";
 import { createAnilistFetcher, fetcherToFetch } from "@/api/fetcherUtils.js";
 import { addApplicationNotification } from "@/state/notifications";
 import { authUserData } from "@/state/globalState.js";
 
 export function DeleteFavourite(props) {
-  const [local, scoping] = splitProps(props, ["onClick", "mutate", "mangaId", "animeId", "staffId", "characterId", "studioId"]);
+  const [local, scoping] = splitProps(props, ["onClick", "mutate", "mangaId", "animeId", "staffId", "characterId", "studioId", "class"]);
   const { user } = useUser();
   asserts.assertTruthy(local.onClick, "onClick is missing");
   asserts.assertTruthy(local.mutate, "mutate is missing");
 
   return (
     <Show when={user().id === authUserData()?.data.id}>
-      <button {...scoping} class="delete-favourite" onClick={async (e) => {
+      <button {...scoping} data-scope-root classList={{ "delete-favourite": !local.class, [local.class]: !!local.class }} onClick={async (e) => {
         e.preventDefault();
         local.onClick();
 
@@ -37,5 +37,3 @@ export function DeleteFavourite(props) {
     </Show>
   );
 }
-
-

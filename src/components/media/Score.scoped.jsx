@@ -6,21 +6,20 @@ import EmojiByScore from "@/components/EmojiByScore.scoped.jsx";
 const scoreMultipliers = { POINT_100: 1, POINT_10: 10, POINT_10_DECIMAL: 10, POINT_5: 20 };
 
 function Score(props) {
-
-  const [local, scoping] = splitProps(props, ["score", "format", "highlight", "children"]);
+  const [local, scoping] = splitProps(props, ["score", "format", "highlight", "children", "class"]);
 
   const scoreOutOf100 = () => local.score * (scoreMultipliers[local.format] ?? 0);
 
   return (
     <Show when={local.score !== 0}>
-      <div {...scoping} classList={{
-        score: true,
+      <div {...scoping} data-scope-root classList={{
+        score: !local.class,
+        [local.class]: !!local.class,
         highlight: local.highlight,
         badge: local.highlight && local.format !== "POINT_5" && local.format !== "POINT_3",
         good: scoreOutOf100() >= 75,
         average: scoreOutOf100() >= 60 && scoreOutOf100() < 75,
         bad: scoreOutOf100() < 60,
-        [props.class]: !!props.class,
       }}>
         <Switch>
           <Match when={local.format === "POINT_10"}>{local.score}/10</Match>

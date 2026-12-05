@@ -1,5 +1,5 @@
 @layer component {
-  .media-quick-actions {
+  [data-scope-root] {
     display: flex;
     flex-direction: column-reverse;
     gap: 4px;

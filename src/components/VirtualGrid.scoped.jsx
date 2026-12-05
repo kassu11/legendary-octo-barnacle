@@ -56,7 +56,7 @@ export function VirtualGrid(props) {
   });
 
   return (
-    <div {...scoping} ref={elem => ref = elem} classList={{ "virtual-grid": !local.class, [local.class]: !!local.class }} style={{
+    <div {...scoping} data-scope-root ref={elem => ref = elem} classList={{ "virtual-grid": !local.class, [local.class]: !!local.class }} style={{
       "padding-top": `${paddingTop()}px`,
       "padding-bottom": `${paddingBottom()}px`,
     }}>
