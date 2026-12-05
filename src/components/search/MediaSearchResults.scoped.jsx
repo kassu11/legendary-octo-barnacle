@@ -207,7 +207,7 @@ export function MediaSearchResults(props) {
       name: "Anilist media search",
       delay: debounce,
       // debug: false,
-      expires: new Date().setHours(24 * 7), // 1 week
+      expires: "1w",
       onFetch: (_, { fetcher: f }) => {
         if (f.cacheKey !== anilistSearchFetcher.cacheKey) return;
         anilistSearchController.disable()

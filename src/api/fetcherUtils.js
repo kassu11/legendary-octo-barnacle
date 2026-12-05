@@ -269,11 +269,15 @@ const baseSettings = {
   },
   freshFor: "session",
   reloadCooldown: "10s",
+  expires: "30d",
   cacheOnly: false,
   debug: modes.debug,
   loadingBar: true,
   cache: {
-    get: (res, settings) => getFetcherValueFromStorage(res, null, settings),
+    get: async (fetcher, settings) => {
+      const res = await getFetcherValueFromStorage(fetcher, null, settings);
+      if (!(res?.expires < Date.now())) return res;
+    },
     set: (res, { settings }) => {
       setFetcherValueToStorage(res, settings);
     }
@@ -356,7 +360,7 @@ export async function sendFetcher(fetcher, settings = {}) {
     const res = {
       cacheKey: fetcher.cacheKey,
       data,
-      expires: settings.expires || (new Date().getTime() + 1000 * 60 * 60 * 24 * 30), // 1kk
+      expires: Date.now() + timeStringToMs(settings.expires),
       modified: new Date().getTime(),
     };
 
@@ -384,7 +388,7 @@ export async function sendFetcher(fetcher, settings = {}) {
         const res = {
           cacheKey: fetcher.cacheKey,
           data,
-          expires: settings.expires || (new Date().getTime() + 1000 * 60 * 60 * 24 * 30), // 1kk
+          expires: Date.now() + timeStringToMs(settings.expires),
           modified: new Date().getTime(),
         };
 

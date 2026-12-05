@@ -9,7 +9,7 @@ import { VirtualList } from "@/components/VirtualList.scoped";
 import { createAnilistFetcher, sendAnilistFetcher } from "@/api/fetcherUtils";
 import { getFetcherValueFromStorage, setFetcherValueToStorage } from "@/utils/storageUtils";
 import { createCleanUpAbortController } from "@/utils/abortUtils";
-import { tabTime } from "@/state/globalState";
+import { authUserData, setAuthUserData, tabTime } from "@/state/globalState";
 
 function typeToTypes(type) {
   if (type === "airing") return [ "AIRING" ];
@@ -93,6 +93,7 @@ export function NotificationsFeed(props) {
   const [pagelessCacheData, setPagelessCacheData] = createSignal(undefined, { equals: false });
   const [hasNextPage, setHasNextPage] = createSignal(true);
   const [loadingPage, setLoadingPage] = createSignal();
+  const [firstPageFetching, setFirstPageFetching] = createSignal(false);
   const [previousHistoryCount, setPreviousHistoryCount] = createSignal();
   const notificationsController = createCleanUpAbortController();
   let pagelessFetcher, notificationsFetcher, types, listRef, perPage;
@@ -110,6 +111,7 @@ export function NotificationsFeed(props) {
     fetchedPages = new Set();
     firstPageOutdated = true;
     setLoadingPage(undefined);
+    setFirstPageFetching(false);
     setHasNextPage(true);
     setPagelessCacheLoading(true);
 
@@ -136,22 +138,33 @@ export function NotificationsFeed(props) {
     const pagelessCacheKey = pagelessFetcher.cacheKey;
     const fetcher = notificationsFetcher = createAnilistFetcher(queries.anilistUserNotifications, { types, page, perPage: REQUESTED_PER_PAGE }, signal);
     let pageHandled = false;
+    setFirstPageFetching(false);
 
     sendAnilistFetcher(fetcher, {
       name: "Anilist notifications",
-      cache: null,
-      onFetch: () => notificationsController.disable(),
+      ...(page === 1
+        ? { expires: "1m", sessionCache: false, active: res => !res || authUserData()?.data.unreadNotificationCount > 0 }
+        : { cache: null }),
+      onFetch: () => {
+        notificationsController.disable();
+        if (page === 1) setFirstPageFetching(true);
+      },
       onStart: () => setLoadingPage(page),
       onStop: () => {
         if (fetcher !== notificationsFetcher) return;
         setLoadingPage(undefined);
+        setFirstPageFetching(false);
         // Failed fetches aren't retried until the user scrolls, so a persistent error doesn't refetch the same page forever
         if (pageHandled) fetchVisibleStalePage();
       },
-      setValue: res => {
-        if (fetcher !== notificationsFetcher || pagelessCacheKey !== pagelessCacheData()?.cacheKey) return;
+      setValue: (res, { refetching }) => {
+        if (refetching || fetcher !== notificationsFetcher || pagelessCacheKey !== pagelessCacheData()?.cacheKey) return;
         const pageData = res.data.data?.Page;
         if (!pageData) return;
+
+        if (res.cache === false && authUserData()?.data.unreadNotificationCount > 0) {
+          setAuthUserData(userData => ({ ...userData, data: { ...userData.data, unreadNotificationCount: 0 } }));
+        }
 
         const { pageInfo, notifications } = pageData;
         pageHandled = true;
@@ -238,7 +251,7 @@ export function NotificationsFeed(props) {
 
   return (
     <div data-scope-root ref={elem => listRef = elem}>
-      <Show when={loadingPage() === 1 && freshCount() > 0}>
+      <Show when={firstPageFetching() && freshCount() > 0}>
         <LoaderCircle scoped class="loader-circle refresh">
           <Tooltip placements={["bottom", "top"]}>Fetching fresh notifications</Tooltip>
         </LoaderCircle>
