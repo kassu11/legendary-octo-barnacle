@@ -22,7 +22,7 @@ export function HomePageActivityReel(props) {
   createRenderEffect(async () => {
     setPagelessCacheLoading(true);
     const pagelessFetcher = createAnilistFetcher(queries.anilistActivity, { ...props.variables, page: "pageless" });
-    const data = await getFetcherValueFromStorage(pagelessFetcher);
+    const data = await getFetcherValueFromStorage(pagelessFetcher, null, { sessionCache: false });
 
     batch(() => {
       if (data) {
@@ -101,20 +101,20 @@ export function HomePageActivityReel(props) {
 
         return api;
       } finally {
-        setFetcherValueToStorage(api);
+        setFetcherValueToStorage(api, { sessionCache: false });
       }
     });
   }
 
   const mutateCache = mutate => {
     mutate = isTypeFunction(mutate) ? mutate(pagelessCacheData()) : mutate;
-    setFetcherValueToStorage(mutate);
+    setFetcherValueToStorage(mutate, { sessionCache: false });
   };
 
   const deleteFromCache = () => {
     setPagelessCacheData(api => {
       removeDeletedActivities(api);
-      setFetcherValueToStorage(api);
+      setFetcherValueToStorage(api, { sessionCache: false });
       return api;
     });
   };

@@ -178,7 +178,7 @@ function UserActivityReel(props) {
   createRenderEffect(async () => {
     setPagelessCacheLoading(true);
     const pagelessFetcher = createAnilistFetcher(queries.profileActivity, { id: props.userId, page: "pageless" });
-    const data = await getFetcherValueFromStorage(pagelessFetcher);
+    const data = await getFetcherValueFromStorage(pagelessFetcher, null, { sessionCache: false });
 
     batch(() => {
       if (data) setPagelessCacheData(data);
@@ -197,7 +197,7 @@ function UserActivityReel(props) {
 
   const mutateCache = mutate => {
     if (isTypeFunction(mutate)) mutate = mutate(untrack(pagelessCacheData));
-    setFetcherValueToStorage(mutate);
+    setFetcherValueToStorage(mutate, { sessionCache: false });
   };
 
   // Pinned activities are sorted first, so the activities are placed by their page index instead of their id

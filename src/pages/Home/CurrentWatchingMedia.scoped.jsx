@@ -27,6 +27,7 @@ export function CurrentWatchingMediaScoped() {
 
     sendAnilistFetcher(fetcher, {
       name: "Currently watching",
+      sessionCache: false,
       onFetch: () => controller.disable(),
       onStart: () => setCurrentMediaLoading(true),
       onStop: () => setCurrentMediaLoading(false),
@@ -72,7 +73,7 @@ export function updateCachedEntry(cacheData, mediaId, savedEntry) {
       });
     }
   }
-  setFetcherValueToStorage(cacheData);
+  setFetcherValueToStorage(cacheData, { sessionCache: false });
 }
 
 // Airing times in the cache can be weeks old, so assume that the series has kept releasing weekly since then

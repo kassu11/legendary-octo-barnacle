@@ -36,6 +36,7 @@ export function CurrentMediaList() {
 
     sendAnilistFetcher(fetcher, {
       name: "Currently watching",
+      sessionCache: false,
       onFetch: () => controller.disable(),
       onStart: () => setCurrentMediaLoading(true),
       onStop: () => setCurrentMediaLoading(false),

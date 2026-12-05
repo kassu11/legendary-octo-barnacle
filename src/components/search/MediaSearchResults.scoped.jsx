@@ -69,7 +69,7 @@ export function MediaSearchResults(props) {
     pagelessFetcher = createAnilistFetcher(queries.searchMedia, { ...variables, page: "pageless3"});
     if (untrack(previousHistoryDummyData) === undefined) setPreviousHistoryDummyData(searchPageLayouts[pagelessFetcher.cacheKey] || { media: Array(20).fill(LOADER), sectionTitles: {} });
     let curKey = pagelessFetcher.cacheKey;
-    const data = await getFetcherValueFromStorage(pagelessFetcher);
+    const data = await getFetcherValueFromStorage(pagelessFetcher, null, { sessionCache: false });
 
 
     if (curKey !== pagelessFetcher.cacheKey) return;
@@ -111,7 +111,7 @@ export function MediaSearchResults(props) {
     setPagelessCacheData("data", "perPage", perPage);
     setPagelessCacheData("data", "fallback", isFallbackSearch);
 
-    setFetcherValueToStorage(unwrap(pagelessCacheData));
+    setFetcherValueToStorage(unwrap(pagelessCacheData), { sessionCache: false });
 
     // This is dump, but anilist will sometimes say we have another page, when we don't. In these very specific and rare cases, the user can first fetch page 3
     // page 3 return 0 data, and tells nextPage is false

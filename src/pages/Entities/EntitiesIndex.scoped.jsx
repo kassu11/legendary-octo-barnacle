@@ -78,7 +78,7 @@ function CharactersReel(props) {
   createRenderEffect(async () => {
     setPagelessCacheLoading(true);
     const pagelessFetcher = createAnilistFetcher(queries.anilistCharacters, { id: params.id, page: "pageless"});
-    const data = await getFetcherValueFromStorage(pagelessFetcher);
+    const data = await getFetcherValueFromStorage(pagelessFetcher, null, { sessionCache: false });
 
     batch(() => {
       if (data) setPagelessCacheData(data);
@@ -97,7 +97,7 @@ function CharactersReel(props) {
 
   const mutateCache = mutate => {
     if (isTypeFunction(mutate)) mutate = mutate(untrack(pagelessCacheData));
-    setFetcherValueToStorage(mutate);
+    setFetcherValueToStorage(mutate, { sessionCache: false });
   };
 
   const updateCache = (onePageRes, voiceActorRoles, pagelessFetcher) => {

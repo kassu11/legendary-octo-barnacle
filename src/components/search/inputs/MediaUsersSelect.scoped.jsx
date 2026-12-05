@@ -50,6 +50,7 @@ export function MediaUsersSelect() {
 
     sendAnilistFetcher(fetcher, {
       name: "Anilist All User Media IDs",
+      sessionCache: false,
       onFetch: () => anilistUserSearchController.disable(),
       // TODO: Change erros better
       onError: async res => {
@@ -88,7 +89,7 @@ export function MediaUsersSelect() {
 
         if (name !== userName) {
           const alternativeCacheKey = createAnilistFetcher(queries.anilistAllUserMediaIds, { userName: name, statusNotIn: ["PLANNING"] }, signal).cacheKey;
-          setFetcherValueToStorage({ ...res, cacheKey: alternativeCacheKey });
+          setFetcherValueToStorage({ ...res, cacheKey: alternativeCacheKey }, { sessionCache: false });
         }
 
         batch(() => {
