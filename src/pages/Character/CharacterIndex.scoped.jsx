@@ -20,7 +20,7 @@ import { createParsedSearchParams } from "@/components/search/parsedSearchParams
 import { MediaStatusProgress } from "@/components/media/MediaStatusProgress.scoped";
 
 // Voice actor fields make the pages heavy, so fewer pages fit under the AniList query complexity limit
-const CHARACTER_MEDIA_PAGES_PER_FETCH = 20;
+const CHARACTER_MEDIA_PAGES_PER_FETCH = 8;
 const CHARACTER_MEDIA_PAGE_SIZE = 25;
 const MEDIA_TYPES = ["anime", "manga"];
 

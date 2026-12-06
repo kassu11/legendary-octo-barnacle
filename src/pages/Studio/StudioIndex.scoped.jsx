@@ -18,7 +18,7 @@ import { MediaStatusProgress } from "@/components/media/MediaStatusProgress.scop
 
 // AniList has no studio filter for the media search, so all the media ids of the studio are fetched first and the search is done inside them.
 // Studio media pages have only 25 entries and their lastPage is capped, so pages are fetched in batches until there is no next page
-const STUDIO_MEDIA_PAGES_PER_FETCH = 40;
+const STUDIO_MEDIA_PAGES_PER_FETCH = 8;
 const STUDIO_MEDIA_PAGE_SIZE = 25;
 
 const sameValues = (a, b) => a?.length === b?.length && !!a?.every((value, i) => value === b[i]);
