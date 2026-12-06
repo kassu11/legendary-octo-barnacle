@@ -23,14 +23,18 @@ export function setSessionStorageJson(key, value, defaultValue) {
   set(key, safeStringifyJson(value, defaultValue));
 }
 
+const keysKeptOnClear = ["LOB-session-time", "LOB-edited-media", "LOB-deleted-activity-ids"];
+
 function set(key, value) {
   try {
     sessionStorage.setItem(key, value);
   } catch {
     // Probably hit session storage limit, so lets clean sessionStorage
-    const sessionTime = get("LOB-session-time"); // We don't want to ever clear sessionTime, so lets keep it in memory
+    const keptValues = keysKeptOnClear.map(keptKey => [keptKey, get(keptKey)]);
     sessionStorage.clear();
-    sessionStorage.setItem("LOB-session-time", sessionTime);
+    for (const [keptKey, keptValue] of keptValues) {
+      if (keptValue != null) sessionStorage.setItem(keptKey, keptValue);
+    }
     sessionStorage.setItem(key, value);
   }
 }

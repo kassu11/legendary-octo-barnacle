@@ -12,7 +12,7 @@ import { CreatedAt } from "./CreatedAt.jsx";
 import { createAnilistFetcher, fetcherToFetch, sendAnilistFetcher } from "@/api/fetcherUtils.js";
 import { addApplicationNotification } from "@/state/notifications";
 import { createAbortController } from "@/utils/abortUtils.js";
-import { authedUserId, deletedActivityIds } from "@/state/globalState.js";
+import { addDeletedActivityId, authedUserId } from "@/state/globalState.js";
 import { deleteFetcherValueFromStorage } from "@/utils/storageUtils.js";
 import { TrashIcon } from "@/assets/icons.jsx";
 
@@ -176,7 +176,7 @@ function DeleteActivityButton(props) {
     const json = res?.status === 200 ? await res.json() : null;
 
     if (json?.data?.DeleteActivity?.deleted) {
-      deletedActivityIds.add(activity.id);
+      addDeletedActivityId(activity.id);
       // Route params are strings, so the id has to be a string here for the cache keys to match
       deleteFetcherValueFromStorage(createAnilistFetcher(queries.anilistActivityById, { id: "" + activity.id }));
       deleteFetcherValueFromStorage(createAnilistFetcher(queries.anilistActivityRepliedById, { id: "" + activity.id, page: 1 }));

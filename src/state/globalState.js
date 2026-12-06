@@ -1,7 +1,7 @@
-import { batch, createMemo, createRoot, createSignal, untrack } from "solid-js";
+import { batch, createEffect, createMemo, createRoot, createSignal, untrack } from "solid-js";
 import { createLocalStorageBooleanSignal, createLocalStorageJsonSignal, createLocalStorageSignal } from "@/utils/localStorageUtils";
 import { deleteIndexDBValue, setIndexedDBValue } from "@/utils/indexedDBUtils";
-import { createOneTimeSessionStorageJsonSignal, createOneTimeSessionStorageSignal, getOrInsertSessionStorageInt } from "@/utils/sessionStorageUtils";
+import { createOneTimeSessionStorageJsonSignal, createOneTimeSessionStorageSignal, getOrInsertSessionStorageInt, getSessionStorageJson, setSessionStorageJson } from "@/utils/sessionStorageUtils";
 import { createAnilistFetcher, sendAnilistFetcher } from "@/api/fetcherUtils";
 import { queries } from "@/api/api";
 import { setFetcherValueToStorage } from "@/utils/storageUtils";
@@ -43,10 +43,19 @@ export const logoutUser = () => {
   });
 };
 
-export const [globalEditedMedia, storeGlobalEditedMedia] = createStore({});
+// Cached responses are not refetched after every reload, so edits have to outlive the page to keep hiding stale cache data
+export const [globalEditedMedia, storeGlobalEditedMedia] = createStore(getSessionStorageJson("LOB-edited-media", {}));
+createRoot(() => {
+  createEffect(() => setSessionStorageJson("LOB-edited-media", globalEditedMedia));
+});
 
 // Home activity feeds that are not currently open can still have these activities inside their cache
-export const deletedActivityIds = new Set();
+const deletedActivityIds = new Set(getSessionStorageJson("LOB-deleted-activity-ids", []));
+export const isDeletedActivity = id => deletedActivityIds.has(id);
+export const addDeletedActivityId = id => {
+  deletedActivityIds.add(id);
+  setSessionStorageJson("LOB-deleted-activity-ids", [...deletedActivityIds]);
+};
 
 export const storeAccessToken = async (token, expires) => {
   setToken2(token || null);

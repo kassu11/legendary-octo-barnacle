@@ -14,7 +14,7 @@ import { ActivityHistoryScoped } from "./ActivityHistory.scoped.jsx";
 import { createAnilistFetcher, sendAnilistFetcher } from "@/api/fetcherUtils.js";
 import { isTypeFunction } from "@/utils/functionUtils.js";
 import { getFetcherValueFromStorage, setFetcherValueToStorage } from "@/utils/storageUtils.js";
-import { deletedActivityIds } from "@/state/globalState.js";
+import { isDeletedActivity } from "@/state/globalState.js";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
 import { GridReelAutoFill } from "@/components/ui/GridReelAutoFill.scoped.jsx";
 
@@ -205,7 +205,7 @@ function UserActivityReel(props) {
     if (pagelessFetcher.cacheKey !== pagelessCacheData().cacheKey) return;
     const { pageInfo } = onePageRes.data.data.Page;
     // Response could have been sent before the activity was deleted
-    const activities = onePageRes.data.data.Page.activities.filter(activity => !deletedActivityIds.has(activity.id));
+    const activities = onePageRes.data.data.Page.activities.filter(activity => !isDeletedActivity(activity.id));
 
     setPagelessCacheData(pagelessRes => {
       try {

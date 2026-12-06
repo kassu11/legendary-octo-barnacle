@@ -6,9 +6,9 @@ import { signals, arrayUtils } from "@/utils/utils.js";
 import { createAnilistFetcher } from "@/api/fetcherUtils.js";
 import { getFetcherValueFromStorage, setFetcherValueToStorage } from "@/utils/storageUtils.js";
 import { isTypeFunction } from "@/utils/functionUtils.js";
-import { deletedActivityIds } from "@/state/globalState.js";
+import { isDeletedActivity } from "@/state/globalState.js";
 
-const isNotDeleted = activity => !deletedActivityIds.has(activity.id);
+const isNotDeleted = activity => !isDeletedActivity(activity.id);
 
 function removeDeletedActivities(api) {
   if (!api.data) return;
