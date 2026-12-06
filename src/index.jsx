@@ -33,7 +33,7 @@ import { UserMediaList } from "./pages/User/MediaList/UserMediaListIndex.scoped.
 import { IndexFavouriteScoped } from "./pages/User/Favourites/UserFavouritesIndex.scoped.jsx";
 import { Stats } from "./pages/User/Stats/UserStatsIndex.scoped.jsx";
 import { MediaInfoContent, MediaInfoHome, MediaPageRedirect } from "./pages/Media/Anilist/MediaAnilistIndex.scoped.jsx";
-import { MediaInfoRecommendations } from "./pages/Media/Anilist/Recommendations.jsx";
+import { MediaInfoRecommendations } from "./pages/Media/Anilist/Recommendations.scoped.jsx";
 import { Socials } from "./pages/User/Socials/UserSocialsIndex.scoped.jsx";
 import { SettingsPage } from "./pages/Settings/SettingsIndex.scoped";
 import { SearchPage } from "./pages/Search/SearchIndex.scoped";

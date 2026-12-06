@@ -94,7 +94,7 @@ export function MediaInfoRecommendations() {
     <div>
       <h2>Recommendations</h2>
       <Show when={entries().length} fallback={<p>No recommendations</p>}>
-        <VirtualGrid each={entries()}>{entry => {
+        <VirtualGrid scoped class="recommendation-grid" each={entries()}>{entry => {
           if (entry.loadPage) {
             onMount(() => setRequestedPage(page => Math.max(page, entry.loadPage)));
             return <MediaCard />;
