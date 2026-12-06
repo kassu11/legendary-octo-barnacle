@@ -8,7 +8,10 @@
       --spill-ratio: 0;
       --gap: 16px;
       --line-clamp: 2;
-      padding-block: 16px 3.5rem;
+      --scoped-padding-top: 16px;
+      padding-top: 64px;
+      margin-top: calc(-64px + var(--scoped-padding-top));
+      padding-bottom: 3.5rem;
       overflow-y: clip;
       scrollbar-width: none;
 

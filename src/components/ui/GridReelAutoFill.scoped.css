@@ -29,8 +29,6 @@
     scroll-padding-left: var(--padding-left);
     scroll-padding-right: var(--padding-right);
     gap: var(--gap);
-    /* Don't ask, but background color fixes the scrollbar for Chromium: 136.0.7103.93 */
-    background-color: inherit;
 
     &.scrollable {
       cursor: grab;

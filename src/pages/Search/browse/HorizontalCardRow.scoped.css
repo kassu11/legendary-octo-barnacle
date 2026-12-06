@@ -8,7 +8,9 @@
   }
 
   .grid-reel-auto-fill {
-    padding-block: 16px;
+    --scoped-padding-top: 16px;
+    padding-top: 64px;
+    margin-top: calc(-64px + var(--scoped-padding-top));
     padding-bottom: 5rem;
     --spill-ratio: 0;
     /* Fits 7 columns at the full browse page width */

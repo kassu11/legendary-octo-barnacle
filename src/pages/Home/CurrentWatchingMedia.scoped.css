@@ -14,7 +14,9 @@
       }
 
       .grid-reel-auto-fill {
-        padding-block: 8px;
+        --scoped-padding-top: 8px;
+        padding-top: 64px;
+        margin-top: calc(-64px + var(--scoped-padding-top));
         padding-bottom: 3rem;
         --spill-ratio: 0;
         --column-width: 7.5rem;
