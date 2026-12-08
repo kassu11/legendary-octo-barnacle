@@ -180,10 +180,6 @@
       opacity: 0;
       transition: opacity .2s;
 
-      &:hover, &:has(_:focus-visible) {
-        background-color: var(--shadow-light);
-      }
-
       [data-scope-root]:hover &, &:has(_:focus-visible) {
         opacity: 1;
       }

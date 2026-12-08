@@ -197,10 +197,6 @@
         position: absolute;
         right: 0;
         bottom: 0;
-
-        [data-scope-root]:not(.loading) &:where(_:hover, :has(_:focus-visible)) {
-          background-color: var(--shadow-light);
-        }
       }
     }
 

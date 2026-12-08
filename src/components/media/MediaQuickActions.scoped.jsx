@@ -45,7 +45,7 @@ export function MediaQuickActions(props) {
 
   return (
     <Show when={token2()}>
-      <div {...scoping} data-scope-root data-status={local.status} classList={{ "media-quick-actions": !local.class, [local.class]: !!local.class, horizontal: local.horizontal }} ref={hover.triggerRef}>
+      <div {...scoping} data-scope-root data-status={local.status} classList={{ "media-quick-actions": !local.class, [local.class]: !!local.class, horizontal: local.horizontal, open: hover.isOpen() }} ref={hover.triggerRef}>
 
         <QuickActionButton label="Edit media" placements={tooltipPlacements()} onClick={e => {
           e.preventDefault();

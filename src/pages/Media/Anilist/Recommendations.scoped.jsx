@@ -7,6 +7,7 @@ import { createAnilistFetcher, sendAnilistFetcher } from "@/api/fetcherUtils";
 import { setFetcherValueToStorage } from "@/utils/storageUtils";
 import { createCleanUpAbortController } from "@/utils/abortUtils";
 import { useMediaInfo } from "@/state/providers";
+import "./Recommendations.scoped.css";
 
 const LOADER_COUNT = 4;
 

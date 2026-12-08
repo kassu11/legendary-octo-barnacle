@@ -198,12 +198,6 @@
           right: 4px;
           bottom: 4px;
           z-index: 1;
-          border-radius: 999px;
-          transition: background .2s;
-
-          &:where(:hover, :has(:focus-visible)) {
-            background-color: var(--shadow-light);
-          }
         }
 
         > .cover-container {
