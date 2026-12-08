@@ -3,6 +3,7 @@ import "./UserOverviewIndex.scoped.css";
 import { useUser } from "@/state/providers.js";
 import { ActivityHistoryScoped } from "./ActivityHistory.scoped.jsx";
 import { FavouritesReel } from "./FavouritesReel.scoped.jsx";
+import { FavouriteMediaReel } from "./FavouriteMediaReel.scoped.jsx";
 import { FavouriteStudios } from "./FavouriteStudios.scoped.jsx";
 import { MediaStatistics } from "./MediaStatistics.scoped.jsx";
 import { GenreOverview } from "./GenreOverview.scoped.jsx";
@@ -28,10 +29,10 @@ export function Overview() {
         </Switch>
         <ActivityHistoryScoped history={user().stats?.activityHistory || []} />
         <Show when={user().favourites.anime.edges.length}>
-          <FavouritesReel title="Favourite animes" type="media" edges={user().favourites.anime.edges} />
+          <FavouriteMediaReel title="Favourite animes" edges={user().favourites.anime.edges} />
         </Show>
         <Show when={user().favourites.manga.edges.length}>
-          <FavouritesReel title="Favourite manga" type="media" edges={user().favourites.manga.edges} />
+          <FavouriteMediaReel title="Favourite manga" edges={user().favourites.manga.edges} />
         </Show>
         <Show when={user().favourites.characters.edges.length}>
           <FavouritesReel title="Favourite characters" type="character" edges={user().favourites.characters.edges} />

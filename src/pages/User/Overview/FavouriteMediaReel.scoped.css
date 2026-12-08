@@ -1,0 +1,24 @@
+@layer layout {
+  [data-scope-root] {
+    container-type: inline-size;
+    background-color: var(--background-400-old);
+
+    .grid-reel-auto-fill {
+      --column-width: 6.25rem;
+      --spill-ratio: .3;
+      padding-block: .5rem;
+      scrollbar-width: none;
+
+      @media (width < 30em) {
+        --column-width: 5.25rem;
+      }
+
+      @media (width >= 55em) {
+        grid-template-columns: repeat(5, 1fr);
+        grid-auto-flow: row;
+        overflow: visible;
+        padding: .5rem;
+      }
+    }
+  }
+}
