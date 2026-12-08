@@ -219,7 +219,7 @@ export function MediaListContainerScoped(props) {
           <Show when={list.entries.length && props.isListVisible(list.name)}>
             <section>
               <div class="list-header">
-                <h2>{listTitle(list.name)}</h2>
+                <h2>{listTitle(list.name)} <span class="count">{list.entries.length}</span></h2>
                 <Show when={list === firstVisibleList()}>
                   <CardStyleToggle cardStyle={userMediaListCardStyle()} setCardStyle={setUserMediaListCardStyle} />
                 </Show>
@@ -259,7 +259,7 @@ function CardsLoading(props) {
       <Show when={list.entries.length && props.isListVisible(list.name)}>
         <section>
           <div class="list-header">
-            <h2>{listTitle(list.name)}</h2>
+            <h2>{listTitle(list.name)} <span class="count">{list.entries.length}</span></h2>
             <Show when={list === firstVisibleList()}>
               <CardStyleToggle cardStyle={userMediaListCardStyle()} setCardStyle={setUserMediaListCardStyle} />
             </Show>
