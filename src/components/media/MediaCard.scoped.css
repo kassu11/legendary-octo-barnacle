@@ -175,7 +175,7 @@
       transition: opacity .2s, filter .2s;
       /* The gradient is one gap wider than the bar, so the gap after the last segment is cut off */
       background: repeating-linear-gradient(90deg,
-        var(--media-background-color) 0 calc(100% / var(--episodes-behind) - var(--scoped-gap)),
+        var(--media-background-color, var(--crimson-400)) 0 calc(100% / var(--episodes-behind) - var(--scoped-gap)),
         #000000b0 0 calc(100% / var(--episodes-behind))
       ) 0 0 / calc(100% + var(--scoped-gap)) 100% no-repeat;
 
