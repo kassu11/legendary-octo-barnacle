@@ -1,0 +1,21 @@
+@layer layout {
+  [data-scope-root] {
+    flex: 1;
+
+    ol {
+      display: grid;
+      gap: .25rem;
+      padding: 0;
+      list-style: none;
+
+      .item {
+        padding-inline: .5rem;
+        background-color: var(--background-400-old);
+
+        span {
+          float: right;
+        }
+      }
+    }
+  }
+}

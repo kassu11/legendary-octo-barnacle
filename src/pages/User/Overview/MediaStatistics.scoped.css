@@ -1,0 +1,21 @@
+@layer layout {
+  [data-scope-root] {
+    display: flex;
+    flex: 1 1 min(20rem, 100%);
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: space-around;
+    padding: .5rem;
+    background-color: var(--background-400-old);
+
+    .item {
+      flex: 1;
+      text-align: center;
+
+      .value {
+        font-size: 1.25rem;
+        font-weight: 600;
+      }
+    }
+  }
+}

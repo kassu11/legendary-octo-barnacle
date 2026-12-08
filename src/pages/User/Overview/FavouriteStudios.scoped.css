@@ -1,0 +1,13 @@
+@layer layout {
+  [data-scope-root] {
+    background-color: var(--background-400-old);
+
+    ol {
+      display: flex;
+      flex-wrap: wrap;
+      list-style: none;
+      padding: 1rem;
+      gap: 1rem;
+    }
+  }
+}

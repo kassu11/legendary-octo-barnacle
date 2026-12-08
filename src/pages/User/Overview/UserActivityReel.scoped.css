@@ -1,0 +1,31 @@
+@layer layout {
+  [data-scope-root] {
+    position: relative;
+
+    .loader-circle {
+      left: 50%;
+      transform: translateX(-50%);
+
+      &.refresh {
+        position: absolute;
+        z-index: 2;
+        top: 8px;
+      }
+
+      &.new {
+        margin-block: 16px;
+      }
+    }
+
+    .activities-container {
+      gap: .5rem;
+
+      .activity-placeholder {
+        height: 5rem;
+        border-radius: .25rem;
+        background-color: var(--background-400-old);
+        opacity: .5;
+      }
+    }
+  }
+}
