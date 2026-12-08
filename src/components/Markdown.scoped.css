@@ -1,5 +1,9 @@
 @layer component {
   [data-scope-root] {
+    .center {
+      text-align: center;
+    }
+
     img {
       max-width: 100%;
     }

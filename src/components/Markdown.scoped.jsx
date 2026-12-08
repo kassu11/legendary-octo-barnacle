@@ -11,6 +11,33 @@ const emphasisMarks = [
   ["_", () => <em />],
 ];
 
+const htmlTags = new Map([
+  ["i", () => <em />],
+  ["em", () => <em />],
+  ["b", () => <strong />],
+  ["strong", () => <strong />],
+  ["del", () => <del />],
+  ["strike", () => <del />],
+  ["code", () => <code />],
+  ["center", () => <div class="center" />],
+  ["a", (attributes) => {
+    const href = isSafeUrl(attributes.href) ? attributes.href : undefined;
+    return <a href={href} target="_blank" rel="noopener noreferrer" />;
+  }],
+]);
+
+const voidHtmlTags = new Map([
+  ["br", () => <br />],
+  ["hr", () => <hr />],
+  ["img", (attributes) => {
+    if (!isSafeUrl(attributes.src)) return null;
+    const src = attributes.src;
+    const alt = attributes.alt || "";
+    const width = Number.parseInt(attributes.width, 10) || undefined;
+    return <img src={src} alt={alt} width={width} />;
+  }],
+]);
+
 function isWhitespace(char) {
   return char === undefined || char === " " || char === "\t" || char === "\n";
 }
@@ -19,7 +46,7 @@ function isWordCharacter(char) {
   return char !== undefined && (char.toLowerCase() !== char.toUpperCase() || (char >= "0" && char <= "9"));
 }
 
-function isSafeUrl(url) {
+function isSafeUrl(url = "") {
   return url.startsWith("https://") || url.startsWith("http://");
 }
 
@@ -42,7 +69,35 @@ function linkAt(text, openIndex) {
   return isSafeUrl(url) ? { textEnd, urlEnd, url } : null;
 }
 
-function appendInline(parent, text) {
+function tagAt(text, start) {
+  let i = start + 1;
+  const closing = text[i] === "/";
+  if (closing) i++;
+  let name = "";
+  while (isWordCharacter(text[i])) name += text[i++].toLowerCase();
+  if (!name) return null;
+
+  const attributes = {};
+  while (i < text.length && text[i] !== ">") {
+    if (isWhitespace(text[i]) || text[i] === "/") {
+      i++;
+      continue;
+    }
+    let attributeName = "";
+    while (i < text.length && !isWhitespace(text[i]) && text[i] !== "=" && text[i] !== ">" && text[i] !== "/") attributeName += text[i++].toLowerCase();
+    let value = "";
+    if (text[i] === "=") {
+      i++;
+      const quote = text[i] === "\"" || text[i] === "'" ? text[i++] : null;
+      while (i < text.length && (quote ? text[i] !== quote : !isWhitespace(text[i]) && text[i] !== ">")) value += text[i++];
+      if (quote) i++;
+    }
+    attributes[attributeName] = value;
+  }
+  return i < text.length ? { name, closing, attributes, end: i + 1 } : null;
+}
+
+function appendInline(parent, text, singleLineBreaks) {
   const stack = [{ mark: null, node: parent }];
   let plainText = "";
   let i = 0;
@@ -68,13 +123,18 @@ function appendInline(parent, text) {
     const image = text.startsWith("![", i) ? linkAt(text, i + 1) : null;
     const link = char === "[" ? linkAt(text, i) : null;
     const closingLink = stack.find(entry => entry.closeAt === i);
+    const tag = char === "<" ? tagAt(text, i) : null;
 
     if (char === "\\" && i + 1 < text.length && text[i + 1] !== "\n") {
       plainText += text[i + 1];
       i += 2;
     } else if (char === "\n") {
-      flush();
-      top.node.append(<br />);
+      if (singleLineBreaks) {
+        flush();
+        top.node.append(<br />);
+      } else {
+        plainText += " ";
+      }
       i++;
     } else if (closingLink) {
       close(closingLink.mark);
@@ -82,6 +142,15 @@ function appendInline(parent, text) {
     } else if (top.emphasis && text.startsWith(top.mark, i) && !isWhitespace(text[i - 1]) && !(top.mark[0] === "_" && isWordCharacter(text[i + top.mark.length]))) {
       close(top.mark);
       i += top.mark.length;
+    } else if (tag && voidHtmlTags.has(tag.name)) {
+      const element = tag.closing ? null : voidHtmlTags.get(tag.name)(tag.attributes);
+      flush();
+      if (element) top.node.append(element);
+      i = tag.end;
+    } else if (tag && htmlTags.has(tag.name)) {
+      if (!tag.closing) open("<" + tag.name, htmlTags.get(tag.name)(tag.attributes));
+      else if (isOpen("<" + tag.name)) close("<" + tag.name);
+      i = tag.end;
     } else if (char === "`" && text.indexOf("`", i + 1) !== -1) {
       const end = text.indexOf("`", i + 1);
       open("`", <code />);
@@ -98,12 +167,14 @@ function appendInline(parent, text) {
       close("~!");
       i += 2;
     } else if (image) {
+      const src = image.url;
       const alt = text.slice(i + 2, image.textEnd);
       flush();
-      top.node.append(<img src={image.url} alt={alt} />);
+      top.node.append(<img src={src} alt={alt} />);
       i = image.urlEnd + 1;
     } else if (link) {
-      open("[", <a href={link.url} target="_blank" rel="noopener noreferrer" />, { closeAt: link.textEnd, resumeAt: link.urlEnd + 1 });
+      const href = link.url;
+      open("[", <a href={href} target="_blank" rel="noopener noreferrer" />, { closeAt: link.textEnd, resumeAt: link.urlEnd + 1 });
       i++;
     } else {
       for (const [mark, createElement] of emphasisMarks) {
@@ -147,7 +218,7 @@ function listItemTextStart(line) {
   return 0;
 }
 
-function parseMarkdown(root, text) {
+function parseMarkdown(root, text, singleLineBreaks) {
   const quotes = [root];
   let paragraphLines = [];
   let list = null;
@@ -157,7 +228,7 @@ function parseMarkdown(root, text) {
     if (paragraphLines.length === 0) return;
     const paragraph = <p />;
     quotes.at(-1).append(paragraph);
-    appendInline(paragraph, paragraphLines.join("\n"));
+    appendInline(paragraph, paragraphLines.join("\n"), singleLineBreaks);
     paragraphLines = [];
   };
   const closeBlocks = () => {
@@ -205,7 +276,7 @@ function parseMarkdown(root, text) {
       closeBlocks();
       const heading = headings[level - 1]();
       quotes.at(-1).append(heading);
-      appendInline(heading, content.slice(level).trim());
+      appendInline(heading, content.slice(level).trim(), singleLineBreaks);
     } else if (isHorizontalRule(content)) {
       closeBlocks();
       quotes.at(-1).append(<hr />);
@@ -219,7 +290,7 @@ function parseMarkdown(root, text) {
       }
       const item = <li />;
       list.element.append(item);
-      appendInline(item, content.slice(listTextStart));
+      appendInline(item, content.slice(listTextStart), singleLineBreaks);
     } else {
       list = null;
       paragraphLines.push(content);
@@ -233,7 +304,7 @@ function parseMarkdown(root, text) {
 export function Markdown(props) {
   const content = createMemo(() => {
     const root = <div data-scope-root class="markdown" />;
-    parseMarkdown(root, props.text || "");
+    parseMarkdown(root, props.text || "", props.singleLineBreaks ?? true);
     return root;
   });
 

@@ -252,7 +252,7 @@ export function MediaInfoContent(props) {
               <>
                 <Show when={media().description}>
                   <div class="media-page-description">
-                    <Markdown text={media().description} />
+                    <Markdown text={media().description} singleLineBreaks={false} />
                   </div>
                 </Show>
                 <MediaNavigation media={media()} sub={params.sub} />
