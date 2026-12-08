@@ -1,5 +1,5 @@
 import { Switch, Show, Match, createSignal, mergeProps, For, createEffect } from "solid-js";
-import { OldMarkdownComponent } from "./Markdown.scoped.jsx";
+import { Markdown } from "./Markdown.scoped.jsx";
 import "./Activity.scoped.css";
 import { leadingAndTrailingDebounce } from "@/utils/scheduleUtils.js";
 import { capitalize, mediaUrl } from "@/utils/formatUtils.js";
@@ -31,7 +31,7 @@ export function ActivityCard(props) {
             <CreatedAt scoped class="created-at" createdAt={props.activity.createdAt} />
           </div>
           <div class="content">
-            <OldMarkdownComponent children={props.activity.text} />
+            <Markdown text={props.activity.text} />
           </div>
           <div class="footer">
             <Footer mutateCache={props.mutateCache} onDelete={props.onDelete} activity={props.activity}/>

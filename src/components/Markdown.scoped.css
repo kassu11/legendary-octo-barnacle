@@ -1,26 +1,34 @@
-.spoiler {
-  display: inline-block;
-  background-color: var(--background-400-old);
-
-  &:not([open]) {
-    background-color: var(--background-500-old);
-    /* eslint-disable-next-line local-css/no-unscoped-selector */
-    _* {
-      color: transparent;
+@layer component {
+  [data-scope-root] {
+    img {
+      max-width: 100%;
     }
 
-    /* eslint-disable-next-line local-css/no-unscoped-selector */
-    summary _* {
-      pointer-events: none;
-    }
-  }
+    .spoiler {
+      display: inline-block;
+      background-color: var(--background-400-old);
 
-  > summary {
-    list-style: none;
-    cursor: pointer;
+      &:not([open]) {
+        background-color: var(--background-500-old);
 
-    &::-webkit-details-marker {
-      display: none;
+        .text,
+        .text * {
+          color: transparent;
+        }
+
+        summary * {
+          pointer-events: none;
+        }
+      }
+
+      > summary {
+        list-style: none;
+        cursor: pointer;
+
+        &::-webkit-details-marker {
+          display: none;
+        }
+      }
     }
   }
 }

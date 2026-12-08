@@ -2,7 +2,7 @@ import { A, useParams } from "@solidjs/router";
 import {  createEffect, createSignal, For, Show, } from "solid-js";
 import "./ActivityIndex.scoped.css";
 import { ActivityCard } from "@/components/Activity.scoped.jsx";
-import { OldMarkdownComponent } from "@/components/Markdown.scoped.jsx";
+import { Markdown } from "@/components/Markdown.scoped.jsx";
 import { CreatedAt } from "@/components/CreatedAt.jsx";
 import { createAnilistFetcher, sendAnilistFetcher } from "@/api/fetcherUtils.js";
 import { queries } from "@/api/api.js";
@@ -79,7 +79,7 @@ export function ActivityPage() {
               <CreatedAt createdAt={reply.createdAt} />
             </div>
             <div class="content">
-              <OldMarkdownComponent children={reply.text} />
+              <Markdown text={reply.text} />
             </div>
           </div>
         )}</For>

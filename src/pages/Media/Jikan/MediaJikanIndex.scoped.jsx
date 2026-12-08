@@ -247,7 +247,7 @@ export function MediaInfoHomeJikan() {
       <Show when={jikanData()}>
         <Show when={jikanData().data.data.synopsis}>
           <div class="pg-media-jikan-desc">
-            <Markdown text={jikanData().data.data.synopsis} singleLineBreaks={true} />
+            <Markdown text={jikanData().data.data.synopsis} />
           </div>
         </Show>
         <Show when={jikanData().data.data.background}>

@@ -52,7 +52,7 @@ export function CharacterJikanScoped() {
             alternativeNames={arrayUtils.from(characterData().data.data.name_kanji, characterData().data.data.nicknames)}
             favorites={characterData().data.data.favorites}
           >
-            <Markdown text={characterData().data.data.about} singleLineBreaks={true} />
+            <Markdown text={characterData().data.data.about} />
           </JikanEntityHeader>
           <SummarySection title="Anime">
             <ol class="grid-column-auto-fill card">

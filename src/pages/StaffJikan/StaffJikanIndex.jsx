@@ -74,7 +74,7 @@ export function StaffJikan() {
                 <p><strong>Website:</strong> <a href={staff().website_url} target="_blank">{staff().website_url}</a></p>
               </Show>
             </div>
-            <Markdown text={staff().about} singleLineBreaks={true} />
+            <Markdown text={staff().about} />
           </JikanEntityHeader>
           <Show when={staff().voices.length}>
             <SummarySection title="Voice roles">
