@@ -18,13 +18,13 @@ export function Overview() {
       <div class="user-info-container">
         <Switch>
           <Match when={user().donatorTier === 1}>
-            <p>{user().donatorBadge}</p>
+            <p class="donator-badge">{user().donatorBadge}</p>
           </Match>
           <Match when={user().donatorTier === 2}>
-            <p>{user().donatorBadge} (fancy)</p>
+            <p class="donator-badge">{user().donatorBadge} (fancy)</p>
           </Match>
           <Match when={user().donatorTier === 3}>
-            <p>{user().donatorBadge} (extra fancy)</p>
+            <p class="donator-badge">{user().donatorBadge} (extra fancy)</p>
           </Match>
         </Switch>
         <ActivityHistoryScoped history={user().stats?.activityHistory || []} />

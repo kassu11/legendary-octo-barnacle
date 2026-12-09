@@ -1,13 +1,32 @@
 @layer layout {
   [data-scope-root] {
-    background-color: var(--background-400-old);
+    display: grid;
+    gap: 8px;
 
     ol {
       display: flex;
       flex-wrap: wrap;
       list-style: none;
-      padding: 1rem;
-      gap: 1rem;
+      padding: 12px;
+      gap: 8px;
+      border-radius: 8px;
+      background-color: var(--bg);
+
+      .item .link {
+        display: block;
+        padding: 4px 12px;
+        border-radius: 8px;
+        background-color: var(--bg-light);
+        color: var(--text-muted);
+        font-weight: 500;
+        text-decoration: none;
+        transition: .2s background-color, .2s color;
+
+        &:hover, &:focus-visible {
+          background-color: color-mix(in oklab, var(--bg-light), var(--text) 10%);
+          color: var(--text);
+        }
+      }
     }
   }
 }

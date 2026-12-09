@@ -3,18 +3,27 @@
     display: flex;
     flex: 1 1 min(20rem, 100%);
     flex-wrap: wrap;
-    gap: 1rem;
+    gap: 16px;
     justify-content: space-around;
-    padding: .5rem;
-    background-color: var(--background-400-old);
+    padding: 16px;
+    border-radius: 8px;
+    background-color: var(--bg);
 
     .item {
       flex: 1;
       text-align: center;
 
       .value {
-        font-size: 1.25rem;
+        font-size: var(--fs-600);
         font-weight: 600;
+        color: var(--text);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .label {
+        font-size: var(--fs-300);
+        color: var(--text-muted);
+        white-space: nowrap;
       }
     }
   }
