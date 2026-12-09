@@ -38,11 +38,12 @@
 
     img,
     video {
+      display: inline;
       max-width: 100%;
     }
 
     .youtube {
-      display: block;
+      display: inline-block;
       width: min(100%, 640px);
       aspect-ratio: 16 / 9;
       border: 0;
