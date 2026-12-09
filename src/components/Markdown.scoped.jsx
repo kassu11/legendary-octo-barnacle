@@ -1,5 +1,6 @@
 import { createMemo } from "solid-js";
 import { MediaCard } from "./media/MediaCard.scoped.jsx";
+import { YoutubeEmbed } from "./YoutubeEmbed.scoped.jsx";
 import { anilistMediaById } from "@/state/globalState.js";
 import "./Markdown.scoped.css";
 
@@ -122,8 +123,8 @@ function createEmbed(text, start) {
     const idStart = url.includes("v=") ? url.indexOf("v=") + 2 : url.lastIndexOf("/") + 1;
     let idEnd = idStart;
     while (isWordCharacter(url[idEnd]) || url[idEnd] === "-" || url[idEnd] === "_") idEnd++;
-    const src = "https://www.youtube.com/embed/" + encodeURIComponent(url.slice(idStart, idEnd));
-    return idEnd > idStart && { node: <iframe class="youtube" src={src} loading="lazy" allowfullscreen />, end: end + 1 };
+    const videoId = url.slice(idStart, idEnd);
+    return idEnd > idStart && { node: <span class="youtube"><YoutubeEmbed videoId={videoId} /></span>, end: end + 1 };
   }
   if (!isSafeUrl(url)) return null;
   if (name === "webm") {

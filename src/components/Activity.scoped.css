@@ -19,6 +19,8 @@
     word-break: break-all;
     /* Inherited by the markdown HTML, which can't be scoped */
     white-space: break-spaces;
+    max-height: 800px;
+    overflow: auto;
 
     /* eslint-disable-next-line local-css/no-unscoped-selector */
     _* {

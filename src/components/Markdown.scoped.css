@@ -65,13 +65,13 @@
     video {
       display: inline;
       max-width: 100%;
+      border-radius: 4px;
     }
 
     .youtube {
       display: inline-block;
       width: min(100%, 640px);
-      aspect-ratio: 16 / 9;
-      border: 0;
+      vertical-align: top;
     }
 
     .spoiler {
@@ -90,7 +90,7 @@
           color: transparent;
         }
 
-        .text :is(img, video, iframe) {
+        .text :is(img, video, .youtube) {
           visibility: hidden;
         }
 
