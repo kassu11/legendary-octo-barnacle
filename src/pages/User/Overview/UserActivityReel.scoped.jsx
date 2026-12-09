@@ -11,7 +11,7 @@ import { getFetcherValueFromStorage, setFetcherValueToStorage } from "@/utils/st
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
 import { signals } from "@/utils/utils.js";
 import { modes } from "@/constants/constants.js";
-import { isDeletedActivity, tabTime } from "@/state/globalState.js";
+import { fetchActivityLinkedMedia, isDeletedActivity, tabTime } from "@/state/globalState.js";
 
 const LOADER = 0;
 const HISTORY_PLACEHOLDER = null;
@@ -109,6 +109,7 @@ export function UserActivityReel(props) {
     if (untrack(previousHistoryCount) === undefined) setPreviousHistoryCount(feedLayouts[cacheKey] ?? 0);
     const data = await getFetcherValueFromStorage(pagelessFetcher, null, { sessionCache: false });
     if (cacheKey !== pagelessFetcher.cacheKey) return;
+    if (data) fetchActivityLinkedMedia([...data.data.fresh, ...data.data.stale.flat()]);
 
     setPagelessCacheData(data || {
       data: { fresh: [], stale: [], pinnedCount: 0 },
@@ -158,6 +159,7 @@ export function UserActivityReel(props) {
           activity.modified = res.modified;
           activities.push(activity);
         }
+        fetchActivityLinkedMedia(activities);
 
         const entry = pagelessCacheData();
         const current = entry.data;

@@ -1,142 +1,100 @@
 import { createMemo } from "solid-js";
+import { MediaCard } from "./media/MediaCard.scoped.jsx";
+import { anilistMediaById } from "@/state/globalState.js";
 import "./Markdown.scoped.css";
 
+const entities = new Map(Object.entries({
+  amp: "&", lt: "<", gt: ">", quot: "\"", apos: "'", nbsp: " ", lpar: "(", rpar: ")", lsqb: "[", rsqb: "]", tilde: "~",
+  excl: "!", ast: "*", lowbar: "_", grave: "`", num: "#", hellip: "…", mdash: "—", ndash: "–", copy: "©", hearts: "♥",
+}));
+const emphasisTags = new Map([["**", () => <strong />], ["__", () => <strong />], ["~~", () => <del />], ["*", () => <em />], ["_", () => <em />]]);
 const alignments = new Set(["left", "center", "right", "justify"]);
 
-const namedEntities = new Map([
-  ["amp", "&"],
-  ["lt", "<"],
-  ["gt", ">"],
-  ["quot", "\""],
-  ["apos", "'"],
-  ["nbsp", " "],
-  ["lpar", "("],
-  ["rpar", ")"],
-  ["lsqb", "["],
-  ["rsqb", "]"],
-  ["tilde", "~"],
-  ["excl", "!"],
-  ["ast", "*"],
-  ["lowbar", "_"],
-  ["grave", "`"],
-  ["num", "#"],
-  ["hellip", "…"],
-  ["mdash", "—"],
-  ["ndash", "–"],
-  ["copy", "©"],
-  ["hearts", "♥"],
-]);
+const createLink = href => <a href={href} target="_blank" rel="noopener noreferrer" />;
+const createImage = (src, alt, width) => <img src={src} alt={alt} width={width} />;
+const alignClass = attributes => alignments.has(attributes.align?.toLowerCase()) ? "align-" + attributes.align.toLowerCase() : undefined;
 
-const emphasisMarks = [
-  ["**", () => <strong />],
-  ["__", () => <strong />],
-  ["~~", () => <del />],
-  ["*", () => <em />],
-  ["_", () => <em />],
-];
+// "inline" and "block" tags wrap text, "container" tags wrap paragraphs, "empty" and "rule" tags have no content
+const htmlTags = new Map(Object.entries({
+  i: ["inline", () => <em />], em: ["inline", () => <em />], b: ["inline", () => <strong />], strong: ["inline", () => <strong />],
+  del: ["inline", () => <del />], strike: ["inline", () => <del />], u: ["inline", () => <span class="underline" />], code: ["inline", () => <code />],
+  a: ["inline", attributes => createLink(isSafeUrl(attributes.href) ? attributes.href : undefined)],
+  br: ["empty", () => <br />],
+  img: ["empty", attributes => isSafeUrl(attributes.src) && createImage(attributes.src, attributes.alt || "", isWidth(attributes.width) ? attributes.width : undefined)],
+  hr: ["rule", () => <hr />],
+  center: ["container", () => <div class="align-center" />],
+  div: ["container", attributes => { const className = alignClass(attributes); return <div class={className} />; }],
+  blockquote: ["container", () => <blockquote />],
+  p: ["block", attributes => { const className = alignClass(attributes); return <p class={className} />; }],
+  h1: ["block", () => <h1 />], h2: ["block", () => <h2 />], h3: ["block", () => <h3 />], h4: ["block", () => <h4 />], h5: ["block", () => <h5 />],
+  ul: ["block", () => <ul />], ol: ["block", () => <ol />], li: ["block", () => <li />],
+}));
 
-function createLink(href) {
-  return <a href={href} target="_blank" rel="noopener noreferrer" />;
-}
+const isWhitespace = char => char === undefined || char === " " || char === "\n";
+const isDigit = char => char >= "0" && char <= "9";
+const isWordCharacter = char => char !== undefined && (char.toLowerCase() !== char.toUpperCase() || isDigit(char));
+const isSafeUrl = (url = "") => url.startsWith("https://") || url.startsWith("http://");
 
-function createImage(src, alt, width) {
-  return <img src={src} alt={alt} width={width} />;
-}
-
-function alignClass(attributes) {
-  const align = attributes.align?.toLowerCase();
-  return alignments.has(align) ? "align-" + align : undefined;
-}
-
-const htmlTags = new Map([
-  ["i", { create: () => <em /> }],
-  ["em", { create: () => <em /> }],
-  ["b", { create: () => <strong /> }],
-  ["strong", { create: () => <strong /> }],
-  ["del", { create: () => <del /> }],
-  ["strike", { create: () => <del /> }],
-  ["code", { create: () => <code /> }],
-  ["a", { create: (attributes) => createLink(isSafeUrl(attributes.href) ? attributes.href : undefined) }],
-  ["br", { empty: true, create: () => <br /> }],
-  ["img", { empty: true, create: (attributes) => isSafeUrl(attributes.src) ? createImage(attributes.src, attributes.alt || "", Number.parseInt(attributes.width, 10) || undefined) : null }],
-  ["hr", { empty: true, block: true, create: () => <hr /> }],
-  ["center", { block: true, paragraphs: true, create: () => <div class="align-center" /> }],
-  ["div", { block: true, paragraphs: true, create: (attributes) => { const className = alignClass(attributes); return <div class={className} />; } }],
-  ["blockquote", { block: true, paragraphs: true, create: () => <blockquote /> }],
-  ["p", { block: true, create: (attributes) => { const className = alignClass(attributes); return <p class={className} />; } }],
-  ["h1", { block: true, create: () => <h1 /> }],
-  ["h2", { block: true, create: () => <h2 /> }],
-  ["h3", { block: true, create: () => <h3 /> }],
-  ["h4", { block: true, create: () => <h4 /> }],
-  ["h5", { block: true, create: () => <h5 /> }],
-  ["ul", { block: true, create: () => <ul /> }],
-  ["ol", { block: true, create: () => <ol /> }],
-  ["li", { block: true, create: () => <li /> }],
-]);
-
-function isWhitespace(char) {
-  return char === undefined || char === " " || char === "\t" || char === "\n";
-}
-
-function isWordCharacter(char) {
-  return char !== undefined && (char.toLowerCase() !== char.toUpperCase() || (char >= "0" && char <= "9"));
-}
-
-function isDigit(char) {
-  return char >= "0" && char <= "9";
-}
-
-function isSafeUrl(url = "") {
-  return url.startsWith("https://") || url.startsWith("http://");
+function isWidth(value = "") {
+  const digits = value.endsWith("%") ? value.slice(0, -1) : value;
+  return digits !== "" && digits.length < 5 && [...digits].every(isDigit);
 }
 
 function entityAt(text, start) {
   const end = text.indexOf(";", start);
-  if (end === -1 || end - start > 10) return null;
   const name = text.slice(start + 1, end);
-  if (name[0] !== "#") return namedEntities.has(name) ? { value: namedEntities.get(name), end: end + 1 } : null;
-
+  if (end === -1 || name.length > 9) return null;
+  if (name[0] !== "#") return entities.has(name) ? { value: entities.get(name), end: end + 1 } : null;
   const hex = name[1] === "x" || name[1] === "X";
   const digits = name.slice(hex ? 2 : 1).toLowerCase();
-  if (digits === "") return null;
-  for (const char of digits) {
-    if (!isDigit(char) && !(hex && char >= "a" && char <= "f")) return null;
-  }
+  if (digits === "" || ![...digits].every(char => isDigit(char) || (hex && char >= "a" && char <= "f"))) return null;
   const codePoint = Number.parseInt(digits, hex ? 16 : 10);
   return codePoint > 0 && codePoint <= 0x10ffff ? { value: String.fromCodePoint(codePoint), end: end + 1 } : null;
 }
 
-function decodeEntities(value) {
+function decodeEntities(text) {
   let decoded = "";
-  for (let i = 0; i < value.length; i++) {
-    const entity = value[i] === "&" ? entityAt(value, i) : null;
-    if (entity) {
-      decoded += entity.value;
-      i = entity.end - 1;
-    } else {
-      decoded += value[i];
-    }
+  for (let i = 0; i < text.length; i++) {
+    const entity = text[i] === "&" && entityAt(text, i);
+    decoded += entity ? entity.value : text[i];
+    if (entity) i = entity.end - 1;
   }
   return decoded;
 }
 
-function matchingBracketIndex(text, openIndex) {
+function linkAt(text, start) {
   let depth = 0;
-  for (let i = openIndex; i < text.length; i++) {
-    if (text[i] === "\\") i++;
-    else if (text[i] === "[") depth++;
-    else if (text[i] === "]" && --depth === 0) return i;
+  let textEnd = start;
+  for (; textEnd < text.length; textEnd++) {
+    if (text[textEnd] === "\\") textEnd++;
+    else if (text[textEnd] === "[") depth++;
+    else if (text[textEnd] === "]" && --depth === 0) break;
   }
-  return -1;
+  const urlEnd = text[textEnd + 1] === "(" ? text.indexOf(")", textEnd) : -1;
+  const url = decodeEntities(text.slice(textEnd + 2, urlEnd).trim());
+  return urlEnd !== -1 && isSafeUrl(url) ? { textEnd, urlEnd, url } : null;
 }
 
-function linkAt(text, openIndex) {
-  const textEnd = matchingBracketIndex(text, openIndex);
-  if (textEnd === -1 || text[textEnd + 1] !== "(") return null;
-  const urlEnd = text.indexOf(")", textEnd);
-  if (urlEnd === -1) return null;
-  const url = decodeEntities(text.slice(textEnd + 2, urlEnd).trim());
-  return isSafeUrl(url) ? { textEnd, urlEnd, url } : null;
+function tagAt(text, start) {
+  let i = start + 1;
+  const closing = text[i] === "/";
+  if (closing) i++;
+  let name = "";
+  while (isWordCharacter(text[i])) name += text[i++].toLowerCase();
+  const attributes = {};
+  while (name && i < text.length && text[i] !== ">") {
+    let attributeName = "";
+    while (i < text.length && !isWhitespace(text[i]) && !"=>/".includes(text[i])) attributeName += text[i++].toLowerCase();
+    let value = "";
+    if (text[i] === "=") {
+      const quote = text[++i] === "\"" || text[i] === "'" ? text[i++] : null;
+      while (i < text.length && (quote ? text[i] !== quote : !isWhitespace(text[i]) && text[i] !== ">")) value += text[i++];
+      if (quote) i++;
+    }
+    if (attributeName) attributes[attributeName] = decodeEntities(value);
+    else i++;
+  }
+  return name && i < text.length ? { name, closing, attributes, end: i + 1 } : null;
 }
 
 function bareUrlEnd(text, start) {
@@ -146,82 +104,35 @@ function bareUrlEnd(text, start) {
   return end;
 }
 
-function tagAt(text, start) {
-  let i = start + 1;
-  const closing = text[i] === "/";
-  if (closing) i++;
-  let name = "";
-  while (isWordCharacter(text[i])) name += text[i++].toLowerCase();
-  if (!name) return null;
-
-  const attributes = {};
-  while (i < text.length && text[i] !== ">") {
-    if (isWhitespace(text[i]) || text[i] === "/") {
-      i++;
-      continue;
-    }
-    let attributeName = "";
-    while (i < text.length && !isWhitespace(text[i]) && text[i] !== "=" && text[i] !== ">" && text[i] !== "/") attributeName += text[i++].toLowerCase();
-    let value = "";
-    if (text[i] === "=") {
-      i++;
-      const quote = text[i] === "\"" || text[i] === "'" ? text[i++] : null;
-      while (i < text.length && (quote ? text[i] !== quote : !isWhitespace(text[i]) && text[i] !== ">")) value += text[i++];
-      if (quote) i++;
-    }
-    attributes[attributeName] = decodeEntities(value);
-  }
-  return i < text.length ? { name, closing, attributes, end: i + 1 } : null;
+function anilistMediaId(url) {
+  const prefix = ["https://anilist.co/anime/", "https://anilist.co/manga/"].find(prefix => url.startsWith(prefix));
+  let end = prefix?.length;
+  while (prefix && isDigit(url[end])) end++;
+  return prefix && end > prefix.length && (url[end] === undefined || url[end] === "/") ? Number(url.slice(prefix.length, end)) : null;
 }
 
-function functionCallAt(text, start) {
-  let i = start;
-  while (isWordCharacter(text[i]) || text[i] === "%") i++;
-  if (i === start || text[i] !== "(") return null;
-  const end = text.indexOf(")", i);
+function createEmbed(text, start) {
+  let nameEnd = start;
+  while (isWordCharacter(text[nameEnd]) || text[nameEnd] === "%") nameEnd++;
+  const end = text[nameEnd] === "(" ? text.indexOf(")", nameEnd) : -1;
+  const name = text.slice(start, nameEnd).toLowerCase();
+  const url = decodeEntities(text.slice(nameEnd + 1, end).trim());
   if (end === -1) return null;
-  return { name: text.slice(start, i).toLowerCase(), argument: decodeEntities(text.slice(i + 1, end).trim()), end: end + 1 };
-}
-
-function youtubeId(argument) {
-  let id = argument;
-  for (const marker of ["v=", "youtu.be/", "/embed/", "/shorts/"]) {
-    const index = argument.indexOf(marker);
-    if (index !== -1) {
-      id = argument.slice(index + marker.length);
-      break;
-    }
-  }
-  let end = 0;
-  while (end < id.length && (isWordCharacter(id[end]) || id[end] === "-" || id[end] === "_")) end++;
-  return encodeURIComponent(id.slice(0, end));
-}
-
-function createEmbed({ name, argument }) {
   if (name === "youtube") {
-    const id = youtubeId(argument);
-    if (!id) return null;
-    const src = "https://www.youtube.com/embed/" + id;
-    return <iframe class="youtube" src={src} loading="lazy" allowfullscreen />;
+    const idStart = url.includes("v=") ? url.indexOf("v=") + 2 : url.lastIndexOf("/") + 1;
+    let idEnd = idStart;
+    while (isWordCharacter(url[idEnd]) || url[idEnd] === "-" || url[idEnd] === "_") idEnd++;
+    const src = "https://www.youtube.com/embed/" + encodeURIComponent(url.slice(idStart, idEnd));
+    return idEnd > idStart && { node: <iframe class="youtube" src={src} loading="lazy" allowfullscreen />, end: end + 1 };
   }
-  if (!isSafeUrl(argument)) return null;
+  if (!isSafeUrl(url)) return null;
   if (name === "webm") {
-    const video = <video src={argument} muted autoplay loop controls playsinline />;
+    const video = <video src={url} muted autoplay loop controls playsinline />;
     video.muted = true;
-    return video;
+    return { node: video, end: end + 1 };
   }
-  if (!name.startsWith("img")) return null;
-
   const width = name.slice(3);
-  const digits = width.endsWith("%") ? width.slice(0, -1) : width;
-  for (const char of digits) {
-    if (!isDigit(char)) return null;
-  }
-  return createImage(argument, "", width || undefined);
-}
-
-function closeInline(stack) {
-  while (!stack.at(-1).block) stack.pop();
+  return name.startsWith("img") && (width === "" || isWidth(width)) && { node: createImage(url, "", width || undefined), end: end + 1 };
 }
 
 function closeTo(stack, mark) {
@@ -230,7 +141,7 @@ function closeTo(stack, mark) {
 }
 
 function blockTarget(stack) {
-  closeInline(stack);
+  while (!stack.at(-1).block) stack.pop();
   return stack.at(-1).node;
 }
 
@@ -245,49 +156,52 @@ function inlineTarget(stack) {
 
 function appendInline(stack, text, singleLineBreaks) {
   let plainText = "";
-  let i = 0;
-
-  const hasInlineContent = () => !stack.at(-1).paragraphs || plainText.trim() !== "";
   const flush = () => {
     if (stack.at(-1).paragraphs) plainText = plainText.trimStart();
     if (plainText) inlineTarget(stack).append(plainText);
     plainText = "";
   };
-  const appendNode = (element) => {
+  const append = (node, block) => {
     flush();
-    inlineTarget(stack).append(element);
+    (block ? blockTarget(stack) : inlineTarget(stack)).append(node);
   };
-  const open = (mark, element, entry = {}) => {
-    flush();
-    (entry.block ? blockTarget(stack) : inlineTarget(stack)).append(element);
-    stack.push({ mark, node: element, ...entry });
+  const open = (mark, node, entry = {}) => {
+    append(node, entry.block);
+    stack.push({ mark, node, ...entry });
   };
-  const close = (mark) => {
+  const close = mark => {
     flush();
     closeTo(stack, mark);
   };
-  const isOpen = (mark) => stack.some(entry => entry.mark === mark);
+  const appendUrl = url => {
+    const link = createLink(url);
+    link.append(url);
+    append(link);
+  };
+  const isOpen = mark => stack.some(entry => entry.mark === mark);
 
-  main: while (i < text.length) {
+  for (let i = 0; i < text.length;) {
     const char = text[i];
     const top = stack.at(-1);
     const wordStart = !isWordCharacter(text[i - 1]);
-    const closingLink = stack.find(entry => entry.closeAt === i);
-    const tag = char === "<" ? tagAt(text, i) : null;
-    const tagDefinition = tag && htmlTags.get(tag.name);
-    const angleUrl = tag ? text.slice(i + 1, tag.end - 1) : "";
-    const entity = char === "&" ? entityAt(text, i) : null;
-    const image = text.startsWith("![", i) ? linkAt(text, i + 1) : null;
-    const link = char === "[" ? linkAt(text, i) : null;
-    const call = wordStart && isWordCharacter(char) ? functionCallAt(text, i) : null;
-    const embed = call && createEmbed(call);
     const insideLink = isOpen("[") || isOpen("<a");
+    const insideInline = !top.paragraphs && top.mark !== "p";
+    const closingLink = stack.find(entry => entry.closeAt === i);
+    const tag = char === "<" && tagAt(text, i);
+    const tagKind = tag && htmlTags.get(tag.name)?.[0];
+    const angleUrl = tag && text.slice(i + 1, tag.end - 1);
+    const entity = char === "&" && entityAt(text, i);
+    const image = text.startsWith("![", i) && linkAt(text, i + 1);
+    const link = char === "[" && linkAt(text, i);
+    const embed = wordStart && isWordCharacter(char) && createEmbed(text, i);
+    const bareUrl = wordStart && !insideLink && isSafeUrl(text.slice(i, i + 8)) && text.slice(i, bareUrlEnd(text, i));
+    const emphasis = [text.slice(i, i + 2), char].find(mark => emphasisTags.has(mark));
 
     if (char === "\\" && i + 1 < text.length && text[i + 1] !== "\n") {
       plainText += text[i + 1];
       i += 2;
     } else if (char === "\n") {
-      if (singleLineBreaks && hasInlineContent()) appendNode(<br />);
+      if (singleLineBreaks && (!top.paragraphs || plainText.trim() !== "")) append(<br />);
       else plainText += " ";
       i++;
     } else if (closingLink) {
@@ -300,38 +214,26 @@ function appendInline(stack, text, singleLineBreaks) {
       plainText += entity.value;
       i = entity.end;
     } else if (tag && !insideLink && isSafeUrl(angleUrl) && !angleUrl.includes(" ")) {
-      open("<a", createLink(angleUrl));
-      plainText = angleUrl;
-      close("<a");
+      appendUrl(angleUrl);
       i = tag.end;
-    } else if (tag?.name === "div" && tag.attributes.rel === "spoiler" && !tag.closing) {
+    } else if (tag && tag.name === "div" && tag.attributes.rel === "spoiler" && !tag.closing) {
       const content = <div class="text" />;
       open("<div", <details class="spoiler block"><summary>{content}</summary></details>, { node: content, block: true, paragraphs: true });
       i = tag.end;
-    } else if (tagDefinition) {
-      if (tag.closing) {
-        if (!tagDefinition.empty && isOpen("<" + tag.name)) close("<" + tag.name);
-      } else if (tagDefinition.empty) {
-        const element = tagDefinition.create(tag.attributes);
-        if (element && tagDefinition.block) {
-          flush();
-          blockTarget(stack).append(element);
-        } else if (element) {
-          appendNode(element);
-        }
-      } else {
-        open("<" + tag.name, tagDefinition.create(tag.attributes), { block: tagDefinition.block, paragraphs: tagDefinition.paragraphs });
-      }
+    } else if (tagKind) {
+      const node = !tag.closing && htmlTags.get(tag.name)[1](tag.attributes);
+      if (tag.closing && isOpen("<" + tag.name)) close("<" + tag.name);
+      else if (node && (tagKind === "empty" || tagKind === "rule")) append(node, tagKind === "rule");
+      else if (node) open("<" + tag.name, node, { block: tagKind !== "inline", paragraphs: tagKind === "container" });
       i = tag.end;
     } else if (char === "`" && text.indexOf("`", i + 1) !== -1) {
       const end = text.indexOf("`", i + 1);
-      open("`", <code />);
-      plainText = text.slice(i + 1, end);
-      close("`");
+      const code = text.slice(i + 1, end);
+      append(<code>{code}</code>);
       i = end + 1;
     } else if (text.startsWith("~~~", i)) {
       if (isOpen("~~~")) close("~~~");
-      else open("~~~", <div class="align-center" />, { block: true, paragraphs: true });
+      else open("~~~", <div class="align-center" />, { block: !insideInline, paragraphs: !insideInline });
       i += 3;
     } else if (text.startsWith("~!", i) && !isOpen("~!") && text.indexOf("!~", i + 2) !== -1) {
       const content = <span class="text" />;
@@ -341,34 +243,25 @@ function appendInline(stack, text, singleLineBreaks) {
       close("~!");
       i += 2;
     } else if (image) {
-      const alt = decodeEntities(text.slice(i + 2, image.textEnd));
-      appendNode(createImage(image.url, alt));
+      append(createImage(image.url, decodeEntities(text.slice(i + 2, image.textEnd))));
       i = image.urlEnd + 1;
     } else if (link) {
       open("[", createLink(link.url), { closeAt: link.textEnd, resumeAt: link.urlEnd + 1 });
       i++;
     } else if (embed) {
-      appendNode(embed);
-      i = call.end;
-    } else if (wordStart && !insideLink && (text.startsWith("https://", i) || text.startsWith("http://", i))) {
-      const end = bareUrlEnd(text, i);
-      const href = text.slice(i, end);
-      open("<a", createLink(href));
-      plainText = href;
-      close("<a");
-      i = end;
+      append(embed.node);
+      i = embed.end;
+    } else if (bareUrl) {
+      const mediaId = anilistMediaId(bareUrl);
+      if (mediaId) append(<span class="media-card"><MediaCard media={anilistMediaById[mediaId]} hoverCard /></span>);
+      else appendUrl(bareUrl);
+      i += bareUrl.length;
+    } else if (emphasis) {
+      const canOpen = !isWhitespace(text[i + emphasis.length]) && (emphasis[0] !== "_" || wordStart) && !isOpen(emphasis);
+      if (canOpen && text.indexOf(emphasis, i + emphasis.length + 1) !== -1) open(emphasis, emphasisTags.get(emphasis)(), { emphasis: true });
+      else plainText += emphasis;
+      i += emphasis.length;
     } else {
-      for (const [mark, createElement] of emphasisMarks) {
-        if (!text.startsWith(mark, i)) continue;
-        const canOpen = !isWhitespace(text[i + mark.length]) && !(mark[0] === "_" && !wordStart);
-        if (canOpen && !isOpen(mark) && text.indexOf(mark, i + mark.length + 1) !== -1) {
-          open(mark, createElement(), { emphasis: true });
-        } else {
-          plainText += mark;
-        }
-        i += mark.length;
-        continue main;
-      }
       plainText += char;
       i++;
     }
@@ -376,37 +269,12 @@ function appendInline(stack, text, singleLineBreaks) {
   flush();
 }
 
-function headingLevel(content) {
-  let level = 0;
-  while (content[level] === "#") level++;
-  return level <= 5 && (content[level] === " " || content.length === level) ? level : 0;
-}
-
-function isHorizontalRule(content) {
-  let count = 0;
-  for (const char of content) {
-    if (char === content[0]) count++;
-    else if (char !== " ") return false;
-  }
-  return count >= 3 && (content[0] === "-" || content[0] === "*" || content[0] === "_");
-}
-
-function isSetextUnderline(content) {
-  if (content.length < 2 || (content[0] !== "=" && content[0] !== "-")) return false;
-  for (const char of content) {
-    if (char !== content[0]) return false;
-  }
-  return true;
-}
-
 function listMarkerAt(content) {
-  if ((content[0] === "-" || content[0] === "*" || content[0] === "+") && content[1] === " ") return { ordered: false, textStart: 2 };
+  if ("-*+".includes(content[0]) && content[1] === " ") return { ordered: false, textStart: 2 };
   let digits = 0;
   while (isDigit(content[digits])) digits++;
-  if (digits > 0 && digits < 10 && (content[digits] === "." || content[digits] === ")") && content[digits + 1] === " ") {
-    return { ordered: true, start: Number.parseInt(content, 10), textStart: digits + 2 };
-  }
-  return null;
+  const ordered = digits > 0 && digits < 10 && (content[digits] === "." || content[digits] === ")") && content[digits + 1] === " ";
+  return ordered ? { ordered, start: Number.parseInt(content, 10), textStart: digits + 2 } : null;
 }
 
 function parseMarkdown(root, text, singleLineBreaks) {
@@ -415,30 +283,29 @@ function parseMarkdown(root, text, singleLineBreaks) {
   let rawBlock = null;
   let afterBlankLine = false;
 
+  const quoteDepth = () => stack.filter(entry => entry.mark === "md-quote").length;
   const flushParagraph = () => {
     if (paragraphLines.length > 0) appendInline(stack, paragraphLines.join("\n"), singleLineBreaks);
     paragraphLines = [];
-    closeInline(stack);
+    blockTarget(stack);
   };
   const appendRawBlock = () => {
-    while (rawBlock.lines.length > 0 && rawBlock.lines.at(-1).trim() === "") rawBlock.lines.pop();
+    while (rawBlock.lines.at(-1)?.trim() === "") rawBlock.lines.pop();
     const code = rawBlock.lines.join("\n");
     blockTarget(stack).append(<pre>{code}</pre>);
     rawBlock = null;
   };
-  const appendHeading = (level, headingText) => {
-    const heading = htmlTags.get("h" + level).create();
+  const appendHeading = (level, content) => {
+    const heading = htmlTags.get("h" + level)[1]();
     blockTarget(stack).append(heading);
     stack.push({ mark: "md-heading", node: heading, block: true });
-    appendInline(stack, headingText, singleLineBreaks);
+    appendInline(stack, content, singleLineBreaks);
     closeTo(stack, "md-heading");
   };
-  const changeQuoteDepth = (depth) => {
-    let count = stack.filter(entry => entry.mark === "md-quote").length;
-    if (count === depth) return;
-    flushParagraph();
-    for (; count > depth; count--) closeTo(stack, "md-quote");
-    for (; count < depth; count++) {
+  const changeQuoteDepth = depth => {
+    if (quoteDepth() !== depth) flushParagraph();
+    while (quoteDepth() > depth) closeTo(stack, "md-quote");
+    while (quoteDepth() < depth) {
       const quote = <blockquote />;
       blockTarget(stack).append(quote);
       stack.push({ mark: "md-quote", node: quote, block: true, paragraphs: true });
@@ -450,46 +317,38 @@ function parseMarkdown(root, text, singleLineBreaks) {
     if (listIndex !== -1) stack.length = listIndex;
   };
   const openListItem = (indent, marker) => {
-    while (true) {
-      const top = stack.at(-1);
-      if (top.mark === "md-item" && indent > top.indent) break;
-      if (top.mark === "md-list" && top.ordered === marker.ordered && indent >= top.minIndent) break;
-      if (top.mark !== "md-item" && top.mark !== "md-list") break;
+    for (let top = stack.at(-1); top.mark === "md-item" || top.mark === "md-list"; top = stack.at(-1)) {
+      if (top.mark === "md-item" ? indent > top.indent : top.ordered === marker.ordered && indent >= top.minIndent) break;
       stack.pop();
     }
-    let list = stack.at(-1);
-    if (list.mark !== "md-list") {
+    if (stack.at(-1).mark !== "md-list") {
+      const parent = stack.at(-1);
       const start = marker.start;
-      const element = marker.ordered ? <ol start={start} /> : <ul />;
-      const minIndent = list.mark === "md-item" ? list.indent + 1 : 0;
-      list.node.append(element);
-      list = { mark: "md-list", node: element, block: true, ordered: marker.ordered, minIndent };
-      stack.push(list);
+      const list = marker.ordered ? <ol start={start} /> : <ul />;
+      parent.node.append(list);
+      stack.push({ mark: "md-list", node: list, block: true, ordered: marker.ordered, minIndent: parent.mark === "md-item" ? parent.indent + 1 : 0 });
     }
     const item = <li />;
-    list.node.append(item);
+    stack.at(-1).node.append(item);
     stack.push({ mark: "md-item", node: item, block: true, paragraphs: true, indent });
   };
 
-  for (const rawLine of text.split("\n")) {
-    const line = (rawLine.endsWith("\r") ? rawLine.slice(0, -1) : rawLine).replaceAll("\t", "    ");
-
+  for (const rawLine of text.replaceAll("\r", "").replaceAll("\t", "    ").split("\n")) {
     let position = 0;
-    let quoteDepth = 0;
-    while (true) {
-      let next = position;
-      while (line[next] === " ") next++;
-      if (line[next] !== ">") break;
-      quoteDepth++;
-      position = line[next + 1] === " " ? next + 2 : next + 1;
+    let depth = 0;
+    for (let next = 0; ; next = position) {
+      while (rawLine[next] === " ") next++;
+      if (rawLine[next] !== ">") break;
+      depth++;
+      position = rawLine[next + 1] === " " ? next + 2 : next + 1;
     }
-    let indent = 0;
-    while (line[position + indent] === " ") indent++;
-    const content = line.slice(position + indent).trimEnd();
+    const line = rawLine.slice(position);
+    const indent = line.length - line.trimStart().length;
+    const content = line.trim();
 
     if (rawBlock?.end === "```") {
       if (content.startsWith("```")) appendRawBlock();
-      else rawBlock.lines.push(line.slice(position));
+      else rawBlock.lines.push(line);
       continue;
     }
     if (rawBlock?.end === "</pre>") {
@@ -498,49 +357,45 @@ function parseMarkdown(root, text, singleLineBreaks) {
       if (end !== -1) appendRawBlock();
       continue;
     }
-    if (rawBlock?.end === "indent") {
-      if (content === "" || indent >= 4) {
-        rawBlock.lines.push(line.slice(position + Math.min(indent, 4)));
-        continue;
-      }
-      appendRawBlock();
+    if (rawBlock && (content === "" || indent >= 4)) {
+      rawBlock.lines.push(line.slice(Math.min(indent, 4)));
+      continue;
     }
-
+    if (rawBlock) appendRawBlock();
     if (content === "") {
       flushParagraph();
-      changeQuoteDepth(quoteDepth);
+      changeQuoteDepth(depth);
       afterBlankLine = true;
       continue;
     }
 
-    const level = headingLevel(content);
-    const isSetext = paragraphLines.length > 0 && stack.at(-1).mark !== "md-item" && quoteDepth === stack.filter(entry => entry.mark === "md-quote").length && isSetextUnderline(content);
-    const isRule = !isSetext && isHorizontalRule(content);
-    const listMarker = isRule ? null : listMarkerAt(content);
-    const preTag = content[0] === "<" ? tagAt(content, 0) : null;
-    const isPre = preTag?.name === "pre" && !preTag.closing;
+    let level = 0;
+    while (content[level] === "#") level++;
+    if (level > 5) level = 0;
+    const isSetext = paragraphLines.length > 0 && stack.at(-1).mark !== "md-item" && depth === quoteDepth() && content.length > 1 && "=-".includes(content[0]) && [...content].every(char => char === content[0]);
+    const ruleMarks = [...content].filter(char => char !== " ");
+    const isRule = !isSetext && ruleMarks.length >= 3 && "-*_".includes(content[0]) && ruleMarks.every(char => char === content[0]);
+    const listMarker = !isRule && listMarkerAt(content);
+    const preTag = content[0] === "<" && tagAt(content, 0);
+    const isPre = preTag && preTag.name === "pre" && !preTag.closing;
     const isFence = content.startsWith("```");
     const item = stack.findLast(entry => entry.mark === "md-item");
-    const continuesItem = item !== undefined && indent > item.indent;
 
-    if (!listMarker && !continuesItem && (afterBlankLine || level > 0 || isRule || isFence || isPre)) {
+    if (!listMarker && !(item && indent > item.indent) && (afterBlankLine || level > 0 || isRule || isFence || isPre)) {
       flushParagraph();
       closeLists();
     }
-    changeQuoteDepth(quoteDepth);
+    changeQuoteDepth(depth);
     afterBlankLine = false;
 
-    if (isFence) {
+    if (isFence || isPre) {
       flushParagraph();
-      rawBlock = { end: "```", lines: [] };
-    } else if (isPre) {
-      flushParagraph();
-      const rest = content.slice(preTag.end);
+      const rest = isPre ? content.slice(preTag.end) : "";
       const end = rest.toLowerCase().indexOf("</pre>");
-      rawBlock = { end: "</pre>", lines: rest ? [end === -1 ? rest : rest.slice(0, end)] : [] };
+      rawBlock = { end: isFence ? "```" : "</pre>", lines: rest ? [end === -1 ? rest : rest.slice(0, end)] : [] };
       if (end !== -1) appendRawBlock();
-    } else if (indent >= 4 && paragraphLines.length === 0 && !stack.some(entry => entry.mark === "md-item")) {
-      rawBlock = { end: "indent", lines: [line.slice(position + 4)] };
+    } else if (indent >= 4 && paragraphLines.length === 0 && !item) {
+      rawBlock = { end: "indent", lines: [line.slice(4)] };
     } else if (level > 0) {
       flushParagraph();
       appendHeading(level, content.slice(level).trim());

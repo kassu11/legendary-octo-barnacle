@@ -13,6 +13,34 @@ sessionStorage.removeItem("LOB-reloaded");
 
 export const [mediaWithMalId, storeMediaWithMalId] = createStore({});
 
+// Markdown shows AniList media links as media cards that read this store
+export const [anilistMediaById, storeAnilistMediaById] = createStore({});
+const requestedLinkedMediaIds = new Set();
+export const fetchActivityLinkedMedia = activities => {
+  const ids = [];
+  for (const { text } of activities) {
+    for (let index = text?.indexOf("anilist.co/") ?? -1; index !== -1; index = text.indexOf("anilist.co/", index + 1)) {
+      const idStart = index + "anilist.co/anime/".length;
+      const id = Number.parseInt(text.slice(idStart, idStart + 9), 10);
+      const isMediaUrl = (text.startsWith("anime/", index + 11) || text.startsWith("manga/", index + 11)) && text[idStart] >= "0" && text[idStart] <= "9";
+      if (isMediaUrl && !requestedLinkedMediaIds.has(id)) {
+        requestedLinkedMediaIds.add(id);
+        ids.push(id);
+      }
+    }
+  }
+  if (!ids.length) return;
+
+  sendAnilistFetcher(createAnilistFetcher(queries.anilistGetMediasWithIds(ids.length), { id_in: ids }), {
+    name: "Anilist linked media",
+    setValue: res => {
+      for (const page of Object.values(res.data.data)) {
+        for (const media of page.media) storeAnilistMediaById(media.id, media);
+      }
+    },
+  });
+};
+
 export const [authUserData, setAuthUserData] = createLocalStorageJsonSignal("LOB-authed-used-data");
 export const [allActiveTokens, setAllActiveTokens] = createOneTimeSessionStorageJsonSignal("LOB-tokens", {});
 export const [token2, setToken2] = createOneTimeSessionStorageSignal("LOB-token");

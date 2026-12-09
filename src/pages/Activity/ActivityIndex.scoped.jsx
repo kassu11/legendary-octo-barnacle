@@ -9,6 +9,7 @@ import { queries } from "@/api/api.js";
 import { createTimer } from "@/hooks/createTimer.js";
 import { formatMSToString } from "@/utils/timeUtils.js";
 import { createCleanUpAbortController } from "@/utils/abortUtils";
+import { fetchActivityLinkedMedia } from "@/state/globalState.js";
 
 export function ActivityPage() {
   const params = useParams();
@@ -28,7 +29,9 @@ export function ActivityPage() {
       onStart: startActivityTimer,
       onStop: stopActivityTimer,
       setValue: (res, { fetcher: f }) => {
-        if (f.cacheKey === activityFetcher.cacheKey) setActivityData(res.data.data.Activity);
+        if (f.cacheKey !== activityFetcher.cacheKey) return;
+        fetchActivityLinkedMedia([res.data.data.Activity]);
+        setActivityData(res.data.data.Activity);
       }
     });
   });
@@ -48,7 +51,9 @@ export function ActivityPage() {
       onStart: startRepliesTimer,
       onStop: stopRepliesTimer,
       setValue: (res, { fetcher: f }) => {
-        if (f.cacheKey === repliesFetcher.cacheKey) setRepliesData(res.data.data.Page);
+        if (f.cacheKey !== repliesFetcher.cacheKey) return;
+        fetchActivityLinkedMedia(res.data.data.Page.activityReplies);
+        setRepliesData(res.data.data.Page);
       }
     });
   });

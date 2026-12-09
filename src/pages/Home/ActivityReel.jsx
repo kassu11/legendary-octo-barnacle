@@ -6,7 +6,7 @@ import { signals, arrayUtils } from "@/utils/utils.js";
 import { createAnilistFetcher } from "@/api/fetcherUtils.js";
 import { getFetcherValueFromStorage, setFetcherValueToStorage } from "@/utils/storageUtils.js";
 import { isTypeFunction } from "@/utils/functionUtils.js";
-import { isDeletedActivity } from "@/state/globalState.js";
+import { fetchActivityLinkedMedia, isDeletedActivity } from "@/state/globalState.js";
 
 const isNotDeleted = activity => !isDeletedActivity(activity.id);
 
@@ -27,6 +27,7 @@ export function HomePageActivityReel(props) {
     batch(() => {
       if (data) {
         removeDeletedActivities(data);
+        fetchActivityLinkedMedia(data.data?.flat() || []);
         setPagelessCacheData(data);
       } else {
         setPagelessCacheData({

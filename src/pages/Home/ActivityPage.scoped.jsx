@@ -11,6 +11,7 @@ import { createAnilistFetcher, sendAnilistFetcher } from "@/api/fetcherUtils.js"
 import { createTimer } from "@/hooks/createTimer.js";
 import { formatMSToString } from "@/utils/timeUtils.js";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
+import { fetchActivityLinkedMedia } from "@/state/globalState.js";
 
 export function HomePageActivityReelContent(props) {
   const [loading, setLoading] = createSignal(false);
@@ -58,6 +59,7 @@ export function HomePageActivityReelContent(props) {
         activities.forEach(activity => {
           freshActivityIDs.add(activity.id);
         });
+        fetchActivityLinkedMedia(activities);
 
         const timeA = activities[0]?.createdAt || 0;
         const timeB = arrayUtils.atPercent(activities, .5)?.createdAt || timeA;

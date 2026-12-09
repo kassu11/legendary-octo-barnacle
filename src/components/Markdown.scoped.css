@@ -36,6 +36,31 @@
       text-align: justify;
     }
 
+    .underline {
+      text-decoration: underline;
+    }
+
+    .media-card + br:has(+.media-card) {
+      display: none;
+    }
+
+    .media-card {
+      display: inline-grid;
+      vertical-align: top;
+      width: 9rem;
+      margin-block: 0.5em 3.5em;
+      margin-inline-end: 0.5em;
+      --line-clamp: 2;
+
+      @media (width < 40em) {
+        width: 7rem;
+      }
+
+      @media (width < 30em) {
+        width: 6rem;
+      }
+    }
+
     img,
     video {
       display: inline;
