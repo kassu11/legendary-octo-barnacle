@@ -1,3 +1,4 @@
+import { A } from "@solidjs/router";
 import { createMemo } from "solid-js";
 import { MediaCard } from "./media/MediaCard.scoped.jsx";
 import { YoutubeEmbed } from "./YoutubeEmbed.scoped.jsx";
@@ -63,6 +64,15 @@ function decodeEntities(text) {
   return decoded;
 }
 
+function closingParenthesis(text, open) {
+  let depth = 0;
+  for (let i = open; i < text.length && text[i] !== "\n"; i++) {
+    if (text[i] === "(") depth++;
+    else if (text[i] === ")" && --depth === 0) return i;
+  }
+  return -1;
+}
+
 function linkAt(text, start) {
   let depth = 0;
   let textEnd = start;
@@ -71,9 +81,16 @@ function linkAt(text, start) {
     else if (text[textEnd] === "[") depth++;
     else if (text[textEnd] === "]" && --depth === 0) break;
   }
-  const urlEnd = text[textEnd + 1] === "(" ? text.indexOf(")", textEnd) : -1;
+  const urlEnd = text[textEnd + 1] === "(" ? closingParenthesis(text, textEnd + 1) : -1;
+  if (urlEnd === -1) return null;
   const url = decodeEntities(text.slice(textEnd + 2, urlEnd).trim());
-  return urlEnd !== -1 && isSafeUrl(url) ? { textEnd, urlEnd, url } : null;
+  return { textEnd, urlEnd, url: isSafeUrl(url) ? url : undefined };
+}
+
+function mentionAt(text, start) {
+  let end = start + 1;
+  while (isWordCharacter(text[end])) end++;
+  return end > start + 1 ? text.slice(start + 1, end) : null;
 }
 
 function tagAt(text, start) {
@@ -115,7 +132,7 @@ function anilistMediaId(url) {
 function createEmbed(text, start) {
   let nameEnd = start;
   while (isWordCharacter(text[nameEnd]) || text[nameEnd] === "%") nameEnd++;
-  const end = text[nameEnd] === "(" ? text.indexOf(")", nameEnd) : -1;
+  const end = text[nameEnd] === "(" ? closingParenthesis(text, nameEnd) : -1;
   const name = text.slice(start, nameEnd).toLowerCase();
   const url = decodeEntities(text.slice(nameEnd + 1, end).trim());
   if (end === -1) return null;
@@ -196,6 +213,7 @@ function appendInline(stack, text, singleLineBreaks) {
     const link = char === "[" && linkAt(text, i);
     const embed = wordStart && isWordCharacter(char) && createEmbed(text, i);
     const bareUrl = wordStart && !insideLink && isSafeUrl(text.slice(i, i + 8)) && text.slice(i, bareUrlEnd(text, i));
+    const mention = char === "@" && wordStart && !insideLink && mentionAt(text, i);
     const emphasis = [text.slice(i, i + 2), char].find(mark => emphasisTags.has(mark));
 
     if (char === "\\" && i + 1 < text.length && text[i + 1] !== "\n") {
@@ -243,7 +261,7 @@ function appendInline(stack, text, singleLineBreaks) {
     } else if (text.startsWith("!~", i) && isOpen("~!")) {
       close("~!");
       i += 2;
-    } else if (image) {
+    } else if (image?.url) {
       append(createImage(image.url, decodeEntities(text.slice(i + 2, image.textEnd))));
       i = image.urlEnd + 1;
     } else if (link) {
@@ -257,6 +275,9 @@ function appendInline(stack, text, singleLineBreaks) {
       if (mediaId) append(<span class="media-card"><MediaCard media={anilistMediaById[mediaId]} hoverCard /></span>);
       else appendUrl(bareUrl);
       i += bareUrl.length;
+    } else if (mention) {
+      append(<A href={"/user/" + mention}>{"@" + mention}</A>);
+      i += mention.length + 1;
     } else if (emphasis) {
       const canOpen = !isWhitespace(text[i + emphasis.length]) && (emphasis[0] !== "_" || wordStart) && !isOpen(emphasis);
       if (canOpen && text.indexOf(emphasis, i + emphasis.length + 1) !== -1) open(emphasis, emphasisTags.get(emphasis)(), { emphasis: true });
