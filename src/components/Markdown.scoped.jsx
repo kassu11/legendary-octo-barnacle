@@ -211,7 +211,7 @@ function appendInline(stack, text, singleLineBreaks) {
     const entity = char === "&" && entityAt(text, i);
     const image = text.startsWith("![", i) && linkAt(text, i + 1);
     const link = char === "[" && linkAt(text, i);
-    const embed = wordStart && isWordCharacter(char) && createEmbed(text, i);
+    const embed = "iywIYW".includes(char) && createEmbed(text, i);
     const bareUrl = wordStart && !insideLink && isSafeUrl(text.slice(i, i + 8)) && text.slice(i, bareUrlEnd(text, i));
     const mention = char === "@" && wordStart && !insideLink && mentionAt(text, i);
     const emphasis = [text.slice(i, i + 2), char].find(mark => emphasisTags.has(mark));
