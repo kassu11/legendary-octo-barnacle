@@ -1,41 +1,55 @@
 @layer component {
   .media-navigation {
-    @media (width < 50em) {
-      order: -1;
-    }
+    border-bottom: 1px solid var(--bg-light);
+    border-bottom: 1px solid color-mix(in oklab, var(--text) 15%, transparent);
+    grid-area: navigation;
 
     ul {
       display: flex;
-      overflow-x: auto;
-      scrollbar-width: thin;
       gap: 4px;
-      padding: 4px;
-      border-radius: 8px;
-      background-color: var(--bg);
+      padding: 0;
       list-style: none;
+      overflow-x: auto;
+      scrollbar-width: none;
 
       li {
-        flex: 1;
+        flex: none;
 
         .navigation-link {
+          position: relative;
           display: block;
-          padding: 8px 6px;
-          font-size: .9em;
-          border-radius: 4px;
+          padding: 12px 14px;
           color: var(--text-muted);
           font-weight: 600;
-          text-align: center;
           text-decoration: none;
-          transition: .2s background-color, .2s color;
+          white-space: nowrap;
+          transition: color .15s;
 
-          &:hover {
-            background-color: color-mix(in oklab, var(--bg), var(--bg-light) 50%);
+          @media (width < 50em) {
+            padding: 10px 12px;
+          }
+
+          &::after {
+            content: "";
+            position: absolute;
+            inset: auto 8px -1px;
+            height: 3px;
+            border-radius: 3px 3px 0 0;
+            background-color: var(--crimson-400);
+            scale: 0 1;
+            transition: scale .2s;
+          }
+
+          &:hover, &:focus-visible {
             color: var(--text);
           }
 
           &.selected {
-            background-color: var(--bg-light);
             color: var(--text);
+
+            &::after {
+              scale: 1 1;
+            }
           }
         }
       }

@@ -2,38 +2,94 @@
   [data-scope-root] {
     display: grid;
     gap: 8px;
-    align-content: center;
-
-    @media (width < 50em) {
-      gap: 4px;
-      padding-block: 4px;
-    }
+    align-content: end;
+    min-width: 0;
+    text-shadow: 0 1px 3px var(--shadow);
 
     h1 {
-      line-height: 1.15;
+      font-size: var(--fs-800);
+      line-height: 1.1;
+      --line-clamp: 3;
 
       @media (width < 50em) {
-        font-size: 1.2rem;
+        font-size: var(--fs-600);
       }
     }
 
-    .flex-bullet-separator {
-      overflow-clip-margin: 6px;
+    .skeleton {
+      color: transparent;
+      text-shadow: none;
+      border-radius: 6px;
+      background-color: var(--bg-light);
+      animation: media-info-skeleton-pulse 1.2s ease-in-out infinite alternate;
     }
 
-    .facts {
+    .meta {
       display: flex;
       flex-wrap: wrap;
+      gap: 2px 0;
       padding: 0;
       list-style: none;
-      gap: 6px 16px;
       color: var(--text-muted);
-      font-size: .9em;
-      font-variant-numeric: tabular-nums;
+      font-size: var(--fs-400);
 
       @media (width < 50em) {
-        gap: 2px 12px;
+        font-size: var(--fs-300);
       }
+
+      li:not(:last-child)::after {
+        content: "·";
+        margin-inline: .5em;
+      }
+    }
+
+    .next-episode {
+      width: fit-content;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background-color: color-mix(in oklab, var(--lime-400), transparent 85%);
+      color: var(--lime-400);
+      font-size: var(--fs-300);
+      font-weight: 700;
+      text-shadow: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .genres {
+      display: flex;
+      gap: 6px;
+      min-height: 1.9rem;
+      padding: 0;
+      list-style: none;
+      overflow-x: auto;
+      scrollbar-width: none;
+
+      li {
+        flex: none;
+      }
+
+      .genre {
+        display: block;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background-color: color-mix(in oklab, var(--bg-light), transparent 20%);
+        color: var(--text);
+        font-size: var(--fs-300);
+        font-weight: 600;
+        text-decoration: none;
+        text-shadow: none;
+        transition: background-color .15s;
+
+        &:hover, &:focus-visible {
+          background-color: color-mix(in oklab, var(--bg-light), var(--text) 15%);
+        }
+      }
+    }
+  }
+
+  @keyframes media-info-skeleton-pulse {
+    to {
+      opacity: .5;
     }
   }
 }

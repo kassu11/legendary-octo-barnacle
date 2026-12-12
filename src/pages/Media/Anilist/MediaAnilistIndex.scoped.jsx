@@ -1,4 +1,3 @@
-import { Link } from "@/components/ui/Link.scoped.jsx";
 import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from "@solidjs/router";
 import { AnilistRelationsPreview } from "./RelationsPreview.scoped.jsx";
 import Characters from "@/pages/Media/Anilist/Characters.scoped.jsx";
@@ -11,14 +10,12 @@ import { RecommendationsPreview } from "./RecommendationsPreview.scoped.jsx";
 import { MediaInfoContext, useAuthentication, useEditMediaEntries, useMediaInfo } from "@/state/providers.js";
 import { AnilistMediaInfo } from "./MediaInfo.scoped.jsx";
 import { Tags } from "@/pages/Media/Anilist/Tags.scoped.jsx";
-import { Genres } from "@/pages/Media/Anilist/Genres.scoped.jsx";
 import { Rankings } from "@/pages/Media/Anilist/Rankings.scoped.jsx";
 import { ExtraInfo } from "@/pages/Media/Anilist/ExtraInfo.scoped.jsx";
 import { ExternalLinks } from "@/pages/Media/ExternalLinks.scoped.jsx";
-import { MediaPageScores } from "@/pages/Media/Scores.scoped.jsx";
 import "./MediaAnilistIndex.scoped.css";
 import { queries } from "@/api/api.js";
-import { formatTitleToUrl, mediaUrl } from "@/utils/formatUtils.js";
+import { compactNumber, mediaUrl, numberCommas } from "@/utils/formatUtils.js";
 import { navigationUtils } from "@/utils/utils.js";
 import { MediaNavigation } from "./MediaNavigation.scoped.jsx";
 import { MediaBanner } from "./Banner.scoped.jsx";
@@ -170,95 +167,144 @@ export function MediaInfoContent(props) {
     <ErrorBoundary fallback="Media page error">
       <MediaInfoContext.Provider value={{ anilistData: mediaPageAnilistData, mediaListEntry, mutateBothAnilistData, jikanData }}>
         <MediaBanner scoped class="media-banner" src={mediaPageAnilistData()?.data.data.Media?.bannerImage} loading={loading()} />
-        <div class="media-page-content" classList={{loading: loading()}}>
-          <aside class="media-page-left-aside">
-            <Show when={mediaPageAnilistData()}>
-              <img src={mediaPageAnilistData()?.data.data.Media?.coverImage.extraLarge} alt="Cover" class="media-page-cover" />
-              <MediaPageApiSwitcher anilistData={mediaPageAnilistData} jikanData={jikanData} />
-              <MediaPageScores />
-              <Show when={accessToken()}>
-                <ListEntryQuickEdit
-                  media={mediaPageAnilistData().data.data.Media}
-                  entry={mediaListEntry()}
-                  scoreFormat={authUserData()?.data.mediaListOptions.scoreFormat}
-                  afterMutation={updateMediaListEntry}
-                  onEdit={() => {
-                    openEditor(mediaPageAnilistData()?.data.data.Media, {
-                      setIsFavourite: mutateBothFavourite,
-                      mutateMedia: updateMediaListEntry,
-                    });
-                  }}
-                />
-                <FavouriteToggleOld
-                  checked={isFavourite()}
-                  onChange={setIsFavourite}
-                  idType={mediaPageAnilistData()?.data.data.Media.type}
-                  variableId={mediaPageAnilistData()?.data.data.Media.id}
-                  anilistValue={mediaPageAnilistData()?.data.data.Media.favourites}
-                  jikanValue={jikanData()?.data.favorites}
-                  mutateCache={mutateBothFavourite}
-                />
+        <div class="media-page" classList={{ loading: loading() }}>
+          <aside class="side">
+            <div class="cover">
+              <Show when={mediaPageAnilistData()?.data.data.Media?.coverImage.extraLarge}>
+                <img src={mediaPageAnilistData().data.data.Media.coverImage.extraLarge} alt="Cover" />
               </Show>
-              <Trailer id={mediaPageAnilistData()?.data.data.Media?.trailer?.id} site={mediaPageAnilistData()?.data.data.Media?.trailer?.site} />
-              <Show when={mediaPageAnilistData()?.data.data.Media.studios?.edges.filter(edge => edge.isMain)}>{edges => (
-                <Show when={edges().length > 0}>
-                  <div class="studio-list">
-                    <h2>Studios</h2>
-                    <ol>
-                      <For each={edges()}>{edge => (
-                        <li>
-                          <Link href={"/ani/studio/" + edge.node.id + "/" + formatTitleToUrl(edge.node.name) + (mediaPageAnilistData().data.data.Media.isAdult ? "?age=any" : "")}>
-                            {edge.node.name}
-                          </Link>
-                        </li>
-                      )}</For>
-                    </ol>
-                  </div>
-                </Show>
-              )}</Show>
-              <Show when={mediaPageAnilistData()?.data.data.Media.studios?.edges.filter(edge => edge.isMain === false)}>{edges => (
-                <Show when={edges().length > 0}>
-                  <div class="studio-list">
-                    <h2>Producers</h2>
-                    <ol>
-                      <For each={edges()}>{edge => (
-                        <li>
-                          <Link href={"/ani/studio/" + edge.node.id + "/" + formatTitleToUrl(edge.node.name) + (mediaPageAnilistData().data.data.Media.isAdult ? "?age=any" : "")}>
-                            {edge.node.name}
-                          </Link>
-                        </li>
-                      )}</For>
-                    </ol>
-                  </div>
-                </Show>
-              )}</Show>
-              <ExternalLinks hashtag={mediaPageAnilistData()?.data.data.Media.hashtag} externalLinks={mediaPageAnilistData()?.data.data.Media.externalLinks} />
-              <ExtraInfo media={mediaPageAnilistData()?.data.data.Media} loading={loading()} />
-              <Rankings rankings={mediaPageAnilistData()?.data.data.Media.rankings} loading={loading()} />
-              <Genres genres={mediaPageAnilistData()?.data.data.Media.genres} type={mediaPageAnilistData()?.data.data.Media.type} isAdult={mediaPageAnilistData()?.data.data.Media.isAdult} loading={loading()} />
-              <Tags tags={mediaPageAnilistData()?.data.data.Media.tags} type={mediaPageAnilistData()?.data.data.Media.type} isAdult={mediaPageAnilistData()?.data.data.Media.isAdult} loading={loading()} />
-            </Show>
-          </aside>
-          <section class="media-page-main">
-            <AnilistMediaInfo scoped class="anilist-media-info" />
-            <Show when={mediaPageAnilistData()?.data.data.Media}>{media => (
-              <>
-                <Show when={media().description}>
-                  <div class="media-page-description">
-                    <Markdown text={media().description} singleLineBreaks={false} />
-                  </div>
-                </Show>
-                <MediaNavigation media={media()} sub={params.sub} />
-              </>
-            )}</Show>
-            <div class="media-page-view" classList={{ "sub-page": params.sub }}>
-              {props.children}
             </div>
-          </section>
+            <div class="actions">
+              <Show when={mediaPageAnilistData()}>
+                <Show when={accessToken()}>
+                  <ListEntryQuickEdit
+                    media={mediaPageAnilistData().data.data.Media}
+                    entry={mediaListEntry()}
+                    scoreFormat={authUserData()?.data.mediaListOptions.scoreFormat}
+                    afterMutation={updateMediaListEntry}
+                    onEdit={() => {
+                      openEditor(mediaPageAnilistData()?.data.data.Media, {
+                        setIsFavourite: mutateBothFavourite,
+                        mutateMedia: updateMediaListEntry,
+                      });
+                    }}
+                  />
+                  <FavouriteToggleOld
+                    checked={isFavourite()}
+                    onChange={setIsFavourite}
+                    idType={mediaPageAnilistData()?.data.data.Media.type}
+                    variableId={mediaPageAnilistData()?.data.data.Media.id}
+                    anilistValue={mediaPageAnilistData()?.data.data.Media.favourites}
+                    jikanValue={jikanData()?.data.favorites}
+                    mutateCache={mutateBothFavourite}
+                  />
+                </Show>
+                <Trailer id={mediaPageAnilistData()?.data.data.Media?.trailer?.id} site={mediaPageAnilistData()?.data.data.Media?.trailer?.site} />
+                <MediaPageApiSwitcher anilistData={mediaPageAnilistData} jikanData={jikanData} />
+              </Show>
+            </div>
+            <div class="details">
+              <Show when={mediaPageAnilistData()?.data.data.Media}>{media => (
+                <>
+                  <ExtraInfo media={media()} loading={loading()} />
+                  <Rankings rankings={media().rankings} loading={loading()} />
+                  <Tags tags={media().tags} type={media().type} isAdult={media().isAdult} loading={loading()} />
+                  <ExternalLinks hashtag={media().hashtag} externalLinks={media().externalLinks} />
+                </>
+              )}</Show>
+            </div>
+          </aside>
+          <div class="title">
+            <AnilistMediaInfo />
+          </div>
+          <MediaStats media={mediaPageAnilistData()?.data.data.Media} jikanMedia={jikanData()?.data.data} />
+          <MediaDescription text={mediaPageAnilistData()?.data.data.Media?.description} loading={!mediaPageAnilistData()} />
+          <div class="navigation">
+            <Show when={mediaPageAnilistData()?.data.data.Media}>{media => (
+              <MediaNavigation media={media()} sub={params.sub} />
+            )}</Show>
+          </div>
+          <div class="view">
+            {props.children}
+          </div>
         </div>
       </MediaInfoContext.Provider>
     </ErrorBoundary>
   )
+}
+
+function MediaStats(props) {
+  const ranking = type => props.media?.rankings?.find(rank => rank.allTime && rank.type === type)?.rank;
+  const score = value => value > 0 ? (value / 10).toFixed(1) : "–";
+
+  return (
+    <dl class="stats">
+      <div class="stat">
+        <dt>Score</dt>
+        <dd class="value">{score(props.media?.averageScore)}</dd>
+        <dd class="sub">Mean {score(props.media?.meanScore)}</dd>
+      </div>
+      <div class="stat">
+        <dt>MAL</dt>
+        <dd class="value">{props.jikanMedia?.score > 0 ? props.jikanMedia.score.toFixed(2) : "–"}</dd>
+        <dd class="sub">{props.jikanMedia?.scored_by ? compactNumber(props.jikanMedia.scored_by) + " users" : "No ratings"}</dd>
+      </div>
+      <div class="stat">
+        <dt>Members</dt>
+        <dd class="value">{props.media?.popularity != null ? compactNumber(props.media.popularity) : "–"}</dd>
+        <dd class="sub">{ranking("POPULAR") ? "#" + numberCommas(ranking("POPULAR")) + " popular" : "Not ranked"}</dd>
+      </div>
+      <div class="stat">
+        <dt>Rank</dt>
+        <dd class="value">{ranking("RATED") ? "#" + numberCommas(ranking("RATED")) : "–"}</dd>
+        <dd class="sub">Highest rated</dd>
+      </div>
+    </dl>
+  );
+}
+
+function MediaDescription(props) {
+  const [expanded, setExpanded] = createSignal(false);
+  const [overflowing, setOverflowing] = createSignal(false);
+  let box;
+  let content;
+
+  createRenderEffect(on(() => props.text, () => setExpanded(false)));
+
+  onMount(() => {
+    const observer = new ResizeObserver(() => {
+      if (!expanded()) setOverflowing(content.offsetHeight > box.clientHeight + 1);
+    });
+    observer.observe(content);
+    observer.observe(box);
+    onCleanup(() => observer.disconnect());
+  });
+
+  return (
+    <section class="description" classList={{ expanded: expanded(), overflowing: overflowing() }}>
+      <h2 class="visually-hidden">Description</h2>
+      <div class="text" ref={elem => box = elem} id="media-description-text">
+        <div ref={elem => content = elem}>
+          <Switch>
+            <Match when={props.text}>
+              <Markdown text={props.text} singleLineBreaks={false} />
+            </Match>
+            <Match when={props.loading}>
+              <p class="placeholder">Loading description</p>
+            </Match>
+            <Match when={!props.loading}>
+              <p class="placeholder">No description.</p>
+            </Match>
+          </Switch>
+        </div>
+      </div>
+      <Show when={overflowing()}>
+        <button class="toggle" aria-expanded={expanded()} aria-controls="media-description-text" onClick={() => setExpanded(state => !state)}>
+          <Show when={expanded()} fallback="Read more">Show less</Show>
+        </button>
+      </Show>
+    </section>
+  );
 }
 
 export function MediaInfoHome() {

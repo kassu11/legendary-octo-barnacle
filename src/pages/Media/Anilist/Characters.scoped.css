@@ -1,7 +1,7 @@
 .character-container {
   .grid-column-auto-fill {
     margin-top: 12px;
-    --grid-column-width: 25rem;
+    --grid-column-width: 21rem;
 
     .character {
       background-color: var(--bg);

@@ -1,19 +1,40 @@
-div {
-  background-color: var(--bg);
-  border-radius: 8px;
-  padding: 12px;
+@layer component {
+  .details {
+    padding: 12px;
+    border-radius: 8px;
+    background-color: var(--bg);
+    overflow-wrap: anywhere;
 
-  h2 {
-    font-size: var(--fs-500);
-    margin-bottom: 8px;
-  }
-  overflow-wrap: anywhere;
+    h2 {
+      margin-bottom: 8px;
+      font-size: var(--fs-500);
+    }
 
-  ul {
-    list-style: none;
-    padding: 0;
-    display: grid;
-    gap: 4px;
-    color: var(--text-muted);
+    dl {
+      display: grid;
+      gap: 10px;
+
+      div {
+        display: grid;
+        gap: 1px;
+
+        dt {
+          color: var(--text-muted);
+          font-size: var(--fs-300);
+          font-weight: 600;
+        }
+
+        dd {
+          margin: 0;
+
+          ul {
+            display: grid;
+            gap: 2px;
+            padding: 0;
+            list-style: none;
+          }
+        }
+      }
+    }
   }
 }

@@ -1,37 +1,245 @@
 @layer layout {
-  :root {
+  .media-banner {
+    --media-page-banner-height: 18rem;
+
     @media (width < 50em) {
-      --media-page-banner-height: max(min(15.5rem, 35vw), 8rem);
-      --media-page-cover-padding: .5rem;
-      --media-page-cover-width: calc((var(--media-page-banner-height) - var(--media-page-cover-padding) * 2) * 5.5 / 8);
+      --media-page-banner-height: clamp(9rem, 40vw, 14rem);
     }
   }
 
-  .media-page-content {
+  .media-page {
+    --scoped-overlap: 8rem;
     position: relative;
-    width: min(100% - 1rem, 80rem);
     display: grid;
-    grid-template-columns: 15rem minmax(0, 1fr);
-    gap: 1rem;
-    margin-top: 1rem;
-    margin-inline: auto;
+    grid-template-columns: minmax(0, 1fr) 14rem minmax(0, 65rem) minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto 1fr;
+    grid-template-areas:
+      "lpad side title       rpad"
+      "lpad side stats       rpad"
+      "lpad side description rpad"
+      "lpad side navigation  rpad"
+      "lpad side view        rpad";
+    gap: 1rem 2rem;
+    margin-top: calc(var(--scoped-overlap) * -1);
+    transition: opacity .2s;
 
     @media (width < 50em) {
-      /* Cover and info share the first row, everything else flows below them */
-      grid-template-columns: 1fr;
-      gap: .5rem;
-      background-color: unset;
-    }
-
-    .media-banner + & {
-      @media (width < 50em) {
-        margin-top: calc(var(--media-page-banner-height) * -1 + var(--media-page-cover-padding));
-        margin-inline: var(--media-page-cover-padding);
-      }
+      --scoped-overlap: 4.5rem;
+      grid-template-columns: minmax(0, 1fr) 7.5rem minmax(0, 60rem) minmax(0, 1fr);
+      grid-template-rows: none;
+      grid-template-areas:
+        "lpad cover       title       rpad"
+        "lpad stats       stats       rpad"
+        "lpad actions     actions     rpad"
+        "lpad description description rpad"
+        "lpad navigation  navigation  rpad"
+        "lpad view        view        rpad"
+        "lpad details     details     rpad";
+      gap: .75rem;
     }
 
     &.loading {
       opacity: .6;
+    }
+
+    .side {
+      grid-area: side;
+      display: flex;
+      gap: 1rem;
+      flex-direction: column;
+      z-index: 3;
+
+      @media (width < 50em) {
+        display: contents;
+      }
+
+      .cover {
+        grid-area: cover;
+        aspect-ratio: 5.5 / 8;
+        border-radius: 8px;
+        background-color: var(--bg);
+        box-shadow: 0 4px 16px var(--shadow-light);
+        overflow: hidden;
+
+        img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+        }
+      }
+
+      .actions {
+        grid-area: actions;
+        display: grid;
+        gap: 8px;
+        align-content: start;
+
+        &:empty {
+          display: none;
+        }
+      }
+
+      .details {
+        grid-area: details;
+        display: grid;
+        gap: 1rem;
+        align-content: start;
+      }
+    }
+
+    .title {
+      grid-area: title;
+      display: grid;
+      min-height: var(--scoped-overlap);
+      min-width: 0;
+
+      @media (width < 50em) {
+        min-height: 0;
+      }
+    }
+
+    .stats {
+      grid-area: stats;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+
+      @media (width < 50em) {
+        gap: 6px;
+      }
+
+      .stat {
+        display: grid;
+        gap: 2px;
+        padding: 10px 14px;
+        border-radius: 8px;
+        background-color: var(--bg);
+        font-variant-numeric: tabular-nums;
+
+        @media (width < 50em) {
+          justify-items: center;
+          padding: 8px 4px;
+          text-align: center;
+        }
+
+        dt {
+          color: var(--text-muted);
+          font-size: var(--fs-300);
+          font-weight: 600;
+          text-transform: uppercase;
+          letter-spacing: .05em;
+        }
+
+        dd {
+          margin: 0;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          max-width: 100%;
+        }
+
+        .value {
+          font-size: var(--fs-700);
+          font-weight: 700;
+          line-height: 1.2;
+
+          @media (width < 50em) {
+            font-size: var(--fs-600);
+          }
+        }
+
+        .sub {
+          color: var(--text-muted);
+          font-size: var(--fs-300);
+        }
+      }
+    }
+
+    .description {
+      grid-area: description;
+      position: relative;
+      color: var(--text-muted);
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+
+      .text {
+        position: relative;
+        height: calc(1lh * 5);
+        overflow: hidden;
+
+        @media (width < 50em) {
+          height: calc(1lh * 4);
+        }
+      }
+
+      .placeholder {
+        font-style: italic;
+      }
+
+      .toggle {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        padding: 2px 12px;
+        border: none;
+        border-radius: 999px;
+        background-color: var(--bg-light);
+        color: var(--text);
+        font-size: var(--fs-300);
+        font-weight: 700;
+        line-height: 1.6;
+        cursor: pointer;
+
+        &:hover, &:focus-visible {
+          background-color: color-mix(in oklab, var(--bg-light), var(--text) 15%);
+        }
+      }
+
+      &.overflowing:not(.expanded) .text::after {
+        content: "";
+        position: absolute;
+        inset: auto 0 0;
+        height: 2lh;
+        background: linear-gradient(to bottom, transparent, var(--bg-dark));
+        pointer-events: none;
+      }
+
+      &.expanded {
+        .text {
+          height: auto;
+        }
+
+        .toggle {
+          position: static;
+          display: block;
+          margin-top: 6px;
+          margin-left: auto;
+        }
+      }
+    }
+
+    .navigation {
+      grid-area: navigation;
+      position: sticky;
+      display: grid;
+      grid-template-columns: subgrid;
+      top: 0;
+      z-index: 2;
+      min-height: 2.9rem;
+      background-color: var(--bg-dark);
+      grid-column: 1/-1;
+
+
+      background-color: color-mix(in oklab, var(--bg-dark) 75%, transparent);
+      backdrop-filter: blur(16px) saturate(1.6);
+    }
+
+    .view {
+      grid-area: view;
+      display: grid;
+      gap: 1.5rem;
+      align-content: start;
+      min-width: 0;
     }
   }
 
@@ -78,122 +286,4 @@
     }
   }
 
-  .media-page-left-aside {
-    display: grid;
-    height: fit-content;
-    gap: 1rem;
-
-    @media (width < 50em) {
-      display: contents;
-    }
-
-    .media-banner + .media-page-content & {
-      margin-top: -8rem;
-    }
-
-    > div {
-      border-radius: 8px;
-      background-color: var(--bg);
-    }
-
-    .studio-list {
-      padding: 12px;
-
-      h2 {
-        font-size: var(--fs-500);
-        margin-bottom: 8px;
-      }
-
-      ol {
-        display: grid;
-        gap: 8px;
-        padding: 0;
-        list-style: none;
-        font-size: .9em;
-        overflow-wrap: anywhere;
-      }
-    }
-
-    .media-page-cover {
-      box-shadow: 0 3px 8px #0000009e;
-      width: 100%;
-      aspect-ratio: 5.5/8;
-      object-fit: cover;
-      border-radius: 8px;
-
-      @media (width < 50em) {
-        grid-area: 1 / 1;
-        width: var(--media-page-cover-width);
-      }
-    }
-  }
-
-  .media-page-main {
-    display: grid;
-    gap: 1rem;
-    height: fit-content;
-
-    @media (width < 50em) {
-      display: contents;
-    }
-
-    .anilist-media-info {
-      @media (width < 50em) {
-        grid-area: 1 / 1;
-        margin-left: calc(var(--media-page-cover-width) + .5rem);
-        text-shadow: 0 0 2px #000000, 0 0 4px #000000;
-      }
-    }
-
-    .media-page-description {
-      padding-block: 4px;
-      line-height: 1.6;
-      color: var(--text-muted);
-      overflow-wrap: anywhere;
-
-      @media (width < 50em) {
-        order: -1;
-      }
-    }
-
-    .media-page-view {
-      display: contents;
-
-      &.sub-page {
-        @media (width < 50em) {
-          display: block;
-          order: -1;
-        }
-      }
-    }
-  }
-
-  h1 {
-    line-height: 1.1;
-  }
-
-  .media-page-info-list {
-    display: flex;
-    list-style: none;
-    --gap: 2rem;
-    gap: 0 var(--gap, 1rem);
-    padding: 0;
-    flex-wrap: wrap;
-    overflow: clip;
-
-    li {
-      position: relative;
-    }
-
-    li:not(:first-child)::before {
-      content: "";
-      position: absolute;
-      width: .4em;
-      height: .4em;
-      top: calc(50% + .1em);
-      transform: translateY(-50%) translateX(calc(var(--gap, 1rem) / -2 + -50%));
-      border-radius: 100%;
-      background-color: var(--text-muted);
-    }
-  }
 }

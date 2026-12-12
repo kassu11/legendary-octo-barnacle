@@ -1,6 +1,5 @@
 .entities-page {
   display: grid;
-  padding: 8px;
   gap: 1rem;
 
   .loader-circle {

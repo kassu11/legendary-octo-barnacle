@@ -7,7 +7,7 @@ export function MediaNavigation(props) {
     <nav class="media-navigation" aria-label="Media">
       <ul>
         <li>
-          <A scoped class="navigation-link" classList={{ selected: !props.sub }} noScroll href={mediaUrl(props.media)}>Info</A>
+          <A scoped class="navigation-link" classList={{ selected: !props.sub }} noScroll href={mediaUrl(props.media)}>Overview</A>
         </li>
         <li>
           <A scoped class="navigation-link" classList={{ selected: props.sub === "characters" }} noScroll href={mediaUrl(props.media) + "/characters"}>Characters</A>
