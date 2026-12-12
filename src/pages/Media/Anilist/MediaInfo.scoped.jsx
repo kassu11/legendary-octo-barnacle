@@ -24,7 +24,7 @@ export function AnilistMediaInfo(props) {
             <ul class="genres" />
           </>
         }>
-          <h1 class="line-clamp">{media().title.userPreferred}</h1>
+          <h1>{media().title.userPreferred}</h1>
           <ul class="meta">
             <li>
               <Switch>

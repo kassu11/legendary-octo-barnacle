@@ -9,7 +9,6 @@
     h1 {
       font-size: var(--fs-800);
       line-height: 1.1;
-      --line-clamp: 3;
 
       @media (width < 50em) {
         font-size: var(--fs-600);
