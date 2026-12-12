@@ -5,7 +5,7 @@
   width: min(50rem, 100%);
   margin: auto;
   &::backdrop {
-    background-color: var(--shadow-300-old);
+    background-color: var(--shadow-dark);
   }
 
   .wrapper {
@@ -19,15 +19,6 @@
     pointer-events: none;
     > * {
       pointer-events: all;
-    }
-  }
-  .close {
-    button {
-      padding: 1rem 2rem;
-      border-radius: 1rem;
-      border: none;
-      background-color: var(--background-600-old);
-      cursor: pointer;
     }
   }
 

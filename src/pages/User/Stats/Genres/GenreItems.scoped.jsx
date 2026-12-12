@@ -1,4 +1,5 @@
-import { A, useParams } from "@solidjs/router";
+import { Link } from "@/components/ui/Link.scoped.jsx";
+import { useParams } from "@solidjs/router";
 import { useUser } from "@/state/providers.js";
 import { For } from "solid-js";
 import { GenresCardStats } from "./GenresCardStats.scoped.jsx";
@@ -17,9 +18,9 @@ export function GenreItems(props) {
           <div class="header">
             <div class="flex-space-between">
               <h2>
-                <A href={"/ani/search/" + params.type + "?onList=false&genre=" + encodeURIComponent(genre.genre)}>
+                <Link href={"/ani/search/" + params.type + "?onList=false&genre=" + encodeURIComponent(genre.genre)}>
                   {genre.genre}
-                </A>
+                </Link>
               </h2>
               <p class="ranking">#{i() + 1}</p>
             </div>
@@ -28,7 +29,7 @@ export function GenreItems(props) {
           <div class="wrapper">
             <div className="flex-space-between">
               <p>User {params.type}</p>
-              <A noScroll href={"/user/" + user().name + "/" + params.type + "/list?genre=" + encodeURIComponent(genre.genre)}>Show all</A>
+              <Link noScroll href={"/user/" + user().name + "/" + params.type + "/list?genre=" + encodeURIComponent(genre.genre)}>Show all</Link>
             </div>
             <GenreMediaCardsScoped store={props.store} setStore={props.setStore} mediaIds={genre.mediaIds} allMediaIds={props.mediaIds()} />
           </div>

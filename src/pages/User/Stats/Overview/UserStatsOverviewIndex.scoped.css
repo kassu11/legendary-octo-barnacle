@@ -15,7 +15,7 @@
         grid-template-columns: 3rem 1fr;
         align-items: center;
         gap: .5rem;
-        background-color: var(--background-400-old);
+        background-color: var(--bg);
         border-radius: .25rem;
 
         .svg-container {

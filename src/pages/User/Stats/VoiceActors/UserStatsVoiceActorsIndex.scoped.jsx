@@ -1,3 +1,5 @@
+import { Link } from "@/components/ui/Link.scoped.jsx";
+import { Button, ButtonGroup } from "@/components/ui/Button.scoped.jsx";
 import { A, useParams } from "@solidjs/router";
 import { formatTitleToUrl, numberCommas, plural } from "@/utils/formatUtils.js";
 import { createEffect, createSignal, For, Match, on, Show, Switch } from "solid-js";
@@ -123,31 +125,31 @@ function StatsVoiceActors(props) {
     <section class="user-profile-stats-genres">
       <div class="flex-space-between">
         <h2>Voice actors</h2>
-        <div>
-          <button onClick={() => setPageType("media")}>Anime</button>
-          <button onClick={() => setPageType("characters")}>Characters</button>
-        </div>
-        <div>
-          <button onClick={() => setState("count")}>Count</button>
+        <ButtonGroup label="View">
+          <Button choice aria-pressed={pageType() === "media"} onClick={() => setPageType("media")}>Anime</Button>
+          <Button choice aria-pressed={pageType() === "characters"} onClick={() => setPageType("characters")}>Characters</Button>
+        </ButtonGroup>
+        <ButtonGroup label="Metric">
+          <Button choice aria-pressed={state() === "count"} onClick={() => setState("count")}>Count</Button>
           <Switch>
             <Match when={params.type === "anime"}>
-              <button onClick={() => setState("minutesWatched")}>Time Watched</button>
+              <Button choice aria-pressed={state() === "minutesWatched"} onClick={() => setState("minutesWatched")}>Time Watched</Button>
             </Match>
             <Match when={params.type === "manga"}>
-              <button onClick={() => setState("chaptersRead")}>Chapters Read</button>
+              <Button choice aria-pressed={state() === "chaptersRead"} onClick={() => setState("chaptersRead")}>Chapters Read</Button>
             </Match>
           </Switch>
-          <button onClick={() => setState("meanScore")}>Mean Score</button>
-        </div>
+          <Button choice aria-pressed={state() === "meanScore"} onClick={() => setState("meanScore")}>Mean Score</Button>
+        </ButtonGroup>
       </div>
       <ol class="grid-column-auto-fill staff">
         <For each={props.genres.sort((a, b) => b[state()] - a[state()] || a.voiceActor.name.userPreferred.localeCompare(b.voiceActor.name.userPreferred))}>{(genre, i) => (
           <li class="item">
             <div class="flex-space-between staff-name-wrapper">
               <h2>
-                <A href={"/ani/staff/" + genre.voiceActor.id + "/" + formatTitleToUrl(genre.voiceActor.name.userPreferred)}>
+                <Link href={"/ani/staff/" + genre.voiceActor.id + "/" + formatTitleToUrl(genre.voiceActor.name.userPreferred)}>
                   {genre.voiceActor.name.userPreferred}
-                </A>
+                </Link>
               </h2>
               <p class="ranking">#{i() + 1}</p>
             </div>

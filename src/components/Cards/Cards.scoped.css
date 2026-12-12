@@ -132,7 +132,7 @@
     grid-auto-columns: 1fr;
     gap: 8px;
     word-break: break-word;
-    background-color: var(--bg-old);
+    background-color: var(--bg);
 
     /* eslint-disable-next-line local-css/no-unscoped-selector */
     _.grid-column-auto-fill:has(> &) {

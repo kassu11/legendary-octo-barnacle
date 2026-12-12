@@ -20,7 +20,7 @@
   input, button, textarea, select {
     font: inherit;
     color: inherit;
-    background-color: var(--background-500-old);
+    background-color: var(--bg-light);
   }
 
   p, h1, h2, h3, h4, h5, h6 {
@@ -65,31 +65,6 @@
 
     --font-sans: "Noto Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
 
-    --background-color-old: #000;
-    --foreground-color-old: #fff;
-
-    --neutral-color-875-old: color-mix(in oklch, var(--foreground-color-old), var(--background-color-old) 87.5%);
-    --neutral-color-85-old: color-mix(in oklch, var(--foreground-color-old), var(--background-color-old) 85%);
-    --neutral-color-825-old: color-mix(in oklch, var(--foreground-color-old), var(--background-color-old) 82.5%);
-    --neutral-color-80-old: color-mix(in oklch, var(--foreground-color-old), var(--background-color-old) 80%);
-    --neutral-color-75-old: color-mix(in oklch, var(--foreground-color-old), var(--background-color-old) 75%);
-    --neutral-color-70-old: color-mix(in oklch, var(--foreground-color-old), var(--background-color-old) 70%);
-    --neutral-color-60-old: color-mix(in oklch, var(--foreground-color-old), var(--background-color-old) 60%);
-    --neutral-color-50-old: color-mix(in oklch, var(--foreground-color-old), var(--background-color-old) 50%);
-
-    --background-800-old: var(--neutral-color-50-old);
-    --background-700-old: var(--neutral-color-60-old);
-    --background-600-old: var(--neutral-color-70-old);
-    --background-500-old: var(--neutral-color-75-old);
-    --background-400-old: var(--neutral-color-80-old);
-    --background-350-old: var(--neutral-color-825-old);
-    --background-300-old: var(--neutral-color-85-old);
-    --background-200-old: var(--neutral-color-875-old);
-
-    --bg-dark-old: var(--background-200-old);
-    --bg-old: var(--background-400-old);
-    --bg-light-old: var(--background-600-old);
-
     --lime-400: oklch(0.85 0.34 148.22);
     --crimson-400: oklch(0.66 0.29 10.59);
     --red-400: oklch(0.67 0.28 26.71);
@@ -97,17 +72,6 @@
     --light-blue-400: oklab(0.71 -0.09 -0.16);
     --dark-blue-400: oklch(0.35 0.23 263.34);
     --gold-400: oklch(0.88 0.21 91.46);
-
-    --text-500-old: oklch(0.97 0 0);
-    --text-400-old: oklch(0.95 0 0);
-    --text-350-old: oklch(0.90 0 0);
-    --text-300-old: oklch(0.85 0 0);
-    --text-200-old: oklch(0.65 0 0);
-
-    --shadow-500-old: oklab(0 0 0 / .7);
-    --shadow-450-old: oklab(0 0 0 / .75);
-    --shadow-400-old: oklab(0 0 0 / .8);
-    --shadow-300-old: oklab(0 0 0 / .9);
 
     --shadow-light: oklab(0 0 0 / .75);
     --shadow: oklab(0 0 0 / .8);
@@ -126,7 +90,7 @@
   }
 
   body {
-    background-color: var(--bg-dark-old);
+    background-color: var(--bg-dark);
     font-family: var(--font-sans);
     font-size: var(--fs-400);
     color: var(--text);
@@ -135,12 +99,6 @@
 
   main#page-content {
     min-height: 100vh;
-  }
-
-  button {
-    border: .1rem solid var(--background-600-old);
-    border-radius: .25rem;
-    cursor: pointer;
   }
 }
 
@@ -381,7 +339,7 @@
         top: calc(50% + .1em);
         transform: translateY(-50%) translateX(calc(var(--gap, 2rem) / -2 + -50%));
         border-radius: 100%;
-        background-color: var(--text-200-old);
+        background-color: var(--text-muted);
       }
     }
   }

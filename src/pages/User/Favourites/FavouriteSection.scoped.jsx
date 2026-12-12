@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button.scoped.jsx";
 import { Show, Switch, Match, createSignal } from "solid-js";
 import { useAuthentication, useUser } from "@/state/providers.js";
 import { FavouritesContext } from "@/state/providers.js";
@@ -109,7 +110,7 @@ export function FavouriteSectionScoped(props) {
         <Show when={user().id === authUserData()?.data.id}>
           <Switch>
             <Match when={reorder()}>
-              <button onClick={async () => {
+              <Button scoped class="action" onClick={async () => {
                 const newIds = [...ol.querySelectorAll(".favourite-item")].map(elem => +elem.dataset.id);
                 const newOrder = newIds.map((_, i) => i + 1);
 
@@ -132,11 +133,11 @@ export function FavouriteSectionScoped(props) {
                   resetOrder();
                   addApplicationNotification({ type: "error", message: "Saving favourites has failed", duration: 30_000 });
                 }
-              }}>Save</button>
-              <button onClick={resetOrder}>Cancel</button>
+              }}>Save</Button>
+              <Button scoped class="action" onClick={resetOrder}>Cancel</Button>
             </Match>
             <Match when={!reorder()}>
-              <button onClick={() => setReorder(v => !v)}>Reorder</button>
+              <Button scoped class="action" onClick={() => setReorder(v => !v)}>Reorder</Button>
             </Match>
           </Switch>
         </Show>

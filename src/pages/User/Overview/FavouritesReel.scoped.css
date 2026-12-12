@@ -1,11 +1,17 @@
 @layer layout {
   [data-scope-root] {
     container-type: inline-size;
-    background-color: var(--background-400-old);
+    display: grid;
+    gap: 8px;
 
     .grid-reel-auto-fill {
       --column-width: 6.25rem;
       --spill-ratio: .3;
+      --padding-inline: 12px;
+      padding-block: 12px;
+      border-radius: 8px;
+      background-color: var(--bg);
+      scrollbar-width: none;
 
       @media (width < 30em) {
         --column-width: 5.25rem;
@@ -14,7 +20,7 @@
       @media (width >= 55em) {
         grid-template-columns: repeat(5, 1fr);
         grid-auto-flow: row;
-        padding: .5rem;
+        overflow: visible;
       }
 
       .item img {
@@ -22,6 +28,13 @@
         height: 100%;
         aspect-ratio: 5.5/8;
         object-fit: cover;
+        border-radius: 8px;
+        box-shadow: 0 3px 8px #0000009e;
+        transition: .2s scale;
+
+        &:hover, .item:has(_:focus-visible) & {
+          scale: 1.03;
+        }
       }
     }
   }

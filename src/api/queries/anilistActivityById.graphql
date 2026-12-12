@@ -29,7 +29,18 @@ query ($id: Int) {
           userPreferred
         }
         bannerImage
+        format
+        genres
+        episodes
+        chapters
+        volumes
+        duration
+        season
+        seasonYear
+        startDate { year }
+        nextAiringEpisode { episode airingAt }
         coverImage {
+          color
           large
         }
       }

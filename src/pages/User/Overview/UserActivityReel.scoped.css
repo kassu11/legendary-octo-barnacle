@@ -22,8 +22,8 @@
 
       .activity-placeholder {
         height: 5rem;
-        border-radius: .25rem;
-        background-color: var(--background-400-old);
+        border-radius: 8px;
+        background-color: var(--bg);
         opacity: .5;
       }
     }

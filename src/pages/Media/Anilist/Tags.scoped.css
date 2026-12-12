@@ -1,23 +1,68 @@
 .pg-media-tags {
-  background-color: var(--background-400-old);
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--bg);
+
+  .flex-space-between {
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  h2 {
+    font-size: var(--fs-500);
+  }
+
+  .spoilers {
+    padding: 5px 8px;
+    font-size: var(--fs-300);
+  }
 
   ol {
+    display: grid;
+    gap: 3px;
     list-style: none;
-    padding: 0px;
+    padding: 0;
+  }
 
-    li {
-      &.hidden {
-        display: none;
+  li {
+    font-size: .9em;
+
+    &.hidden {
+      display: none;
+    }
+
+    a {
+      text-decoration: none;
+      color: var(--text);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      overflow-wrap: anywhere;
+      background: color-mix(in oklab, var(--bg-dark), var(--bg) 50%);
+
+      &:is(:hover, :focus-visible) {
+        background: var(--bg-light);
       }
+    }
 
-      &.spoiler {
-        background-color: var(--red-400);
-        color: var(--red-100);
-        font-weight: 600;
-      }
+    span {
+      font-size: var(--fs-300);
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+      flex: none;
+    }
 
-      span {
-        float: right;
+    &.spoiler a {
+      box-shadow: inset 3px 0 color-mix(in oklab, var(--crimson-400), white 15%);
+      background: color-mix(in oklab, var(--crimson-400) 9%, var(--bg));
+
+      &:is(:hover, :focus-visible) {
+        background: color-mix(in oklab, var(--crimson-400) 18%, var(--bg));
+        color: var(--text);
       }
     }
   }

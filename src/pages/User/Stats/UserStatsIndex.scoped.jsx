@@ -11,28 +11,28 @@ export function Stats(props) {
 
   return (
     <div class="user-profile-stats-page">
-      <div>
+      <nav aria-label="Statistics">
         <ol>
           <li>
             Anime stats
             <ol>
               <li>
-                <A href={"/user/" + user().name + "/anime/stats/overview"}>Overview</A>
+                <A scoped href={"/user/" + user().name + "/anime/stats/overview"}>Overview</A>
               </li>
               <li>
-                <A href={"/user/" + user().name + "/anime/stats/genres"}>Genres</A>
+                <A scoped href={"/user/" + user().name + "/anime/stats/genres"}>Genres</A>
               </li>
               <li>
-                <A href={"/user/" + user().name + "/anime/stats/tags"}>Tags</A>
+                <A scoped href={"/user/" + user().name + "/anime/stats/tags"}>Tags</A>
               </li>
               <li>
-                <A href={"/user/" + user().name + "/anime/stats/voice-actors"}>Voice actors</A>
+                <A scoped href={"/user/" + user().name + "/anime/stats/voice-actors"}>Voice actors</A>
               </li>
               <li>
-                <A href={"/user/" + user().name + "/anime/stats/studios"}>Studios</A>
+                <A scoped href={"/user/" + user().name + "/anime/stats/studios"}>Studios</A>
               </li>
               <li>
-                <A href={"/user/" + user().name + "/anime/stats/staff"}>Staff</A>
+                <A scoped href={"/user/" + user().name + "/anime/stats/staff"}>Staff</A>
               </li>
             </ol>
           </li>
@@ -40,21 +40,21 @@ export function Stats(props) {
             Manga stats
             <ol>
               <li>
-                <A href={"/user/" + user().name + "/manga/stats/overview"}>Overview</A>
+                <A scoped href={"/user/" + user().name + "/manga/stats/overview"}>Overview</A>
               </li>
               <li>
-                <A href={"/user/" + user().name + "/manga/stats/genres"}>Genres</A>
+                <A scoped href={"/user/" + user().name + "/manga/stats/genres"}>Genres</A>
               </li>
               <li>
-                <A href={"/user/" + user().name + "/manga/stats/tags"}>Tags</A>
+                <A scoped href={"/user/" + user().name + "/manga/stats/tags"}>Tags</A>
               </li>
               <li>
-                <A href={"/user/" + user().name + "/manga/stats/staff"}>Staff</A>
+                <A scoped href={"/user/" + user().name + "/manga/stats/staff"}>Staff</A>
               </li>
             </ol>
           </li>
         </ol>
-      </div>
+      </nav>
       <div class="content">
         {props.children}
       </div>

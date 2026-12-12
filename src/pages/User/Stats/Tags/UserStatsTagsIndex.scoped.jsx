@@ -1,3 +1,4 @@
+import { Link } from "@/components/ui/Link.scoped.jsx";
 import { A, useParams } from "@solidjs/router";
 import { formatTitleToUrl, numberCommas, plural } from "@/utils/formatUtils.js";
 import { createEffect, createSignal, For, Match, on, Show, Switch } from "solid-js";
@@ -98,7 +99,7 @@ function StatsTags(props) {
     <section class="user-profile-stats-genres">
       <div class="flex-space-between">
         <h2>Tags</h2>
-        <SortHeaderButtons setState={ setState } />
+        <SortHeaderButtons state={state()} setState={setState} />
       </div>
       <ol class="grid-column-auto-fill">
         <For each={props.genres.sort((a, b) => b[state()] - a[state()] || a.tag.name.localeCompare(b.tag.name))}>{(genre, i) => (
@@ -106,9 +107,9 @@ function StatsTags(props) {
             <div class="header">
               <div class="flex-space-between">
                 <h2>
-                  <A href={"/ani/search/" + params.type + "?onList=false&tag=" + encodeURIComponent(genre.tag.name)}>
+                  <Link href={"/ani/search/" + params.type + "?onList=false&tag=" + encodeURIComponent(genre.tag.name)}>
                     {genre.tag.name}
-                  </A>
+                  </Link>
                 </h2>
                 <p class="ranking">#{i() + 1}</p>
               </div>
@@ -142,7 +143,7 @@ function StatsTags(props) {
             <div class="wrapper tags">
               <div className="flex-space-between">
                 <p>User {params.type}</p>
-                <A noScroll href={"/user/" + user().name + "/" + params.type + "/list?tag=" + encodeURIComponent(genre.tag.name)}>Show all</A>
+                <Link noScroll href={"/user/" + user().name + "/" + params.type + "/list?tag=" + encodeURIComponent(genre.tag.name)}>Show all</Link>
               </div>
               <Cards store={store} setStore={setStore} mediaIds={genre.mediaIds} allMediaIds={mediaIds()} />
             </div>

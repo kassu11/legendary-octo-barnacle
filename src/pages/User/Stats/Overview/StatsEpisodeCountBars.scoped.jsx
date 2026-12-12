@@ -17,7 +17,7 @@ export function StatsEpisodeCountBarsScoped(props) {
     <section>
       <div class="flex-space-between">
         <h2>Episode count</h2>
-        <SortHeaderButtons setState={ setState } />
+        <SortHeaderButtons state={state()} setState={setState} />
       </div>
       <DraggableScrollContainerScoped2>
         <ol>

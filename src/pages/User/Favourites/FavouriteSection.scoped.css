@@ -6,31 +6,34 @@
 
     &:not([open]) {
       summary {
-        background-color: var(--background-300-old);
+        background-color: color-mix(in oklab, var(--bg-dark), var(--bg) 50%);
       }
-      button {
+      .action {
         display: none;
       }
     }
 
     summary {
       position: sticky;
+      border-radius: 8px;
+      cursor: pointer;
       top: 48px;
       padding: 16px;
-      background-color: var(--background-400-old);
+      background-color: var(--bg);
       z-index: 1;
 
       h3 {
         display: inline;
       }
 
-      button {
+      .action {
         margin-left: 16px;
       }
     }
 
     ol {
       list-style: none;
+      margin-top: 16px;
       padding: 0;
       gap: 16px;
 

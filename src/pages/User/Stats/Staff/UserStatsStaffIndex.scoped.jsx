@@ -1,3 +1,4 @@
+import { Link } from "@/components/ui/Link.scoped.jsx";
 import { A, useParams } from "@solidjs/router";
 import { formatTitleToUrl, numberCommas, plural } from "@/utils/formatUtils.js";
 import { createEffect, createSignal, For, Match, on, Show, Switch } from "solid-js";
@@ -96,16 +97,16 @@ function StatsStaff(props) {
     <section class="user-profile-stats-genres">
       <div class="flex-space-between">
         <h2>Staff</h2>
-        <SortHeaderButtons setState={ setState } />
+        <SortHeaderButtons state={state()} setState={setState} />
       </div>
       <ol class="grid-column-auto-fill staff">
         <For each={props.genres.sort((a, b) => b[state()] - a[state()] || a.staff.name.userPreferred.localeCompare(b.staff.name.userPreferred))}>{(genre, i) => (
           <li class="item">
             <div class="flex-space-between staff-name-wrapper">
               <h2>
-                <A href={"/ani/staff/" + genre.staff.id + "/" + formatTitleToUrl(genre.staff.name.userPreferred)}>
+                <Link href={"/ani/staff/" + genre.staff.id + "/" + formatTitleToUrl(genre.staff.name.userPreferred)}>
                   {genre.staff.name.userPreferred}
-                </A>
+                </Link>
               </h2>
               <p class="ranking">#{i() + 1}</p>
             </div>

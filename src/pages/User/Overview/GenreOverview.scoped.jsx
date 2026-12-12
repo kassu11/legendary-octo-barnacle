@@ -9,8 +9,8 @@ export function GenreOverview(props) {
       <ol>
         <For each={props.genres}>{genre => (
           <li class="item">
-            <A noScroll href={"/user/" + props.userName + "/" + props.type + "/list?genre=" + encodeURIComponent(genre.genre)}>
-              {genre.genre} <span>{Math.round(genre.count / props.total * 100)}%</span>
+            <A scoped class="link" noScroll href={"/user/" + props.userName + "/" + props.type + "/list?genre=" + encodeURIComponent(genre.genre)}>
+              {genre.genre} <span class="percentage">{Math.round(genre.count / props.total * 100)}%</span>
             </A>
           </li>
         )}</For>

@@ -1,10 +1,4 @@
 @layer layout {
-  /* Remove this background hack when styling refactoring is done */
-  /* eslint-disable-next-line local-css/no-unscoped-selector */
-  _body:has(*) {
-    background: var(--bg-dark);
-  }
-
   .sequels {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

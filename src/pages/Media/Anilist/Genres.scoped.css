@@ -1,5 +1,12 @@
 .wrapper {
-  background-color: var(--background-400-old);
+  background-color: var(--bg);
+  border-radius: 8px;
+  padding: 12px;
+
+  h2 {
+    font-size: var(--fs-500);
+    margin-bottom: 8px;
+  }
 
   .genres {
     list-style: none;
@@ -7,14 +14,27 @@
     gap: .5rem;
     flex-wrap: wrap;
     padding: 0px;
-    padding: .25rem;
 
     .genre {
-      background-color: var(--background-500-old);
+      background-color: var(--bg-light);
       flex-grow: 1;
       text-align: center;
-      padding: .1rem .25rem;
-      border-radius: .25rem;
+      border-radius: 6px;
+      font-size: .9em;
+
+      a {
+        display: block;
+        text-decoration: none;
+        color: var(--text);
+        border-radius: inherit;
+        background-color: inherit;
+        transition: .15s filter;
+        padding: 6px 10px;
+
+        &:hover, &:focus-visible {
+          filter: brightness(1.3);
+        }
+      }
     }
   }
 }

@@ -1,89 +1,93 @@
 @layer layout {
-  .activity-history-container {
+  [data-scope-root] {
     display: grid;
-    grid-template-columns: auto 1fr;
-    gap: .25rem;
-    padding: .5rem;
+    gap: 8px;
 
-    .activity-history-header-list {
+    .activity-history-container {
       display: grid;
-      list-style: none;
-      padding: 0;
-      align-items: center;
+      grid-template-columns: auto 1fr;
+      gap: 8px;
+      padding: 12px;
+      border-radius: 8px;
+      background-color: var(--bg);
 
-      .activity-history-header {
-        line-height: 0;
-        font-size: .9em;
+      @media (width < 35em) {
+        padding: 8px;
+        gap: 4px;
       }
-    }
 
-    .activity-history-list {
-      display: grid;
-      gap: .15rem;
-      padding: 0;
-      grid-template-rows: repeat(7, auto);
-      grid-auto-flow: column;
-      grid-auto-columns: 1fr;
-      list-style: none;
+      .activity-history-header-list {
+        display: grid;
+        list-style: none;
+        padding: 0;
+        align-items: center;
 
-      .activity-item {
-        position: relative;
-        aspect-ratio: 1/1;
-        border-radius: .2rem;
-        background-color: grey;
-
-        &[data-level="1"] {
-          background-color: color-mix(in hsl, var(--user-color, orange), black 30%);
-        }
-        &[data-level="2"] {
-          background-color: color-mix(in hsl, var(--user-color, orange), black 20%);
-        }
-        &[data-level="3"] {
-          background-color: color-mix(in hsl, var(--user-color, orange), black 10%);
-        }
-        &[data-level="4"] {
-          background-color: var(--user-color, orange);
-        }
-        &[data-level="5"] {
-          background-color: color-mix(in hsl, var(--user-color, orange), white 10%);
-        }
-        &[data-level="6"] {
-          background-color: color-mix(in hsl, var(--user-color, orange), white 20%);
-        }
-        &[data-level="7"] {
-          background-color: color-mix(in hsl, var(--user-color, orange), white 20%);
-        }
-        &[data-level="8"] {
-          background-color: color-mix(in hsl, var(--user-color, orange), white 30%);
-        }
-        &[data-level="9"] {
-          background-color: color-mix(in hsl, var(--user-color, orange), white 40%);
-        }
-        &[data-level="10"] {
-          background-color: color-mix(in hsl, var(--user-color, orange), white 50%);
+        .activity-history-header {
+          line-height: 0;
+          font-size: var(--fs-300);
+          color: var(--text-muted);
         }
       }
-    }
-
-    @media (width < 55em) {
-      padding: 1rem;
-      gap: .25rem;
-    }
-
-    @media (width < 35em) {
-      padding: .5rem;
-      gap: .15rem;
-    }
-
-    @media (width < 22em) {
-      padding: .5rem;
-      gap: .15rem;
 
       .activity-history-list {
-        gap: 0.05rem;
-        border-radius: .05rem;
+        display: grid;
+        gap: 3px;
+        padding: 0;
+        grid-template-rows: repeat(7, auto);
+        grid-auto-flow: column;
+        grid-auto-columns: 1fr;
+        list-style: none;
+
+        @media (width < 35em) {
+          gap: 2px;
+        }
+
+        @media (width < 22em) {
+          gap: 1px;
+        }
+
+        .activity-item {
+          position: relative;
+          aspect-ratio: 1/1;
+          border-radius: 3px;
+          background-color: var(--bg-light);
+
+          @media (width < 22em) {
+            border-radius: 1px;
+          }
+
+          &[data-level="1"] {
+            background-color: color-mix(in oklab, var(--user-color, orange), var(--bg-light) 55%);
+          }
+          &[data-level="2"] {
+            background-color: color-mix(in oklab, var(--user-color, orange), var(--bg-light) 40%);
+          }
+          &[data-level="3"] {
+            background-color: color-mix(in oklab, var(--user-color, orange), var(--bg-light) 20%);
+          }
+          &[data-level="4"] {
+            background-color: var(--user-color, orange);
+          }
+          &[data-level="5"] {
+            background-color: color-mix(in oklab, var(--user-color, orange), white 10%);
+          }
+          &[data-level="6"] {
+            background-color: color-mix(in oklab, var(--user-color, orange), white 20%);
+          }
+          &[data-level="7"] {
+            background-color: color-mix(in oklab, var(--user-color, orange), white 25%);
+          }
+          &[data-level="8"] {
+            background-color: color-mix(in oklab, var(--user-color, orange), white 30%);
+          }
+          &[data-level="9"] {
+            background-color: color-mix(in oklab, var(--user-color, orange), white 40%);
+          }
+          &[data-level="10"] {
+            background-color: color-mix(in oklab, var(--user-color, orange), white 50%);
+          }
+        }
       }
     }
   }
 }
-

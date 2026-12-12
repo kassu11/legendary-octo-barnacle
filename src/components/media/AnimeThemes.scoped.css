@@ -1,5 +1,5 @@
 .theme-container {
-  background-color: var(--background-400-old);
+  background-color: var(--bg);
 }
 
 .header {
@@ -21,7 +21,7 @@
 }
 
 .play-button {
-  background-color: var(--background-600-old);
+  background-color: color-mix(in oklab, var(--bg-light), var(--text) 20%);
   padding: .25rem;
   display: flex;
   align-items: center;
@@ -29,5 +29,5 @@
 }
 
 .spoiler {
-  background-color: red;
+  background-color: color-mix(in oklab, var(--crimson-400) 15%, var(--bg));
 }

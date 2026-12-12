@@ -1,5 +1,6 @@
 .user-profile-socials-page {
   display: flex;
+  align-items: start;
   flex-wrap: wrap;
   gap: 1rem;
 }
@@ -9,7 +10,7 @@
   grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
   gap: .5rem;
   list-style: none;
-  width: min-content;
+  width: min(100%, 30rem);
   flex-grow: 1;
   padding: 0;
   position: relative;

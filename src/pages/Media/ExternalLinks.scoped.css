@@ -1,13 +1,28 @@
 .external {
-  background-color: var(--background-400-old);
+  background-color: var(--bg);
+  border-radius: 8px;
+  padding: 12px;
+
+  h2 {
+    font-size: var(--fs-500);
+    margin-bottom: 8px;
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+  }
 
   .cp-external-link {
+    align-items: center;
+    overflow-wrap: anywhere;
     display: flex;
     gap: .5rem;
     padding-block: .1rem;
 
     .icon {
-      background-color: darkblue;
+      background-color: var(--bg-light);
+      border-radius: 4px;
       padding: .25rem;
       height: max-content;
 

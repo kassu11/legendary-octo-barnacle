@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button.scoped.jsx";
 import { createEffect, createMemo, createRenderEffect, createSignal, Match, onCleanup, Show, Switch, untrack } from "solid-js";
 import { debounce } from "@solid-primitives/scheduled";
 import "./UserActivityReel.scoped.css";
@@ -264,7 +265,7 @@ export function UserActivityReel(props) {
   return (
     <div data-scope-root class="user-activity-reel" ref={elem => listRef = elem}>
       <Show when={modes.debug}>
-        <button onClick={() => setIsDebug(s => !s)}>debug: {"" + isDebug()}</button>
+        <Button onClick={() => setIsDebug(s => !s)}>debug: {"" + isDebug()}</Button>
       </Show>
       <Show when={firstPageFetching() && freshCount() > 0}>
         <LoaderCircle scoped class="loader-circle refresh">

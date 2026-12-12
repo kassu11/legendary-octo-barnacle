@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button.scoped.jsx";
 import { A } from "@solidjs/router";
 import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
 import { useUser } from "@/state/providers.js";
@@ -61,7 +62,7 @@ export function Followers(props) {
         </Show>
       </div>
       <Show when={followersData()?.pageInfo.hasNextPage}>
-        <Show when={showNext()} fallback={<button onClick={() => setShowNext(true)}>Load more</button>}>
+        <Show when={showNext()} fallback={<Button onClick={() => setShowNext(true)}>Load more</Button>}>
           <Followers page={props.page + 1} />
         </Show>
       </Show>

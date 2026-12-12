@@ -1,6 +1,6 @@
 .entities-page {
   display: grid;
-  background-color: var(--background-400-old);
+  padding: 8px;
   gap: 1rem;
 
   .loader-circle {
@@ -10,15 +10,21 @@
 }
 
 .entities-page-entity {
-  background-color: var(--background-350-old);
+  background-color: var(--bg);
+  border-radius: 8px;
+  overflow: clip;
+  box-shadow: 0 3px 8px #0000009e;
   display: flex;
   gap: .5rem;
   text-decoration: none;
-  color: white;
-  word-break: break-all;
-  word-break: break-word;
+  color: var(--text);
+  overflow-wrap: anywhere;
   font-size: .9rem;
   line-height: 120%;
+
+  &:is(:hover, :focus-within) {
+    background: var(--bg-light);
+  }
 
   .entity-image {
     width: 100%;
@@ -32,7 +38,7 @@
     display: grid;
     gap: .5rem;
     text-decoration: none;
-    color: white;
+    color: var(--text);
   }
   .content {
     padding-block: .5rem;
@@ -62,5 +68,22 @@
 
   .role-notes {
     color: wheat;
+  }
+}
+
+@layer component {
+  select {
+    max-width: 100%;
+    padding: 8px 12px;
+    margin-block: 8px;
+    border-radius: 8px;
+    border: none;
+    background: var(--bg);
+    color: var(--text);
+    cursor: pointer;
+
+    &:hover, &:focus-visible {
+      background: var(--bg-light);
+    }
   }
 }

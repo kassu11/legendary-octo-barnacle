@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button.scoped.jsx";
 import { batch, createRenderEffect, createSignal, Show } from "solid-js";
 import { HomePageActivityReelContent } from "./ActivityPage.scoped.jsx";
 import { queries } from "@/api/api.js";
@@ -125,7 +126,7 @@ export function HomePageActivityReel(props) {
   return (
     <Show when={!pagelessCacheLoading()}>
       <Show when={modes.debug}>
-        <button onClick={() => setIsDebug(s => !s)}>debug: {"" + isDebug()}</button>
+        <Button aria-pressed={isDebug()} onClick={() => setIsDebug(s => !s)}>Pause feed updates</Button>
       </Show>
       <HomePageActivityReelContent cache={pagelessCacheData()?.data?.[0] || []} isDebug={isDebug} updateCache={updateCache}
                                    mutateCache={mutateCache} deleteFromCache={deleteFromCache} {...props} />

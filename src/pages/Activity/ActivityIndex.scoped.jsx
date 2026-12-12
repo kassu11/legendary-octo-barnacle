@@ -1,4 +1,5 @@
-import { A, useParams } from "@solidjs/router";
+import { Link } from "@/components/ui/Link.scoped.jsx";
+import { useParams } from "@solidjs/router";
 import {  createEffect, createSignal, For, Show, } from "solid-js";
 import "./ActivityIndex.scoped.css";
 import { ActivityCard } from "@/components/Activity.scoped.jsx";
@@ -77,10 +78,10 @@ export function ActivityPage() {
         <For each={repliesData().activityReplies}>{reply => (
           <div class="activity-message-card">
             <div class="header">
-              <A href={"/user/" + reply.user.name} class="message-card-profile-header">
+              <div class="message-card-profile-header">
                 <img class="profile" src={reply.user.avatar.large} alt="Profile" />
-                {reply.user.name}
-              </A>
+                <Link href={"/user/" + reply.user.name}>{reply.user.name}</Link>
+              </div>
               <CreatedAt createdAt={reply.createdAt} />
             </div>
             <div class="content">

@@ -1,9 +1,9 @@
 @layer layout {
   .user-profile-overview-body {
     display: grid;
-    margin-top: 1rem;
+    margin-top: 16px;
     grid-template-columns: minmax(29rem, 2fr) 3fr;
-    gap: 1rem;
+    gap: 24px;
     align-items: start;
 
     @media (width < 55em) {
@@ -12,16 +12,25 @@
 
     .user-info-container {
       display: grid;
-      gap: 2rem;
+      gap: 24px;
 
       @media (width < 55em) {
         display: contents;
+      }
+
+      .donator-badge {
+        justify-self: start;
+        padding: 4px 12px;
+        border-radius: 8px;
+        background-color: var(--bg);
+        color: var(--gold-400);
+        font-weight: 500;
       }
     }
 
     .user-activity-container {
       display: grid;
-      gap: 2rem;
+      gap: 24px;
 
       @media (width < 55em) {
         display: contents;
@@ -30,7 +39,7 @@
       .user-profile-progress {
         display: flex;
         flex-wrap: wrap;
-        gap: 1rem;
+        gap: 16px;
 
         @media (width < 55em) {
           order: -1;
@@ -40,7 +49,7 @@
       .user-profile-genres {
         display: flex;
         flex-wrap: wrap;
-        gap: 1rem;
+        gap: 16px;
 
         @media (width < 55em) {
           order: -1;

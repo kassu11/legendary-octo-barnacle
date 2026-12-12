@@ -38,7 +38,7 @@
     }
 
     &.selected {
-      outline-color: var(--light-blue-400);
+      outline-color: var(--text);
     }
 
     &::after {
@@ -265,8 +265,8 @@
       }
 
       [data-scope-root].selected & {
-        border-color: var(--light-blue-400);
-        background-color: var(--light-blue-400);
+        border-color: var(--text);
+        background-color: var(--text);
         color: var(--bg-dark);
       }
     }

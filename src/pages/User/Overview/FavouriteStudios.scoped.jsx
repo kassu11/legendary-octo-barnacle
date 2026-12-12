@@ -10,7 +10,7 @@ export function FavouriteStudios(props) {
       <ol>
         <For each={props.edges}>{studio => (
           <li class="item">
-            <A href={"/ani/studio/" + studio.node.id + "/" + formatTitleToUrl(studio.node.name)}>
+            <A scoped class="link" href={"/ani/studio/" + studio.node.id + "/" + formatTitleToUrl(studio.node.name)}>
               {studio.node.name}
             </A>
           </li>

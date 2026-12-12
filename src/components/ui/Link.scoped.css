@@ -12,7 +12,13 @@
     margin: -5px;
     transition: .1s background, .25s text-shadow, .25s filter;
 
-    &:hover, &:focus-visible {
+    &:has(img) {
+      background: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    &:not(:has(img)):is(:hover, :focus-visible) {
       background-position: 0 100%;
       background-size: 100% 100%;
       text-shadow: 0 0 5px black;

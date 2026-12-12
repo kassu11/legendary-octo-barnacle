@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button.scoped.jsx";
 import { A } from "@solidjs/router";
 import { createEffect, createSignal, For, Show, untrack } from "solid-js";
 import { useUser } from "@/state/providers.js";
@@ -74,7 +75,7 @@ export function Following(props) {
         </Show>
       </div>
       <Show when={followingData()?.data.data.Page.pageInfo.hasNextPage}>
-        <Show when={showNext()} fallback={<button onClick={() => setShowNext(true)}>Load more</button>}>
+        <Show when={showNext()} fallback={<Button onClick={() => setShowNext(true)}>Load more</Button>}>
           <Following page={props.page + 1} />
         </Show>
       </Show>
@@ -86,7 +87,7 @@ function UnfollowButton(props) {
   const [loading, setLoading] = createSignal(false);
 
   return (
-    <button disabled={loading()} onClick={async e => {
+    <Button disabled={loading()} onClick={async e => {
       e.preventDefault();
       setLoading(true);
 
@@ -101,6 +102,6 @@ function UnfollowButton(props) {
       }
 
       setLoading(false);
-    }}>Unfollow</button>
+    }}>Unfollow</Button>
   );
 }

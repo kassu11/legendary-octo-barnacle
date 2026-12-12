@@ -1,20 +1,37 @@
 @layer layout {
   ol {
+    margin-top: 12px;
     --grid-column-width: 16rem;
     --grid-max-rows: 2;
 
     li a {
       display: grid;
-      grid-template-columns: 3.5rem 1fr;
-      background-color: var(--background-400-old);
+      grid-template-columns: 3.5rem minmax(0, 1fr);
+      background-color: var(--bg);
+      border-radius: 8px;
+      box-shadow: 0 3px 8px #0000009e;
+      overflow: clip;
+      transition: background-color .2s;
       gap: 0 .5rem;
+      color: var(--text);
+      text-decoration: none;
+      overflow-wrap: anywhere;
       height: 100%;
 
+      &:is(:hover, :focus-within) {
+        background-color: var(--bg-light);
+      }
+
       div {
-        padding-block: .5rem;
+        padding: .5rem .5rem .5rem 0;
         display: grid;
         align-content: space-between;
         gap: .25rem;
+
+        p:last-child {
+          color: var(--text-muted);
+          font-size: var(--fs-300);
+        }
       }
 
       img {

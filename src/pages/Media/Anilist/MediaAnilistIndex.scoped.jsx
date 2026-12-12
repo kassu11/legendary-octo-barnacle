@@ -1,4 +1,5 @@
-import { A, Navigate, useLocation, useNavigate, useParams, useSearchParams } from "@solidjs/router";
+import { Link } from "@/components/ui/Link.scoped.jsx";
+import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from "@solidjs/router";
 import { AnilistRelationsPreview } from "./RelationsPreview.scoped.jsx";
 import Characters from "@/pages/Media/Anilist/Characters.scoped.jsx";
 import { createEffect, createMemo, createRenderEffect, createSignal, ErrorBoundary, For, Match, on, onCleanup, onMount, Show, Switch } from "solid-js";
@@ -26,7 +27,6 @@ import { Trailer } from "@/pages/Media/Trailer.scoped.jsx";
 import { isTypeFunction } from "@/utils/functionUtils.js";
 import { createAnilistFetcher, createJsonGetFetcher, sendAnilistFetcher, sendFetcher } from "@/api/fetcherUtils.js";
 import { setFetcherValueToStorage } from "@/utils/storageUtils.js";
-import { createTimer } from "@/hooks/createTimer.js";
 import { MediaPageApiSwitcher } from "@/pages/Media/MediaPageApiSwitcher.scoped.jsx";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
 import { authUserData, globalEditedMedia, mediaPageAnilistData, setMediaPageAnilistData } from "@/state/globalState";
@@ -39,7 +39,6 @@ export function MediaInfoContent(props) {
   const { accessToken } = useAuthentication();
   const [isFavourite, setIsFavourite] = createSignal();
   const [loading, setLoading] = createSignal(false);
-  const [time, startTimer, stopTimer] = createTimer();
 
   if (params.id != mediaPageAnilistData()?.data.data.Media.id) setMediaPageAnilistData(undefined);
   onCleanup(() => setMediaPageAnilistData(undefined));
@@ -55,14 +54,8 @@ export function MediaInfoContent(props) {
     sendAnilistFetcher(fetcher, {
       name: "Anilist media page",
       onFetch: () => controller.disable(),
-      onStart: time => {
-        startTimer(time);
-        setLoading(true);
-      },
-      onStop: time => {
-        stopTimer(time);
-        setLoading(false);
-      },
+      onStart: () => setLoading(true),
+      onStop: () => setLoading(false),
       setValue: (res, { fetcher: f }) => {
         if (f.cacheKey === fetcher.cacheKey) setMediaPageAnilistData(res);
       }
@@ -209,14 +202,14 @@ export function MediaInfoContent(props) {
               <Trailer id={mediaPageAnilistData()?.data.data.Media?.trailer?.id} site={mediaPageAnilistData()?.data.data.Media?.trailer?.site} />
               <Show when={mediaPageAnilistData()?.data.data.Media.studios?.edges.filter(edge => edge.isMain)}>{edges => (
                 <Show when={edges().length > 0}>
-                  <div>
+                  <div class="studio-list">
                     <h2>Studios</h2>
                     <ol>
                       <For each={edges()}>{edge => (
                         <li>
-                          <A href={"/ani/studio/" + edge.node.id + "/" + formatTitleToUrl(edge.node.name) + (mediaPageAnilistData().data.data.Media.isAdult ? "?age=any" : "")}>
+                          <Link href={"/ani/studio/" + edge.node.id + "/" + formatTitleToUrl(edge.node.name) + (mediaPageAnilistData().data.data.Media.isAdult ? "?age=any" : "")}>
                             {edge.node.name}
-                          </A>
+                          </Link>
                         </li>
                       )}</For>
                     </ol>
@@ -225,14 +218,14 @@ export function MediaInfoContent(props) {
               )}</Show>
               <Show when={mediaPageAnilistData()?.data.data.Media.studios?.edges.filter(edge => edge.isMain === false)}>{edges => (
                 <Show when={edges().length > 0}>
-                  <div>
+                  <div class="studio-list">
                     <h2>Producers</h2>
                     <ol>
                       <For each={edges()}>{edge => (
                         <li>
-                          <A href={"/ani/studio/" + edge.node.id + "/" + formatTitleToUrl(edge.node.name) + (mediaPageAnilistData().data.data.Media.isAdult ? "?age=any" : "")}>
+                          <Link href={"/ani/studio/" + edge.node.id + "/" + formatTitleToUrl(edge.node.name) + (mediaPageAnilistData().data.data.Media.isAdult ? "?age=any" : "")}>
                             {edge.node.name}
-                          </A>
+                          </Link>
                         </li>
                       )}</For>
                     </ol>
@@ -247,7 +240,7 @@ export function MediaInfoContent(props) {
             </Show>
           </aside>
           <section class="media-page-main">
-            <AnilistMediaInfo scoped class="anilist-media-info" time={time} />
+            <AnilistMediaInfo scoped class="anilist-media-info" />
             <Show when={mediaPageAnilistData()?.data.data.Media}>{media => (
               <>
                 <Show when={media().description}>
@@ -318,7 +311,7 @@ function StreamingEpisodes(props) {
             <div>
               <Switch>
                 <Match when={episode.site === "Crunchyroll"}>
-                  <a href={episode.url} target="_black">
+                  <a href={episode.url} target="_blank" rel="noreferrer">
                     <img src={episode.thumbnail} alt="Episode thumbnail" />
                     <div class="wrapper">
                       <p>{episode.title}</p>

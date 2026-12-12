@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button.scoped.jsx";
 import { createSignal, Show } from "solid-js";
 import "./InstallPWAInfoPanel.scoped.css";
 import { useResponsive } from "@/state/providers";
@@ -18,7 +19,7 @@ export function InstallPWAInfoPanel() {
       <div class="install-pwa-container">
         Install as Progressive Web App to get more screen space.
         <Show when={error()}> Failed to install</Show>
-        <button onClick={async () => {
+        <Button onClick={async () => {
           if (deferredPrompt !== null) {
             deferredPrompt.prompt();
             const { outcome } = await deferredPrompt.userChoice;
@@ -29,8 +30,8 @@ export function InstallPWAInfoPanel() {
           }
 
           setError(true);
-        }}>Install</button>
-        <button onClick={() => setVisible(false)}>Not now</button>
+        }}>Install</Button>
+        <Button onClick={() => setVisible(false)}>Not now</Button>
       </div>
     </Show>
   );

@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button.scoped.jsx";
 import { createEffect, createRenderEffect, createSignal, For, Show } from "solid-js";
 import { setSettingsShowDevBranch, settingsShowDevBranch } from "@/state/globalState";
 import "./SettingsIndex.scoped.css";
@@ -69,7 +70,7 @@ export function SettingsPage() {
   };
 
   return (
-    <>
+    <section class="settings">
       <div>
         <h1>Settings</h1>
         <label>
@@ -85,8 +86,7 @@ export function SettingsPage() {
           }}>{entry.value}</div>
         </>
       )}</Select>
-      <button>Click me 2</button>
-    </>
+    </section>
   );
 }
 
@@ -191,7 +191,7 @@ function Select(props) {
 
   return (
     <>
-      <button onClick={handleButtonClick}>Click me</button>
+      <Button onClick={handleButtonClick}>Filter options</Button>
       <dialog ref={elem => dialog = elem} classList={{ mobile: isTouch() }}>
         <div class="wrapper">
           <form onSubmit={handleSubmit}>
@@ -202,8 +202,8 @@ function Select(props) {
           </div>
           <Show when={isTouch()}>
             <div class="footer">
-              <button onClick={handleCancel}>Cancel</button>
-              <button onClick={handleClose}>Ok</button>
+              <Button onClick={handleCancel}>Cancel</Button>
+              <Button onClick={handleClose}>Ok</Button>
             </div>
           </Show>
         </div>

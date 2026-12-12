@@ -6,7 +6,7 @@
 
     blockquote {
       padding-inline-start: 0.75em;
-      border-inline-start: 3px solid var(--background-500-old);
+      border-inline-start: 3px solid var(--bg-light);
     }
 
     li > :is(p, ul, ol) {
@@ -16,7 +16,7 @@
     pre {
       overflow-x: auto;
       padding: 0.5em;
-      background-color: var(--background-500-old);
+      background-color: var(--bg-light);
       border-radius: 0.25rem;
     }
 
@@ -76,7 +76,7 @@
 
     .spoiler {
       display: inline-block;
-      background-color: var(--background-400-old);
+      background-color: var(--bg);
       position: relative;
 
       &.block {
@@ -84,7 +84,7 @@
       }
 
       &:not([open]) {
-        background-color: var(--background-500-old);
+        background-color: var(--bg-light);
         min-width: 100px;
         overflow: clip;
 

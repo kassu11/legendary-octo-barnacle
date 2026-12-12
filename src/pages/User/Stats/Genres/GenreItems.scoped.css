@@ -4,7 +4,9 @@
     gap: 2rem;
 
     .item {
-      background-color: var(--background-400-old);
+      border-radius: 8px;
+      overflow: clip;
+      background-color: var(--bg);
 
       .header {
         display: grid;
@@ -18,7 +20,7 @@
       }
 
       .wrapper {
-        background-color: var(--background-350-old);
+        background-color: color-mix(in oklab, var(--bg-dark), var(--bg) 50%);
 
         .flex-space-between {
           padding-inline: 1rem;

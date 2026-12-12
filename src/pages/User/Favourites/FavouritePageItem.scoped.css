@@ -8,8 +8,9 @@
 
     /* Studio favourites use flex instead of grid */
     &.studio {
+      border-radius: 8px;
       padding: 16px;
-      background-color: var(--background-500-old);
+      background-color: var(--bg-light);
 
       @media (width < 35em) {
         padding: 8px;
@@ -36,6 +37,9 @@
     }
 
     img {
+      border-radius: 8px;
+      box-shadow: 0 3px 8px #0000009e;
+      background: var(--bg);
       aspect-ratio: 5.5/8;
       width: 100%;
       object-fit: cover;

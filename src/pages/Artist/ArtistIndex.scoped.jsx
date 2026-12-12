@@ -1,4 +1,5 @@
-import { A, useParams } from "@solidjs/router";
+import { Link } from "@/components/ui/Link.scoped.jsx";
+import { useParams } from "@solidjs/router";
 import { createEffect, createSignal, For, Show } from "solid-js";
 import { AnimeTheme } from "@/components/media/AnimeThemes.scoped.jsx";
 import "./ArtistIndex.scoped.css";
@@ -145,7 +146,7 @@ function AnimeHeader(props) {
       <div class="info">
         <h2>
           <Show when={url()} fallback={props.anime.title.romaji}>
-            <A href={url()}>{props.anime.title.romaji}</A>
+            <Link href={url()}>{props.anime.title.romaji}</Link>
           </Show>
         </h2>
         <Show when={props.anime.title.english && props.anime.title.english !== props.anime.title.romaji}>

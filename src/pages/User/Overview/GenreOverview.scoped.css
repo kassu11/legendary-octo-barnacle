@@ -1,19 +1,34 @@
 @layer layout {
   [data-scope-root] {
-    flex: 1;
+    display: grid;
+    flex: 1 1 min(16rem, 100%);
+    align-content: start;
+    gap: 8px;
 
     ol {
       display: grid;
-      gap: .25rem;
+      gap: 4px;
       padding: 0;
       list-style: none;
 
-      .item {
-        padding-inline: .5rem;
-        background-color: var(--background-400-old);
+      .item .link {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 6px 12px;
+        border-radius: 8px;
+        background-color: var(--bg);
+        color: var(--text);
+        text-decoration: none;
+        transition: .2s background-color;
 
-        span {
-          float: right;
+        &:hover, &:focus-visible {
+          background-color: var(--bg-light);
+        }
+
+        .percentage {
+          color: var(--text-muted);
+          font-variant-numeric: tabular-nums;
         }
       }
     }

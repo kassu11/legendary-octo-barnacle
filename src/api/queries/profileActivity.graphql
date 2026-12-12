@@ -33,10 +33,21 @@ query ($id: Int, $type: ActivityType, $page: Int) {
           status(version: 2)
           isAdult
           bannerImage
+          format
+          genres
+          episodes
+          chapters
+          volumes
+          duration
+          season
+          seasonYear
+          startDate { year }
+          nextAiringEpisode { episode airingAt }
           title {
             userPreferred
           }
           coverImage {
+            color
             large
           }
         }

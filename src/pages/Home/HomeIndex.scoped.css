@@ -1,6 +1,6 @@
 .pg-home {
   margin-inline: auto;
-  width: min(100%, 80rem);
+  width: min(100% - 1rem, 80rem);
   display: grid;
-  gap: 10px;
+  gap: 24px;
 }

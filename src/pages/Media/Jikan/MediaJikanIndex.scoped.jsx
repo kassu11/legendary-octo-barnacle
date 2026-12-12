@@ -1,3 +1,5 @@
+import { SectionHeader } from "@/components/ui/SectionHeader.scoped.jsx";
+import { Link } from "@/components/ui/Link.scoped.jsx";
 import { A, useParams } from "@solidjs/router";
 import { MediaInfoContext, useMediaInfo } from "@/state/providers.js";
 import { queries } from "@/api/api.js";
@@ -104,24 +106,24 @@ export function MediaInfoWrapperJikan(props) {
               />
               <Trailer id={jikanData()?.data.data.trailer?.youtube_id} site="youtube"/>
               <Show when={jikanData()?.data.data.studios?.length}>
-                <div>
+                <div class="studio-list">
                   <h2>Studios</h2>
                   <ol>
                     <For each={jikanData()?.data.data.studios}>{studio => (
                       <li>
-                        <a href={studio.url} target="_black">{studio.name}</a>
+                        <Link external href={studio.url}>{studio.name}</Link>
                       </li>
                     )}</For>
                   </ol>
                 </div>
               </Show>
               <Show when={jikanData()?.data.data.producers?.length}>
-                <div>
+                <div class="studio-list">
                   <h2>Producers</h2>
                   <ol>
                     <For each={jikanData()?.data.data.producers}>{producer => (
                       <li>
-                        <a href={producer.url} target="_black">{producer.name}</a>
+                        <Link external href={producer.url}>{producer.name}</Link>
                       </li>
                     )}</For>
                   </ol>
@@ -139,42 +141,38 @@ export function MediaInfoWrapperJikan(props) {
                   <li>
                     <Switch>
                       <Match when={jikanData().data.data.year && jikanData().data.data.season}>
-                        <A
-                          href={"/ani/search/" + params.type + "?year=" + jikanData().data.data.year + "&season=" + jikanData().data.data.season + "&malSearch=true"}>{capitalize(jikanData().data.data.season)} {jikanData().data.data.year}</A>
+                        <Link href={"/ani/search/" + params.type + "?year=" + jikanData().data.data.year + "&season=" + jikanData().data.data.season + "&malSearch=true"}>{capitalize(jikanData().data.data.season)} {jikanData().data.data.year}</Link>
                       </Match>
                       <Match when={jikanData().data.data.season}>
-                        <A
-                          href={"/ani/search/" + params.type + "?season=" + jikanData().data.data.season + "&malSearch=true"}>{capitalize(jikanData().data.data.season)}</A>
+                        <Link href={"/ani/search/" + params.type + "?season=" + jikanData().data.data.season + "&malSearch=true"}>{capitalize(jikanData().data.data.season)}</Link>
                       </Match>
                       <Match when={jikanData().data.data.year}>
-                        <A
-                          href={"/ani/search/" + params.type + "?year=" + jikanData().data.data.year + "&malSearch=true"}>{jikanData().data.data.year}</A>
+                        <Link href={"/ani/search/" + params.type + "?year=" + jikanData().data.data.year + "&malSearch=true"}>{jikanData().data.data.year}</Link>
                       </Match>
                       <Match
                         when={jikanData().data.data.aired?.prop?.from?.year || jikanData().data.data.published?.prop?.from?.year}>{year => (
-                        <A href={"/ani/search/" + params.type + "?year=" + year() + "&malSearch=true"}>{year()}</A>
+                        <Link href={"/ani/search/" + params.type + "?year=" + year() + "&malSearch=true"}>{year()}</Link>
                       )}</Match>
                       <Match
                         when={jikanData().data.data.aired?.prop?.to?.year || jikanData().data.data.published?.prop?.to?.year}>{year => (
-                        <A href={"/ani/search/" + params.type + "?year=" + year() + "&malSearch=true"}>{year()}</A>
+                        <Link href={"/ani/search/" + params.type + "?year=" + year() + "&malSearch=true"}>{year()}</Link>
                       )}</Match>
                       <Match when={jikanData().data.data.status == mediaStatuses.jikan.NotYetAired}>
-                        <A href={"/ani/search/" + params.type + "/tba"}>TBA</A>
+                        <Link href={"/ani/search/" + params.type + "/tba"}>TBA</Link>
                       </Match>
                     </Switch>
                   </li>
                   <li>
-                    <A
-                      href={"/ani/search/" + params.type + "?format=" + jikanData().data.data.type.toLowerCase() + "&malSearch=true"}>{jikanData().data.data.type}</A>
+                    <Link href={"/ani/search/" + params.type + "?format=" + jikanData().data.data.type.toLowerCase() + "&malSearch=true"}>{jikanData().data.data.type}</Link>
                   </li>
                   <li>{statusUtils.jikanEnumToFlavorText(jikanData()?.data.data.status)}</li>
                 </ul>
                 <ul>
                   <Show when={jikanData()?.data.data.source}>
                     <li>Source:{" "}
-                      <A href={"/ani/search/" + params.type + "?source=" + jikanData().data.data.source}>
+                      <Link href={"/ani/search/" + params.type + "?source=" + jikanData().data.data.source}>
                         {jikanData()?.data.data.source}
-                      </A>
+                      </Link>
                     </li>
                   </Show>
                   <li>Members: {numberCommas(jikanData().data.data.members || 0) || "N/A"}</li>
@@ -184,7 +182,7 @@ export function MediaInfoWrapperJikan(props) {
                     <li>Author{plural(size())}:
                       <For each={jikanData().data.data.authors}>{(author, i) => (
                         <>
-                          <A href={urlUtils.jikanStaffUrl(author)}>{author.name}</A>
+                          <Link href={urlUtils.jikanStaffUrl(author)}>{author.name}</Link>
                           <Show when={i() < size() - 1}> & </Show>
                         </>
                       )}</For>
@@ -276,9 +274,7 @@ export function MediaInfoHomeJikan() {
         <Show when={charData()}>
           <div>
             <p>{formatMSToString(charTime())}</p>
-            <A href="characters">
-              <h2>Characters</h2>
-            </A>
+            <SectionHeader href="characters" title="Characters" />
             <ol class="grid-column-auto-fill">
               <For each={charData().data.data.slice(0, 6)}>{({voice_actors, ...rest}) => (
                 <MalCharacterCard
@@ -292,9 +288,7 @@ export function MediaInfoHomeJikan() {
         <Show when={staffData()}>
           <div>
             <p>{formatMSToString(staffTime())}</p>
-            <A href="staff">
-              <h2>Staff</h2>
-            </A>
+            <SectionHeader href="staff" title="Staff" />
             <ol class="grid-column-auto-fill">
               <For each={staffData().data.data.slice(0, 6)}>{({person, positions}) => (
                 <MalStaffCard staff={person} positions={positions} />

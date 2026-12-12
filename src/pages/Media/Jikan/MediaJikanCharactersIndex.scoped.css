@@ -1,0 +1,16 @@
+@layer component {
+  select {
+    max-width: 100%;
+    padding: 8px 12px;
+    margin-block: 8px;
+    border-radius: 8px;
+    border: none;
+    background: var(--bg);
+    color: var(--text);
+    cursor: pointer;
+
+    &:hover, &:focus-visible {
+      background: var(--bg-light);
+    }
+  }
+}

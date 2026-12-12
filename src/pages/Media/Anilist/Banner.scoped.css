@@ -1,6 +1,6 @@
 @layer component {
   [data-scope-root] {
-    background-color: var(--background-200-old);
+    background-color: var(--bg-dark);
 
     &.loading {
       opacity: .6;

@@ -1,3 +1,4 @@
+import { Button, ButtonGroup } from "@/components/ui/Button.scoped.jsx";
 import { useParams } from "@solidjs/router";
 import { createEffect, createSignal, For, Match, Show, Switch } from "solid-js";
 import { DraggableScrollContainerScoped2 } from "./DraggableScrollContainer.scoped.jsx";
@@ -18,22 +19,22 @@ export function StatsScoreDistributionBarsScoped(props) {
     <section>
       <div class="flex-space-between">
         <h2>Score distributions</h2>
-        <div>
-          <button onClick={() => setState("count")}>
+        <ButtonGroup label="Metric">
+          <Button choice aria-pressed={state() === "count"} onClick={() => setState("count")}>
             <Switch>
               <Match when={params.type === "anime"}>Titles Watched</Match>
               <Match when={params.type === "manga"}>Titles read</Match>
             </Switch>
-          </button>
+          </Button>
           <Switch>
             <Match when={params.type === "anime"}>
-              <button onClick={() => setState("minutesWatched")}>Hours Watched</button>
+              <Button choice aria-pressed={state() === "minutesWatched"} onClick={() => setState("minutesWatched")}>Hours Watched</Button>
             </Match>
             <Match when={params.type === "manga"}>
-              <button onClick={() => setState("chaptersRead")}>Chapters Read</button>
+              <Button choice aria-pressed={state() === "chaptersRead"} onClick={() => setState("chaptersRead")}>Chapters Read</Button>
             </Match>
           </Switch>
-        </div>
+        </ButtonGroup>
       </div>
       <DraggableScrollContainerScoped2>
         <ol>

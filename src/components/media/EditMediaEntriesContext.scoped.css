@@ -1,17 +1,20 @@
 .media-editor {
   margin: auto;
+  color: var(--text);
   padding: 0px;
   max-width: 64rem;
-  width: 100%;
-  border: none;
-  box-shadow: 0 0 1rem .25rem var(--background-200-old);
-  background-color: var(--background-350-old);
-  border-radius: 0.25rem;
+  width: calc(100% - 1rem);
+  max-height: calc(100dvh - 2rem);
+  overscroll-behavior: contain;
+  border: 1px solid color-mix(in oklab, var(--bg-light), var(--text) 20%);
+  box-shadow: 0 0 1rem .25rem var(--bg-dark);
+  background-color: var(--bg);
+  border-radius: 14px;
   container-type: inline-size;
   container-name: media-editor;
 
   &:not(:has(.media-editor-warning-dialog[open]))::backdrop {
-    background-color: var(--shadow-400-old);
+    background-color: var(--shadow);
   }
 
   .exit-media-editor {
@@ -19,62 +22,194 @@
     z-index: 1;
     right: 0px;
     margin: 1rem;
+
+    .close {
+      background: var(--shadow);
+      border-color: transparent;
+
+      &:hover {
+        background: var(--bg-light);
+      }
+    }
   }
 
   .media-editor-header {
     position: relative;
     display: grid;
-    background-color: var(--background-200-old);
-    grid-template-columns: auto 1fr auto;
+    background-color: var(--bg-dark);
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: end;
     align-content: center;
     isolation: isolate;
     padding: 1rem;
     gap: 1rem;
-    --line-clamp: 6;
+    --line-clamp: 3;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(transparent, var(--bg-dark));
+    }
+
+    @container media-editor (width < 38em) {
+      grid-template-columns: auto minmax(0, 1fr);
+      padding: 12px;
+      gap: 12px;
+    }
 
     .banner {
       position: absolute;
       height: 100%;
       width: 100%;
       object-fit: cover;
-      z-index: -1;
-      opacity: .5;
+      z-index: -2;
+      opacity: .65;
     }
 
     .cover {
-      max-height: 12rem;
+      width: clamp(4rem, 14cqi, 8rem);
+      object-fit: cover;
+      border-radius: 8px;
+      box-shadow: 0 3px 8px #0000009e;
       aspect-ratio: 5.5/8;
     }
 
     .container {
       display: flex;
       gap: .5rem;
+      align-items: center;
+      flex-wrap: wrap;
+
+      @container media-editor (width < 38em) {
+        grid-column: 1 / -1;
+        justify-content: end;
+      }
+
+      .save {
+        margin: 0;
+        min-height: 42px;
+      }
+
+      .save[value="silent"] {
+        background: var(--bg);
+        color: var(--text-muted);
+      }
     }
 
     .header {
-      text-shadow: 0 0 .25rem var(--background-200-old);
+      text-shadow: 0 0 .25rem var(--bg-dark);
+
+      @container media-editor (width < 38em) {
+        padding-top: 3rem;
+      }
     }
   }
 
   .media-editor-body {
     display: grid;
-    grid-template-columns: 1fr 15rem;
-    padding: 1rem;
-    gap: 1rem;
-    @container media-editor (max-width: 42em) {
+    grid-template-columns: minmax(0, 1fr) 15rem;
+    padding: clamp(12px, 2.5cqi, 24px);
+    gap: 24px;
+    @container media-editor (width < 42em) {
       grid-template-columns: 1fr;
     }
 
-    .media-editor-input-grid  {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 1rem 2rem;
-      @container media-editor (max-width: 56em) {
-        grid-template-columns: 1fr 1fr;
+    .list-options {
+      align-self: start;
+      padding: 16px;
+      background: color-mix(in oklab, var(--bg-dark), var(--bg) 50%);
+      border-radius: 10px;
+      font-size: .9em;
+
+      h3 {
+        margin-bottom: 12px;
+        font-size: var(--fs-400);
       }
 
-      @container media-editor (max-width: 28em) {
+      h4 {
+        font-size: var(--fs-300);
+        color: var(--text-muted);
+        margin-bottom: 6px;
+      }
+
+      ul {
+        list-style: none;
+        padding: 0;
+      }
+
+      hr {
+        border: 0;
+        border-top: 1px solid color-mix(in oklab, var(--bg-light), var(--text) 20%);
+        margin-block: 12px;
+      }
+
+      li, > div {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      label {
+        flex: 1;
+        padding-block: 7px;
+        overflow-wrap: anywhere;
+        cursor: pointer;
+      }
+
+      input {
+        cursor: pointer;
+        appearance: none;
+        flex: none;
+        width: 18px;
+        height: 18px;
+        border: 1px solid color-mix(in oklab, var(--bg-light), var(--text) 20%);
+        border-radius: 5px;
+        display: grid;
+        place-items: center;
+
+        &:checked {
+          background: var(--text);
+          border-color: transparent;
+
+          &::after {
+            content: "";
+            width: 6px;
+            height: 10px;
+            border: solid var(--bg-dark);
+            border-width: 0 2px 2px 0;
+            transform: translateY(-1px) rotate(45deg);
+          }
+        }
+
+        @media (forced-colors: active) {
+          appearance: auto;
+        }
+      }
+
+      .delete {
+        width: 100%;
+        margin-top: 16px;
+        color: color-mix(in oklab, var(--crimson-400), white 35%);
+        border: 1px solid color-mix(in oklab, var(--crimson-400) 40%, var(--bg));
+        background: transparent;
+
+        &:hover {
+          background: color-mix(in oklab, var(--crimson-400) 15%, var(--bg));
+        }
+      }
+    }
+
+    .media-editor-input-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px 16px;
+      @container media-editor (width < 56em) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      @container media-editor (width < 28em) {
         grid-template-columns: 1fr;
       }
 
@@ -82,12 +217,35 @@
         display: flex;
         flex-direction: column;
         order: 1;
-        gap: .25rem;
+        gap: 6px;
+        min-width: 0;
+        color: var(--text-muted);
+        font-size: .9em;
+        font-weight: 500;
 
         > :is(input, select, textarea) {
-          padding: 1rem;
-          border: unset;
-          field-sizing: content;
+          padding: 10px 12px;
+          width: 100%;
+          min-width: 0;
+          min-height: 44px;
+          color: var(--text);
+          background: var(--bg-dark);
+          border: 1px solid color-mix(in oklab, var(--bg-light), var(--text) 20%);
+          border-radius: 8px;
+          font-weight: 400;
+
+          &:is(:hover, :focus) {
+            border-color: var(--text-muted);
+          }
+        }
+
+        > select {
+          cursor: pointer;
+        }
+
+        > textarea {
+          resize: vertical;
+          min-height: 5rem;
         }
       }
 
@@ -99,7 +257,7 @@
 
         .manga & {
           grid-column: 2/-1;
-          @container media-editor (max-width: 28em) {
+          @container media-editor (width < 28em) {
             grid-column: 1/-1;
           }
         }
@@ -108,7 +266,7 @@
       .volume-progress {
         .manga & {
           order: 2;
-          @container media-editor (max-width: 28em) {
+          @container media-editor (width < 28em) {
             order: 1;
           }
         }
@@ -121,17 +279,19 @@
       }
 
       .finish-date {
-        @container media-editor (max-width: 56em) {
+        @container media-editor (width < 56em) {
           order: 2;
         }
 
-        @container media-editor (max-width: 28em) {
+        @container media-editor (width < 28em) {
           order: 1;
         }
       }
 
       .advanced-scoring-header {
         order: 3;
+        padding-top: 16px;
+        border-top: 1px solid color-mix(in oklab, var(--bg-light), var(--text) 20%);
         font-weight: 600;
         grid-column: 1/-1;
       }
@@ -141,23 +301,32 @@
       }
 
       .score-input:is(.stars, .emojis) {
-        height: 100%;
-        padding-block: .75rem;
+        height: 44px;
+        padding: 6px;
+        border: 1px solid color-mix(in oklab, var(--bg-light), var(--text) 20%);
+        background: var(--bg-dark);
+        border-radius: 8px;
       }
     }
   }
 
   .media-editor-warning-dialog {
     margin: auto;
+    padding: 24px;
+    border: none;
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+
+    form {
+      display: flex;
+      justify-content: end;
+      gap: 8px;
+      margin-top: 16px;
+    }
 
     &::backdrop {
-      background-color: var(--shadow-400-old);
+      background-color: var(--shadow);
     }
   }
 }
-
-
-
-
-
-
