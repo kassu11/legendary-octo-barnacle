@@ -132,9 +132,11 @@ function anilistMediaId(url) {
 function createEmbed(text, start) {
   let nameEnd = start;
   while (isWordCharacter(text[nameEnd]) || text[nameEnd] === "%") nameEnd++;
-  const end = text[nameEnd] === "(" ? closingParenthesis(text, nameEnd) : -1;
+  let open = nameEnd;
+  while (text[open] === " ") open++;
+  const end = text[open] === "(" ? closingParenthesis(text, open) : -1;
   const name = text.slice(start, nameEnd).toLowerCase();
-  const url = decodeEntities(text.slice(nameEnd + 1, end).trim());
+  const url = decodeEntities(text.slice(open + 1, end).trim());
   if (end === -1) return null;
   if (name === "youtube") {
     const idStart = url.includes("v=") ? url.indexOf("v=") + 2 : url.lastIndexOf("/") + 1;
