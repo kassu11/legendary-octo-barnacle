@@ -3,12 +3,11 @@
     --scoped-tint: var(--text);
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     align-self: stretch;
     min-width: 0;
     padding: 6px 8px;
     color: color-mix(in oklab, var(--scoped-tint) 35%, var(--text));
-    font-size: var(--fs-300);
     font-weight: 600;
 
     &:is([data-relation="SEQUEL"], [data-relation="PREQUEL"]) {
@@ -20,16 +19,15 @@
     }
 
     @media (width < 40em) {
-      gap: 3px;
+      gap: 6px;
       padding: 4px;
-      font-size: var(--fs-200);
     }
 
     .icon {
       display: flex;
       flex-shrink: 0;
       color: color-mix(in oklab, var(--scoped-tint) 70%, var(--text));
-      font-size: 2em;
+      font-size: 1.25em;
     }
 
     .text {
