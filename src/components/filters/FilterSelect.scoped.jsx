@@ -82,6 +82,7 @@ function SortDirection(props) {
  * @param {() => void} [props.onClear] Clears the selection of onPick, without this it can't be cleared
  * @param {string} [props.valueLabel] Replaces the selections in the trigger
  * @param {boolean} [props.noPreview] Moving the cursor doesn't filter, for rows that are expensive to select
+ * @param {boolean} [props.localValue] Value is not kept in the url. Cancel restores the old selections with setSearchParams, not by going back to the old url
  * @param {boolean} [props.noEscapeCancel] Esc closes without restoring the selections from when the select was opened, only the preview is dropped
  * @param {boolean} [props.loading] Shows a spinner when there are no rows
  * @param {string} [props.emptyText] Shown instead of "No results" when there are no rows and no search
@@ -338,7 +339,8 @@ export function FilterSelect(props) {
     if (isSingle() || isTouch()) {
       hasPendingWrite = false;
       setSelected(snapshot);
-      navigate(snapshotUrl, { replace: true, scroll: false, resolve: false });
+      if (props.localValue) props.setSearchParams({ [props.param]: sameIds(snapshot, [props.defaultValue]) ? [] : snapshot });
+      else navigate(snapshotUrl, { replace: true, scroll: false, resolve: false });
     }
     else if (preview()) remove(preview());
     close();
@@ -771,7 +773,7 @@ export function FilterSelect(props) {
   // Touch can't hover to reveal the X, so there the count is rendered next to the button
   const triggerClear = () => (
     <Show when={canClear()}>
-      <button class="trigger-clear" aria-label={`${isSingle() ? "Reset" : "Clear"} ${props.button}`} onMouseDown={e => e.preventDefault()} onClick={handleTriggerClearClick}>
+      <button type="button" class="trigger-clear" aria-label={`${isSingle() ? "Reset" : "Clear"} ${props.button}`} onMouseDown={e => e.preventDefault()} onClick={handleTriggerClearClick}>
         <Show when={!isTouch()}>{triggerCount()}</Show>
         <span class="clear-icon"><CloseIcon /></span>
       </button>
@@ -788,11 +790,11 @@ export function FilterSelect(props) {
       </Show>
       {/* Always rendered, so selecting the first row doesn't move the rows under the pointer */}
       <div class="selection-header">
-        <button class="selected-count" aria-pressed={!!pinned()} disabled={!selectedIdsWithoutPreview().length} onClick={togglePinned} onKeyDown={handleCountKeyDown}>
+        <button type="button" class="selected-count" aria-pressed={!!pinned()} disabled={!selectedIdsWithoutPreview().length} onClick={togglePinned} onKeyDown={handleCountKeyDown}>
           {props.sort ? "Sorted by" : "Selected"} {selected().length}
           <Tooltip placements={["bottom", "top"]} delay={600}>Show selected first</Tooltip>
         </button>
-        <button class="clear" tabindex="-1" disabled={!canClear()} onClick={clearAll}>{isSingle() ? "Reset" : "Clear all"}</button>
+        <button type="button" class="clear" tabindex="-1" disabled={!canClear()} onClick={clearAll}>{isSingle() ? "Reset" : "Clear all"}</button>
       </div>
       <div class="scroller" tabindex="-1" ref={scrollerRef} onScroll={cancelHold}>
         <div class="items" id={listboxId} role="listbox" aria-multiselectable={true} ref={elem => list = elem} onContextMenu={e => (drag || hold) && e.preventDefault()}>
@@ -848,8 +850,8 @@ export function FilterSelect(props) {
       <Show when={isTouch()}>
         {searchInput()}
         <div class="footer">
-          <button class="cancel" onClick={cancel}>Cancel</button>
-          <button class="ok" onClick={close}>Ok</button>
+          <button type="button" class="cancel" onClick={cancel}>Cancel</button>
+          <button type="button" class="ok" onClick={close}>Ok</button>
         </div>
       </Show>
     </div>
@@ -868,7 +870,7 @@ export function FilterSelect(props) {
         </label>
       }>
         <div class="trigger">
-          <button class="trigger-open" ref={elem => openButton = elem} onClick={open} onKeyDown={() => setIsMouseClosed(false)}>
+          <button type="button" class="trigger-open" ref={elem => openButton = elem} onClick={open} onKeyDown={() => setIsMouseClosed(false)}>
             {triggerIcon()}
             <span class="line-clamp">{triggerLabel()}</span>
             {triggerCount()}

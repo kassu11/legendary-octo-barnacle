@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/Button.scoped.jsx";
 import "./App.scoped.css"
 import { InstallPWAInfoPanel } from "@/components/InstallPWAInfoPanel.scoped.jsx";
 import { ThemePlayer } from "@/components/ThemePlayer.scoped.jsx";
+import { EditMediaEntriesProvider } from "@/components/media/EditMediaEntriesContext.scoped.jsx";
 import { createEffect, Show } from "solid-js";
 import { useBeforeLeave, useLocation, useNavigate, useParams } from "@solidjs/router";
 import { localizations } from "@/constants/constants";
@@ -45,18 +46,20 @@ function App(props) {
 
   return (
     <ParsedSearchParamsContext.Provider value={parsedSearchParams}>
-      <MainLoadingBar />
-      <MainNavigation />
-      <ApplicationNotifications />
-      <InstallPWAInfoPanel />
-      {/* Don't store this element to global variable, because hot reloading will randomly remove this */}
-      <div id="hovers"></div>
-      <PreviewNotice />
-      <main id="page-content">
-        {props.children}
-      </main>
-      <MainFooter />
-      <ThemePlayer />
+      <EditMediaEntriesProvider>
+        <MainLoadingBar />
+        <MainNavigation />
+        <ApplicationNotifications />
+        <InstallPWAInfoPanel />
+        {/* Don't store this element to global variable, because hot reloading will randomly remove this */}
+        <div id="hovers"></div>
+        <PreviewNotice />
+        <main id="page-content">
+          {props.children}
+        </main>
+        <MainFooter />
+        <ThemePlayer />
+      </EditMediaEntriesProvider>
     </ParsedSearchParamsContext.Provider>
   )
 }

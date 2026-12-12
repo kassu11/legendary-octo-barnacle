@@ -7,12 +7,12 @@
       padding: .25rem;
       justify-content: space-around;
       place-items: center;
-    }
 
-    &.compact {
-      background-color: transparent;
-      padding: 0;
-      gap: .1rem;
+      &.compact {
+        background-color: transparent;
+        padding: 0;
+        gap: .1rem;
+      }
     }
 
     .radio-container {

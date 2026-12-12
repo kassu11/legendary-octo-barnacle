@@ -15,9 +15,14 @@ export function FilterGroups(props) {
   );
 }
 
+/**
+ * @param {Object} props
+ * @param {string} props.title
+ * @param {boolean} [props.wide] Wider columns, for filters with long labels or large inputs
+ */
 export function FilterGroup(props) {
   return (
-    <section class="filter-group" classList={{ [props.class]: !!props.class }}>
+    <section class="filter-group" classList={{ [props.class]: !!props.class, wide: props.wide }}>
       <h3>{props.title}</h3>
       <div class="filters">
         {props.children}

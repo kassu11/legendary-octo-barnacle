@@ -1,7 +1,9 @@
-import { Button } from "@/components/ui/Button.scoped.jsx";
-import { batch, createSignal, For, Match, Show, Switch } from "solid-js";
+import { batch, createSignal, For, Show } from "solid-js";
 import ScoreInput from "@/components/media/ScoreInput.scoped";
-import { FavouriteToggleOld } from "@/components/FavouriteToggleOld.scoped.jsx";
+import { FavouriteToggle } from "@/components/FavouriteToggle.scoped.jsx";
+import { FilterGroup } from "@/components/filters/FilterLayout.scoped.jsx";
+import { FilterSelect } from "@/components/filters/FilterSelect.scoped.jsx";
+import { BookOpenIcon, CloseIcon, EndDateIcon, ListIcon, PrivateIcon, ProgressIcon, RepeatOutlineIcon, ScoreIcon, StartDateIcon, StatusIcon } from "@/assets/icons.jsx";
 import { Tooltip } from "@/components/Tooltip.scoped.jsx";
 import "./EditMediaEntriesContext.scoped.css";
 import { EditMediaEntriesContext } from "@/state/providers.js";
@@ -19,7 +21,7 @@ function formState(auth, initialData) {
   const [advancedScoring, setAdvancedScoring] = createSignal();
   const [customLists, setCustomLists] = createSignal();
   const [mediaCustomLists, setMediaCustomLists] = createSignal();
-  const [status, setStatus] = createSignal();
+  const [status, setStatus] = createSignal(undefined, { equals: false });
   const [format, setFormat] = createSignal();
   const [isFavourite, setIsFavourite] = createSignal();
   const [progress, setProgress] = createSignal()
@@ -108,6 +110,9 @@ function formState(auth, initialData) {
   }, setState];
 }
 
+const SLIDE_DURATION = 250;
+const CLOSE_DRAG_DISTANCE = 100;
+
 export function EditMediaEntriesProvider(props) {
   const [mediaListEntry, setMediaListEntry] = createSignal(undefined);
   const [mutates, setMutates] = createSignal(undefined);
@@ -115,7 +120,9 @@ export function EditMediaEntriesProvider(props) {
   let editor, warning;
 
   const handleSubmit = async e => {
+    e.preventDefault();
     const formData = new FormData(e.currentTarget);
+    closeEditor();
     const form = formData.entries().reduce((acc, [key, val]) => {
       if (Array.isArray(acc[key])) {
         acc[key].push(val || null);
@@ -153,10 +160,10 @@ export function EditMediaEntriesProvider(props) {
       }
     }
 
-    asserts.assertTruthy(form.status != "none" || mediaListEntry().mediaListEntry?.score == null, "Replacing current status with default none value");
+    asserts.assertTruthy(state.status() != "none" || mediaListEntry().mediaListEntry?.score == null, "Replacing current status with default none value");
 
-    if (!(form.status == "none" || mediaListEntry().mediaListEntry?.status == form.status)) {
-      changes.status = form.status;
+    if (!(state.status() == "none" || mediaListEntry().mediaListEntry?.status == state.status())) {
+      changes.status = state.status();
     }
     if ((form.startedAt || "") != formatDateToInput(mediaListEntry().mediaListEntry?.startedAt)) {
       if (!form.startedAt) {
@@ -177,32 +184,17 @@ export function EditMediaEntriesProvider(props) {
     if (form.notes != mediaListEntry().mediaListEntry?.notes) {
       changes.notes = form.notes;
     }
-    if (form.customLists || mediaListEntry().mediaListEntry?.customLists) {
-      const val = form.customLists || [];
-      const list = Array.isArray(val) ? val : [val];
-
-      if (list.length > 0 && mediaListEntry().mediaListEntry?.customLists == null) {
-        changes.customLists = list;
-      } else if (mediaListEntry().mediaListEntry?.customLists) {
-        const hasChanges = Object.entries(mediaListEntry().mediaListEntry?.customLists).some(([key, val]) => {
-          return list.includes(key) !== val;
-        });
-
-        if (hasChanges) {
-          changes.customLists = list;
-        }
-      }
+    const customLists = state.customLists().filter(listName => state.mediaCustomLists()[listName]);
+    const savedCustomLists = mediaListEntry().mediaListEntry?.customLists;
+    if (savedCustomLists ? state.customLists().some(listName => !!savedCustomLists[listName] !== customLists.includes(listName)) : customLists.length > 0) {
+      changes.customLists = customLists;
     }
-    if ((form.hiddenFromStatusLists === "on") != (mediaListEntry().mediaListEntry?.hiddenFromStatusLists ?? false)) {
-      changes.hiddenFromStatusLists = form.hiddenFromStatusLists === "on";
+    if (state.hideFromStatus() != (mediaListEntry().mediaListEntry?.hiddenFromStatusLists ?? false)) {
+      changes.hiddenFromStatusLists = state.hideFromStatus();
     }
-    if ((form.private === "on") != (mediaListEntry().mediaListEntry?.private ?? false)) {
-      changes.private = form.private === "on";
+    if (state.mediaPrivate() != (mediaListEntry().mediaListEntry?.private ?? false)) {
+      changes.private = state.mediaPrivate();
     }
-
-
-
-
 
     if (e.submitter.type === "submit") {
       // Send changes to anilist
@@ -213,7 +205,7 @@ export function EditMediaEntriesProvider(props) {
         }
 
         // Anilist doesn't create activity from private entries, so the entry is made public only after the update
-        const silent = e.submitter.value === "silent" && form.private !== "on";
+        const silent = e.submitter.value === "silent" && !state.mediaPrivate();
         const variables = silent ? { ...changes, private: true } : changes;
         const fetcher = createAnilistFetcher(queries.anilistMutateMedia, variables, AbortSignal.timeout(30_000));
         const res = await fetcherToFetch(fetcher);
@@ -241,6 +233,110 @@ export function EditMediaEntriesProvider(props) {
     } 
   } 
 
+  const isBottomSheet = () => window.matchMedia("(width < 40em)").matches;
+  const slide = (from, to, easing, fill) => editor.animate({ translate: [from, to] }, { duration: SLIDE_DURATION, easing, fill });
+  const fadeBackdrop = (from, to, fill) => editor.animate({ opacity: [from, to] }, { duration: SLIDE_DURATION, pseudoElement: "::backdrop", fill });
+
+  let closing = false;
+  const closeEditor = async () => {
+    if (closing || !editor.open) return;
+    if (!isBottomSheet()) return editor.close();
+    closing = true;
+    const from = editor.style.translate || "0 0";
+    editor.style.translate = "";
+    // Fill keeps the editor hidden until it's closed, the animations are removed after closing
+    const animations = [fadeBackdrop(1, 0, "forwards"), slide(from, "0 100%", "ease-in", "forwards")];
+    await animations[1].finished.catch(() => {});
+    editor.close();
+    animations.forEach(animation => animation.cancel());
+    closing = false;
+  };
+
+  let pointerDownOnBackdrop = false;
+  const handleEditorPointerDown = e => pointerDownOnBackdrop = e.target === editor;
+  const handleEditorClick = e => {
+    if (pointerDownOnBackdrop && e.target === editor) closeEditor();
+  };
+  const handleEditorCancel = e => {
+    e.preventDefault();
+    closeEditor();
+  };
+
+  let dragStartY;
+  const dragDistance = e => Math.max(0, e.clientY - dragStartY);
+  const handleDragStart = e => {
+    if (!isBottomSheet() || e.button !== 0 || e.target.closest("button, label, a")) return;
+    e.preventDefault();
+    dragStartY = e.clientY;
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const handleDragMove = e => {
+    if (dragStartY === undefined) return;
+    editor.style.translate = `0 ${dragDistance(e)}px`;
+  };
+  const handleDragEnd = e => {
+    if (dragStartY === undefined) return;
+    const distance = dragDistance(e);
+    dragStartY = undefined;
+    if (distance > CLOSE_DRAG_DISTANCE) return closeEditor();
+    editor.style.translate = "";
+    slide(`0 ${distance}px`, "0 0", "ease-out");
+  };
+
+  const handleStatusChange = ({ status }) => {
+    const value = status.at(-1);
+    // Status can't be removed, this sets the select back to the current status
+    if (!value) return state.setStatus(current => current);
+
+    batch(() => {
+      state.setStatus(value);
+      if (value === "CURRENT" || value === "COMPLETED") {
+        if (state.startedAt() === "") {
+          state.setStartedAt(new Date().toISOString().substring(0, 10));
+        }
+      }
+      if (value === "COMPLETED") {
+        if ((state.progress() === "" || state.progress() == 0) && state.maxProgress() > 0) {
+          state.setProgress(state.maxProgress());
+        }
+        if ((state.volumeProgress() === "" || state.volumeProgress() == 0) && mediaListEntry().volumes > 0) {
+          state.setvolumeProgress(mediaListEntry().volumes);
+        }
+        if (state.completedAt() === "") {
+          state.setCompletedAt(new Date().toISOString().substring(0, 10));
+        }
+      }
+    });
+  };
+
+  const statusOptions = () => [
+    { id: "COMPLETED", description: "Completed" },
+    { id: "CURRENT", description: mediaListEntry().type === "MANGA" ? "Reading" : "Watching" },
+    { id: "DROPPED", description: "Dropped" },
+    { id: "PAUSED", description: "Paused" },
+    { id: "PLANNING", description: "Planning" },
+    { id: "REPEATING", description: mediaListEntry().type === "MANGA" ? "Rereading" : "Rewatching" },
+  ];
+
+  // List names can start with "-", which the select reads as an excluded token, so the lists use their index as the id
+  const listOptions = () => [
+    { id: "hidden", description: "Hide from status lists" },
+    ...state.customLists().map((listName, i) => ({ id: "list-" + i, description: listName })),
+  ];
+  const listValues = () => {
+    const values = state.hideFromStatus() ? ["hidden"] : [];
+    state.customLists().forEach((listName, i) => {
+      if (state.mediaCustomLists()[listName]) values.push("list-" + i);
+    });
+    return values;
+  };
+  const handleListsChange = ({ lists }) => {
+    batch(() => {
+      state.setHideFromStatus(lists.includes("hidden"));
+      state.setMediaCustomLists(Object.fromEntries(state.customLists().map((listName, i) => [listName, lists.includes("list-" + i)])));
+    });
+  };
+
   /**
    * @param {Object} defaultData - Default filler values for media editor
    * @param {number} defaultData.id - Media id
@@ -260,6 +356,10 @@ export function EditMediaEntriesProvider(props) {
     });
 
     editor.showModal();
+    if (isBottomSheet()) {
+      slide("0 100%", "0 0", "ease-out");
+      fadeBackdrop(0, 1);
+    }
 
     const fetcher = createAnilistFetcher(queries.mediaListEntry, { mediaId: defaultData.id }, AbortSignal.timeout(30_000));
     const res = await fetcherToFetch(fetcher);
@@ -274,170 +374,149 @@ export function EditMediaEntriesProvider(props) {
     }
   }
 
+  const progressLabel = () => mediaListEntry().type === "MANGA" ? "Chapters" : "Episodes";
+  const repeatLabel = () => mediaListEntry().type === "MANGA" ? "Rereads" : "Rewatches";
+
   return (
     <EditMediaEntriesContext.Provider value={{ openEditor }}>
-      <dialog ref={elem => editor = elem} class="media-editor">
+      <dialog ref={elem => editor = elem} class="media-editor" onPointerDown={handleEditorPointerDown} onClick={handleEditorClick} onCancel={handleEditorCancel}>
         <Show when={mediaListEntry()}>
-          <form class="exit-media-editor" method="dialog">
-            <Button scoped class="close">Close</Button>
-          </form>
           <form method="dialog" onSubmit={handleSubmit}>
-            <header class="media-editor-header">
+            <header class="modal-header" onPointerDown={handleDragStart} onPointerMove={handleDragMove} onPointerUp={handleDragEnd} onPointerCancel={handleDragEnd}>
               <Show when={mediaListEntry().bannerImage}>
                 <img src={mediaListEntry().bannerImage} class="banner" alt="Banner" />
               </Show>
-              <img src={mediaListEntry().coverImage?.large} class="cover" alt="Cover" />
-              <h2 class="line-clamp header">{mediaListEntry().title?.userPreferred}</h2>
-              <div class="container">
-                <FavouriteToggleOld 
-                  checked={state.isFavourite()}
-                  idType={mediaListEntry().type}
-                  variableId={mediaListEntry().id}
-                  onChange={state.setIsFavourite}
-                  mutateCache={(isFavourite, variables) => {
-                    mutates()?.setIsFavourite?.(isFavourite, variables);
-                  }} />
-                <Button scoped class="save" type="submit">Save</Button>
-                <Button scoped class="save" type="submit" value="silent">
-                  Save silently
-                  <Tooltip placements={["bottom", "top"]}>Save without creating an activity post</Tooltip>
-                </Button>
+              <span class="sheet-handle" />
+              <Show when={mediaListEntry().coverImage?.large}>
+                <img src={mediaListEntry().coverImage.large} class="cover" alt="Cover" />
+              </Show>
+              <div class="info">
+                <h2 class="line-clamp">{mediaListEntry().title?.userPreferred}</h2>
+                <div class="actions">
+                  <FavouriteToggle
+                    scoped
+                    class="favourite"
+                    checked={state.isFavourite()}
+                    idType={mediaListEntry().type}
+                    variableId={mediaListEntry().id}
+                    onChange={state.setIsFavourite}
+                    mutateCache={(isFavourite, variables) => {
+                      mutates()?.setIsFavourite?.(isFavourite, variables);
+                    }} />
+                  <button type="button" class="private-toggle" classList={{ active: !!state.mediaPrivate() }} aria-pressed={!!state.mediaPrivate()} aria-label="Private" onClick={() => state.setMediaPrivate(isPrivate => !isPrivate)}>
+                    <PrivateIcon scoped />
+                    <Tooltip placements={["bottom", "top"]}>Private entry, other users can't see it</Tooltip>
+                  </button>
+                </div>
               </div>
+              <button type="button" class="close-button" aria-label="Close editor" onClick={closeEditor}>
+                <CloseIcon scoped />
+              </button>
             </header>
-            <div class="media-editor-body">
-              <div class={"media-editor-input-grid " + mediaListEntry().type?.toLowerCase() || ""}>
-                <div class="media-editor-input status">
-                  <label htmlFor="status">Status</label>
-                  <select name="status" id="status" value={state.status()} onChange={e => {
-                    state.setStatus(e.target.value)
-                    if (e.target.value === "CURRENT" || e.target.value === "COMPLETED") {
-                      if (state.startedAt() === "") {
-                        state.setStartedAt(new Date().toISOString().substring(0, 10));
-                      }
-                    }
-                    if (e.target.value === "COMPLETED") {
-                      if ((state.progress() === "" || state.progress() == 0) && state.maxProgress() > 0) {
-                        state.setProgress(state.maxProgress());
-                      }
-                      if ((state.volumeProgress() === "" || state.volumeProgress() == 0) && mediaListEntry().volumes > 0) {
-                        state.setvolumeProgress(mediaListEntry().volumes);
-                      }
-                      if (state.completedAt() === "") {
-                        state.setCompletedAt(new Date().toISOString().substring(0, 10));
-                      }
-                    }
-                  }}>
-                    <option value="none" disabled hidden>Select status</option>
-                    <option value="COMPLETED">Completed</option>
-                    <option value="CURRENT">
-                      <Switch>
-                        <Match when={mediaListEntry().type === "MANGA"}> Reading</Match>
-                        <Match when={mediaListEntry().type === "ANIME"}> Watching</Match>
-                      </Switch>
-                    </option>
-                    <option value="DROPPED">Dropped</option>
-                    <option value="PAUSED">Paused</option>
-                    <option value="PLANNING">Planning</option>
-                    <option value="REPEATING">
-                      <Switch>
-                        <Match when={mediaListEntry().type === "MANGA"}>Rereading</Match>
-                        <Match when={mediaListEntry().type === "ANIME"}>Rewatching</Match>
-                      </Switch>
-                    </option>
-                  </select>
+            <div class="modal-content">
+              <FilterGroup title="Entry">
+                <FilterSelect
+                  radio
+                  localValue
+                  param="status"
+                  button="Status"
+                  icon={<StatusIcon />}
+                  each={statusOptions()}
+                  value={state.status() === "none" ? [] : [state.status()]}
+                  setSearchParams={handleStatusChange}
+                />
+                <div class="field" classList={{ empty: !state.score() }}>
+                  <span class="icon"><ScoreIcon /></span>
+                  <span class="name">Score</span>
+                  <ScoreInput scoped class="score-input" compact aria-label="Score" value={state.score()} onChange={state.setScore} format={state.format()} />
                 </div>
-                <div class="media-editor-input score">
-                  <ScoreInput scoped class="score-input" value={state.score()} label="Score" onChange={state.setScore} format={state.format()} />
-                </div>
-                <div class="media-editor-input progress">
-                  <label htmlFor="progress">
-                    <Switch>
-                      <Match when={mediaListEntry().type === "ANIME"}>Episode Progress</Match>
-                      <Match when={mediaListEntry().type === "MANGA"}>Chapter Progress</Match>
-                    </Switch>
-                  </label>
-                  <input 
-                    type="number" 
-                    inputMode="numeric" 
-                    id="progress" 
-                    name="progress" 
-                    min="0" 
+                <label class="field" classList={{ empty: !state.progress() }}>
+                  <span class="icon"><ProgressIcon /></span>
+                  <span class="name">{progressLabel()}</span>
+                  <input
+                    type="number"
+                    inputMode="numeric"
+                    name="progress"
+                    min="0"
                     max={state.maxProgress()}
-                    value={state.progress()} 
-                    onChange={e => state.setProgress(Math.max(0, Math.min(+e.target.value, state.maxProgress() ?? Infinity)))} 
-                    onBlur={e => e.target.value = state.progress()} 
+                    placeholder={state.maxProgress() ? "0 / " + state.maxProgress() : "0"}
+                    value={state.progress()}
+                    onChange={e => state.setProgress(Math.max(0, Math.min(+e.target.value, state.maxProgress() ?? Infinity)))}
+                    onBlur={e => e.target.value = state.progress()}
                     onBeforeInput={e => {
                       if (e.data?.toLowerCase().includes("e")) {
                         e.preventDefault();
                       }
                     }}
                   />
-                </div>
+                </label>
                 <Show when={mediaListEntry().type === "MANGA"}>
-                  <div class="media-editor-input volume-progress">
-                    <label htmlFor="progress-volumes">Volume Progress</label>
-                    <input 
-                      type="number" 
-                      inputMode="numeric" 
-                      id="progress-volumes" 
-                      name="progressVolumes" 
-                      min="0" 
+                  <label class="field" classList={{ empty: !state.volumeProgress() }}>
+                    <span class="icon"><BookOpenIcon /></span>
+                    <span class="name">Volumes</span>
+                    <input
+                      type="number"
+                      inputMode="numeric"
+                      name="progressVolumes"
+                      min="0"
                       max={mediaListEntry().volumes}
-                      value={state.volumeProgress()} 
-                      onChange={e => state.setvolumeProgress(Math.max(0, Math.min(+e.target.value, mediaListEntry().volumes ?? Infinity)))} 
-                      onBlur={e => e.target.value = state.volumeProgress()} 
+                      placeholder={mediaListEntry().volumes ? "0 / " + mediaListEntry().volumes : "0"}
+                      value={state.volumeProgress()}
+                      onChange={e => state.setvolumeProgress(Math.max(0, Math.min(+e.target.value, mediaListEntry().volumes ?? Infinity)))}
+                      onBlur={e => e.target.value = state.volumeProgress()}
                       onBeforeInput={e => {
                         if (e.data?.toLowerCase().includes("e")) {
                           e.preventDefault();
                         }
                       }}
                     />
-                  </div>
-                </Show>
-                <div class="media-editor-input start-date">
-                  <label htmlFor="start-date">Start date</label>
-                  <input type="date" id="start-date" name="startedAt" value={state.startedAt()} onChange={e => state.setStartedAt(e.target.value)}/>
-                </div>
-                <div class="media-editor-input finish-date">
-                  <label htmlFor="end-date">Finish date</label>
-                  <input type="date" id="end-date" name="completedAt" value={state.completedAt()} onChange={e => state.setCompletedAt(e.target.value)}/>
-                </div>
-                <div class="media-editor-input repeat">
-                  <label htmlFor="repeat">
-                    <Switch>
-                      <Match when={mediaListEntry().type === "ANIME"}>Total Rewatches</Match>
-                      <Match when={mediaListEntry().type === "MANGA"}>Total Rereads</Match>
-                    </Switch>
                   </label>
-                  <input 
-                    type="number" 
-                    inputMode="numeric" 
-                    id="repeat" 
-                    name="repeat" 
-                    min="0" 
-                    value={state.repeat()} 
-                    onChange={e => state.setRepeat(Math.max(0, Math.min(+e.target.value, Number.MAX_SAFE_INTEGER)))} 
-                    onBlur={e => e.target.value = state.repeat()} 
+                </Show>
+                <label class="field" classList={{ empty: !state.repeat() }}>
+                  <span class="icon"><RepeatOutlineIcon /></span>
+                  <span class="name">{repeatLabel()}</span>
+                  <input
+                    type="number"
+                    inputMode="numeric"
+                    name="repeat"
+                    min="0"
+                    placeholder="0"
+                    value={state.repeat()}
+                    onChange={e => state.setRepeat(Math.max(0, Math.min(+e.target.value, Number.MAX_SAFE_INTEGER)))}
+                    onBlur={e => e.target.value = state.repeat()}
                     onBeforeInput={e => {
                       if (e.data?.toLowerCase().includes("e")) {
                         e.preventDefault();
                       }
                     }}
                   />
-                </div>
-                <div class="media-editor-input notes">
-                  <label htmlFor="notes">Notes</label>
-                  <textarea type="text" id="notes" placeholder="Notes..." name="notes" value={state.notes()} onChange={e => state.setNotes(e.target.value)} />
-                </div>
-                <Show when={state.advancedScoresEnabled() && state.advancedScoring().length}>
-                  <p class="advanced-scoring-header">Advanced scoring</p>
-                  <For each={state.advancedScoring()}>{(scoreFieldName, i) => ( 
-                    <div class="media-editor-input advanced-score">
+                </label>
+              </FilterGroup>
+              <FilterGroup title="Dates">
+                <label class="field" classList={{ empty: !state.startedAt() }}>
+                  <span class="icon"><StartDateIcon /></span>
+                  <span class="name">Started</span>
+                  <input type="date" name="startedAt" value={state.startedAt()} onChange={e => state.setStartedAt(e.target.value)} />
+                </label>
+                <label class="field" classList={{ empty: !state.completedAt() }}>
+                  <span class="icon"><EndDateIcon /></span>
+                  <span class="name">Finished</span>
+                  <input type="date" name="completedAt" value={state.completedAt()} onChange={e => state.setCompletedAt(e.target.value)} />
+                </label>
+              </FilterGroup>
+              <Show when={state.advancedScoresEnabled() && state.advancedScoring().length}>
+                <FilterGroup wide title="Advanced scores">
+                  <For each={state.advancedScoring()}>{(scoreFieldName, i) => (
+                    <div class="field" classList={{ empty: !state.advancedScores()[scoreFieldName] }}>
+                      <span class="icon"><ScoreIcon /></span>
+                      <span class="name">{scoreFieldName}</span>
+                      <Tooltip placements={["top", "bottom"]}>{scoreFieldName}</Tooltip>
                       <ScoreInput scoped class="score-input"
-                        value={state.advancedScores()[scoreFieldName] ?? ""} 
-                        id={"advanced-score-" + i()} 
+                        compact
+                        aria-label={scoreFieldName}
+                        value={state.advancedScores()[scoreFieldName] ?? ""}
+                        id={"advanced-score-" + i()}
                         name={"advanced-scores-" + i()}
-                        label={scoreFieldName} 
                         onChange={(score) => {
                           state.setAdvancedScores(aScore => {
                             const newScores = ({...aScore, [scoreFieldName]: score});
@@ -453,15 +532,15 @@ export function EditMediaEntriesProvider(props) {
                             if (Number.isNaN(total) === false && typeof total === "number" && scoresCounted > 0) {
                               state.setScore(() => {
                                 switch(state.format()) {
-                                  case "POINT_10": 
+                                  case "POINT_10":
                                     return Math.max(0, Math.min(Math.round(total / scoresCounted), 10));
-                                  case "POINT_100": 
+                                  case "POINT_100":
                                     return Math.max(0, Math.min(Math.round(total / scoresCounted), 100));
-                                  case "POINT_10_DECIMAL": 
+                                  case "POINT_10_DECIMAL":
                                     return Math.max(0, Math.min(Number((total / scoresCounted).toFixed(1)), 10));
-                                  case "POINT_5": 
+                                  case "POINT_5":
                                     return Math.max(0, Math.min(Math.round(total / scoresCounted), 5));
-                                  case "POINT_3": 
+                                  case "POINT_3":
                                     return Math.max(0, Math.min(Math.round(total / scoresCounted), 3));
                                   default:
                                     asserts.throwAssert(`Format "${state.format()}" not found`);
@@ -470,52 +549,48 @@ export function EditMediaEntriesProvider(props) {
                             }
                             return newScores;
                           });
-                        }} 
+                        }}
                         format={state.format()} />
                     </div>
                   )}</For>
-                </Show>
-              </div>
-              <aside class="list-options">
-                <h3>List settings</h3>
-                <Show when={state.customLists()?.length}>
-                  <h4>Custom lists</h4>
-                  <ul>
-                    <For each={state.customLists()}>{(listName, i) => ( 
-                      <li>
-                        <input 
-                          type="checkbox" 
-                          name="customLists" 
-                          id={"custom-list-" + i()} 
-                          value={listName} 
-                          checked={state.mediaCustomLists()?.[listName]}
-                          onChange={e => state.setMediaCustomLists(lists => ({...lists, [listName]: e.target.checked }))}
-                        />
-                        <label htmlFor={"custom-list-" + i()}> {listName}</label>
-                      </li>
-                    )}</For>
-                  </ul>
-                  <hr />
-                </Show>
-                <div>
-                  <input type="checkbox" name="hiddenFromStatusLists" id="hide-from-status" checked={state.hideFromStatus()} onChange={e => state.setHideFromStatus(e.target.checked)} />
-                  <label htmlFor="hide-from-status"> Hide from status lists</label>
-                </div>
-                <div>
-                  <input type="checkbox" name="private" id="private" checked={state.mediaPrivate()} onChange={e => state.setMediaPrivate(e.target.checked)} />
-                  <label htmlFor="private"> Private</label>
-                </div>
-                <Show when={mediaListEntry().mediaListEntry}>
-                  <Button scoped class="delete" type="button" onClick={() => warning.showModal()}>Delete entry</Button>
-                </Show>
-              </aside>
+                </FilterGroup>
+              </Show>
+              <FilterGroup title="Lists">
+                <FilterSelect
+                  localValue
+                  param="lists"
+                  button="Lists"
+                  icon={<ListIcon />}
+                  each={listOptions()}
+                  value={listValues()}
+                  setSearchParams={handleListsChange}
+                />
+              </FilterGroup>
+              <FilterGroup title="Notes">
+                <label class="field notes" classList={{ empty: !state.notes() }}>
+                  <span class="visually-hidden">Notes</span>
+                  <textarea placeholder="Notes..." name="notes" value={state.notes()} onChange={e => state.setNotes(e.target.value)} />
+                </label>
+              </FilterGroup>
             </div>
+            {/* Save is the first submit button. Thus the Enter key in an input does a normal save, not a silent save */}
+            <footer class="modal-footer">
+              <button type="submit" class="save">Save</button>
+              <button type="submit" class="save-silently" value="silent">
+                Save silently
+                <Tooltip placements={["top", "bottom"]}>Save without creating an activity post</Tooltip>
+              </button>
+              <Show when={mediaListEntry().mediaListEntry}>
+                <button type="button" class="delete" onClick={() => warning.showModal()}>Delete</button>
+              </Show>
+            </footer>
           </form>
-          <dialog ref={elem => warning = elem} class="media-editor-warning-dialog" >
+          <dialog ref={elem => warning = elem} class="delete-dialog">
             <p>Delete this media entry?</p>
             <form method="dialog">
-              <Button onClick={async () => {
-                editor.close();
+              <button class="cancel">Cancel</button>
+              <button class="confirm-delete" onClick={async () => {
+                closeEditor();
                 const { id, mediaId } = mediaListEntry().mediaListEntry;
                 const fetcher = createAnilistFetcher(queries.anilistDeleteMediaListEntry, { id }, AbortSignal.timeout(30_000));
                 const res = await fetcherToFetch(fetcher);
@@ -527,8 +602,7 @@ export function EditMediaEntriesProvider(props) {
                 } else {
                   addApplicationNotification({ type: "error", message: "Failed to delete media", duration: 30_000 });
                 }
-              }}>Delete entry</Button>
-              <Button>Cancel</Button>
+              }}>Delete entry</button>
             </form>
           </dialog>
         </Show>

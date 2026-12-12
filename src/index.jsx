@@ -21,7 +21,6 @@ import { Staff as AnilistStaff } from "./pages/Staff/StaffIndex.scoped.jsx";
 import { Character as AnilistCharacter } from "./pages/Character/CharacterIndex.scoped.jsx";
 import { Studio as AnilistStudio } from "./pages/Studio/StudioIndex.scoped.jsx";
 import { ActivityPage } from "./pages/Activity/ActivityIndex.scoped.jsx";
-import { EditMediaEntriesProvider } from "./components/media/EditMediaEntriesContext.scoped.jsx";
 import ComparePage from "./pages/Compare/CompareIndex.scoped.jsx";
 import { MediaInfoHomeJikan, MediaInfoWrapperJikan } from "./pages/Media/Jikan/MediaJikanIndex.scoped.jsx";
 import { MediaInfoCharactersJikan } from "./pages/Media/Jikan/MediaJikanCharactersIndex.scoped.jsx";
@@ -58,103 +57,101 @@ render(
   () => (
     <AuthenticationProvider>
       <ResponsiveProvider>
-        <EditMediaEntriesProvider>
-          <Router root={App} base={__BASE__}>
-            <Route path="/" component={Home} />
-            <Route path="/current/:type" matchFilters={{ type: ["anime", "manga"] }} component={CurrentMediaList} />
-            <Route path="/authentication" component={Authentication} />
-            <Route path="/notifications/:type?" matchFilters={{ type: ["airing", "activity", "forum", "follows", "media"] }} component={Notifications} />
-            <Route path="/settings" component={SettingsPage} />
-            <Route path="/activity/:id" matchFilters={idFilter} component={ActivityPage} />
-            {/* <Route path="/compare/:type" matchFilters={{ type: ["anime", "manga"] }} component={ComparePage} /> */}
-            <Route path="/compare">
-              <Route path="/" component={() => <Navigate href="anime" />} />
-              <Route path="/:type" matchFilters={{ type: ["anime", "manga"] }} component={ComparePage} />
-              <Route path="*" component={() => <Navigate href="/compare" />} />
+        <Router root={App} base={__BASE__}>
+          <Route path="/" component={Home} />
+          <Route path="/current/:type" matchFilters={{ type: ["anime", "manga"] }} component={CurrentMediaList} />
+          <Route path="/authentication" component={Authentication} />
+          <Route path="/notifications/:type?" matchFilters={{ type: ["airing", "activity", "forum", "follows", "media"] }} component={Notifications} />
+          <Route path="/settings" component={SettingsPage} />
+          <Route path="/activity/:id" matchFilters={idFilter} component={ActivityPage} />
+          {/* <Route path="/compare/:type" matchFilters={{ type: ["anime", "manga"] }} component={ComparePage} /> */}
+          <Route path="/compare">
+            <Route path="/" component={() => <Navigate href="anime" />} />
+            <Route path="/:type" matchFilters={{ type: ["anime", "manga"] }} component={ComparePage} />
+            <Route path="*" component={() => <Navigate href="/compare" />} />
+          </Route>
+          <Route path="/:api/:mode/:type" matchFilters={{ api: ["ani", "mal"], mode: ["browse", "search"], type: ["anime", "manga", "media"] }} component={SearchPage}>
+            <Route path="/:header?" matchFilters={searchFilter("anime")} />
+            <Route path="/:header?" matchFilters={searchFilter("manga")} />
+            <Route path="/:header?" matchFilters={searchFilter("media")} />
+          </Route>
+          <Route path="/artist/:name" component={Artist} />
+          <Route path="/:api">
+            <Route path="/:sub/:id/:name?" matchFilters={{ api: "ani" }}>
+              <Route path="/" matchFilters={{ ...idFilter, sub: "character" }} component={AnilistCharacter} />
+              <Route path="/" matchFilters={{ ...idFilter, sub: "staff" }} component={AnilistStaff} />
+              <Route path="/" matchFilters={{ ...idFilter, sub: "studio" }} component={AnilistStudio} />
             </Route>
-            <Route path="/:api/:mode/:type" matchFilters={{ api: ["ani", "mal"], mode: ["browse", "search"], type: ["anime", "manga", "media"] }} component={SearchPage}>
-              <Route path="/:header?" matchFilters={searchFilter("anime")} />
-              <Route path="/:header?" matchFilters={searchFilter("manga")} />
-              <Route path="/:header?" matchFilters={searchFilter("media")} />
+            <Route path="/:sub/:id/:name?" matchFilters={{ api: "mal" }}>
+              <Route path="/" matchFilters={{ ...idFilter, sub: "character" }} component={CharacterJikanScoped} />
+              <Route path="/" matchFilters={{ ...idFilter, sub: "staff" }} component={StaffJikan} />
+              {/* <Route path="/" matchFilters={{ ...idFilter, sub: "studio" }} component={Studio} /> */}
             </Route>
-            <Route path="/artist/:name" component={Artist} />
-            <Route path="/:api">
-              <Route path="/:sub/:id/:name?" matchFilters={{ api: "ani" }}>
-                <Route path="/" matchFilters={{ ...idFilter, sub: "character" }} component={AnilistCharacter} />
-                <Route path="/" matchFilters={{ ...idFilter, sub: "staff" }} component={AnilistStaff} />
-                <Route path="/" matchFilters={{ ...idFilter, sub: "studio" }} component={AnilistStudio} />
-              </Route>
-              <Route path="/:sub/:id/:name?" matchFilters={{ api: "mal" }}>
-                <Route path="/" matchFilters={{ ...idFilter, sub: "character" }} component={CharacterJikanScoped} />
-                <Route path="/" matchFilters={{ ...idFilter, sub: "staff" }} component={StaffJikan} />
-                {/* <Route path="/" matchFilters={{ ...idFilter, sub: "studio" }} component={Studio} /> */}
-              </Route>
-            </Route>
-            <Route path="/:type/:id/:name?" matchFilters={{ ...idFilter, type: ["anime", "manga"] }} component={MediaPageRedirect} />
+          </Route>
+          <Route path="/:type/:id/:name?" matchFilters={{ ...idFilter, type: ["anime", "manga"] }} component={MediaPageRedirect} />
 
-            <Route path="/:api">
-              <Route path="/:type/:id/:name?" matchFilters={{ ...idFilter, api: "ani" }} component={MediaInfoContent}>
-                <Route path="/" matchFilters={{ type: ["anime", "manga"] }} component={MediaInfoHome} />
-                <Route path="/:sub" matchFilters={{ sub: "characters" }}>
-                  <Route path="/" matchFilters={{ type: "anime" }} component={AnimeCharacters} />
-                  <Route path="/" matchFilters={{ type: "manga" }} component={MangaCharacters} />
-                </Route>
-                <Route path="/:sub" matchFilters={{ sub: "staff" }}>
-                  <Route path="/" matchFilters={{ type: "anime" }} component={AnimeStaff} />
-                  <Route path="/" matchFilters={{ type: "manga" }} component={MangaStaff} />
-                </Route>
-                <Route path="/:sub" matchFilters={{ sub: "recommendations", type: ["anime", "manga"] }} component={MediaInfoRecommendations} />
-                <Route path="/:sub" matchFilters={{ sub: "relations", type: ["anime", "manga"] }} component={MediaInfoRelations} />
-                <Route path="/:sub" matchFilters={{ sub: "friends", type: ["anime", "manga"] }} component={MediaInfoFriends} />
-                <Route path="/:sub" matchFilters={{ sub: "watch", type: "anime" }} component={MediaInfoWatch} />
-                <Route path="/:sub" matchFilters={{ sub: "themes", type: "anime" }} component={MediaInfoThemes} />
+          <Route path="/:api">
+            <Route path="/:type/:id/:name?" matchFilters={{ ...idFilter, api: "ani" }} component={MediaInfoContent}>
+              <Route path="/" matchFilters={{ type: ["anime", "manga"] }} component={MediaInfoHome} />
+              <Route path="/:sub" matchFilters={{ sub: "characters" }}>
+                <Route path="/" matchFilters={{ type: "anime" }} component={AnimeCharacters} />
+                <Route path="/" matchFilters={{ type: "manga" }} component={MangaCharacters} />
               </Route>
-              <Route path="/:type/:id/:name?" matchFilters={{ ...idFilter, api: "mal" }} component={MediaInfoWrapperJikan}>
-                <Route path="/" matchFilters={{ type: ["anime", "manga"] }} component={MediaInfoHomeJikan} />
-                <Route path="/:sub">
-                  <Route path="/" matchFilters={{ sub: "characters", type: ["anime", "manga"] }} component={MediaInfoCharactersJikan} />
-                  <Route path="/" matchFilters={{ sub: "staff", type: "anime" }} component={MediaInfoStaffJikan} />
-                </Route>
+              <Route path="/:sub" matchFilters={{ sub: "staff" }}>
+                <Route path="/" matchFilters={{ type: "anime" }} component={AnimeStaff} />
+                <Route path="/" matchFilters={{ type: "manga" }} component={MangaStaff} />
+              </Route>
+              <Route path="/:sub" matchFilters={{ sub: "recommendations", type: ["anime", "manga"] }} component={MediaInfoRecommendations} />
+              <Route path="/:sub" matchFilters={{ sub: "relations", type: ["anime", "manga"] }} component={MediaInfoRelations} />
+              <Route path="/:sub" matchFilters={{ sub: "friends", type: ["anime", "manga"] }} component={MediaInfoFriends} />
+              <Route path="/:sub" matchFilters={{ sub: "watch", type: "anime" }} component={MediaInfoWatch} />
+              <Route path="/:sub" matchFilters={{ sub: "themes", type: "anime" }} component={MediaInfoThemes} />
+            </Route>
+            <Route path="/:type/:id/:name?" matchFilters={{ ...idFilter, api: "mal" }} component={MediaInfoWrapperJikan}>
+              <Route path="/" matchFilters={{ type: ["anime", "manga"] }} component={MediaInfoHomeJikan} />
+              <Route path="/:sub">
+                <Route path="/" matchFilters={{ sub: "characters", type: ["anime", "manga"] }} component={MediaInfoCharactersJikan} />
+                <Route path="/" matchFilters={{ sub: "staff", type: "anime" }} component={MediaInfoStaffJikan} />
               </Route>
             </Route>
+          </Route>
 
-            {/* User profile page */}
-            <Route path="/user/:name" component={User}>
-              {/* Default to user overview page */}
-              <Route path="/" component={Overview} />
+          {/* User profile page */}
+          <Route path="/user/:name" component={User}>
+            {/* Default to user overview page */}
+            <Route path="/" component={Overview} />
 
-              {/* All pages that can change content based on media type */}
-              <Route path="/:type" matchFilters={{ type: [ "anime", "manga" ] }}>
+            {/* All pages that can change content based on media type */}
+            <Route path="/:type" matchFilters={{ type: [ "anime", "manga" ] }}>
 
-                {/* Default to list view */}
-                <Route path="/" component={() => <Navigate href="list" />} />
-                <Route path="/list/:list?" component={UserMediaList} />
-                <Route path="/sequels" component={UserSequels} />
+              {/* Default to list view */}
+              <Route path="/" component={() => <Navigate href="list" />} />
+              <Route path="/list/:list?" component={UserMediaList} />
+              <Route path="/sequels" component={UserSequels} />
 
-                {/* User stats page */}
-                <Route path="/stats" component={Stats}>
-                  {/* Default to stats overview page */}
-                  <Route path="/" component={() => <Navigate href="overview" />} />
+              {/* User stats page */}
+              <Route path="/stats" component={Stats}>
+                {/* Default to stats overview page */}
+                <Route path="/" component={() => <Navigate href="overview" />} />
 
-                  <Route path="/overview" component={StatsMediaOverview} />
-                  <Route path="/genres" component={StatsMediaGenres} />
-                  <Route path="/tags" component={StatsMediaTags} />
-                  <Route path="/staff" component={StatsMediaStaff} />
+                <Route path="/overview" component={StatsMediaOverview} />
+                <Route path="/genres" component={StatsMediaGenres} />
+                <Route path="/tags" component={StatsMediaTags} />
+                <Route path="/staff" component={StatsMediaStaff} />
 
-                  {/* Mangas don't have studios or voice actors */}
-                  <Route path="/studios" matchFilters={{ type: "anime" }} component={StatsAnimeStudios} />
-                  <Route path="/voice-actors" matchFilters={{ type: "anime" }} component={StatsAnimeVoiceActors} />
-
-                </Route>
+                {/* Mangas don't have studios or voice actors */}
+                <Route path="/studios" matchFilters={{ type: "anime" }} component={StatsAnimeStudios} />
+                <Route path="/voice-actors" matchFilters={{ type: "anime" }} component={StatsAnimeVoiceActors} />
 
               </Route>
-              <Route path="/favourites" component={IndexFavouriteScoped} />
-              <Route path="/socials" component={Socials} />
 
             </Route>
-            <Route path="*404" component={() => <div>Not fould 404</div>} />
-          </Router>
-        </EditMediaEntriesProvider>
+            <Route path="/favourites" component={IndexFavouriteScoped} />
+            <Route path="/socials" component={Socials} />
+
+          </Route>
+          <Route path="*404" component={() => <div>Not fould 404</div>} />
+        </Router>
       </ResponsiveProvider>
     </AuthenticationProvider>
   ),
