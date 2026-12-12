@@ -1,7 +1,8 @@
 import { A } from "@solidjs/router";
 import { For } from "solid-js";
 import "./FavouritesReel.scoped.css";
-import { formatTitleToUrl } from "@/utils/formatUtils.js";
+import { capitalize, formatTitleToUrl } from "@/utils/formatUtils.js";
+import { PersonHoverCard } from "@/components/media/PersonHoverCard.scoped";
 import { GridReelAutoFill } from "@/components/ui/GridReelAutoFill.scoped.jsx";
 
 export function FavouritesReel(props) {
@@ -16,6 +17,7 @@ export function FavouritesReel(props) {
             <A href={href(edge.node)}>
               <img src={edge.node.image.large} alt="Cover" />
             </A>
+            <PersonHoverCard name={edge.node.name.userPreferred} image={edge.node.image.large} kind={capitalize(props.type)} />
           </div>
         )}</For>
       </GridReelAutoFill>
