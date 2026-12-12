@@ -9,7 +9,7 @@
       grid-template-columns: 3.5rem minmax(0, 1fr);
       background-color: var(--bg);
       border-radius: 8px;
-      box-shadow: 0 3px 8px #0000009e;
+      box-shadow: 0 3px 8px #00000030;
       overflow: clip;
       transition: background-color .2s;
       gap: 0 .5rem;
