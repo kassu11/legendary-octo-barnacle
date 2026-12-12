@@ -1,13 +1,14 @@
-import { A, useParams, useSearchParams } from "@solidjs/router";
-import { createEffect, createMemo, createSignal, ErrorBoundary, For, Match, on, onCleanup, Show, Switch } from "solid-js";
+import { A, useLocation, useNavigate, useParams, useSearchParams } from "@solidjs/router";
+import { createEffect, createMemo, createSignal, ErrorBoundary, For, Match, on, Show, Switch } from "solid-js";
 import { queries } from "@/api/api.js";
 import { createAnimeThemesFetcher, sendAnimeThemesFetcher } from "@/api/fetcherUtils.js";
 import { Link } from "@/components/ui/Link.scoped.jsx";
-import { CloseIcon, ExternalLinkIcon, FullscreenIcon, PlayerMediumIcon, PlayerSmallIcon, PlayIcon } from "@/assets/icons.jsx";
+import { ExternalLinkIcon, PlayIcon } from "@/assets/icons.jsx";
 import { Tooltip } from "@/components/Tooltip.scoped.jsx";
 import { GridReelAutoFill } from "@/components/ui/GridReelAutoFill.scoped.jsx";
 import { SectionHeader } from "@/components/ui/SectionHeader.scoped.jsx";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
+import { setThemePlayerTrack, themePlayerTrack } from "@/state/globalState.js";
 import "./Themes.scoped.css";
 
 const groupTitles = { OP: "Openings", ED: "Endings", IN: "Insert songs" };
@@ -38,7 +39,7 @@ export function ThemesPreview(props) {
           <SectionHeader href={props.href} title="Themes" />
           <GridReelAutoFill scoped class="grid-reel-auto-fill">
             <For each={themeData().themes}>{theme => (
-              <A scoped class="theme-card" href={props.href + "?theme=" + encodeURIComponent(theme.slug)}>
+              <A scoped class="theme-card" href={props.href + "?theme=" + encodeURIComponent(theme.slug) + "#" + encodeURIComponent(theme.slug)}>
                 <span class="slug">{theme.slug}</span>
                 <span class="song">{theme.song?.title.romaji || "Unknown song"}</span>
                 <Show when={performers(theme).length}>
@@ -55,11 +56,11 @@ export function ThemesPreview(props) {
 
 export function MediaInfoThemes() {
   const params = useParams();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
+  const location = useLocation();
+  const navigate = useNavigate();
   const [themeData, setThemeData] = createSignal(undefined, { equals: false });
   const [themeLoading, setThemeLoading] = createSignal(false);
-  const [playing, setPlaying] = createSignal();
-  const [playerSize, setPlayerSize] = createSignal("small");
 
   const controller = createCleanUpAbortController();
   let fetcher;
@@ -78,25 +79,18 @@ export function MediaInfoThemes() {
     });
   });
 
-  createEffect(on(() => params.id, () => setPlaying(undefined)));
-
   createEffect(() => {
     const slug = searchParams.theme;
     const themes = themeData()?.themes;
     if (!slug || !themes) return;
     const theme = themes.find(t => t.slug === slug);
     const video = theme?.entries[0]?.videos.nodes[0];
-    if (video) setPlaying({ theme, video });
-    setSearchParams({ theme: undefined }, { replace: true });
-  });
-
-  createEffect(() => {
-    if (!playing() || playerSize() !== "full") return;
-    const exitFullOnEscape = event => {
-      if (event.key === "Escape") setPlayerSize("medium");
-    };
-    window.addEventListener("keydown", exitFullOnEscape);
-    onCleanup(() => window.removeEventListener("keydown", exitFullOnEscape));
+    if (video) play(theme, video);
+    const search = new URLSearchParams(location.search);
+    search.delete("theme");
+    const query = search.toString();
+    // setSearchParams loses the path when only a hash is left, so the url is built here
+    navigate(location.pathname + (query ? "?" + query : "") + location.hash, { replace: true, scroll: false, resolve: false });
   });
 
   const groups = createMemo(() => {
@@ -110,36 +104,19 @@ export function MediaInfoThemes() {
     return Object.values(groupsByType);
   });
 
+  const hasThemes = createMemo(() => groups().length > 0);
+  createEffect(on([() => location.hash, hasThemes], ([hash, themesShown]) => {
+    if (themesShown && hash.length > 1) document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({ behavior: "smooth" });
+  }));
+
+  const play = (theme, video) => {
+    const href = "/" + params.api + "/" + params.type + "/" + params.id + (params.name ? "/" + params.name : "") + "/themes" + (searchParams.isMalId != null ? "?isMalId=" + searchParams.isMalId : "");
+    setThemePlayerTrack({ theme, video, queue: groups().flatMap(group => group.themes), href });
+  };
+
   return (
     <ErrorBoundary fallback="Themes page error">
       <div class="themes-page">
-        <Show when={playing()}>
-          <section class="player" data-size={playerSize()}>
-            <video src={playing().video.link} controls autoplay />
-            <div class="now-playing">
-              <span class="slug">{playing().theme.slug}</span>
-              <span class="song">{playing().theme.song?.title.romaji || "Unknown song"}</span>
-              <div class="controls">
-                <button classList={{ active: playerSize() === "small" }} aria-pressed={playerSize() === "small"} aria-label="Small player" onClick={() => setPlayerSize("small")}>
-                  <PlayerSmallIcon scoped class="icon" />
-                  <Tooltip placements={["bottom", "top"]}>Small player</Tooltip>
-                </button>
-                <button classList={{ active: playerSize() === "medium" }} aria-pressed={playerSize() === "medium"} aria-label="Medium player" onClick={() => setPlayerSize("medium")}>
-                  <PlayerMediumIcon scoped class="icon" />
-                  <Tooltip placements={["bottom", "top"]}>Medium player</Tooltip>
-                </button>
-                <button classList={{ active: playerSize() === "full" }} aria-pressed={playerSize() === "full"} aria-label="Full screen player" onClick={() => setPlayerSize("full")}>
-                  <FullscreenIcon scoped class="icon" />
-                  <Tooltip placements={["bottom", "top"]}>Full screen player</Tooltip>
-                </button>
-                <button aria-label="Close player" onClick={() => setPlaying(undefined)}>
-                  <CloseIcon scoped class="icon" />
-                  <Tooltip placements={["bottom", "top"]}>Close player</Tooltip>
-                </button>
-              </div>
-            </div>
-          </section>
-        </Show>
         <Switch>
           <Match when={groups().length}>
             <For each={groups()}>{group => (
@@ -147,8 +124,8 @@ export function MediaInfoThemes() {
                 <h2>{group.title}</h2>
                 <ol>
                   <For each={group.themes}>{theme => (
-                    <li>
-                      <Theme theme={theme} href={"https://animethemes.moe/anime/" + themeData().slug + "/" + theme.slug} playing={playing()} onPlay={video => setPlaying({ theme, video })} />
+                    <li id={theme.slug}>
+                      <Theme theme={theme} href={"https://animethemes.moe/anime/" + themeData().slug + "/" + theme.slug} playingLink={themePlayerTrack()?.video.link} onPlay={video => play(theme, video)} />
                     </li>
                   )}</For>
                 </ol>
@@ -203,7 +180,7 @@ function Theme(props) {
             </div>
             <ul class="videos">
               <For each={entry.videos.nodes}>{video => (
-                <li classList={{ selected: props.playing?.video.link === video.link }}>
+                <li classList={{ selected: props.playingLink === video.link }}>
                   <button class="play" onClick={() => props.onPlay(video)}>
                     <PlayIcon scoped class="icon" />
                     <span>{video.resolution}p</span>

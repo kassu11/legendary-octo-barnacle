@@ -61,6 +61,10 @@ export const [userMediaListAutoSave, setUserMediaListAutoSave] = createLocalStor
 export const [voiceActorLanguages, setVoiceActorLanguages] = createLocalStorageJsonSignal("LOB-voice-actor-languages", ["Japanese"]);
 export const [cachedUserInfos, setCachedUserInfos] = createLocalStorageJsonSignal("LOB-media-search-user-cache", {}, { equals: false });
 export const [settingsShowDevBranch, setSettingsShowDevBranch] = createLocalStorageBooleanSignal("LOB-settings-debug-branch");
+// { theme, video, queue, href }: queue is the theme list that plays in sequence, href opens the themes page
+export const [themePlayerTrack, setThemePlayerTrack] = createSignal();
+// "small", "medium" or "full"
+export const [themePlayerSize, setThemePlayerSize] = createLocalStorageSignal("LOB-theme-player-size", "small");
 
 export const logoutUser = () => {
   deleteIndexDBValue("tokens", `anilist-${untrack(authedUserId)}`);

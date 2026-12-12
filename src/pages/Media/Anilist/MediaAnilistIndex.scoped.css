@@ -241,10 +241,8 @@
       min-height: 2.9rem;
       background-color: var(--bg-dark);
       grid-column: 1/-1;
-
-
       background-color: color-mix(in oklab, var(--bg-dark) 75%, transparent);
-      backdrop-filter: blur(16px) saturate(1.6);
+      backdrop-filter: blur(16px);
     }
 
     .view {

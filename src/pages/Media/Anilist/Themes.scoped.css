@@ -77,108 +77,6 @@
     display: grid;
     gap: 24px;
 
-    .player {
-      position: sticky;
-      top: 3.5rem;
-      z-index: 1;
-      display: grid;
-      overflow: hidden;
-      border-radius: 8px;
-      background-color: var(--bg);
-      box-shadow: 0 4px 16px var(--shadow-light);
-
-      video {
-        width: 100%;
-        max-height: 50vh;
-        background-color: black;
-      }
-
-      &[data-size="small"] {
-        justify-self: end;
-        width: 200px;
-
-        video {
-          aspect-ratio: 16 / 9;
-        }
-
-        .now-playing {
-          gap: 4px;
-          padding: 4px 6px;
-
-          .song {
-            display: none;
-          }
-        }
-      }
-
-      &[data-size="full"] {
-        position: fixed;
-        inset: 0;
-        z-index: 100;
-        grid-template-rows: minmax(0, 1fr) auto;
-        border-radius: 0;
-
-        video {
-          height: 100%;
-          max-height: none;
-        }
-      }
-
-      .now-playing {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 8px 12px;
-        overflow: hidden;
-
-        .slug {
-          flex: none;
-          color: var(--text-muted);
-          font-weight: 700;
-        }
-
-        .song {
-          min-width: 0;
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
-        }
-
-        .controls {
-          display: flex;
-          flex: none;
-          gap: 2px;
-          margin-left: auto;
-
-          button {
-            display: grid;
-            place-items: center;
-            padding: 5px;
-            border: none;
-            border-radius: 6px;
-            background: none;
-            color: var(--text-muted);
-            cursor: pointer;
-
-            &:hover, &:focus-visible {
-              background-color: var(--bg-light);
-              color: var(--text);
-            }
-
-            &.active {
-              background-color: var(--bg-light);
-              color: var(--text);
-            }
-
-            .icon {
-              width: 1.1em;
-              height: 1.1em;
-            }
-          }
-        }
-      }
-    }
-
     .group {
       h2 {
         margin-bottom: 12px;
@@ -190,6 +88,14 @@
         gap: 8px;
         padding: 0;
         list-style: none;
+
+        > li {
+          scroll-margin-top: 4.5rem;
+
+          &:target .theme {
+            outline: 2px solid var(--crimson-400);
+          }
+        }
       }
     }
 

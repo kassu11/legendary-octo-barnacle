@@ -95,8 +95,9 @@ export function createParsedSearchParams(options) {
     // Seasonal and TBA pages remember their own grouping, other pages share one
     // The sort for the grouping is added to the search variables, so it doesn't end up in the url or in the sort select
     const pageGroupBy = obj.season === "tba" ? groupTBABy : obj.seasonPage ? groupSeasonalBy : groupBy;
-    // Only anime have seasons. The choice is kept, so it comes back when switching back to anime
-    if (Object.hasOwn(MEDIA_GROUPS, pageGroupBy) && (pageGroupBy !== "season" || type === "anime")) obj.groupBy = pageGroupBy;
+    // Only anime have seasons, and one selected format makes one group. The choice is kept, so it comes back when the filters change
+    const groupIsUseless = (pageGroupBy === "season" && type !== "anime") || (pageGroupBy === "format" && filteredFormats.length === 1);
+    if (Object.hasOwn(MEDIA_GROUPS, pageGroupBy) && !groupIsUseless) obj.groupBy = pageGroupBy;
 
     ["format", "status", "country", "source"].forEach(key => {
       obj[key] = wrapToArray(obj[key]);
