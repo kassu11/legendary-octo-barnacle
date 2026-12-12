@@ -1,4 +1,5 @@
-import { A, Navigate, useLocation, useNavigate, useParams, useSearchParams } from "@solidjs/router";
+import { Link } from "@/components/ui/Link.scoped.jsx";
+import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from "@solidjs/router";
 import { AnilistRelationsPreview } from "./RelationsPreview.scoped.jsx";
 import Characters from "@/pages/Media/Anilist/Characters.scoped.jsx";
 import { createEffect, createMemo, createRenderEffect, createSignal, ErrorBoundary, For, Match, on, onCleanup, onMount, Show, Switch } from "solid-js";
@@ -206,9 +207,9 @@ export function MediaInfoContent(props) {
                     <ol>
                       <For each={edges()}>{edge => (
                         <li>
-                          <A scoped href={"/ani/studio/" + edge.node.id + "/" + formatTitleToUrl(edge.node.name) + (mediaPageAnilistData().data.data.Media.isAdult ? "?age=any" : "")}>
+                          <Link href={"/ani/studio/" + edge.node.id + "/" + formatTitleToUrl(edge.node.name) + (mediaPageAnilistData().data.data.Media.isAdult ? "?age=any" : "")}>
                             {edge.node.name}
-                          </A>
+                          </Link>
                         </li>
                       )}</For>
                     </ol>
@@ -222,9 +223,9 @@ export function MediaInfoContent(props) {
                     <ol>
                       <For each={edges()}>{edge => (
                         <li>
-                          <A scoped href={"/ani/studio/" + edge.node.id + "/" + formatTitleToUrl(edge.node.name) + (mediaPageAnilistData().data.data.Media.isAdult ? "?age=any" : "")}>
+                          <Link href={"/ani/studio/" + edge.node.id + "/" + formatTitleToUrl(edge.node.name) + (mediaPageAnilistData().data.data.Media.isAdult ? "?age=any" : "")}>
                             {edge.node.name}
-                          </A>
+                          </Link>
                         </li>
                       )}</For>
                     </ol>
@@ -310,7 +311,7 @@ function StreamingEpisodes(props) {
             <div>
               <Switch>
                 <Match when={episode.site === "Crunchyroll"}>
-                  <a href={episode.url} target="_black">
+                  <a href={episode.url} target="_blank" rel="noreferrer">
                     <img src={episode.thumbnail} alt="Episode thumbnail" />
                     <div class="wrapper">
                       <p>{episode.title}</p>

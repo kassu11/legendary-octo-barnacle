@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button.scoped.jsx";
 import { createSignal, Match, Show, Switch } from "solid-js";
 import "./Trailer.scoped.css";
 
@@ -7,10 +8,10 @@ export function Trailer(props) {
 
   return (
     <Show when={props.id}>
-      <button onClick={() => {
+      <Button onClick={() => {
         dialog.showModal();
         setOpen(true);
-      }}>Watch trailer</button>
+      }}>Watch trailer</Button>
       <dialog class="trailer-dialog" onClose={() => setOpen(false)} ref={elem => dialog = elem} onClick={e => e.target === dialog && dialog.close()}>
         <div class="wrapper">
           <Show when={open()}>
@@ -21,7 +22,7 @@ export function Trailer(props) {
             </Switch>
           </Show>
           <form method="dialog" class="close">
-            <button>Close trailer</button>
+            <Button>Close trailer</Button>
           </form>
         </div>
       </dialog>

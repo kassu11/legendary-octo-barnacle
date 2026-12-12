@@ -1,3 +1,5 @@
+import { Link } from "@/components/ui/Link.scoped.jsx";
+import { Button } from "@/components/ui/Button.scoped.jsx";
 import { A, useParams } from "@solidjs/router";
 import { createEffect, createRenderEffect, createSignal, Match, Show, Switch } from "solid-js";
 import { formatTimeToDate } from "@/utils/formatUtils.js";
@@ -90,7 +92,7 @@ function Content(props) {
           </div>
           <div class="content">
             <Show when={user().id !== authUserData()?.data.id}>
-              <button onClick={async () => {
+              <Button onClick={async () => {
                 setIsFollowing(val => !val);
                 const fetcher = createAnilistFetcher(queries.anilistToggleFollow, { id: user().id }, AbortSignal.timeout(30_000));
                 const res = await fetcherToFetch(fetcher);
@@ -102,10 +104,10 @@ function Content(props) {
                 }
               }}>
                 <Show when={isFollowing()} fallback="Follow">Following</Show>
-              </button>
+              </Button>
             </Show>
             <h2>
-              <a href={"https://anilist.co/user/" + user().name} target="_blank">{user().name}</a>
+              <Link external href={"https://anilist.co/user/" + user().name}>{user().name}</Link>
               <Show when={user().isFollower}>
                 <span class="user-profile-following-badge">Follows you</span>
               </Show>
@@ -116,13 +118,13 @@ function Content(props) {
       </div>
       <nav class="cp-profile-navigation">
         <ul>
-          <li><A href="">Overview</A></li>
-          <li><A noScroll href="anime/list">Anime list</A></li>
-          <li><A noScroll href="manga/list">Manga list</A></li>
-          <li><A noScroll href="anime/sequels">Sequels</A></li>
-          <li><A href="favourites">Favourites</A></li>
-          <li><A href="anime/stats/overview">Stats</A></li>
-          <li><A href="socials">Socials</A></li>
+          <li><A scoped end href="">Overview</A></li>
+          <li><A scoped noScroll href="anime/list">Anime list</A></li>
+          <li><A scoped noScroll href="manga/list">Manga list</A></li>
+          <li><A scoped noScroll href="anime/sequels">Sequels</A></li>
+          <li><A scoped href="favourites">Favourites</A></li>
+          <li><A scoped href="anime/stats/overview">Stats</A></li>
+          <li><A scoped href="socials">Socials</A></li>
         </ul>
       </nav>
       {props.children}

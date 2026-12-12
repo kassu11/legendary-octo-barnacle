@@ -1,11 +1,12 @@
 .media-editor {
   margin: auto;
+  color: var(--text);
   padding: 0px;
   max-width: 64rem;
   width: calc(100% - 1rem);
   max-height: calc(100dvh - 2rem);
   overscroll-behavior: contain;
-  border: 1px solid var(--border);
+  border: 1px solid color-mix(in oklab, var(--bg-light), var(--text) 20%);
   box-shadow: 0 0 1rem .25rem var(--bg-dark);
   background-color: var(--bg);
   border-radius: 14px;
@@ -22,7 +23,7 @@
     right: 0px;
     margin: 1rem;
 
-    button {
+    .close {
       background: var(--shadow);
       border-color: transparent;
 
@@ -56,15 +57,6 @@
       grid-template-columns: auto minmax(0, 1fr);
       padding: 12px;
       gap: 12px;
-
-      .header {
-        padding-top: 3rem;
-      }
-
-      .container {
-        grid-column: 1 / -1;
-        justify-content: end;
-      }
     }
 
     .banner {
@@ -79,8 +71,8 @@
     .cover {
       width: clamp(4rem, 14cqi, 8rem);
       object-fit: cover;
-      border-radius: var(--card-radius);
-      box-shadow: var(--card-shadow);
+      border-radius: 8px;
+      box-shadow: 0 3px 8px #0000009e;
       aspect-ratio: 5.5/8;
     }
 
@@ -90,24 +82,28 @@
       align-items: center;
       flex-wrap: wrap;
 
-      button {
+      @container media-editor (width < 38em) {
+        grid-column: 1 / -1;
+        justify-content: end;
+      }
+
+      .save {
         margin: 0;
         min-height: 42px;
       }
 
-      button:not([value]) {
-        background: var(--light-blue-400);
-        border-color: transparent;
-        color: var(--bg-dark);
-
-        &:hover {
-          filter: brightness(1.15);
-        }
+      .save[value="silent"] {
+        background: var(--bg);
+        color: var(--text-muted);
       }
     }
 
     .header {
       text-shadow: 0 0 .25rem var(--bg-dark);
+
+      @container media-editor (width < 38em) {
+        padding-top: 3rem;
+      }
     }
   }
 
@@ -116,14 +112,14 @@
     grid-template-columns: minmax(0, 1fr) 15rem;
     padding: clamp(12px, 2.5cqi, 24px);
     gap: 24px;
-    @container media-editor (max-width: 42em) {
+    @container media-editor (width < 42em) {
       grid-template-columns: 1fr;
     }
 
     .list-options {
       align-self: start;
       padding: 16px;
-      background: var(--bg-inset);
+      background: color-mix(in oklab, var(--bg-dark), var(--bg) 50%);
       border-radius: 10px;
       font-size: .9em;
 
@@ -145,7 +141,7 @@
 
       hr {
         border: 0;
-        border-top: 1px solid var(--border);
+        border-top: 1px solid color-mix(in oklab, var(--bg-light), var(--text) 20%);
         margin-block: 12px;
       }
 
@@ -163,17 +159,18 @@
       }
 
       input {
+        cursor: pointer;
         appearance: none;
         flex: none;
         width: 18px;
         height: 18px;
-        border: 1px solid var(--border);
+        border: 1px solid color-mix(in oklab, var(--bg-light), var(--text) 20%);
         border-radius: 5px;
         display: grid;
         place-items: center;
 
         &:checked {
-          background: var(--light-blue-400);
+          background: var(--text);
           border-color: transparent;
 
           &::after {
@@ -191,11 +188,11 @@
         }
       }
 
-      button {
+      .delete {
         width: 100%;
         margin-top: 16px;
         color: color-mix(in oklab, var(--crimson-400), white 35%);
-        border-color: color-mix(in oklab, var(--crimson-400) 40%, var(--bg));
+        border: 1px solid color-mix(in oklab, var(--crimson-400) 40%, var(--bg));
         background: transparent;
 
         &:hover {
@@ -208,11 +205,11 @@
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 18px 16px;
-      @container media-editor (max-width: 56em) {
+      @container media-editor (width < 56em) {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
-      @container media-editor (max-width: 28em) {
+      @container media-editor (width < 28em) {
         grid-template-columns: 1fr;
       }
 
@@ -233,13 +230,17 @@
           min-height: 44px;
           color: var(--text);
           background: var(--bg-dark);
-          border: 1px solid var(--border);
-          border-radius: var(--card-radius);
+          border: 1px solid color-mix(in oklab, var(--bg-light), var(--text) 20%);
+          border-radius: 8px;
           font-weight: 400;
 
           &:is(:hover, :focus) {
-            border-color: var(--light-blue-400);
+            border-color: var(--text-muted);
           }
+        }
+
+        > select {
+          cursor: pointer;
         }
 
         > textarea {
@@ -256,7 +257,7 @@
 
         .manga & {
           grid-column: 2/-1;
-          @container media-editor (max-width: 28em) {
+          @container media-editor (width < 28em) {
             grid-column: 1/-1;
           }
         }
@@ -265,7 +266,7 @@
       .volume-progress {
         .manga & {
           order: 2;
-          @container media-editor (max-width: 28em) {
+          @container media-editor (width < 28em) {
             order: 1;
           }
         }
@@ -278,11 +279,11 @@
       }
 
       .finish-date {
-        @container media-editor (max-width: 56em) {
+        @container media-editor (width < 56em) {
           order: 2;
         }
 
-        @container media-editor (max-width: 28em) {
+        @container media-editor (width < 28em) {
           order: 1;
         }
       }
@@ -290,7 +291,7 @@
       .advanced-scoring-header {
         order: 3;
         padding-top: 16px;
-        border-top: 1px solid var(--border);
+        border-top: 1px solid color-mix(in oklab, var(--bg-light), var(--text) 20%);
         font-weight: 600;
         grid-column: 1/-1;
       }
@@ -302,9 +303,9 @@
       .score-input:is(.stars, .emojis) {
         height: 44px;
         padding: 6px;
-        border: 1px solid var(--border);
+        border: 1px solid color-mix(in oklab, var(--bg-light), var(--text) 20%);
         background: var(--bg-dark);
-        border-radius: var(--card-radius);
+        border-radius: 8px;
       }
     }
   }
@@ -312,10 +313,16 @@
   .media-editor-warning-dialog {
     margin: auto;
     padding: 24px;
+    border: none;
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
 
     form {
+      display: flex;
+      justify-content: end;
+      gap: 8px;
       margin-top: 16px;
-      text-align: right;
     }
 
     &::backdrop {

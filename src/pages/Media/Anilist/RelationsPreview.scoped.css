@@ -1,8 +1,12 @@
 @layer layout {
+  ol {
+    margin-top: 12px;
+  }
+
   li a {
     background-color: var(--bg);
-    border-radius: var(--card-radius);
-    box-shadow: var(--card-shadow);
+    border-radius: 8px;
+    box-shadow: 0 3px 8px #0000009e;
     overflow: clip;
     transition: background-color .2s;
     display: grid;

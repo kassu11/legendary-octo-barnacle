@@ -1,3 +1,4 @@
+import { Button, ButtonGroup } from "@/components/ui/Button.scoped.jsx";
 import "./Activity.scoped.css";
 import { batch, createEffect, Show } from "solid-js";
 import { HomePageActivityReel } from "./ActivityReel.jsx";
@@ -34,21 +35,21 @@ export function Activity() {
     <section class="feed">
       <header>
         <h2>Activity</h2>
-        <div class="choice-group" role="group" aria-label="Activity type">
-          <button aria-pressed={!activityType()} onClick={() => setActivityType(undefined)}>All</button>
-          <button aria-pressed={activityType() === "TEXT"} onClick={() => setActivityType("TEXT")}>Text status</button>
-          <button aria-pressed={activityType() === "MEDIA_LIST"} onClick={() => setActivityType("MEDIA_LIST")}>List progress</button>
-        </div>
-        <div class="choice-group" role="group" aria-label="Feed source">
-          <button aria-pressed={isFollowing()} onClick={() => batch(() => {
+        <ButtonGroup label="Activity type">
+          <Button choice aria-pressed={!activityType()} onClick={() => setActivityType(undefined)}>All</Button>
+          <Button choice aria-pressed={activityType() === "TEXT"} onClick={() => setActivityType("TEXT")}>Text status</Button>
+          <Button choice aria-pressed={activityType() === "MEDIA_LIST"} onClick={() => setActivityType("MEDIA_LIST")}>List progress</Button>
+        </ButtonGroup>
+        <ButtonGroup label="Feed source">
+          <Button choice aria-pressed={isFollowing()} onClick={() => batch(() => {
             setIsFollowing(true);
             setHasReplies(undefined);
-          })}>Following</button>
-          <button aria-pressed={!isFollowing()} onClick={() => batch(() => {
+          })}>Following</Button>
+          <Button choice aria-pressed={!isFollowing()} onClick={() => batch(() => {
             setIsFollowing(false);
             setHasReplies(true);
-          })}>Global</button>
-        </div>
+          })}>Global</Button>
+        </ButtonGroup>
       </header>
       <Show when={variables()} keyed>
         <HomePageActivityReel variables={variables()}/>

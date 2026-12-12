@@ -7,7 +7,7 @@
     width: 100%;
     justify-content: center;
     background-color: var(--bg);
-    border-radius: var(--card-radius);
+    border-radius: 8px;
     color: inherit;
     padding: .5rem 1rem;
     gap: 1rem;
@@ -15,7 +15,6 @@
 
     &:hover {
       background: var(--bg-light);
-      color: var(--light-blue-400);
     }
   }
 

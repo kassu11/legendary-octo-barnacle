@@ -1,5 +1,5 @@
-import { A } from "@solidjs/router";
-import { createMemo } from "solid-js";
+import { Link } from "@/components/ui/Link.scoped.jsx";
+import { children, createMemo } from "solid-js";
 import { MediaCard } from "./media/MediaCard.scoped.jsx";
 import { YoutubeEmbed } from "./YoutubeEmbed.scoped.jsx";
 import { anilistMediaById } from "@/state/globalState.js";
@@ -12,7 +12,7 @@ const entities = new Map(Object.entries({
 const emphasisTags = new Map([["**", () => <strong />], ["__", () => <strong />], ["~~", () => <del />], ["*", () => <em />], ["_", () => <em />]]);
 const alignments = new Set(["left", "center", "right", "justify"]);
 
-const createLink = href => <a href={href} target="_blank" rel="noopener noreferrer" />;
+const createLink = href => children(() => <Link external href={href} />)();
 const createImage = (src, alt, width) => <img src={src} alt={alt} width={width} />;
 const alignClass = attributes => alignments.has(attributes.align?.toLowerCase()) ? "align-" + attributes.align.toLowerCase() : undefined;
 
@@ -276,7 +276,7 @@ function appendInline(stack, text, singleLineBreaks) {
       else appendUrl(bareUrl);
       i += bareUrl.length;
     } else if (mention) {
-      append(<A href={"/user/" + mention}>{"@" + mention}</A>);
+      append(children(() => <Link href={"/user/" + mention}>{"@" + mention}</Link>)());
       i += mention.length + 1;
     } else if (emphasis) {
       const canOpen = !isWhitespace(text[i + emphasis.length]) && (emphasis[0] !== "_" || wordStart) && !isOpen(emphasis);

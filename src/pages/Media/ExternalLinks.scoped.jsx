@@ -1,3 +1,4 @@
+import { Link } from "@/components/ui/Link.scoped.jsx";
 import { ErrorBoundary, For, Match, Show, Switch } from "solid-js";
 import "./ExternalLinks.scoped.css";
 import { LinkIcon } from "@/assets/icons.jsx";
@@ -5,13 +6,13 @@ import { LinkIcon } from "@/assets/icons.jsx";
 export function ExternalLinks(props) {
   return (
     <ErrorBoundary fallback="External links error">
-      <Show when={props.hastag || props.externalLinks?.length}>
+      <Show when={props.hashtag || props.externalLinks?.length}>
         <div class="external">
           <h2>External links</h2>
           <ul>
             <Show when={props.hashtag}>
               <li>
-                <a href={`https://nitter.net/search?q=${props.hashtag.replaceAll("#", "%23")}`} target="_blank">{props.hashtag}</a>
+                <Link external href={`https://nitter.net/search?q=${props.hashtag.replaceAll("#", "%23")}`}>{props.hashtag}</Link>
               </li>
             </Show>
             <For each={props.externalLinks}>{link => (
@@ -24,7 +25,7 @@ export function ExternalLinks(props) {
                   </Show>
                 </div>
                 <span>
-                  <a href={link.url} target="_blank">{link.site || link.name}</a>
+                  <Link external href={link.url}>{link.site || link.name}</Link>
                   <Show when={link.language}>
                     <sup>
                       <Switch fallback={link.language}>

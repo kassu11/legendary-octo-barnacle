@@ -1,3 +1,4 @@
+import { Button, ButtonGroup } from "@/components/ui/Button.scoped.jsx";
 import { createEffect, createSignal, on, Show, Switch, Match } from "solid-js";
 import { useUser } from "@/state/providers.js";
 import { Following } from "./Following.scoped.jsx";
@@ -13,14 +14,10 @@ export function Socials() {
 
   return (
     <div class="user-profile-socials-page">
-      <ul class="choice-group">
-        <li>
-          <button aria-pressed={tab() === "following"} onClick={() => setTab("following")}>Following</button>
-        </li>
-        <li>
-          <button aria-pressed={tab() === "followers"} onClick={() => setTab("followers")}>Followers</button>
-        </li>
-      </ul>
+      <ButtonGroup label="Connections">
+        <Button choice aria-pressed={tab() === "following"} onClick={() => setTab("following")}>Following</Button>
+        <Button choice aria-pressed={tab() === "followers"} onClick={() => setTab("followers")}>Followers</Button>
+      </ButtonGroup>
       <Switch>
         <Match when={tab() === "following"}>
           <ol class="user-profile-social-grid">

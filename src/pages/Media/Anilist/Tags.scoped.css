@@ -1,6 +1,6 @@
 .pg-media-tags {
   padding: 12px;
-  border-radius: var(--card-radius);
+  border-radius: 8px;
   background: var(--bg);
 
   .flex-space-between {
@@ -13,7 +13,7 @@
     font-size: var(--fs-500);
   }
 
-  button {
+  .spoilers {
     padding: 5px 8px;
     font-size: var(--fs-300);
   }
@@ -33,6 +33,8 @@
     }
 
     a {
+      text-decoration: none;
+      color: var(--text);
       display: flex;
       align-items: baseline;
       justify-content: space-between;
@@ -40,11 +42,10 @@
       padding: 6px 8px;
       border-radius: 6px;
       overflow-wrap: anywhere;
-      background: var(--bg-inset);
+      background: color-mix(in oklab, var(--bg-dark), var(--bg) 50%);
 
       &:is(:hover, :focus-visible) {
         background: var(--bg-light);
-        color: var(--light-blue-400);
       }
     }
 

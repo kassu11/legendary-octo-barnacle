@@ -1,3 +1,4 @@
+import { Link } from "@/components/ui/Link.scoped.jsx";
 import { useParams } from "@solidjs/router";
 import { createEffect, createRenderEffect, createSignal, ErrorBoundary, For, Show } from "solid-js";
 import { Markdown } from "@/components/Markdown.scoped.jsx";
@@ -71,7 +72,7 @@ export function StaffJikan() {
                 <p><strong>Birth:</strong> {formatBirthday(staff().birthday)}</p>
               </Show>
               <Show when={staff().website_url}>
-                <p><strong>Website:</strong> <a href={staff().website_url} target="_blank">{staff().website_url}</a></p>
+                <p><strong>Website:</strong> <Link external href={staff().website_url}>{staff().website_url}</Link></p>
               </Show>
             </div>
             <Markdown text={staff().about} />

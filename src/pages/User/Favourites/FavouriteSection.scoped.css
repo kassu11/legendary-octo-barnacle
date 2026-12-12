@@ -6,16 +6,16 @@
 
     &:not([open]) {
       summary {
-        background-color: var(--bg-inset);
+        background-color: color-mix(in oklab, var(--bg-dark), var(--bg) 50%);
       }
-      button {
+      .action {
         display: none;
       }
     }
 
     summary {
       position: sticky;
-      border-radius: var(--card-radius);
+      border-radius: 8px;
       cursor: pointer;
       top: 48px;
       padding: 16px;
@@ -26,7 +26,7 @@
         display: inline;
       }
 
-      button {
+      .action {
         margin-left: 16px;
       }
     }

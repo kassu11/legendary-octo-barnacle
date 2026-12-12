@@ -143,7 +143,7 @@
         }
 
         [data-scope-root].selected & {
-          outline-color: var(--light-blue-400);
+          outline-color: var(--text);
         }
 
         .selection-check {
@@ -168,8 +168,8 @@
           }
 
           [data-scope-root].selected & {
-            border-color: var(--light-blue-400);
-            background-color: var(--light-blue-400);
+            border-color: var(--text);
+            background-color: var(--text);
             color: var(--bg-dark);
           }
         }

@@ -6,8 +6,13 @@
     justify-items: start;
     gap: 20px;
     background: var(--bg);
-    border-radius: var(--card-radius);
+    border-radius: 8px;
     padding: 24px;
+
+    input[type=checkbox] {
+      cursor: pointer;
+      accent-color: var(--text);
+    }
 
     h1 {
       margin-bottom: 16px;
@@ -17,10 +22,23 @@
   .footer {
     display: flex;
     justify-content: end;
+    gap: 8px;
     padding-top: 12px;
   }
 
   dialog {
+    color: var(--text);
+    background: var(--bg);
+    border-radius: 8px;
+
+    input {
+      width: 100%;
+      padding: 8px 12px;
+      background: var(--bg-dark);
+      border: none;
+      border-radius: 6px;
+    }
+
     padding: 0;
     border: none;
     max-height: min(calc(100dvh - .5rem), 30rem);

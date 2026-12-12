@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button.scoped.jsx";
 import { batch, createSignal, For, Match, Show, Switch } from "solid-js";
 import ScoreInput from "@/components/media/ScoreInput.scoped";
 import { FavouriteToggleOld } from "@/components/FavouriteToggleOld.scoped.jsx";
@@ -278,7 +279,7 @@ export function EditMediaEntriesProvider(props) {
       <dialog ref={elem => editor = elem} class="media-editor">
         <Show when={mediaListEntry()}>
           <form class="exit-media-editor" method="dialog">
-            <button>Close</button>
+            <Button scoped class="close">Close</Button>
           </form>
           <form method="dialog" onSubmit={handleSubmit}>
             <header class="media-editor-header">
@@ -296,11 +297,11 @@ export function EditMediaEntriesProvider(props) {
                   mutateCache={(isFavourite, variables) => {
                     mutates()?.setIsFavourite?.(isFavourite, variables);
                   }} />
-                <button type="submit">Save</button>
-                <button type="submit" value="silent">
+                <Button scoped class="save" type="submit">Save</Button>
+                <Button scoped class="save" type="submit" value="silent">
                   Save silently
                   <Tooltip placements={["bottom", "top"]}>Save without creating an activity post</Tooltip>
-                </button>
+                </Button>
               </div>
             </header>
             <div class="media-editor-body">
@@ -505,7 +506,7 @@ export function EditMediaEntriesProvider(props) {
                   <label htmlFor="private"> Private</label>
                 </div>
                 <Show when={mediaListEntry().mediaListEntry}>
-                  <button type="button" onClick={() => warning.showModal()}>Delete entry</button>
+                  <Button scoped class="delete" type="button" onClick={() => warning.showModal()}>Delete entry</Button>
                 </Show>
               </aside>
             </div>
@@ -513,7 +514,7 @@ export function EditMediaEntriesProvider(props) {
           <dialog ref={elem => warning = elem} class="media-editor-warning-dialog" >
             <p>Delete this media entry?</p>
             <form method="dialog">
-              <button onClick={async () => {
+              <Button onClick={async () => {
                 editor.close();
                 const { id, mediaId } = mediaListEntry().mediaListEntry;
                 const fetcher = createAnilistFetcher(queries.anilistDeleteMediaListEntry, { id }, AbortSignal.timeout(30_000));
@@ -526,8 +527,8 @@ export function EditMediaEntriesProvider(props) {
                 } else {
                   addApplicationNotification({ type: "error", message: "Failed to delete media", duration: 30_000 });
                 }
-              }}>Delete entry</button>
-              <button>Cancel</button>
+              }}>Delete entry</Button>
+              <Button>Cancel</Button>
             </form>
           </dialog>
         </Show>

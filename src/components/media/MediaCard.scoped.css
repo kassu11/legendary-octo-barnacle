@@ -5,9 +5,9 @@
     position: relative;
     aspect-ratio: 5.5/8;
     color: var(--text-muted);
-    border-radius: var(--card-radius);
+    border-radius: 8px;
     background-color: var(--bg);
-    box-shadow: var(--card-shadow);
+    box-shadow: 0 3px 8px #0000009e;
     outline-offset: 16px;
     isolation: isolate;
     outline-color: transparent;
@@ -38,7 +38,7 @@
     }
 
     &.selected {
-      outline-color: var(--light-blue-400);
+      outline-color: var(--text);
     }
 
     &::after {
@@ -76,7 +76,7 @@
         border-radius: inherit;
         z-index: -1;
         top: calc(100% + 10px);
-        box-shadow: var(--card-shadow);
+        box-shadow: 0 3px 8px #0000009e;
       }
     }
 
@@ -265,8 +265,8 @@
       }
 
       [data-scope-root].selected & {
-        border-color: var(--light-blue-400);
-        background-color: var(--light-blue-400);
+        border-color: var(--text);
+        background-color: var(--text);
         color: var(--bg-dark);
       }
     }

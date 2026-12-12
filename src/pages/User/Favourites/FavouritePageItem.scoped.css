@@ -8,7 +8,7 @@
 
     /* Studio favourites use flex instead of grid */
     &.studio {
-      border-radius: var(--card-radius);
+      border-radius: 8px;
       padding: 16px;
       background-color: var(--bg-light);
 
@@ -37,8 +37,8 @@
     }
 
     img {
-      border-radius: var(--card-radius);
-      box-shadow: var(--card-shadow);
+      border-radius: 8px;
+      box-shadow: 0 3px 8px #0000009e;
       background: var(--bg);
       aspect-ratio: 5.5/8;
       width: 100%;

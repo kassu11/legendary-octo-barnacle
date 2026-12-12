@@ -21,7 +21,7 @@
     }
     &.checked {
       border: 2px solid var(--shadow-light);
-      background-color: var(--light-blue-400);
+      background-color: var(--text);
     }
     &.include {
       border: 2px solid var(--shadow-light);

@@ -24,7 +24,7 @@ import { ActivityPage } from "./pages/Activity/ActivityIndex.scoped.jsx";
 import { EditMediaEntriesProvider } from "./components/media/EditMediaEntriesContext.scoped.jsx";
 import ComparePage from "./pages/Compare/CompareIndex.scoped.jsx";
 import { MediaInfoHomeJikan, MediaInfoWrapperJikan } from "./pages/Media/Jikan/MediaJikanIndex.scoped.jsx";
-import { MediaInfoCharactersJikan } from "./pages/Media/Jikan/MediaJikanCharactersIndex.jsx";
+import { MediaInfoCharactersJikan } from "./pages/Media/Jikan/MediaJikanCharactersIndex.scoped.jsx";
 import { MediaInfoStaffJikan } from "./pages/Media/Jikan/MediaJikanStaffIndex.jsx";
 import { CharacterJikanScoped } from "./pages/CharacterJikan/CharacterJikanIndex.scoped.jsx";
 import { StaffJikan } from "./pages/StaffJikan/StaffJikanIndex.jsx";

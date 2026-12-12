@@ -1,3 +1,5 @@
+import { Link } from "@/components/ui/Link.scoped.jsx";
+import { Button } from "@/components/ui/Button.scoped.jsx";
 import { createEffect, createSignal, ErrorBoundary, For, on, Show } from "solid-js";
 import { A } from "@solidjs/router";
 import { Tooltip } from "@/components/Tooltip.scoped.jsx";
@@ -29,13 +31,11 @@ export const Tags = (props) => {
       <Show when={props.tags?.length}>
         <div class="pg-media-tags" classList={{loading: props.loading}}>
           <div class="flex-space-between">
-            <A scoped href={"/ani/search/" + props.type.toLowerCase() + "?" + nonSpoilerAndHighRankTags().join("&") + ageQuery()}>
-              <h2>Tags</h2>
-            </A>
+            <h2><Link href={"/ani/search/" + props.type.toLowerCase() + "?" + nonSpoilerAndHighRankTags().join("&") + ageQuery()}>Tags</Link></h2>
             <Show when={props.tags.some(tag => tag.isMediaSpoiler || tag.isGeneralSpoiler)}>
-              <button aria-expanded={showSpoilers()} onClick={() => setShowSpoilers(state => !state)}>
+              <Button scoped class="spoilers" aria-expanded={showSpoilers()} onClick={() => setShowSpoilers(state => !state)}>
                 <Show when={!showSpoilers()} fallback="Hide spoilers">Show spoilers</Show>
-              </button>
+              </Button>
             </Show>
           </div>
           <ol>

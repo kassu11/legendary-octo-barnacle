@@ -21,7 +21,7 @@
 }
 
 .play-button {
-  background-color: var(--border);
+  background-color: color-mix(in oklab, var(--bg-light), var(--text) 20%);
   padding: .25rem;
   display: flex;
   align-items: center;
@@ -29,5 +29,5 @@
 }
 
 .spoiler {
-  background-color: red;
+  background-color: color-mix(in oklab, var(--crimson-400) 15%, var(--bg));
 }

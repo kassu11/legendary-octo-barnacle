@@ -58,7 +58,7 @@ export function StatsYearLineChartsScoped(props) {
         </div>
         <DraggableScrollContainerScoped>
           <svg width={getX(props.data.length - 1) + inlinePadding} height={getY(0) + bottomPadding}>
-            <path d={pathFill()} stroke="none" stroke-width="0" fill="var(--bg-inset)"/>
+            <path d={pathFill()} stroke="none" stroke-width="0" fill="color-mix(in oklab, var(--bg-dark), var(--bg) 50%)"/>
             <rect x="0" y={getY(0)} width="100%" height="60" fill="var(--bg-dark)" stroke="none"
                   pointer-events="all"/>
             <path d={path()} stroke="black" stroke-width="5" fill="transparent"/>

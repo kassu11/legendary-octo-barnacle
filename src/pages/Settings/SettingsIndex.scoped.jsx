@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button.scoped.jsx";
 import { createEffect, createRenderEffect, createSignal, For, Show } from "solid-js";
 import { setSettingsShowDevBranch, settingsShowDevBranch } from "@/state/globalState";
 import "./SettingsIndex.scoped.css";
@@ -190,7 +191,7 @@ function Select(props) {
 
   return (
     <>
-      <button onClick={handleButtonClick}>Filter options</button>
+      <Button onClick={handleButtonClick}>Filter options</Button>
       <dialog ref={elem => dialog = elem} classList={{ mobile: isTouch() }}>
         <div class="wrapper">
           <form onSubmit={handleSubmit}>
@@ -201,8 +202,8 @@ function Select(props) {
           </div>
           <Show when={isTouch()}>
             <div class="footer">
-              <button onClick={handleCancel}>Cancel</button>
-              <button onClick={handleClose}>Ok</button>
+              <Button onClick={handleCancel}>Cancel</Button>
+              <Button onClick={handleClose}>Ok</Button>
             </div>
           </Show>
         </div>

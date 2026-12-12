@@ -1,5 +1,6 @@
 @layer layout {
   ol {
+    margin-top: 12px;
     --grid-column-width: 16rem;
     --grid-max-rows: 2;
 
@@ -7,8 +8,8 @@
       display: grid;
       grid-template-columns: 3.5rem minmax(0, 1fr);
       background-color: var(--bg);
-      border-radius: var(--card-radius);
-      box-shadow: var(--card-shadow);
+      border-radius: 8px;
+      box-shadow: 0 3px 8px #0000009e;
       overflow: clip;
       transition: background-color .2s;
       gap: 0 .5rem;

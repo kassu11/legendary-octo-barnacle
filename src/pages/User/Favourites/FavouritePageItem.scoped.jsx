@@ -1,3 +1,4 @@
+import { Link } from "@/components/ui/Link.scoped.jsx";
 import { A } from "@solidjs/router";
 import { createSignal, Match, Switch } from "solid-js";
 import { formatTitleToUrl, mediaUrl } from "@/utils/formatUtils.js";
@@ -38,10 +39,8 @@ export function FavouritePageItemScoped(props) {
           </A>
         </Match>
         <Match when={type === "studios"}>
-          <A scoped href={"/ani/studio/" + props.edge.node.id + "/" + formatTitleToUrl(props.edge.node.name)}>
-            <DeleteFavourite scoped class="delete-favourite" studioId={props.edge.node.id} onClick={() => setHidden(true)} mutate={() => removeEdgeId(props.edge.node.id)} />
-            {props.edge.node.name}
-          </A>
+          <DeleteFavourite scoped class="delete-favourite" studioId={props.edge.node.id} onClick={() => setHidden(true)} mutate={() => removeEdgeId(props.edge.node.id)} />
+          <Link href={"/ani/studio/" + props.edge.node.id + "/" + formatTitleToUrl(props.edge.node.name)}>{props.edge.node.name}</Link>
         </Match>
       </Switch>
     </li>

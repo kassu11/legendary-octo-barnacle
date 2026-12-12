@@ -14,7 +14,7 @@
       align-self: start;
       background: var(--bg);
       padding: 12px;
-      border-radius: var(--card-radius);
+      border-radius: 8px;
 
       ol {
         list-style: none;
@@ -39,6 +39,7 @@
 
       a {
         display: block;
+        text-decoration: none;
         padding: 6px 10px;
         border-radius: 6px;
         font-weight: 500;
@@ -47,7 +48,7 @@
 
         &:hover, &[aria-current="page"] {
           background: var(--bg-light);
-          color: var(--light-blue-400);
+          color: var(--text);
         }
       }
     }

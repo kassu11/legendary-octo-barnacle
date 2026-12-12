@@ -1,3 +1,4 @@
+import { SectionHeader } from "@/components/ui/SectionHeader.scoped.jsx";
 import { createEffect, createSignal, ErrorBoundary, For, mergeProps, Show } from "solid-js";
 import "./Characters.scoped.css";
 import { A } from "@solidjs/router";
@@ -26,9 +27,7 @@ function Characters(props) {
     <ErrorBoundary fallback="Characters error">
       <Show when={merged.characters.length}>
         <div class="character-container">
-          <A href="characters">
-            <h2>Characters</h2>
-          </A>
+          <SectionHeader href="characters" title="Characters" />
           <ol class="grid-column-auto-fill">
             <For each={merged.characters}>{char => (
               <li class="character">

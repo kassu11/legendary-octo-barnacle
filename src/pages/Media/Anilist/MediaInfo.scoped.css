@@ -4,16 +4,21 @@
     gap: 8px;
     align-content: center;
 
+    @media (width < 50em) {
+      gap: 4px;
+      padding-block: 4px;
+    }
+
     h1 {
       line-height: 1.15;
+
+      @media (width < 50em) {
+        font-size: 1.2rem;
+      }
     }
 
-    a {
-      color: color-mix(in oklab, var(--light-blue-400), white 45%);
-    }
-
-    a:hover {
-      color: var(--light-blue-400);
+    .flex-bullet-separator {
+      overflow-clip-margin: 6px;
     }
 
     .facts {
@@ -25,17 +30,8 @@
       color: var(--text-muted);
       font-size: .9em;
       font-variant-numeric: tabular-nums;
-    }
 
-    @media (width < 50em) {
-      gap: 4px;
-      padding-block: 4px;
-
-      h1 {
-        font-size: 1.2rem;
-      }
-
-      .facts {
+      @media (width < 50em) {
         gap: 2px 12px;
       }
     }

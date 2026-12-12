@@ -1,3 +1,4 @@
+import "./MediaJikanCharactersIndex.scoped.css";
 import { useParams } from "@solidjs/router";
 import { useMediaInfo } from "@/state/providers.js";
 import { queries } from "@/api/api.js";
@@ -60,7 +61,7 @@ export function MediaInfoCharactersJikan() {
           <div>
             <p>{formatMSToString(charTime())}</p>
             <Show when={languages().length}>
-              <select onChange={e => setLanguage(e.target.value)} value={language()}>
+              <select aria-label="Voice actor language" onChange={e => setLanguage(e.target.value)} value={language()}>
                 <For each={languages()}>{lang => (
                   <option value={lang}>{lang}</option>
                 )}</For>

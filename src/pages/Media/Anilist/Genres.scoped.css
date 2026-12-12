@@ -1,6 +1,6 @@
 .wrapper {
   background-color: var(--bg);
-  border-radius: var(--card-radius);
+  border-radius: 8px;
   padding: 12px;
 
   h2 {
@@ -24,7 +24,16 @@
 
       a {
         display: block;
+        text-decoration: none;
+        color: var(--text);
+        border-radius: inherit;
+        background-color: inherit;
+        transition: .15s filter;
         padding: 6px 10px;
+
+        &:hover, &:focus-visible {
+          filter: brightness(1.3);
+        }
       }
     }
   }

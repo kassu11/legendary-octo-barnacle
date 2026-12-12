@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button.scoped.jsx";
 import "./App.scoped.css"
 import { InstallPWAInfoPanel } from "@/components/InstallPWAInfoPanel.scoped.jsx";
 import { createEffect, Show } from "solid-js";
@@ -80,10 +81,10 @@ function PreviewNotice() {
     <Show when={!settingsShowDevBranch() && localStorage.getItem(localizations.LOB_DEV_BRANCH)}>{branch => (
       <div class="dev-branch">
         <p>Preview: {branch()}</p>
-        <button onClick={() => {
+        <Button onClick={() => {
           localStorage.removeItem(localizations.LOB_DEV_BRANCH);
           location.reload();
-        }}>Back to Production</button>
+        }}>Back to Production</Button>
       </div>
     )}</Show>
   );

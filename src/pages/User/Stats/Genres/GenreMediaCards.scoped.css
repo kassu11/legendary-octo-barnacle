@@ -4,7 +4,7 @@
     --column-width: 5.25rem;
     --spill-ratio: .3;
     padding-bottom: 1rem;
-    background-color: var(--bg-inset);
+    background-color: color-mix(in oklab, var(--bg-dark), var(--bg) 50%);
 
     > div {
       width: 100%;
@@ -12,7 +12,7 @@
     }
 
     .cover-image {
-      border-radius: var(--card-radius);
+      border-radius: 8px;
       position: relative;
       width: 100%;
       height: 100%;

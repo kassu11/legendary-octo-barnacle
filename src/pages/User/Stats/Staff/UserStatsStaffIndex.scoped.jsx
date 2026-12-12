@@ -1,3 +1,4 @@
+import { Link } from "@/components/ui/Link.scoped.jsx";
 import { A, useParams } from "@solidjs/router";
 import { formatTitleToUrl, numberCommas, plural } from "@/utils/formatUtils.js";
 import { createEffect, createSignal, For, Match, on, Show, Switch } from "solid-js";
@@ -103,9 +104,9 @@ function StatsStaff(props) {
           <li class="item">
             <div class="flex-space-between staff-name-wrapper">
               <h2>
-                <A href={"/ani/staff/" + genre.staff.id + "/" + formatTitleToUrl(genre.staff.name.userPreferred)}>
+                <Link href={"/ani/staff/" + genre.staff.id + "/" + formatTitleToUrl(genre.staff.name.userPreferred)}>
                   {genre.staff.name.userPreferred}
-                </A>
+                </Link>
               </h2>
               <p class="ranking">#{i() + 1}</p>
             </div>

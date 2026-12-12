@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button.scoped.jsx";
 import { createEffect, createSignal, For, Match, onCleanup, onMount, Show, Switch } from "solid-js";
 import { debounce, leadingAndTrailing } from "@solid-primitives/scheduled";
 import { untrack } from "solid-js/web";
@@ -174,7 +175,7 @@ export function HomePageActivityReelContent(props) {
           </LoaderCircle>
         </Match>
         <Match when={!allowPageFetches() && props.cache.length}>
-          <button class="refresh-feed" onClick={() => setPage(1)}>Refresh to load more activity</button>
+          <Button scoped class="refresh-feed" onClick={() => setPage(1)}>Refresh to load more activity</Button>
         </Match>
       </Switch>
     </>

@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button.scoped.jsx";
 import { A, useParams } from "@solidjs/router";
 import { batch, createEffect, createMemo, createRenderEffect, createSignal, For, Match, onCleanup, onMount, Show, Switch, untrack } from "solid-js";
 import "./EntitiesIndex.scoped.css";
@@ -152,7 +153,7 @@ function CharactersReel(props) {
   return (
     <Show when={!pagelessCacheLoading()}>
       <Show when={modes.debug}>
-        <button onClick={() => setIsDebug(s => !s)}>debug: {"" + isDebug()}</button>
+        <Button onClick={() => setIsDebug(s => !s)}>debug: {"" + isDebug()}</Button>
       </Show>
       <CharactersPage cache={pagelessCacheData()?.data?.items || []} roles={pagelessCacheData()?.data?.roles || []} updateCache={updateCache} isDebug={isDebug()} {...props} />
     </Show>
@@ -286,7 +287,7 @@ function CharactersPage(props) {
   return (
     <>
       <Show when={voiceActorRoles().length}>
-        <select name="roles" id="roles" onChange={e => setVoiceActorRole(voiceActorRoles()[e.target.value])} value={voiceActorRoles().findIndex(v => v === voiceActorRole())}>
+        <select aria-label="Voice actor language" name="roles" id="roles" onChange={e => setVoiceActorRole(voiceActorRoles()[e.target.value])} value={voiceActorRoles().findIndex(v => v === voiceActorRole())}>
           <For each={voiceActorRoles()}>{(lang, i) => (
             <option value={i()}>
               {lang.language}

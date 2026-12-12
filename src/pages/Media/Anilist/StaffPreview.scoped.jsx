@@ -1,3 +1,4 @@
+import { SectionHeader } from "@/components/ui/SectionHeader.scoped.jsx";
 import { ErrorBoundary, For, Show } from "solid-js";
 import "./StaffPreview.scoped.css";
 import { A } from "@solidjs/router";
@@ -8,9 +9,7 @@ export function StaffPreview(props) {
     <ErrorBoundary fallback="Anilist staff preview error">
       <Show when={props.staff}>
         <div>
-          <A href="staff">
-            <h2>Staff</h2>
-          </A>
+          <SectionHeader href="staff" title="Staff" />
           <ol class="grid-row-clamp grid-column-auto-fill">
             <For each={props.staff}>{staff => (
               <li>

@@ -19,21 +19,57 @@
   > .left > img {
     width: min(100%, 15rem);
     justify-self: center;
-    border-radius: var(--card-radius);
-    box-shadow: var(--card-shadow);
+    border-radius: 8px;
+    box-shadow: 0 3px 8px #0000009e;
   }
 
   > .left > div {
-    border-radius: var(--card-radius);
+    border-radius: 8px;
     background-color: var(--bg);
   }
 
+
+  .studio-list {
+    padding: 12px;
+
+    h2 {
+      font-size: var(--fs-500);
+      margin-bottom: 8px;
+    }
+
+    ol {
+      list-style: none;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+      font-size: .9em;
+    }
+  }
+
+  .header {
+    display: grid;
+    gap: 8px;
+
+    .flex-bullet-separator {
+      overflow-clip-margin: 6px;
+    }
+
+    ul:not(.flex-bullet-separator) {
+      list-style: none;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 16px;
+      color: var(--text-muted);
+      font-size: .9em;
+    }
+  }
 
   .relations {
     li {
       background-color: var(--bg);
       padding: .5rem 1rem;
-      border-radius: var(--card-radius);
+      border-radius: 8px;
     }
 
     a {

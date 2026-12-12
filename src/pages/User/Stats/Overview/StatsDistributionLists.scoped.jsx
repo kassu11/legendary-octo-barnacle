@@ -1,5 +1,6 @@
+import { Link } from "@/components/ui/Link.scoped.jsx";
 import { createEffect, createSignal, For, Match, Switch } from "solid-js";
-import { A, useParams } from "@solidjs/router";
+import { useParams } from "@solidjs/router";
 import { useUser } from "@/state/providers.js";
 import { capitalize, countryNameFromCountryCode, formatMediaFormat, numberCommas } from "@/utils/formatUtils.js";
 import { DistributionFooterScoped } from "./DistributionFooter.scoped.jsx";
@@ -23,8 +24,8 @@ export function StatsDistributionListsScoped(props) {
             <li>
               <div>
                 <div class="container">
-                  <A scoped class="title" noScroll
-                     href={"/user/" + user().name + "/" + params.type + "/list?format=" + format.format}>{formatMediaFormat(format.format)}</A>
+                  <Link scoped class="title" noScroll
+                     href={"/user/" + user().name + "/" + params.type + "/list?format=" + format.format}>{formatMediaFormat(format.format)}</Link>
                   <p>{format.meanScore || ""}</p>
                 </div>
                 <DistributionFooterScoped stats={format}/>
@@ -45,7 +46,7 @@ export function StatsDistributionListsScoped(props) {
             <li>
               <div>
                 <div class="container">
-                  <A scoped class="title" noScroll href={"/user/" + user().name + "/" + params.type + "/list?userStatus=" + status.status}>
+                  <Link scoped class="title" noScroll href={"/user/" + user().name + "/" + params.type + "/list?userStatus=" + status.status}>
                     <Switch fallback={capitalize(status.status)}>
                       <Match when={status.status === "CURRENT"}>
                         <Switch>
@@ -60,7 +61,7 @@ export function StatsDistributionListsScoped(props) {
                         </Switch>
                       </Match>
                     </Switch>
-                  </A>
+                  </Link>
                   <p>{status.meanScore || ""}</p>
                 </div>
                 <DistributionFooterScoped stats={status}/>
@@ -81,8 +82,8 @@ export function StatsDistributionListsScoped(props) {
             <li>
               <div>
                 <div class="container">
-                  <A scoped class="title" noScroll
-                     href={"/user/" + user().name + "/" + params.type + "/list?countryOfOrigin=" + country.country}>{countryNameFromCountryCode(country.country)}</A>
+                  <Link scoped class="title" noScroll
+                     href={"/user/" + user().name + "/" + params.type + "/list?countryOfOrigin=" + country.country}>{countryNameFromCountryCode(country.country)}</Link>
                   <p>{country.meanScore || ""}</p>
                 </div>
                 <DistributionFooterScoped stats={country}/>

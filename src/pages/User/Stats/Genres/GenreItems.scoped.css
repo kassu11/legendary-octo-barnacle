@@ -4,7 +4,7 @@
     gap: 2rem;
 
     .item {
-      border-radius: var(--card-radius);
+      border-radius: 8px;
       overflow: clip;
       background-color: var(--bg);
 
@@ -20,7 +20,7 @@
       }
 
       .wrapper {
-        background-color: var(--bg-inset);
+        background-color: color-mix(in oklab, var(--bg-dark), var(--bg) 50%);
 
         .flex-space-between {
           padding-inline: 1rem;

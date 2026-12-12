@@ -5,7 +5,7 @@
   .activity-message-card {
     min-height: 5rem;
     background-color: var(--bg);
-    border-radius: var(--card-radius);
+    border-radius: 8px;
     padding: .5rem;
 
     .header {

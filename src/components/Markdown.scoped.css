@@ -4,12 +4,6 @@
       margin-block-start: 0.75em;
     }
 
-    a:not(:has(img)) {
-      color: color-mix(in oklab, var(--light-blue-400), white 25%);
-      text-decoration: underline;
-      text-underline-offset: .15em;
-    }
-
     blockquote {
       padding-inline-start: 0.75em;
       border-inline-start: 3px solid var(--bg-light);

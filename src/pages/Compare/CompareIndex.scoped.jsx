@@ -1,3 +1,4 @@
+import { Link } from "@/components/ui/Link.scoped.jsx";
 import { A, useParams, useSearchParams } from "@solidjs/router";
 import { batch, createEffect, createMemo, createSignal, For, mapArray, Match, onCleanup, onMount, Show, Switch } from "solid-js";
 import { createStore } from "solid-js/store";
@@ -336,14 +337,14 @@ function ContentPage() {
                   <li>
                     <Switch>
                       <Match when={media.countryOfOrigin !== "JP"}> 
-                        <A scoped href={"/ani/search/" + media.type.toLowerCase() + "?format=" + formatApiValue() + "&country=" + media.countryOfOrigin}>
+                        <Link href={"/ani/search/" + media.type.toLowerCase() + "?format=" + formatApiValue() + "&country=" + media.countryOfOrigin}>
                           {formatMediaFormat(media.format)} ({languageFromCountry(media.countryOfOrigin)})
-                        </A>
+                        </Link>
                       </Match>
                       <Match when={media.countryOfOrigin === "JP"}> 
-                        <A scoped href={"/ani/search/" + media.type.toLowerCase() + "?format=" + formatApiValue()}>
+                        <Link href={"/ani/search/" + media.type.toLowerCase() + "?format=" + formatApiValue()}>
                           {formatMediaFormat(media.format)}
-                        </A>
+                        </Link>
                       </Match>
                     </Switch>
                   </li>
@@ -352,23 +353,23 @@ function ContentPage() {
                   <Match when={params.type === "manga"}>
                     <Switch>
                       <Match when={media.startDate?.year}>
-                        <A scoped href={"/ani/search/manga?year=" + media.startDate.year}>{media.startDate.year}</A>
+                        <Link href={"/ani/search/manga?year=" + media.startDate.year}>{media.startDate.year}</Link>
                       </Match>
                       <Match when={media.startDate?.year == null}>
-                        <A scoped href="/ani/search/manga/tba">TBA</A>
+                        <Link href="/ani/search/manga/tba">TBA</Link>
                       </Match>
                     </Switch>
                   </Match>
                   <Match when={params.type === "anime"}>
                     <Switch>
                       <Match when={media.seasonYear && media.season}>
-                        <A scoped href={"/ani/search/anime/" + media.season.toLowerCase() + "-" + media.seasonYear}>{capitalize(media.season)} {media.seasonYear}</A>
+                        <Link href={"/ani/search/anime/" + media.season.toLowerCase() + "-" + media.seasonYear}>{capitalize(media.season)} {media.seasonYear}</Link>
                       </Match>
                       <Match when={media.startDate?.year}>
-                        <A scoped href={"/ani/search/anime?year=" + media.startDate.year}>{media.startDate.year}</A>
+                        <Link href={"/ani/search/anime?year=" + media.startDate.year}>{media.startDate.year}</Link>
                       </Match>
                       <Match when={media.startDate?.year == null}>
-                        <A scoped href="/ani/search/anime/tba">TBA</A>
+                        <Link href="/ani/search/anime/tba">TBA</Link>
                       </Match>
                     </Switch>
                   </Match>

@@ -1,7 +1,7 @@
 .activity-card-text {
   min-height: 5rem;
   background-color: var(--bg);
-  border-radius: var(--card-radius);
+  border-radius: 8px;
   padding: 1rem;
 
   .header {
@@ -45,7 +45,7 @@
   img {
     aspect-ratio: 1/1;
     width: 2rem;
-    border-radius: var(--card-radius);
+    border-radius: 8px;
   }
 }
 
@@ -55,15 +55,26 @@
   gap: .75rem;
   grid-template-columns: 5.5rem minmax(0, 1fr) auto;
   background-color: var(--bg);
-  border-radius: var(--card-radius);
+  border-radius: 8px;
 
   &.small {
     grid-template-columns: 3.5rem minmax(0, 1fr) auto;
   }
 
+  &, &.small {
+    @media (width < 35em) {
+      grid-template-columns: 4.5rem minmax(0, 1fr);
+      gap: 0 10px;
+    }
+  }
+
   > .activity-media-link {
+    @media (width < 35em) {
+      grid-row: span 2;
+    }
+
     overflow: clip;
-    border-radius: var(--card-radius) 0 0 var(--card-radius);
+    border-radius: 8px 0 0 8px;
   }
 
   .cover {
@@ -78,6 +89,10 @@
     color: var(--text-muted);
     overflow-wrap: anywhere;
 
+    @media (width < 35em) {
+      padding-right: 8px;
+    }
+
     p {
       margin-top: 8px;
     }
@@ -85,15 +100,21 @@
 
   .right {
     padding: .75rem .75rem .75rem 0;
-    align-items: end;
     display: flex;
     flex-direction: column;
     gap: .25rem;
+    align-items: end;
+
+    @media (width < 35em) {
+      flex-direction: row;
+      align-items: center;
+      padding-top: 0;
+    }
   }
 }
 
 .activity-card-media, .activity-card-text {
-  box-shadow: var(--card-shadow);
+  box-shadow: 0 3px 8px #0000009e;
 
   .activity-profile-header {
     display: flex;
@@ -117,12 +138,26 @@
     font-size: var(--fs-300);
     color: var(--text-muted);
     text-align: right;
+
+    @media (width < 35em) {
+      margin: 0 auto 0 0;
+      text-align: left;
+    }
   }
 
   button {
     font-size: var(--fs-300);
     padding: 5px 10px;
     border-radius: 16px;
+    border: none;
+    cursor: pointer;
+    background: var(--bg-light);
+    color: var(--text);
+    transition: .15s filter;
+
+    &:hover, &:focus-visible {
+      filter: brightness(1.3);
+    }
   }
 
   button.active {
@@ -140,44 +175,21 @@
 
   .activity-delete-dialog {
     margin: auto;
+    padding: 20px;
+    border: none;
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+
+    form {
+      display: flex;
+      justify-content: end;
+      gap: 8px;
+      margin-top: 16px;
+    }
 
     &::backdrop {
       background-color: var(--shadow);
-    }
-  }
-}
-
-.activity-media-link {
-  color: color-mix(in oklab, var(--light-blue-400), white 25%);
-  font-weight: 600;
-
-  &:hover {
-    color: var(--text);
-  }
-}
-
-@media (width < 35em) {
-  .activity-card-media, .activity-card-media.small {
-    grid-template-columns: 4.5rem minmax(0, 1fr);
-    gap: 0 10px;
-
-    > .activity-media-link {
-      grid-row: span 2;
-    }
-
-    .main {
-      padding-right: 8px;
-    }
-
-    .right {
-      flex-direction: row;
-      align-items: center;
-      padding-top: 0;
-    }
-
-    .created-at {
-      margin: 0 auto 0 0;
-      text-align: left;
     }
   }
 }

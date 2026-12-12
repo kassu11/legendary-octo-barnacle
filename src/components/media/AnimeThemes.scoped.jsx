@@ -1,4 +1,6 @@
-import { A, useParams, useSearchParams } from "@solidjs/router";
+import { Link } from "@/components/ui/Link.scoped.jsx";
+import { Button } from "@/components/ui/Button.scoped.jsx";
+import { useParams, useSearchParams } from "@solidjs/router";
 import "./AnimeThemes.scoped.css";
 import { queries } from "@/api/api.js";
 import { asserts } from "@/utils/utils.js";
@@ -79,7 +81,7 @@ export function AnimeTheme(props) {
               <For each={artists()}>{artist => (
                 <Show when={!props.mainArtist || artist.slug !== props.mainArtist}>
                   <Show when={artistAndCharacter} fallback={artistAndCharacter = true}> & </Show>
-                  <A href={"/artist/" + artist.slug}>{artist.name.main}</A>
+                  <Link href={"/artist/" + artist.slug}>{artist.name.main}</Link>
                 </Show>
               )}</For>
             </p>
@@ -94,8 +96,8 @@ export function AnimeTheme(props) {
             <div class="play-button-container">
               <For each={row.videos.nodes}>{video => (
                 <div class="play-button">
-                  <button onClick={() => props.video.src = video.link}>play</button>
-                  <a target="_blank" href={props.href + (row.version > 1 ? "v" + row.version : "") + (video.tags ? "-" + video.tags : "")}>open</a>
+                  <Button onClick={() => props.video.src = video.link}>Play</Button>
+                  <Link external href={props.href + (row.version > 1 ? "v" + row.version : "") + (video.tags ? "-" + video.tags : "")}>Open</Link>
                   <span>{video.resolution}</span>
                   <span>{video.source}</span>
                   <span>{video.nc && "NC"}</span>
