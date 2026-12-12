@@ -4,9 +4,15 @@
       margin-block-start: 0.75em;
     }
 
+    a:not(:has(img)) {
+      color: color-mix(in oklab, var(--light-blue-400), white 25%);
+      text-decoration: underline;
+      text-underline-offset: .15em;
+    }
+
     blockquote {
       padding-inline-start: 0.75em;
-      border-inline-start: 3px solid var(--background-500-old);
+      border-inline-start: 3px solid var(--bg-light);
     }
 
     li > :is(p, ul, ol) {
@@ -16,7 +22,7 @@
     pre {
       overflow-x: auto;
       padding: 0.5em;
-      background-color: var(--background-500-old);
+      background-color: var(--bg-light);
       border-radius: 0.25rem;
     }
 
@@ -76,7 +82,7 @@
 
     .spoiler {
       display: inline-block;
-      background-color: var(--background-400-old);
+      background-color: var(--bg);
       position: relative;
 
       &.block {
@@ -84,7 +90,7 @@
       }
 
       &:not([open]) {
-        background-color: var(--background-500-old);
+        background-color: var(--bg-light);
         min-width: 100px;
         overflow: clip;
 

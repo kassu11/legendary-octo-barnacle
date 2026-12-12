@@ -1,3 +1,4 @@
+import "./Activity.scoped.css";
 import { batch, createEffect, Show } from "solid-js";
 import { HomePageActivityReel } from "./ActivityReel.jsx";
 import { createLocalStorageBooleanSignal, createLocalStorageJsonSignal, createLocalStorageSignal } from "@/utils/localStorageUtils.js";
@@ -30,30 +31,28 @@ export function Activity() {
   });
 
   return (
-    <div>
-      <h2>Activity</h2>
-      <div>
-        <button onClick={() => setActivityType(undefined)}>All</button>
-        <button onClick={() => setActivityType("TEXT")}>Text Status</button>
-        <button onClick={() => setActivityType("MEDIA_LIST")}>List Progress</button>
-      </div>
-      <button onClick={() => {
-        batch(() => {
-          setIsFollowing(true);
-          setHasReplies(undefined);
-        });
-      }}>Following
-      </button>
-      <button onClick={() => {
-        batch(() => {
-          setIsFollowing(false);
-          setHasReplies(true);
-        })
-      }}>Global
-      </button>
+    <section class="feed">
+      <header>
+        <h2>Activity</h2>
+        <div class="choice-group" role="group" aria-label="Activity type">
+          <button aria-pressed={!activityType()} onClick={() => setActivityType(undefined)}>All</button>
+          <button aria-pressed={activityType() === "TEXT"} onClick={() => setActivityType("TEXT")}>Text status</button>
+          <button aria-pressed={activityType() === "MEDIA_LIST"} onClick={() => setActivityType("MEDIA_LIST")}>List progress</button>
+        </div>
+        <div class="choice-group" role="group" aria-label="Feed source">
+          <button aria-pressed={isFollowing()} onClick={() => batch(() => {
+            setIsFollowing(true);
+            setHasReplies(undefined);
+          })}>Following</button>
+          <button aria-pressed={!isFollowing()} onClick={() => batch(() => {
+            setIsFollowing(false);
+            setHasReplies(true);
+          })}>Global</button>
+        </div>
+      </header>
       <Show when={variables()} keyed>
         <HomePageActivityReel variables={variables()}/>
       </Show>
-    </div>
+    </section>
   );
 }

@@ -91,7 +91,7 @@ function StatsGenres(props) {
     <section class="user-profile-stats-genres">
       <div class="flex-space-between">
         <h2>Genres</h2>
-        <SortHeaderButtons setState={ setState } />
+        <SortHeaderButtons state={state()} setState={setState} />
       </div>
       <GenreItems genres={props.genres} state={state} store={store} setStore={setStore} mediaIds={mediaIds} />
     </section>

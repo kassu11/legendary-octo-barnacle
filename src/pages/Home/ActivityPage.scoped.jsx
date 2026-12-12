@@ -154,7 +154,7 @@ export function HomePageActivityReelContent(props) {
           </Tooltip>
         </LoaderCircle>
       </Show>
-      <p>{formatMSToString(time())}</p>
+      <Show when={props.isDebug()}><small>{formatMSToString(time())}</small></Show>
       <ol class="flex-space-between activity" classList={{loading: loading() && page() === 1}}>
         <For each={props.cache}>{activity => {
           let ref;
@@ -174,8 +174,7 @@ export function HomePageActivityReelContent(props) {
           </LoaderCircle>
         </Match>
         <Match when={!allowPageFetches() && props.cache.length}>
-          Refresh activity feed to load more
-          <button onClick={() => setPage(1)}>Refresh</button>
+          <button class="refresh-feed" onClick={() => setPage(1)}>Refresh to load more activity</button>
         </Match>
       </Switch>
     </>

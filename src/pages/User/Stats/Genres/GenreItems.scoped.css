@@ -4,7 +4,9 @@
     gap: 2rem;
 
     .item {
-      background-color: var(--background-400-old);
+      border-radius: var(--card-radius);
+      overflow: clip;
+      background-color: var(--bg);
 
       .header {
         display: grid;
@@ -18,7 +20,7 @@
       }
 
       .wrapper {
-        background-color: var(--background-350-old);
+        background-color: var(--bg-inset);
 
         .flex-space-between {
           padding-inline: 1rem;

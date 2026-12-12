@@ -54,12 +54,12 @@ export function StatsYearLineChartsScoped(props) {
       <section class="no-motion" ref={elem => container = elem}>
         <div class="flex-space-between">
           <h2>{props.heading}</h2>
-          <SortHeaderButtons setState={ setState } />
+          <SortHeaderButtons state={state()} setState={setState} />
         </div>
         <DraggableScrollContainerScoped>
           <svg width={getX(props.data.length - 1) + inlinePadding} height={getY(0) + bottomPadding}>
-            <path d={pathFill()} stroke="none" stroke-width="0" fill="var(--background-350-old)"/>
-            <rect x="0" y={getY(0)} width="100%" height="60" fill="var(--background-300-old)" stroke="none"
+            <path d={pathFill()} stroke="none" stroke-width="0" fill="var(--bg-inset)"/>
+            <rect x="0" y={getY(0)} width="100%" height="60" fill="var(--bg-dark)" stroke="none"
                   pointer-events="all"/>
             <path d={path()} stroke="black" stroke-width="5" fill="transparent"/>
             <For each={props.data}>{(year, i) => (

@@ -2,7 +2,7 @@ import { Show } from "solid-js";
 import "./HomeIndex.scoped.css";
 import { useAuthentication } from "@/state/providers.js";
 import { CurrentWatchingMediaScoped } from "./CurrentWatchingMedia.scoped.jsx";
-import { Activity } from "./Activity.jsx";
+import { Activity } from "./Activity.scoped.jsx";
 
 export function Home() {
   const { accessToken, authUserData } = useAuthentication();

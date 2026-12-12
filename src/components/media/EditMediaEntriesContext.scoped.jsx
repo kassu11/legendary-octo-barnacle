@@ -475,9 +475,10 @@ export function EditMediaEntriesProvider(props) {
                   )}</For>
                 </Show>
               </div>
-              <div>
-                <h3>Custom Lists</h3>
+              <aside class="list-options">
+                <h3>List settings</h3>
                 <Show when={state.customLists()?.length}>
+                  <h4>Custom lists</h4>
                   <ul>
                     <For each={state.customLists()}>{(listName, i) => ( 
                       <li>
@@ -504,13 +505,13 @@ export function EditMediaEntriesProvider(props) {
                   <label htmlFor="private"> Private</label>
                 </div>
                 <Show when={mediaListEntry().mediaListEntry}>
-                  <button type="button" onClick={() => warning.showModal()}>Delete</button>
+                  <button type="button" onClick={() => warning.showModal()}>Delete entry</button>
                 </Show>
-              </div>
+              </aside>
             </div>
           </form>
           <dialog ref={elem => warning = elem} class="media-editor-warning-dialog" >
-            <p>Are you sure you want to delete this media entry</p>
+            <p>Delete this media entry?</p>
             <form method="dialog">
               <button onClick={async () => {
                 editor.close();
@@ -525,8 +526,8 @@ export function EditMediaEntriesProvider(props) {
                 } else {
                   addApplicationNotification({ type: "error", message: "Failed to delete media", duration: 30_000 });
                 }
-              }}>Yes</button>
-              <button>No</button>
+              }}>Delete entry</button>
+              <button>Cancel</button>
             </form>
           </dialog>
         </Show>

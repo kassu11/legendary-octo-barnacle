@@ -123,21 +123,21 @@ function StatsVoiceActors(props) {
     <section class="user-profile-stats-genres">
       <div class="flex-space-between">
         <h2>Voice actors</h2>
-        <div>
-          <button onClick={() => setPageType("media")}>Anime</button>
-          <button onClick={() => setPageType("characters")}>Characters</button>
+        <div class="choice-group">
+          <button aria-pressed={pageType() === "media"} onClick={() => setPageType("media")}>Anime</button>
+          <button aria-pressed={pageType() === "characters"} onClick={() => setPageType("characters")}>Characters</button>
         </div>
-        <div>
-          <button onClick={() => setState("count")}>Count</button>
+        <div class="choice-group">
+          <button aria-pressed={state() === "count"} onClick={() => setState("count")}>Count</button>
           <Switch>
             <Match when={params.type === "anime"}>
-              <button onClick={() => setState("minutesWatched")}>Time Watched</button>
+              <button aria-pressed={state() === "minutesWatched"} onClick={() => setState("minutesWatched")}>Time Watched</button>
             </Match>
             <Match when={params.type === "manga"}>
-              <button onClick={() => setState("chaptersRead")}>Chapters Read</button>
+              <button aria-pressed={state() === "chaptersRead"} onClick={() => setState("chaptersRead")}>Chapters Read</button>
             </Match>
           </Switch>
-          <button onClick={() => setState("meanScore")}>Mean Score</button>
+          <button aria-pressed={state() === "meanScore"} onClick={() => setState("meanScore")}>Mean Score</button>
         </div>
       </div>
       <ol class="grid-column-auto-fill staff">

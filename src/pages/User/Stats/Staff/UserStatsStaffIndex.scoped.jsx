@@ -96,7 +96,7 @@ function StatsStaff(props) {
     <section class="user-profile-stats-genres">
       <div class="flex-space-between">
         <h2>Staff</h2>
-        <SortHeaderButtons setState={ setState } />
+        <SortHeaderButtons state={state()} setState={setState} />
       </div>
       <ol class="grid-column-auto-fill staff">
         <For each={props.genres.sort((a, b) => b[state()] - a[state()] || a.staff.name.userPreferred.localeCompare(b.staff.name.userPreferred))}>{(genre, i) => (

@@ -29,7 +29,7 @@
         aspect-ratio: 5.5/8;
         object-fit: cover;
         border-radius: 8px;
-        box-shadow: 0 3px 8px #0000009e;
+        box-shadow: var(--card-shadow);
         transition: .2s scale;
 
         &:hover, .item:has(_:focus-visible) & {

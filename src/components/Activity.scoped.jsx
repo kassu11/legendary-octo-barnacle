@@ -1,3 +1,5 @@
+import { createHover, HoverPortal } from "@/hooks/createHover";
+import { MediaHoverCard } from "./media/MediaHoverCard.scoped";
 import { Switch, Show, Match, createSignal, mergeProps, For, createEffect } from "solid-js";
 import { Markdown } from "./Markdown.scoped.jsx";
 import "./Activity.scoped.css";
@@ -15,6 +17,20 @@ import { createAbortController } from "@/utils/abortUtils.js";
 import { addDeletedActivityId, authedUserId } from "@/state/globalState.js";
 import { deleteFetcherValueFromStorage } from "@/utils/storageUtils.js";
 import { TrashIcon } from "@/assets/icons.jsx";
+
+function ActivityMediaLink(props) {
+  const hover = createHover({ placements: ["right-start", "left-start", "bottom", "top"], offset: 12 });
+  return (
+    <>
+      <A scoped class="activity-media-link" ref={hover.triggerRef} href={mediaUrl(props.media)}>{props.children}</A>
+      <Show when={hover.isOpen()}>
+        <HoverPortal>
+          <MediaHoverCard media={props.media} ref={hover.floatingRef} />
+        </HoverPortal>
+      </Show>
+    </>
+  );
+}
 
 export function ActivityCard(props) {
   props = mergeProps({ hideProfile: false, small: false, wrapper: (p) => <div {...p} /> }, props);
@@ -40,26 +56,17 @@ export function ActivityCard(props) {
       </Match>
       <Match when={props.activity.type === "ANIME_LIST" || props.activity.type === "MANGA_LIST"}>
         <Dynamic scoped component={props.wrapper} class="activity-card-media" classList={{small: props.small}}>
-          <A scoped href={mediaUrl(props.activity.media)}>
-            <img class="cover" src={props.activity.media.coverImage.large} alt="Cover" />
-          </A>
+          <ActivityMediaLink media={props.activity.media}>
+            <img class="cover" src={props.activity.media.coverImage.large} alt={props.activity.media.title.userPreferred} />
+          </ActivityMediaLink>
           <div class="main">
-            <Switch>
-              <Match when={props.hideProfile === true}>
-                <p>
-                  <MediaListTextContent {...props} />
-                </p>
-              </Match>
-              <Match when={props.hideProfile === false}>
-                <A scoped href={"/user/" + props.activity.user.name}>{props.activity.user.name}</A>
-                <p>
-                  <MediaListTextContent {...props} />
-                  <A scoped href={"/user/" + props.activity.user.name}>
-                    <img class="profile" src={props.activity.user.avatar.large} alt="Profile" />
-                  </A>
-                </p>
-              </Match>
-            </Switch>
+            <Show when={!props.hideProfile}>
+              <A scoped class="activity-profile-header" href={"/user/" + props.activity.user.name}>
+                <img class="profile" src={props.activity.user.avatar.large} alt="" />
+                {props.activity.user.name}
+              </A>
+            </Show>
+            <p><MediaListTextContent {...props} /></p>
           </div>
           <div class="right">
             <CreatedAt scoped class="created-at" createdAt={props.activity.createdAt} />
@@ -81,7 +88,7 @@ function MediaListTextContent(props) {
       <Show when={(props.activity.status.includes("episode") || props.activity.status.includes("chapter")) && props.activity.progress}>
         {props.activity.progress} of{" "}
       </Show>
-      <A scoped href={mediaUrl(props.activity.media)}>{props.activity.media.title.userPreferred}</A>
+      <ActivityMediaLink media={props.activity.media}>{props.activity.media.title.userPreferred}</ActivityMediaLink>
     </>
   )
 }
@@ -135,7 +142,7 @@ function Footer(props) {
 
   return (
     <>
-      <button class="cp-activity-like" classList={{active: isLiked()}} onMouseEnter={() => likeCount() && setShowActivityLikeUserList(true)} onClick={() => {
+      <button class="cp-activity-like" aria-pressed={isLiked()} classList={{active: isLiked()}} onMouseEnter={() => likeCount() && setShowActivityLikeUserList(true)} onClick={() => {
         setIsLiked(liked => {
           asserts.assertTruthy(typeof liked === "boolean");
           const change = Number(!liked) * 2 - 1;
@@ -143,7 +150,7 @@ function Footer(props) {
           triggerLikeToggle(props.activity.id, !liked);
           return !liked
         });
-      }}>Like {likeCount()}
+      }}>{isLiked() ? "Liked" : "Like"} {likeCount()}
         <Show when={showActivityLikeUserList() && activityLikesData()?.likes.length}>
           <Tooltip placements={["left", "right", "bottom"]}>
             <ol class="activity-like-list">

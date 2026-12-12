@@ -1,14 +1,8 @@
 .activity-card-text {
   min-height: 5rem;
-  background-color: var(--background-400-old);
-  border-radius: .25rem;
-  padding: .5rem;
-
-  .activity-profile-header {
-    display: flex;
-    gap: .75rem;
-    align-items: center;
-  }
+  background-color: var(--bg);
+  border-radius: var(--card-radius);
+  padding: 1rem;
 
   .header {
     display: flex;
@@ -16,7 +10,7 @@
   }
   .content {
     margin-top: .5rem;
-    word-break: break-all;
+    overflow-wrap: anywhere;
     /* Inherited by the markdown HTML, which can't be scoped */
     white-space: break-spaces;
     max-height: 800px;
@@ -24,7 +18,7 @@
 
     /* eslint-disable-next-line local-css/no-unscoped-selector */
     _* {
-      word-break: break-all;
+      overflow-wrap: anywhere;
       white-space: break-spaces;
     }
   }
@@ -51,22 +45,25 @@
   img {
     aspect-ratio: 1/1;
     width: 2rem;
-    border-radius: .25rem;
+    border-radius: var(--card-radius);
   }
 }
-
-
 
 .activity-card-media {
   position: relative;
   display: grid;
   gap: .75rem;
-  grid-template-columns: 5.5rem 1fr auto;
-  background-color: var(--background-400-old);
-  border-radius: .25rem;
+  grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+  background-color: var(--bg);
+  border-radius: var(--card-radius);
 
   &.small {
-    grid-template-columns: 3.5rem 1fr auto;
+    grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+  }
+
+  > .activity-media-link {
+    overflow: clip;
+    border-radius: var(--card-radius) 0 0 var(--card-radius);
   }
 
   .cover {
@@ -77,33 +74,61 @@
   }
 
   .main {
-    padding-block: .5rem;
+    padding-block: .75rem;
+    color: var(--text-muted);
+    overflow-wrap: anywhere;
+
+    p {
+      margin-top: 8px;
+    }
   }
 
   .right {
-    padding: .5rem;
-    padding-left: 0;
+    padding: .75rem .75rem .75rem 0;
+    align-items: end;
     display: flex;
     flex-direction: column;
     gap: .25rem;
   }
 }
 
-
-
 .activity-card-media, .activity-card-text {
+  box-shadow: var(--card-shadow);
+
+  .activity-profile-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    max-width: 100%;
+    font-weight: 600;
+  }
+
   .profile {
-    margin-top: .5rem;
-    height: 3rem;
-    width: 3rem;
+    border-radius: 50%;
+    object-fit: cover;
+    flex: none;
+    height: 2rem;
+    width: 2rem;
   }
 
   .created-at {
     margin-bottom: auto;
+    font-size: var(--fs-300);
+    color: var(--text-muted);
+    text-align: right;
+  }
+
+  button {
+    font-size: var(--fs-300);
+    padding: 5px 10px;
+    border-radius: 16px;
   }
 
   button.active {
-    background-color: var(--crimson-400);
+    color: color-mix(in oklab, var(--crimson-400), white 40%);
+    background-color: color-mix(in oklab, var(--crimson-400) 15%, var(--bg));
+    border-color: transparent;
   }
 
   .cp-activity-delete svg {
@@ -117,7 +142,42 @@
     margin: auto;
 
     &::backdrop {
-      background-color: var(--shadow-400-old);
+      background-color: var(--shadow);
+    }
+  }
+}
+
+.activity-media-link {
+  color: color-mix(in oklab, var(--light-blue-400), white 25%);
+  font-weight: 600;
+
+  &:hover {
+    color: var(--text);
+  }
+}
+
+@media (width < 35em) {
+  .activity-card-media, .activity-card-media.small {
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: 0 10px;
+
+    > .activity-media-link {
+      grid-row: span 2;
+    }
+
+    .main {
+      padding-right: 8px;
+    }
+
+    .right {
+      flex-direction: row;
+      align-items: center;
+      padding-top: 0;
+    }
+
+    .created-at {
+      margin: 0 auto 0 0;
+      text-align: left;
     }
   }
 }

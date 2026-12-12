@@ -1,4 +1,25 @@
 @layer layout {
+  .settings {
+    width: min(100% - 2rem, 42rem);
+    margin: 24px auto;
+    display: grid;
+    justify-items: start;
+    gap: 20px;
+    background: var(--bg);
+    border-radius: var(--card-radius);
+    padding: 24px;
+
+    h1 {
+      margin-bottom: 16px;
+    }
+  }
+
+  .footer {
+    display: flex;
+    justify-content: end;
+    padding-top: 12px;
+  }
+
   dialog {
     padding: 0;
     border: none;
@@ -33,21 +54,21 @@
 
   .item {
     cursor: pointer;
+    padding: 8px 12px;
+    border-radius: 6px;
+
     &.inc {
-      background: green;
+      color: var(--lime-400);
     }
+
     &.exc {
-      background: red;
+      color: color-mix(in oklab, var(--red-400), white 35%);
     }
-    &.active {
-      &.inc {
-        background: lime;
-      }
-      &.exc {
-        background: pink;
-      }
-      background: grey;
+
+    &.active, &:hover {
+      background: var(--bg-light);
     }
+
     &.hidden {
       display: none;
     }

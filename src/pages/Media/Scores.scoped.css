@@ -1,21 +1,27 @@
 @layer layout {
   .scores {
-    background-color: var(--background-400-old);
+    background-color: var(--bg);
+    border-radius: var(--card-radius);
     text-align: center;
     display: grid;
-    grid-template-columns: 1fr 1fr 2fr;
-    gap: .15rem .5rem;
-    padding: .5rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    padding: 12px 8px;
     justify-items: center;
+
+    p {
+      color: var(--text-muted);
+      font-size: var(--fs-300);
+    }
 
     .label {
       overflow-wrap: normal;
     }
 
     span {
-      font-size: 1.75rem;
+      font-size: var(--fs-600);
       font-weight: 700;
-      line-height: 75%;
+      line-height: 1.25;
     }
 
     .anilist-users {

@@ -10,6 +10,48 @@
       grid-template-columns: 1fr;
     }
 
+    nav {
+      align-self: start;
+      background: var(--bg);
+      padding: 12px;
+      border-radius: var(--card-radius);
+
+      ol {
+        list-style: none;
+        display: grid;
+        padding: 0;
+        gap: 4px;
+      }
+
+      > ol {
+        gap: 16px;
+        font-weight: 600;
+      }
+
+      li ol {
+        margin-top: 6px;
+
+        @media (width < 55em) {
+          display: flex;
+          flex-wrap: wrap;
+        }
+      }
+
+      a {
+        display: block;
+        padding: 6px 10px;
+        border-radius: 6px;
+        font-weight: 500;
+        font-size: .9em;
+        color: var(--text-muted);
+
+        &:hover, &[aria-current="page"] {
+          background: var(--bg-light);
+          color: var(--light-blue-400);
+        }
+      }
+    }
+
     .content {
       overflow: auto;
       display: flex;

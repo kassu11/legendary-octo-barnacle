@@ -29,23 +29,23 @@ export const Tags = (props) => {
       <Show when={props.tags?.length}>
         <div class="pg-media-tags" classList={{loading: props.loading}}>
           <div class="flex-space-between">
-            <A href={"/ani/search/" + props.type.toLowerCase() + "?" + nonSpoilerAndHighRankTags().join("&") + ageQuery()}>
+            <A scoped href={"/ani/search/" + props.type.toLowerCase() + "?" + nonSpoilerAndHighRankTags().join("&") + ageQuery()}>
               <h2>Tags</h2>
             </A>
             <Show when={props.tags.some(tag => tag.isMediaSpoiler || tag.isGeneralSpoiler)}>
-              <button onClick={() => setShowSpoilers(state => !state)}>
+              <button aria-expanded={showSpoilers()} onClick={() => setShowSpoilers(state => !state)}>
                 <Show when={!showSpoilers()} fallback="Hide spoilers">Show spoilers</Show>
               </button>
             </Show>
           </div>
           <ol>
             <For each={props.tags}>{tag => (
-              <li 
+              <li
                 classList={{
                   spoiler: tag.isMediaSpoiler || tag.isGeneralSpoiler,
                   hidden: (tag.isMediaSpoiler || tag.isGeneralSpoiler) && !showSpoilers()
                 }}>
-                <A href={ "/ani/search/" + props.type.toLowerCase() + "?tag=" + encodeURIComponent(tag.name) + "&rank=" + tag.rank + ageQuery()}>{tag.name} <span>{tag.rank}%</span></A>
+                <A scoped href={ "/ani/search/" + props.type.toLowerCase() + "?tag=" + encodeURIComponent(tag.name) + "&rank=" + tag.rank + ageQuery()}>{tag.name} <span>{tag.rank}%</span></A>
                 <Show when={tag.description}>
                   <Tooltip>{tag.description}</Tooltip>
                 </Show>

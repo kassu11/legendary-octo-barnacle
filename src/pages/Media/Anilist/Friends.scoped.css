@@ -13,8 +13,8 @@
 
   .friend {
     display: grid;
-    background-color: var(--background-400-old);
-    border-radius: .25rem;
+    background-color: var(--bg);
+    border-radius: var(--card-radius);
     grid-template-columns: subgrid;
     grid-column: 1/-1;
     gap: .5rem;
@@ -25,7 +25,7 @@
 
     img {
       aspect-ratio: 1/1;
-      border-radius: .25rem;
+      border-radius: var(--card-radius);
     }
 
     .score {

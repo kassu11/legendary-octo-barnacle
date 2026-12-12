@@ -13,12 +13,12 @@ export function Socials() {
 
   return (
     <div class="user-profile-socials-page">
-      <ul>
+      <ul class="choice-group">
         <li>
-          <button onClick={() => setTab("following")}>Following</button>
+          <button aria-pressed={tab() === "following"} onClick={() => setTab("following")}>Following</button>
         </li>
         <li>
-          <button onClick={() => setTab("followers")}>Followers</button>
+          <button aria-pressed={tab() === "followers"} onClick={() => setTab("followers")}>Followers</button>
         </li>
       </ul>
       <Switch>

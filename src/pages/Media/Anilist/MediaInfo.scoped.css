@@ -1,13 +1,42 @@
 @layer component {
   [data-scope-root] {
-    .time {
-      position: absolute;
-      transform: translateY(-50%);
-    }
+    display: grid;
+    gap: 8px;
+    align-content: center;
 
     h1 {
-      @media (width < 50em) {
+      line-height: 1.15;
+    }
+
+    a {
+      color: color-mix(in oklab, var(--light-blue-400), white 45%);
+    }
+
+    a:hover {
+      color: var(--light-blue-400);
+    }
+
+    .facts {
+      display: flex;
+      flex-wrap: wrap;
+      padding: 0;
+      list-style: none;
+      gap: 6px 16px;
+      color: var(--text-muted);
+      font-size: .9em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (width < 50em) {
+      gap: 4px;
+      padding-block: 4px;
+
+      h1 {
         font-size: 1.2rem;
+      }
+
+      .facts {
+        gap: 2px 12px;
       }
     }
   }

@@ -1,5 +1,12 @@
 .external {
-  background-color: var(--background-400-old);
+  background-color: var(--bg);
+  border-radius: var(--card-radius);
+  padding: 12px;
+
+  h2 {
+    font-size: var(--fs-500);
+    margin-bottom: 8px;
+  }
 
   .cp-external-link {
     display: flex;
@@ -7,7 +14,8 @@
     padding-block: .1rem;
 
     .icon {
-      background-color: darkblue;
+      background-color: var(--bg-light);
+      border-radius: 4px;
       padding: .25rem;
       height: max-content;
 

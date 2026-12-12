@@ -6,15 +6,16 @@
     display: flex;
     width: 100%;
     justify-content: center;
-    background-color: var(--background-400-old);
-    border-radius: .25rem;
+    background-color: var(--bg);
+    border-radius: var(--card-radius);
     color: inherit;
     padding: .5rem 1rem;
     gap: 1rem;
     text-decoration: none;
 
     &:hover {
-      outline: 2px solid var(--text-300-old);
+      background: var(--bg-light);
+      color: var(--light-blue-400);
     }
   }
 
@@ -23,6 +24,6 @@
   }
 
   .svg-external-source {
-    color: var(--text-200-old);
+    color: var(--text-muted);
   }
 }

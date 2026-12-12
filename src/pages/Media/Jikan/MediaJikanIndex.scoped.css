@@ -3,8 +3,12 @@
   width: min(100% - 1rem, 80rem);
   margin-inline: auto;
   display: grid;
-  grid-template-columns: 15rem 1fr;
+  grid-template-columns: 15rem minmax(0, 1fr);
   gap: 16px;
+
+  @media (width < 50em) {
+    grid-template-columns: minmax(0, 1fr);
+  }
 
   > * {
     display: grid;
@@ -12,16 +16,24 @@
     height: fit-content;
   }
 
+  > .left > img {
+    width: min(100%, 15rem);
+    justify-self: center;
+    border-radius: var(--card-radius);
+    box-shadow: var(--card-shadow);
+  }
+
   > .left > div {
-    background-color: var(--background-400-old);
+    border-radius: var(--card-radius);
+    background-color: var(--bg);
   }
 
 
   .relations {
     li {
-      background-color: var(--background-400-old);
+      background-color: var(--bg);
       padding: .5rem 1rem;
-      border-radius: .25rem;
+      border-radius: var(--card-radius);
     }
 
     a {
@@ -34,7 +46,7 @@
     }
 
     .type {
-      color: var(--text-300-old);
+      color: var(--text-muted);
     }
   }
 }

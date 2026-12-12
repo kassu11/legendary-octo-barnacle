@@ -20,7 +20,7 @@
   input, button, textarea, select {
     font: inherit;
     color: inherit;
-    background-color: var(--background-500-old);
+    background-color: var(--bg-light);
   }
 
   p, h1, h2, h3, h4, h5, h6 {
@@ -65,31 +65,6 @@
 
     --font-sans: "Noto Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
 
-    --background-color-old: #000;
-    --foreground-color-old: #fff;
-
-    --neutral-color-875-old: color-mix(in oklch, var(--foreground-color-old), var(--background-color-old) 87.5%);
-    --neutral-color-85-old: color-mix(in oklch, var(--foreground-color-old), var(--background-color-old) 85%);
-    --neutral-color-825-old: color-mix(in oklch, var(--foreground-color-old), var(--background-color-old) 82.5%);
-    --neutral-color-80-old: color-mix(in oklch, var(--foreground-color-old), var(--background-color-old) 80%);
-    --neutral-color-75-old: color-mix(in oklch, var(--foreground-color-old), var(--background-color-old) 75%);
-    --neutral-color-70-old: color-mix(in oklch, var(--foreground-color-old), var(--background-color-old) 70%);
-    --neutral-color-60-old: color-mix(in oklch, var(--foreground-color-old), var(--background-color-old) 60%);
-    --neutral-color-50-old: color-mix(in oklch, var(--foreground-color-old), var(--background-color-old) 50%);
-
-    --background-800-old: var(--neutral-color-50-old);
-    --background-700-old: var(--neutral-color-60-old);
-    --background-600-old: var(--neutral-color-70-old);
-    --background-500-old: var(--neutral-color-75-old);
-    --background-400-old: var(--neutral-color-80-old);
-    --background-350-old: var(--neutral-color-825-old);
-    --background-300-old: var(--neutral-color-85-old);
-    --background-200-old: var(--neutral-color-875-old);
-
-    --bg-dark-old: var(--background-200-old);
-    --bg-old: var(--background-400-old);
-    --bg-light-old: var(--background-600-old);
-
     --lime-400: oklch(0.85 0.34 148.22);
     --crimson-400: oklch(0.66 0.29 10.59);
     --red-400: oklch(0.67 0.28 26.71);
@@ -98,16 +73,10 @@
     --dark-blue-400: oklch(0.35 0.23 263.34);
     --gold-400: oklch(0.88 0.21 91.46);
 
-    --text-500-old: oklch(0.97 0 0);
-    --text-400-old: oklch(0.95 0 0);
-    --text-350-old: oklch(0.90 0 0);
-    --text-300-old: oklch(0.85 0 0);
-    --text-200-old: oklch(0.65 0 0);
-
-    --shadow-500-old: oklab(0 0 0 / .7);
-    --shadow-450-old: oklab(0 0 0 / .75);
-    --shadow-400-old: oklab(0 0 0 / .8);
-    --shadow-300-old: oklab(0 0 0 / .9);
+    --card-radius: 8px;
+    --card-shadow: 0 3px 8px #0000009e;
+    --border: color-mix(in oklab, var(--bg-light), var(--text) 20%);
+    --bg-inset: color-mix(in oklab, var(--bg-dark), var(--bg) 50%);
 
     --shadow-light: oklab(0 0 0 / .75);
     --shadow: oklab(0 0 0 / .8);
@@ -126,7 +95,7 @@
   }
 
   body {
-    background-color: var(--bg-dark-old);
+    background-color: var(--bg-dark);
     font-family: var(--font-sans);
     font-size: var(--fs-400);
     color: var(--text);
@@ -137,10 +106,103 @@
     min-height: 100vh;
   }
 
-  button {
-    border: .1rem solid var(--background-600-old);
-    border-radius: .25rem;
+
+  :where(a[href]) {
+    color: var(--text);
+    text-decoration: none;
+    transition: color .15s;
+  }
+
+  :where(a[href]:hover, a[href]:focus-visible, nav a[aria-current="page"]) {
+    color: var(--light-blue-400);
+  }
+
+  :where(button, select, summary, label:has(input:is([type=checkbox], [type=radio]))) {
     cursor: pointer;
+  }
+
+  :where(button, select, textarea, input:not([type=checkbox], [type=radio], [type=range], [type=hidden], [type=color])) {
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: .5rem .8rem;
+    color: var(--text);
+    background-color: var(--bg-light);
+    transition: background-color .15s, border-color .15s, color .15s;
+  }
+
+  :where(button) {
+    font-size: .9em;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  :where(button:enabled:hover, select:enabled:hover) {
+    background-color: color-mix(in oklab, var(--bg-light), var(--text) 10%);
+    border-color: var(--text-muted);
+  }
+
+  :where(button[aria-pressed=true]) {
+    background-color: color-mix(in oklab, var(--light-blue-400) 18%, var(--bg));
+    color: var(--light-blue-400);
+    border-color: currentColor;
+  }
+
+  :where(input[type=checkbox], input[type=radio]) {
+    accent-color: var(--light-blue-400);
+    cursor: pointer;
+    vertical-align: middle;
+  }
+
+  :where(button:disabled, input:disabled, select:disabled, textarea:disabled) {
+    opacity: .55;
+    cursor: not-allowed;
+  }
+
+  :where(a, button, input, select, textarea, summary):focus-visible {
+    outline: 2px solid var(--light-blue-400);
+    outline-offset: 3px;
+  }
+
+  :where(dialog) {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: var(--card-shadow);
+  }
+
+  :where(dialog form[method="dialog"] > button + button) {
+    margin-inline-start: .5rem;
+  }
+
+  .choice-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    width: fit-content;
+    list-style: none;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 10px;
+    background: var(--bg);
+
+    button {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: var(--fs-300);
+      padding: 7px 12px;
+
+      &:hover {
+        background: var(--bg-light);
+        color: var(--text);
+      }
+
+      &[aria-pressed=true] {
+        background: color-mix(in oklab, var(--light-blue-400) 20%, var(--bg));
+        color: color-mix(in oklab, var(--light-blue-400), white 35%);
+      }
+    }
   }
 }
 
@@ -381,7 +443,7 @@
         top: calc(50% + .1em);
         transform: translateY(-50%) translateX(calc(var(--gap, 2rem) / -2 + -50%));
         border-radius: 100%;
-        background-color: var(--text-200-old);
+        background-color: var(--text-muted);
       }
     }
   }

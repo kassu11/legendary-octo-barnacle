@@ -51,7 +51,7 @@
         min-height: 4rem;
         padding: 8px 4px;
         border-radius: 6px;
-        background-color: var(--background-400-old);
+        background-color: var(--bg);
         text-align: center;
 
         .caption {
@@ -93,7 +93,7 @@
 
         &.increment {
           &:hover, &:focus-visible {
-            background-color: var(--background-500-old);
+            background-color: var(--bg-light);
 
             .plus {
               opacity: 1;
@@ -102,7 +102,7 @@
           }
 
           &:active {
-            background-color: var(--background-600-old);
+            background-color: var(--border);
           }
         }
 
@@ -129,7 +129,7 @@
             }
 
             &:hover {
-              border-bottom-color: var(--background-700-old);
+              border-bottom-color: var(--border);
             }
 
             &:focus-visible {

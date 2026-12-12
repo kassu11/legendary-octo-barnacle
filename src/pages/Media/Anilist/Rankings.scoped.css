@@ -1,7 +1,14 @@
 div {
-  background-color: var(--background-400-old);
+  background-color: var(--bg);
+  border-radius: var(--card-radius);
+  padding: 12px;
 
-  .pg-media-ranking ul {
+  h2 {
+    font-size: var(--fs-500);
+    margin-bottom: 8px;
+  }
+
+  ul {
     list-style: none;
     padding: 0px;
   }

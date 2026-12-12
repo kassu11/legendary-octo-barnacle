@@ -1,10 +1,4 @@
 @layer layout {
-  /* Remove this background hack when styling refactoring is done */
-  /* eslint-disable-next-line local-css/no-unscoped-selector */
-  _body:has(*) {
-    background: var(--bg-dark);
-  }
-
   .character-page {
     margin-inline: auto;
     width: min(100% - 64px, 90rem);
@@ -31,7 +25,7 @@
         aspect-ratio: 5.5/8;
         object-fit: cover;
         border-radius: 8px;
-        box-shadow: 0 3px 8px #0000009e;
+        box-shadow: var(--card-shadow);
 
         @media (width < 45em) {
           width: min(12rem, 100%);

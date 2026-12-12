@@ -4,8 +4,8 @@
 
   .activity-message-card {
     min-height: 5rem;
-    background-color: orange;
-    border-radius: .25rem;
+    background-color: var(--bg);
+    border-radius: var(--card-radius);
     padding: .5rem;
 
     .header {
@@ -27,7 +27,7 @@
 
 
     button.active {
-      background-color: pink;
+      background-color: var(--crimson-400);
     }
 
     .content {

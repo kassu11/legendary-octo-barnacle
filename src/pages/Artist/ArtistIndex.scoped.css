@@ -22,7 +22,7 @@
           aspect-ratio: 2 / 3;
           object-fit: cover;
           border-radius: 4px;
-          background-color: var(--background-400-old);
+          background-color: var(--bg);
           flex-shrink: 0;
         }
 
@@ -37,7 +37,7 @@
           .english-title,
           .details {
             font-size: var(--fs-300);
-            color: var(--neutral-color-50-old);
+            color: var(--text-muted);
           }
         }
       }
@@ -56,7 +56,7 @@
           .credit {
             padding-inline: .375rem;
             border-radius: 4px;
-            background-color: var(--background-600-old);
+            background-color: var(--border);
           }
 
           .character {

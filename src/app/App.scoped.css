@@ -6,7 +6,7 @@
     display: grid;
     justify-items: left;
     gap: 8px;
-    background-color: var(--background-350-old);
+    background-color: var(--bg-inset);
     border-radius: 4px;
     left: 0px;
     bottom: 0px;

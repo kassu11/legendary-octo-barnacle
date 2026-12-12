@@ -5,9 +5,9 @@
     position: relative;
     aspect-ratio: 5.5/8;
     color: var(--text-muted);
-    border-radius: 8px;
+    border-radius: var(--card-radius);
     background-color: var(--bg);
-    box-shadow: 0 3px 8px #0000009e;
+    box-shadow: var(--card-shadow);
     outline-offset: 16px;
     isolation: isolate;
     outline-color: transparent;
@@ -76,7 +76,7 @@
         border-radius: inherit;
         z-index: -1;
         top: calc(100% + 10px);
-        box-shadow: 0 3px 8px #0000009e;
+        box-shadow: var(--card-shadow);
       }
     }
 

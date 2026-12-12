@@ -69,7 +69,7 @@ export function SettingsPage() {
   };
 
   return (
-    <>
+    <section class="settings">
       <div>
         <h1>Settings</h1>
         <label>
@@ -85,8 +85,7 @@ export function SettingsPage() {
           }}>{entry.value}</div>
         </>
       )}</Select>
-      <button>Click me 2</button>
-    </>
+    </section>
   );
 }
 
@@ -191,7 +190,7 @@ function Select(props) {
 
   return (
     <>
-      <button onClick={handleButtonClick}>Click me</button>
+      <button onClick={handleButtonClick}>Filter options</button>
       <dialog ref={elem => dialog = elem} classList={{ mobile: isTouch() }}>
         <div class="wrapper">
           <form onSubmit={handleSubmit}>

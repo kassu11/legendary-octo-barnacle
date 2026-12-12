@@ -11,8 +11,8 @@
     .wrapper {
       aspect-ratio: 5.5/8;
       position: relative;
-      border-radius: 8px;
-      box-shadow: 0 3px 8px #0000009e;
+      border-radius: var(--card-radius);
+      box-shadow: var(--card-shadow);
       background: var(--bg);
       transition: .18s opacity;
 
@@ -21,7 +21,7 @@
       }
 
       .absolute-inset {
-        border-radius: 8px;
+        border-radius: var(--card-radius);
         object-fit: cover;
         transition: .2s scale, backdrop-filter .2s;
         box-shadow: 0 4px 4px 0px #00000014, 0 14px 30px 0px #00000014;
@@ -42,7 +42,7 @@
         background-color: color-mix(var(--bg-dark), transparent 15%);
         font-weight: 500;
         padding: 4px 8px;
-        border-radius: 8px;
+        border-radius: var(--card-radius);
         transition: .2s translate, .2s filter;
 
         @container (width < 12rem) {
@@ -132,7 +132,7 @@
     grid-auto-columns: 1fr;
     gap: 8px;
     word-break: break-word;
-    background-color: var(--bg-old);
+    background-color: var(--bg);
 
     /* eslint-disable-next-line local-css/no-unscoped-selector */
     _.grid-column-auto-fill:has(> &) {

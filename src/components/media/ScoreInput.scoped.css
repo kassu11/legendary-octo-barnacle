@@ -2,7 +2,7 @@
   [data-scope-root] {
     &:is(.stars, .emojis) {
       display: flex;
-      background-color: var(--background-500-old);
+      background-color: var(--bg-light);
       gap: .25rem;
       padding: .25rem;
       justify-content: space-around;
@@ -18,9 +18,19 @@
     .radio-container {
       cursor: pointer;
       user-select: none;
+      min-width: 0;
+
+      &:has(.radio:focus-visible) {
+        outline: 2px solid var(--light-blue-400);
+        border-radius: 4px;
+      }
+
+      &:not(.selected):hover svg {
+        color: var(--gold-400);
+      }
 
       &:not(.selected) svg {
-        color: var(--background-700-old);
+        color: var(--border);
       }
 
       &.selected {
@@ -36,7 +46,7 @@
       }
 
       .score-star {
-        width: 2rem;
+        width: 1.65rem;
 
         [data-scope-root].compact & {
           width: 1.15rem;

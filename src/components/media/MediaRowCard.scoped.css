@@ -104,7 +104,7 @@
           grid-template-columns: auto auto;
           font-size: 1.25rem;
           pointer-events: none;
-          color: var(--shadow-300-old)
+          color: var(--shadow-dark)
         }
       }
 

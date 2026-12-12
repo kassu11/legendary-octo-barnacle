@@ -18,8 +18,8 @@ export function StatsScoreDistributionBarsScoped(props) {
     <section>
       <div class="flex-space-between">
         <h2>Score distributions</h2>
-        <div>
-          <button onClick={() => setState("count")}>
+        <div class="choice-group">
+          <button aria-pressed={state() === "count"} onClick={() => setState("count")}>
             <Switch>
               <Match when={params.type === "anime"}>Titles Watched</Match>
               <Match when={params.type === "manga"}>Titles read</Match>
@@ -27,10 +27,10 @@ export function StatsScoreDistributionBarsScoped(props) {
           </button>
           <Switch>
             <Match when={params.type === "anime"}>
-              <button onClick={() => setState("minutesWatched")}>Hours Watched</button>
+              <button aria-pressed={state() === "minutesWatched"} onClick={() => setState("minutesWatched")}>Hours Watched</button>
             </Match>
             <Match when={params.type === "manga"}>
-              <button onClick={() => setState("chaptersRead")}>Chapters Read</button>
+              <button aria-pressed={state() === "chaptersRead"} onClick={() => setState("chaptersRead")}>Chapters Read</button>
             </Match>
           </Switch>
         </div>

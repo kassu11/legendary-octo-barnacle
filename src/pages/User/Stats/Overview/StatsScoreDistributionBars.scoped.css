@@ -1,6 +1,6 @@
 @layer layout {
   section {
-    background-color: var(--background-400-old);
+    background-color: var(--bg);
 
     ol {
       display: flex;
