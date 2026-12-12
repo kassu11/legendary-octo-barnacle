@@ -23,12 +23,12 @@
       gap: 8px;
       padding: 10px;
       border-radius: 6px;
-      background-color: var(--bg-light);
-      color: var(--text);
+      background-color: var(--light-blue-400);
+      color: var(--bg-dark);
       font-weight: 700;
 
       &:hover {
-        filter: brightness(1.3);
+        background-color: color-mix(in oklab, var(--light-blue-400), white 15%);
       }
 
       .icon {
@@ -134,7 +134,7 @@
 
             &:focus-visible {
               outline: none;
-              border-bottom-color: var(--text-muted);
+              border-bottom-color: var(--light-blue-400);
             }
           }
         }

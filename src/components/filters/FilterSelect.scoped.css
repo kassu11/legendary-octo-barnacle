@@ -507,8 +507,8 @@
           }
 
           &.ok {
-            background-color: var(--bg-light);
-            color: var(--text);
+            background-color: var(--light-blue-400);
+            color: var(--bg-dark);
           }
         }
       }

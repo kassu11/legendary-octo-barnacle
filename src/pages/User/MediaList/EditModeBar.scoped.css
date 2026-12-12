@@ -14,7 +14,7 @@
     padding: 6px 16px;
     background-color: color-mix(in oklab, var(--bg-dark) 85%, transparent);
     backdrop-filter: blur(16px) saturate(1.6);
-    border-bottom: 2px solid var(--text-muted);
+    border-bottom: 2px solid var(--light-blue-400);
     box-shadow: 0 4px 24px -12px var(--shadow);
 
     @media (width < 50em) {
@@ -62,7 +62,7 @@
 
             &:focus-visible {
               outline: none;
-              border-color: var(--text-muted);
+              border-color: var(--light-blue-400);
             }
           }
         }
@@ -99,7 +99,7 @@
 
         &:hover, &:focus-visible {
           outline: none;
-          background-color: var(--bg-light);
+          background-color: color-mix(in oklab, var(--bg), var(--light-blue-400) 25%);
         }
       }
 
@@ -119,19 +119,19 @@
         user-select: none;
 
         input {
-          accent-color: var(--text-muted);
+          accent-color: var(--light-blue-400);
           cursor: pointer;
         }
       }
 
       .save {
         padding: .4em 1em;
-        background-color: var(--bg-light);
-        color: var(--text);
+        background-color: var(--light-blue-400);
+        color: var(--bg-dark);
         white-space: nowrap;
 
         &:enabled:is(:hover, :focus-visible) {
-          filter: brightness(1.3);
+          background-color: color-mix(in oklab, var(--light-blue-400), white 20%);
         }
 
         &:disabled {
