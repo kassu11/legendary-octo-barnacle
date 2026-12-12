@@ -159,7 +159,7 @@ export function MediaCard(props) {
               <MediaCardRecommendationRating recommendation={local.recommendation} mediaId={local.recommendationMediaId} afterMutation={local.afterRecommendationRating} />
             </Show>
             <Show when={local.relationType}>
-              <MediaCardRelationType relationType={local.relationType} />
+              <MediaCardRelationType relationType={local.relationType} format={local.media.format ?? local.media.type} />
             </Show>
           </div>
         </Show>

@@ -1,63 +1,8 @@
 import { Link } from "@/components/ui/Link.scoped.jsx";
 import { Button } from "@/components/ui/Button.scoped.jsx";
-import { useParams, useSearchParams } from "@solidjs/router";
 import "./AnimeThemes.scoped.css";
-import { queries } from "@/api/api.js";
 import { asserts } from "@/utils/utils.js";
-import { localizations } from "@/constants/constants.js";
-import { createEffect, createSignal, ErrorBoundary, For, Match, Show, Switch } from "solid-js";
-import { useMediaInfo } from "@/state/providers.js";
-import { createAnimeThemesFetcher, sendAnimeThemesFetcher } from "@/api/fetcherUtils";
-import { createCleanUpAbortController } from "@/utils/abortUtils.js";
-
-function AnimeThemes() {
-  const params = useParams();
-  const [searchParams] = useSearchParams();
-  const { anilistData } = useMediaInfo();
-  const videoPlayer = <video src="" controls autoPlay />;
-  const [themeData, setThemeData] = createSignal(undefined, { equals: false });
-
-  createEffect(() => {
-    params.id;
-    params.api;
-    params.type;
-    videoPlayer.src = "";
-  });
-
-  const controller = createCleanUpAbortController();
-  let fetcher;
-  createEffect(() => {
-    if (params.type !== localizations.anime) return;
-
-    const api = searchParams.isMalId != null ? localizations.mal : params.api;
-    const site = api === localizations.mal ? "MAL" : "ANILIST";
-
-    const signal = controller.abortAndRenew();
-    fetcher = createAnimeThemesFetcher(queries.animeThemesByExternalSite, { site, id: [Number(params.id)] }, signal);
-    sendAnimeThemesFetcher(fetcher, {
-      name: "Themes",
-      onFetch: () => controller.disable(),
-      setValue: (res, { fetcher: f }) => {
-        // Ignore responses from fetchers that have since been replaced
-        if (f.cacheKey === fetcher.cacheKey) setThemeData(res.data.data.filterAnimeByExternalSite[0]);
-      },
-    });
-  });
-
-  return (
-    <ErrorBoundary fallback="AnimeThemes error">
-      <Show when={themeData() && anilistData()?.data.data.Media?.type === localizations.ANIME}>
-        <div>
-          <h2>Themes</h2>
-          <For each={themeData().themes}>{theme => (
-            <AnimeTheme href={"https://animethemes.moe/anime/" + themeData().slug + "/" + theme.slug} theme={theme} video={videoPlayer} />
-          )}</For>
-          {videoPlayer}
-        </div>
-      </Show>
-    </ErrorBoundary>
-  );
-}
+import { ErrorBoundary, For, Match, Show, Switch } from "solid-js";
 
 export function AnimeTheme(props) {
   asserts.assertTruthy(props.video, "Missing video element for playback");
@@ -111,4 +56,3 @@ export function AnimeTheme(props) {
   );
 }
 
-export default AnimeThemes;

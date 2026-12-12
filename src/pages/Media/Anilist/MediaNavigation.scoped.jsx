@@ -10,6 +10,7 @@ import "./MediaNavigation.scoped.css";
  * @param {string} [props.sub] Selected sub page, overview when empty
  * @param {boolean} [props.relations] Shows the relations tab
  * @param {boolean} [props.watch] Shows the watch tab
+ * @param {boolean} [props.themes] Shows the themes tab
  * @param {boolean} [props.friends] Shows the friends tab
  */
 export function MediaNavigation(props) {
@@ -33,6 +34,11 @@ export function MediaNavigation(props) {
         <Show when={props.watch}>
           <li>
             <A scoped class="navigation-link" classList={{ selected: props.sub === "watch" }} noScroll href={mediaUrl(props.media) + "/watch"}>Watch</A>
+          </li>
+        </Show>
+        <Show when={props.themes}>
+          <li>
+            <A scoped class="navigation-link" classList={{ selected: props.sub === "themes" }} noScroll href={mediaUrl(props.media) + "/themes"}>Themes</A>
           </li>
         </Show>
         <Show when={props.friends}>

@@ -9,7 +9,7 @@ import "./YoutubeEmbed.scoped.css";
  */
 export function YoutubeEmbed(props) {
   const [playing, setPlaying] = createSignal(false);
-  const [thumbnail, setThumbnail] = createSignal("sddefault.webp");
+  const [thumbnail, setThumbnail] = createSignal("maxresdefault.jpg");
   const videoId = () => encodeURIComponent(props.videoId);
   // YouTube answers a missing thumbnail with a 120px wide placeholder image
   const useLowerResolutionIfMissing = event => {

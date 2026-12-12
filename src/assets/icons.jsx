@@ -508,6 +508,18 @@ export const CloseIcon = props => (
   <OutlineSvg {...props}><path d="M18 6 6 18M6 6l12 12" /></OutlineSvg>
 );
 
+export const PlayerSmallIcon = props => (
+  <OutlineSvg {...props}><path d="M21 9V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4" /><rect x="12" y="13" width="10" height="7" rx="2" /></OutlineSvg>
+);
+
+export const PlayerMediumIcon = props => (
+  <OutlineSvg {...props}><rect x="2" y="6" width="20" height="12" rx="2" /></OutlineSvg>
+);
+
+export const FullscreenIcon = props => (
+  <OutlineSvg {...props}><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3" /></OutlineSvg>
+);
+
 export const ArrowUpIcon = props => (
   <OutlineSvg {...props}><path d="m5 12 7-7 7 7M12 19V5" /></OutlineSvg>
 );

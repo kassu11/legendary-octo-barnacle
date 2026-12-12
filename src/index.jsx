@@ -37,6 +37,7 @@ import { MediaInfoRecommendations } from "./pages/Media/Anilist/Recommendations.
 import { MediaInfoRelations } from "./pages/Media/Anilist/Relations.scoped.jsx";
 import { MediaInfoFriends } from "./pages/Media/Anilist/Friends.scoped.jsx";
 import { MediaInfoWatch } from "./pages/Media/Anilist/Watch.scoped.jsx";
+import { MediaInfoThemes } from "./pages/Media/Anilist/Themes.scoped.jsx";
 import { Socials } from "./pages/User/Socials/UserSocialsIndex.scoped.jsx";
 import { SettingsPage } from "./pages/Settings/SettingsIndex.scoped";
 import { SearchPage } from "./pages/Search/SearchIndex.scoped";
@@ -106,6 +107,7 @@ render(
                 <Route path="/:sub" matchFilters={{ sub: "relations", type: ["anime", "manga"] }} component={MediaInfoRelations} />
                 <Route path="/:sub" matchFilters={{ sub: "friends", type: ["anime", "manga"] }} component={MediaInfoFriends} />
                 <Route path="/:sub" matchFilters={{ sub: "watch", type: "anime" }} component={MediaInfoWatch} />
+                <Route path="/:sub" matchFilters={{ sub: "themes", type: "anime" }} component={MediaInfoThemes} />
               </Route>
               <Route path="/:type/:id/:name?" matchFilters={{ ...idFilter, api: "mal" }} component={MediaInfoWrapperJikan}>
                 <Route path="/" matchFilters={{ type: ["anime", "manga"] }} component={MediaInfoHomeJikan} />

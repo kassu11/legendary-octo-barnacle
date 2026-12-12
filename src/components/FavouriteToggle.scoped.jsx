@@ -21,9 +21,10 @@ import { asserts } from "@/utils/utils.js";
  * @param {boolean} [props.showAnilist] Anilist favourite count
  * @param {number} [props.anilistValue] Anilist favourite count value, N/A when missing
  * @param {boolean} [props.anilistLoading] Anilist favourite count is still loading
+ * @param {boolean} [props.flat] No background or padding, the text style comes from the parent
  */
 export function FavouriteToggle(props) {
-  const [local, scoping] = splitProps(props, ["checked", "idType", "variableId", "onChange", "mutateCache", "showAnilist", "anilistValue", "anilistLoading", "class"]);
+  const [local, scoping] = splitProps(props, ["checked", "idType", "variableId", "onChange", "mutateCache", "showAnilist", "anilistValue", "anilistLoading", "flat", "class"]);
 
   let localChecked = null;
   const triggerLikeToggle = leadingAndTrailingDebounce(async (variables, checked) => {
@@ -56,7 +57,7 @@ export function FavouriteToggle(props) {
   };
 
   return (
-    <label {...scoping} data-scope-root classList={{ "favourite-toggle": !local.class, [local.class]: !!local.class, disabled: disabled() }}>
+    <label {...scoping} data-scope-root classList={{ "favourite-toggle": !local.class, [local.class]: !!local.class, disabled: disabled(), flat: local.flat }}>
       <input type="checkbox" disabled={disabled()} checked={local.checked} onChange={handleChange} />
       <span class="visually-hidden">Favourite</span>
       <HeartIcon scoped class="heart" />

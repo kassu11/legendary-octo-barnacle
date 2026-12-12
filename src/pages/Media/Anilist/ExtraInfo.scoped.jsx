@@ -3,6 +3,7 @@ import { ErrorBoundary, For, Show } from "solid-js";
 import { countryNameFromCountryCode, formatAnilistDate, formatMediaSource, formatTitleToUrl } from "@/utils/formatUtils";
 import { translateToInternalSearchParams } from "@/api/apiTranslations";
 import { useAuthentication } from "@/state/providers";
+import { ChevronDownIcon } from "@/assets/icons.jsx";
 import "./ExtraInfo.scoped.css";
 
 export const ExtraInfo = (props) => {
@@ -84,9 +85,18 @@ export const ExtraInfo = (props) => {
               <div>
                 <dt>Synonyms</dt>
                 <dd>
-                  <ul>
-                    <For each={props.media.synonyms}>{synonym => <li>{synonym}</li>}</For>
-                  </ul>
+                  <Show when={props.media.synonyms.length > 1} fallback={props.media.synonyms[0]}>
+                    <details class="synonyms">
+                      <summary>
+                        <span class="first">{props.media.synonyms[0]}</span>
+                        <span class="more">+{props.media.synonyms.length - 1}</span>
+                        <ChevronDownIcon scoped class="chevron" />
+                      </summary>
+                      <ul>
+                        <For each={props.media.synonyms.slice(1)}>{synonym => <li>{synonym}</li>}</For>
+                      </ul>
+                    </details>
+                  </Show>
                 </dd>
               </div>
             </Show>

@@ -1,15 +1,108 @@
-div {
-  background-color: var(--bg);
-  border-radius: 8px;
-  padding: 12px;
+@layer component {
+  .rankings {
+    display: grid;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 8px;
+    background-color: var(--bg);
 
-  h2 {
-    font-size: var(--fs-500);
-    margin-bottom: 8px;
-  }
+    h2 {
+      font-size: var(--fs-500);
+    }
 
-  ul {
-    list-style: none;
-    padding: 0px;
+    .group {
+      --scoped-tint: var(--gold-400);
+      display: grid;
+      gap: 6px;
+
+      &[data-type="POPULAR"] {
+        --scoped-tint: var(--crimson-400);
+      }
+
+      h3 {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--text-muted);
+        font-size: var(--fs-300);
+        font-weight: 600;
+
+        .icon {
+          width: .9em;
+          height: .9em;
+          color: var(--scoped-tint);
+        }
+      }
+
+      ol {
+        display: grid;
+        gap: 4px;
+        padding: 0;
+        list-style: none;
+
+        li {
+          --scoped-medal: var(--text-muted);
+          font-size: var(--fs-300);
+
+          &[data-medal="gold"] {
+            --scoped-medal: oklch(0.85 0.16 88);
+          }
+
+          &[data-medal="silver"] {
+            --scoped-medal: oklch(0.84 0.01 250);
+          }
+
+          &[data-medal="bronze"] {
+            --scoped-medal: oklch(0.7 0.12 55);
+          }
+
+          .ranking {
+            display: grid;
+            grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 8px 4px 4px;
+            border-radius: 6px;
+            background-color: color-mix(in oklab, var(--bg-dark), var(--bg) 50%);
+            color: var(--text);
+            text-decoration: none;
+
+            &:hover, &:focus-visible {
+              background-color: var(--bg-light);
+            }
+          }
+
+          .rank {
+            padding: 2px 0;
+            border-radius: 4px;
+            background-color: color-mix(in oklab, var(--scoped-medal) 12%, transparent);
+            color: var(--scoped-medal);
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            text-align: center;
+          }
+
+          &[data-medal] .rank {
+            background-color: color-mix(in oklab, var(--scoped-medal) 22%, transparent);
+            box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--scoped-medal) 50%, transparent);
+          }
+
+          .period {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+          }
+
+          .format {
+            color: var(--text-muted);
+            font-size: var(--fs-200);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .03em;
+          }
+        }
+      }
+    }
   }
 }

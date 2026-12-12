@@ -101,10 +101,11 @@
     .stats {
       grid-area: stats;
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 8px;
 
       @media (width < 50em) {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
         gap: 6px;
       }
 
@@ -120,6 +121,14 @@
           justify-items: center;
           padding: 8px 4px;
           text-align: center;
+        }
+
+        @media (width < 50em) {
+          grid-column: span 2;
+
+          &:nth-child(n + 4) {
+            grid-column: span 3;
+          }
         }
 
         dt {
@@ -151,6 +160,10 @@
         .sub {
           color: var(--text-muted);
           font-size: var(--fs-300);
+        }
+
+        &.favourites .value {
+          overflow: visible;
         }
       }
     }

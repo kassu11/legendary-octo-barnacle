@@ -28,10 +28,6 @@
   li {
     font-size: .9em;
 
-    &.hidden {
-      display: none;
-    }
-
     a {
       text-decoration: none;
       color: var(--text);
@@ -64,6 +60,25 @@
         background: color-mix(in oklab, var(--crimson-400) 18%, var(--bg));
         color: var(--text);
       }
+    }
+  }
+
+  .show-all {
+    width: 100%;
+    margin-top: 8px;
+    padding: 6px 8px;
+    border: none;
+    border-radius: 6px;
+    background: none;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: var(--fs-300);
+    font-weight: 700;
+    cursor: pointer;
+
+    &:is(:hover, :focus-visible) {
+      background: var(--bg-light);
+      color: var(--text);
     }
   }
 }

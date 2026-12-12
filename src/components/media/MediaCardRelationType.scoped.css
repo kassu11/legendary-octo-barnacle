@@ -33,10 +33,22 @@
       font-size: 1.15em;
     }
 
-    .label {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    .text {
+      display: grid;
+      min-width: 0;
+      line-height: 1.25;
+
+      .label, .format {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .format {
+        color: var(--text-muted);
+        font-size: .9em;
+        font-weight: 500;
+      }
     }
   }
 }

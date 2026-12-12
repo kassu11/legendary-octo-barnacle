@@ -22,16 +22,14 @@
     .play {
       display: grid;
       place-items: center;
-      width: 2rem;
-      aspect-ratio: 1;
+      padding: 4px 10px;
       border-radius: 6px;
       background-color: var(--red-400);
       color: white;
-      font-size: .8rem;
 
       svg {
-        width: 1em;
-        height: 1em;
+        width: 10px;
+        height: 10px;
       }
     }
   }

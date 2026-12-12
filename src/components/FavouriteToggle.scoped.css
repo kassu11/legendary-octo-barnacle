@@ -30,6 +30,32 @@
       }
     }
 
+    &.flat {
+      gap: .3em;
+      padding: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+
+      .heart {
+        height: .8em;
+        color: var(--text-muted);
+      }
+
+      &:not(.disabled):hover {
+        background: none;
+
+        input:not(:checked) ~ .heart {
+          color: color-mix(in oklab, var(--crimson-400), var(--text-muted));
+        }
+      }
+
+      &.disabled:hover {
+        background: none;
+        color: inherit;
+      }
+    }
+
     input {
       all: unset;
       position: absolute;

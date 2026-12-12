@@ -6,7 +6,7 @@ import { Markdown } from "@/components/Markdown.scoped.jsx";
 import { StaffPreview } from "./StaffPreview.scoped.jsx";
 import { FriendsPreview } from "./Friends.scoped.jsx";
 import { WatchPreview } from "./Watch.scoped.jsx";
-import AnimeThemes from "@/components/media/AnimeThemes.scoped.jsx";
+import { ThemesPreview } from "./Themes.scoped.jsx";
 import { RecommendationsPreview } from "./RecommendationsPreview.scoped.jsx";
 import { MediaInfoContext, useAuthentication, useEditMediaEntries, useMediaInfo } from "@/state/providers.js";
 import { AnilistMediaInfo } from "./MediaInfo.scoped.jsx";
@@ -20,7 +20,7 @@ import { compactNumber, mediaUrl, numberCommas } from "@/utils/formatUtils.js";
 import { navigationUtils } from "@/utils/utils.js";
 import { MediaNavigation } from "./MediaNavigation.scoped.jsx";
 import { MediaBanner } from "./Banner.scoped.jsx";
-import { FavouriteToggleOld } from "@/components/FavouriteToggleOld.scoped.jsx";
+import { FavouriteToggle } from "@/components/FavouriteToggle.scoped.jsx";
 import { Trailer } from "./Trailer.scoped.jsx";
 import { isTypeFunction } from "@/utils/functionUtils.js";
 import { createAnilistFetcher, createJsonGetFetcher, sendAnilistFetcher, sendFetcher } from "@/api/fetcherUtils.js";
@@ -189,15 +189,6 @@ export function MediaInfoContent(props) {
                       });
                     }}
                   />
-                  <FavouriteToggleOld
-                    checked={isFavourite()}
-                    onChange={setIsFavourite}
-                    idType={mediaPageAnilistData()?.data.data.Media.type}
-                    variableId={mediaPageAnilistData()?.data.data.Media.id}
-                    anilistValue={mediaPageAnilistData()?.data.data.Media.favourites}
-                    jikanValue={jikanData()?.data.favorites}
-                    mutateCache={mutateBothFavourite}
-                  />
                 </Show>
                 <MediaPageApiSwitcher media={mediaPageAnilistData().data.data.Media} />
                 <Trailer id={mediaPageAnilistData().data.data.Media.trailer?.id} site={mediaPageAnilistData().data.data.Media.trailer?.site} />
@@ -207,7 +198,7 @@ export function MediaInfoContent(props) {
               <Show when={mediaPageAnilistData()?.data.data.Media}>{media => (
                 <>
                   <ExtraInfo media={media()} loading={loading()} />
-                  <Rankings rankings={media().rankings} loading={loading()} />
+                  <Rankings rankings={media().rankings} type={media().type} loading={loading()} />
                   <Tags tags={media().tags} type={media().type} isAdult={media().isAdult} loading={loading()} />
                   <ExternalLinks hashtag={media().hashtag} externalLinks={media().externalLinks} />
                 </>
@@ -217,7 +208,13 @@ export function MediaInfoContent(props) {
           <div class="title">
             <AnilistMediaInfo />
           </div>
-          <MediaStats media={mediaPageAnilistData()?.data.data.Media} jikanMedia={jikanData()?.data.data} />
+          <MediaStats
+            media={mediaPageAnilistData()?.data.data.Media}
+            jikanMedia={jikanData()?.data.data}
+            favourite={isFavourite()}
+            onFavouriteChange={accessToken() ? setIsFavourite : undefined}
+            mutateFavourite={mutateBothFavourite}
+          />
           <MediaDescription text={mediaPageAnilistData()?.data.data.Media?.description} loading={!mediaPageAnilistData()} />
           <div class="navigation">
             <Show when={mediaPageAnilistData()?.data.data.Media}>{media => (
@@ -226,6 +223,7 @@ export function MediaInfoContent(props) {
                 sub={params.sub}
                 relations={media().relations?.edges.length > 0}
                 watch={media().type === "ANIME" && (media().streamingEpisodes?.length > 0 || media().externalLinks?.some(link => link.type === "STREAMING"))}
+                themes={media().type === "ANIME"}
                 friends={!!accessToken()}
               />
             )}</Show>
@@ -259,6 +257,23 @@ function MediaStats(props) {
         <dt>Members</dt>
         <dd class="value">{props.media?.popularity != null ? compactNumber(props.media.popularity) : "–"}</dd>
         <dd class="sub">{ranking("POPULAR") ? "#" + numberCommas(ranking("POPULAR")) + " popular" : "Not ranked"}</dd>
+      </div>
+      <div class="stat favourites">
+        <dt>Favourites</dt>
+        <dd class="value">
+          <FavouriteToggle
+            flat
+            showAnilist
+            checked={props.favourite}
+            idType={props.media?.type}
+            variableId={props.media?.id}
+            anilistValue={props.media?.favourites}
+            anilistLoading={!props.media}
+            onChange={props.onFavouriteChange}
+            mutateCache={props.mutateFavourite}
+          />
+        </dd>
+        <dd class="sub">{props.jikanMedia?.favorites != null ? "MAL " + compactNumber(props.jikanMedia.favorites) : "MAL –"}</dd>
       </div>
       <div class="stat">
         <dt>Rank</dt>
@@ -326,7 +341,9 @@ export function MediaInfoHome() {
         <Show when={accessToken()}>
           <FriendsPreview href={mediaUrl(anilistData().data.data.Media) + "/friends"} />
         </Show>
-        <AnimeThemes />
+        <Show when={anilistData().data.data.Media.type === "ANIME"}>
+          <ThemesPreview mediaId={anilistData().data.data.Media.id} href={mediaUrl(anilistData().data.data.Media) + "/themes"} />
+        </Show>
         <WatchPreview streamingEpisodes={anilistData().data.data.Media.streamingEpisodes} href={mediaUrl(anilistData().data.data.Media) + "/watch"} />
         <RecommendationsPreview
           mediaId={anilistData().data.data.Media.id}
