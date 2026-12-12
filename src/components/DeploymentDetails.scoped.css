@@ -4,6 +4,7 @@
     flex-wrap: wrap;
     gap: 8px;
     font-weight: 400;
+    align-items: center;
   }
 
   .hash {
