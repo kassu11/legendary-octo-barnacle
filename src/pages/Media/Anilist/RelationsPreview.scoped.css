@@ -15,6 +15,11 @@
       overflow-y: clip;
       scrollbar-width: none;
 
+      @media (width < 50em) {
+        --padding-inline: .75rem;
+        margin-inline: -.75rem;
+      }
+
       @media (width < 40em) {
         --column-width: 7rem;
         --gap: 8px;

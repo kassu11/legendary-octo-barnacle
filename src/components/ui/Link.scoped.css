@@ -1,5 +1,12 @@
 @layer component {
-  [data-scope-root] {
+
+  /* The markdown component uses these links, */
+  /*   and its not fun to try to predict how users decide to use these links, */
+  /*   so this is easy fix that we dont display these link styles, */
+  /*   if they contain images. Anything written by me, */
+  /*   should not have images inside this component */
+  /* eslint-disable-next-line local-css/no-unscoped-selector */
+  [data-scope-root]:not(:has(_img)) {
     position: relative;
     text-decoration: none;
     color: var(--text);

@@ -1,25 +1,42 @@
 @layer component {
   .media-card-relation-type {
+    --scoped-tint: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
     align-self: stretch;
+    min-width: 0;
     padding: 6px 8px;
-    color: var(--text);
+    color: color-mix(in oklab, var(--scoped-tint) 35%, var(--text));
     font-size: var(--fs-300);
-    font-weight: 700;
-    letter-spacing: .02em;
-    text-align: center;
-    text-transform: uppercase;
+    font-weight: 600;
 
     &:is([data-relation="SEQUEL"], [data-relation="PREQUEL"]) {
-      color: var(--light-blue-400);
+      --scoped-tint: var(--light-blue-400);
     }
 
     &:is([data-relation="ADAPTATION"], [data-relation="SOURCE"]) {
-      color: var(--lime-400);
+      --scoped-tint: var(--lime-400);
     }
 
     @media (width < 40em) {
+      gap: 3px;
       padding: 4px;
       font-size: var(--fs-200);
+    }
+
+    .icon {
+      display: flex;
+      flex-shrink: 0;
+      color: color-mix(in oklab, var(--scoped-tint) 70%, var(--text));
+      font-size: 1.15em;
+    }
+
+    .label {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
   }
 }

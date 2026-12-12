@@ -1,16 +1,51 @@
-import { Show } from "solid-js";
+import { createSignal, onCleanup, Show } from "solid-js";
 import { YoutubeEmbed } from "@/components/YoutubeEmbed.scoped.jsx";
+import { CloseIcon, PlayIcon } from "@/assets/icons.jsx";
 import "./Trailer.scoped.css";
 
 export function Trailer(props) {
+  const [open, setOpen] = createSignal(false);
+  let dialog;
+
+  const lockPageScroll = locked => {
+    document.documentElement.style.overflow = locked ? "hidden" : "";
+    document.documentElement.style.scrollbarGutter = locked ? "stable" : "";
+  };
+
+  const openDialog = () => {
+    dialog.showModal();
+    lockPageScroll(true);
+    setOpen(true);
+  };
+
+  const closed = () => {
+    lockPageScroll(false);
+    setOpen(false);
+  };
+
+  onCleanup(() => open() && lockPageScroll(false));
+
   return (
     <Show when={props.id && props.site === "youtube"}>
-      <section class="trailer">
-        <h2>Trailer</h2>
-        <div class="embed">
-          <YoutubeEmbed videoId={props.id} />
+      <button type="button" class="trailer-button" aria-haspopup="dialog" onClick={openDialog}>
+        <span class="play">
+          <PlayIcon scoped />
+        </span>
+        Watch trailer
+      </button>
+      <dialog class="trailer-dialog" aria-label="Trailer" ref={elem => dialog = elem} onClose={closed} onClick={e => e.target === dialog && dialog.close()}>
+        <div class="content">
+          <div class="header">
+            <h2>Trailer</h2>
+            <button type="button" class="close" aria-label="Close trailer" onClick={() => dialog.close()}>
+              <CloseIcon />
+            </button>
+          </div>
+          <Show when={open()}>
+            <YoutubeEmbed videoId={props.id} />
+          </Show>
         </div>
-      </section>
+      </dialog>
     </Show>
   );
 }

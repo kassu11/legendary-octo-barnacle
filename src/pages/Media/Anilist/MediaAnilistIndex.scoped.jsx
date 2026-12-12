@@ -200,6 +200,7 @@ export function MediaInfoContent(props) {
                   />
                 </Show>
                 <MediaPageApiSwitcher media={mediaPageAnilistData().data.data.Media} />
+                <Trailer id={mediaPageAnilistData().data.data.Media.trailer?.id} site={mediaPageAnilistData().data.data.Media.trailer?.site} />
               </Show>
             </div>
             <div class="details">
@@ -325,7 +326,6 @@ export function MediaInfoHome() {
         <Show when={accessToken()}>
           <FriendsPreview href={mediaUrl(anilistData().data.data.Media) + "/friends"} />
         </Show>
-        <Trailer id={anilistData().data.data.Media.trailer?.id} site={anilistData().data.data.Media.trailer?.site} />
         <AnimeThemes />
         <WatchPreview streamingEpisodes={anilistData().data.data.Media.streamingEpisodes} href={mediaUrl(anilistData().data.data.Media) + "/watch"} />
         <RecommendationsPreview

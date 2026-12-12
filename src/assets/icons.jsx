@@ -578,3 +578,63 @@ export const LogInIcon = props => (
 export const LogOutIcon = props => (
   <OutlineSvg {...props}><path d="m16 17 5-5-5-5M21 12H9M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></OutlineSvg>
 );
+
+// ---------- Relations ----------
+
+export const ArrowLeftLineIcon = props => (
+  <OutlineSvg {...props}><path d="m12 19-7-7 7-7M19 12H5" /></OutlineSvg>
+);
+
+export const ArrowRightLineIcon = props => (
+  <OutlineSvg {...props}><path d="M5 12h14M12 5l7 7-7 7" /></OutlineSvg>
+);
+
+export const ArrowLeftRightIcon = props => (
+  <OutlineSvg {...props}><path d="M8 3 4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4" /></OutlineSvg>
+);
+
+export const CornerLeftUpIcon = props => (
+  <OutlineSvg {...props}><path d="M14 9 9 4 4 9M20 20h-7a4 4 0 0 1-4-4V4" /></OutlineSvg>
+);
+
+export const GitBranchOutlineIcon = props => (
+  <OutlineSvg {...props}>
+    <path d="M6 3v12M18 9a9 9 0 0 1-9 9" />
+    <circle cx="18" cy="6" r="3" />
+    <circle cx="6" cy="18" r="3" />
+  </OutlineSvg>
+);
+
+export const SplitIcon = props => (
+  <OutlineSvg {...props}><path d="M16 3h5v5M8 3H3v5M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3M15 9l6-6" /></OutlineSvg>
+);
+
+export const WandIcon = props => (
+  <OutlineSvg {...props}><path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8 19 13M15 9h.01M17.8 6.2 19 5M3 21l9-9M12.2 6.2 11 5" /></OutlineSvg>
+);
+
+export const SproutIcon = props => (
+  <OutlineSvg {...props}>
+    <path d="M7 20h10M10 20c5.5-2.5.8-6.4 3-10" />
+    <path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z" />
+    <path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z" />
+  </OutlineSvg>
+);
+
+export const LayersIcon = props => (
+  <OutlineSvg {...props}>
+    <path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" />
+    <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" />
+  </OutlineSvg>
+);
+
+export const PackageIcon = props => (
+  <OutlineSvg {...props}>
+    <path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" />
+    <path d="M12 22V12M3.29 7 12 12l8.71-5M7.5 4.27l9 5.15" />
+  </OutlineSvg>
+);
+
+export const LinkOutlineIcon = props => (
+  <OutlineSvg {...props}><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" /></OutlineSvg>
+);

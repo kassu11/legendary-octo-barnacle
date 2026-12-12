@@ -1,11 +1,96 @@
 @layer component {
-  .trailer {
-    display: grid;
-    gap: 12px;
-    min-width: 0;
+  .trailer-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 6px 12px 6px 6px;
+    border: 1px solid color-mix(in oklab, var(--red-400) 45%, transparent);
+    border-radius: 8px;
+    background-color: color-mix(in oklab, var(--red-400) 18%, var(--bg));
+    color: var(--text);
+    font-size: var(--fs-400);
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color .15s;
 
-    .embed {
-      width: min(100%, 40rem);
+    &:hover, &:focus-visible {
+      background-color: color-mix(in oklab, var(--red-400) 30%, var(--bg));
+    }
+
+    .play {
+      display: grid;
+      place-items: center;
+      width: 2rem;
+      aspect-ratio: 1;
+      border-radius: 6px;
+      background-color: var(--red-400);
+      color: white;
+      font-size: .8rem;
+
+      svg {
+        width: 1em;
+        height: 1em;
+      }
+    }
+  }
+
+  .trailer-dialog {
+    width: min(60rem, 100% - 2rem);
+    max-width: none;
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    padding: 0;
+    overscroll-behavior: contain;
+    border: none;
+    border-radius: 12px;
+    background-color: var(--bg-dark);
+    color: var(--text);
+    box-shadow: 0 8px 32px var(--shadow);
+
+    &::backdrop {
+      background-color: var(--shadow);
+    }
+
+    .content {
+      display: grid;
+      gap: 8px;
+      padding: 8px 12px 12px;
+
+      @media (width < 40em) {
+        padding: 4px 8px 8px;
+      }
+
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+
+        h2 {
+          font-size: var(--fs-500);
+        }
+
+        .close {
+          display: grid;
+          place-items: center;
+          width: 2.25rem;
+          aspect-ratio: 1;
+          padding: 0;
+          border: none;
+          border-radius: 8px;
+          background-color: transparent;
+          color: var(--text);
+          font-size: 1.25rem;
+          cursor: pointer;
+          transition: background-color .15s;
+
+          &:hover, &:focus-visible {
+            background-color: var(--bg-light);
+          }
+        }
+      }
     }
   }
 }
