@@ -8,18 +8,18 @@ import { capitalize, numberCommas, plural } from "@/utils/formatUtils.js";
 import { arrayUtils, statusUtils, urlUtils } from "@/utils/utils.js";
 import { createEffect, createRenderEffect, createSignal, ErrorBoundary, For, Match, on, Show, Switch } from "solid-js";
 import "./MediaJikanIndex.scoped.css";
-import { Trailer } from "@/pages/Media/Trailer.scoped.jsx";
+import { TrailerOld } from "./TrailerOld.scoped.jsx";
 import { FavouriteToggleOld } from "@/components/FavouriteToggleOld.scoped.jsx";
 import { Markdown } from "@/components/Markdown.scoped.jsx";
 import { MalCharacterCard, MalStaffCard } from "@/components/Cards/Cards.scoped.jsx";
-import { MediaPageScores } from "@/pages/Media/Scores.scoped.jsx";
-import { ExternalLinks } from "@/pages/Media/ExternalLinks.scoped.jsx";
+import { MediaPageScoresOld } from "./ScoresOld.scoped.jsx";
+import { ExternalLinksOld } from "./ExternalLinksOld.scoped.jsx";
 import { createTimer } from "@/hooks/createTimer.js";
 import { formatMSToString } from "@/utils/timeUtils.js";
 import { createAnilistFetcher, createJsonGetFetcher, sendAnilistFetcher, sendFetcher } from "@/api/fetcherUtils.js";
 import { isTypeFunction } from "@/utils/functionUtils.js";
 import { setFetcherValueToStorage } from "@/utils/storageUtils.js";
-import { MediaPageApiSwitcher } from "@/pages/Media/MediaPageApiSwitcher.scoped.jsx";
+import { MediaPageApiSwitcherOld } from "./MediaPageApiSwitcherOld.scoped.jsx";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
 
 export function MediaInfoWrapperJikan(props) {
@@ -93,8 +93,8 @@ export function MediaInfoWrapperJikan(props) {
           <Show when={jikanData()}>
             <aside class="left">
               <img src={jikanData().data.data.images.webp.large_image_url} alt="Cover"/>
-              <MediaPageApiSwitcher anilistData={anilistData} jikanData={jikanData} />
-              <MediaPageScores/>
+              <MediaPageApiSwitcherOld anilistData={anilistData} jikanData={jikanData} />
+              <MediaPageScoresOld />
               <FavouriteToggleOld
                 checked={isFavourite()}
                 onChange={setIsFavourite}
@@ -104,7 +104,7 @@ export function MediaInfoWrapperJikan(props) {
                 jikanValue={jikanData()?.data.data.favorites}
                 mutateCache={mutateBothFavourite}
               />
-              <Trailer id={jikanData()?.data.data.trailer?.youtube_id} site="youtube"/>
+              <TrailerOld id={jikanData()?.data.data.trailer?.youtube_id} site="youtube"/>
               <Show when={jikanData()?.data.data.studios?.length}>
                 <div class="studio-list">
                   <h2>Studios</h2>
@@ -129,7 +129,7 @@ export function MediaInfoWrapperJikan(props) {
                   </ol>
                 </div>
               </Show>
-              <ExternalLinks externalLinks={jikanData()?.data.data.external}/>
+              <ExternalLinksOld externalLinks={jikanData()?.data.data.external}/>
             </aside>
           </Show>
           <div class="body">

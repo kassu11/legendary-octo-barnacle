@@ -1,0 +1,38 @@
+@layer component {
+  .api-switcher {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    a {
+      display: flex;
+      flex: 1 0 auto;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background-color: var(--bg);
+      color: var(--text);
+      font-size: var(--fs-300);
+      font-weight: 600;
+      white-space: nowrap;
+      text-decoration: none;
+      transition: background-color .15s;
+
+      &:hover, &:focus-visible {
+        background-color: var(--bg-light);
+      }
+
+      svg {
+        flex: none;
+        height: 1.25rem;
+      }
+
+      .external-icon {
+        height: .8rem;
+        color: var(--text-muted);
+      }
+    }
+  }
+}

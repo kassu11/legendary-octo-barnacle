@@ -1,0 +1,145 @@
+@layer layout {
+  .watch-preview {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+
+    .grid-reel-auto-fill {
+      --column-width: 13rem;
+      --padding-inline: 0px;
+      --spill-ratio: 0;
+      --gap: 12px;
+      scrollbar-width: none;
+
+      @media (width < 40em) {
+        --column-width: 10rem;
+        --gap: 8px;
+        --spill-ratio: .5;
+      }
+    }
+  }
+
+  .watch-page {
+    display: grid;
+    gap: 24px;
+
+    h2 {
+      margin-bottom: 12px;
+    }
+
+    .services ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 0;
+      list-style: none;
+
+      a {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 12px 6px 6px;
+        border-radius: 8px;
+        background-color: var(--bg);
+        color: var(--text);
+        font-weight: 600;
+        text-decoration: none;
+        transition: background-color .15s;
+
+        &:hover, &:focus-visible {
+          background-color: var(--bg-light);
+        }
+
+        .icon {
+          display: grid;
+          place-items: center;
+          width: 1.75rem;
+          aspect-ratio: 1;
+          border-radius: 6px;
+          background-color: var(--bg-light);
+
+          img, svg {
+            width: 1.1rem;
+            aspect-ratio: 1;
+            color: white;
+            object-fit: contain;
+          }
+        }
+
+        .language {
+          color: var(--text-muted);
+          font-size: var(--fs-300);
+          font-weight: 400;
+        }
+
+        .external-icon {
+          width: .8rem;
+          color: var(--text-muted);
+        }
+      }
+    }
+
+    .episodes {
+      .empty {
+        color: var(--text-muted);
+      }
+
+      ol {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+        gap: 16px 12px;
+        padding: 0;
+        list-style: none;
+
+        @media (width < 40em) {
+          grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+          gap: 12px 8px;
+        }
+      }
+    }
+  }
+
+  .episode {
+    position: relative;
+    display: grid;
+    gap: 6px;
+    color: var(--text);
+    text-decoration: none;
+
+    img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: 8px;
+      background-color: var(--bg);
+      transition: filter .2s;
+    }
+
+    &:hover, &:focus-visible {
+      img {
+        filter: brightness(1.15);
+      }
+
+      .title {
+        text-decoration: underline;
+      }
+    }
+
+    .site {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background-color: var(--shadow);
+      color: var(--text);
+      font-size: var(--fs-200);
+      font-weight: 600;
+    }
+
+    .title {
+      --line-clamp: 2;
+      font-size: var(--fs-300);
+    }
+  }
+}

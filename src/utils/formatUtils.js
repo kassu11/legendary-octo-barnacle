@@ -141,6 +141,14 @@ export const formatMediaStatus = status => {
   }
 }
 
+export const formatRelationType = relationType => {
+  switch (relationType) {
+    case "SPIN_OFF": return "Spin-off";
+    case "SIDE_STORY": return "Side story";
+    default: return capitalize(relationType?.replaceAll("_", " "));
+  }
+}
+
 export const numberCommas = num => {
   if (num == undefined) return;
   return Intl.NumberFormat("ja-JP").format(num)

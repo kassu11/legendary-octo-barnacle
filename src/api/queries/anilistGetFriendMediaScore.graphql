@@ -14,6 +14,7 @@ query ($id: Int, $page: Int, $perPage: Int) {
       score
       progress
       progressVolumes
+      notes
       user {
         id
         name

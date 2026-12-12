@@ -13,6 +13,7 @@ import { MediaCardFooter } from "./MediaCardFooter.scoped";
 import { MediaCardCharacterRole } from "./MediaCardCharacterRole.scoped";
 import { MediaCardStaffRole } from "./MediaCardStaffRole.scoped";
 import { MediaCardRecommendationRating } from "./MediaCardRecommendationRating.scoped";
+import { MediaCardRelationType } from "./MediaCardRelationType.scoped";
 import { CheckIcon } from "@/assets/icons.jsx";
 
 /**
@@ -51,12 +52,13 @@ import { CheckIcon } from "@/assets/icons.jsx";
  * @param {Object} [props.recommendation] Anilist recommendation node, shows its rating with like and dislike buttons at the bottom of the cover
  * @param {number} [props.recommendationMediaId] Id of the media the recommendation was made for, use with recommendation
  * @param {Function} [props.afterRecommendationRating] Called with the saved recommendation after it has been rated
+ * @param {string} [props.relationType] Anilist relation type of the media, shown at the bottom of the cover
  * @param {boolean} [props.hideTitle] Title is only read by screen readers, for small covers next to other content. The cover still links to the media
  * @param {boolean} [props.selectable] Card is clicked as a whole for selecting it, links and quick actions are disabled
  * @param {boolean} [props.selected] Use with selectable
  */
 export function MediaCard(props) {
-  const [badges, local, scoping] = splitProps(props, ["showAdult", "showRepeats", "showNotes", "showHaltedStatus"], ["media", "mediaListEntry", "coverFadeIn", "loading", "cardZoomIn", "rank", "showScore", "showScoreDelta", "showStatus", "showFooter", "hideFooterScore", "scoreFormat", "progressIncrement", "showAdvancedScores", "afterProgressMutation", "showEpisodesBehind", "quickActions", "otherUsersEntry", "afterMutation", "afterDelete", "hoverCard", "showDates", "characterRole", "voiceActorLanguages", "staffRole", "recommendation", "recommendationMediaId", "afterRecommendationRating", "hideTitle", "selectable", "selected", "children", "class"]);
+  const [badges, local, scoping] = splitProps(props, ["showAdult", "showRepeats", "showNotes", "showHaltedStatus"], ["media", "mediaListEntry", "coverFadeIn", "loading", "cardZoomIn", "rank", "showScore", "showScoreDelta", "showStatus", "showFooter", "hideFooterScore", "scoreFormat", "progressIncrement", "showAdvancedScores", "afterProgressMutation", "showEpisodesBehind", "quickActions", "otherUsersEntry", "afterMutation", "afterDelete", "hoverCard", "showDates", "characterRole", "voiceActorLanguages", "staffRole", "recommendation", "recommendationMediaId", "afterRecommendationRating", "relationType", "hideTitle", "selectable", "selected", "children", "class"]);
 
   // We don't want these to be reactive, because if they switch between animation, the animation will stop
   const { cardZoomIn } = local;
@@ -141,7 +143,7 @@ export function MediaCard(props) {
         <Show when={episodesBehind()}>
           <div class="episodes-behind" role="img" aria-label={`${episodesBehind()} episode${episodesBehind() === 1 ? "" : "s"} behind`} style={{ "--episodes-behind": episodesBehind() }} />
         </Show>
-        <Show when={(local.showFooter && mediaListEntry()) || local.characterRole || local.staffRole || local.recommendation}>
+        <Show when={(local.showFooter && mediaListEntry()) || local.characterRole || local.staffRole || local.recommendation || local.relationType}>
           <div class="footer">
             <ImageLoader scoped class="cover" fadeIn={local.coverFadeIn} src={local.media.coverImage?.extraLarge || local.media.coverImage?.large} />
             <Show when={local.showFooter && mediaListEntry()}>
@@ -155,6 +157,9 @@ export function MediaCard(props) {
             </Show>
             <Show when={local.recommendation}>
               <MediaCardRecommendationRating recommendation={local.recommendation} mediaId={local.recommendationMediaId} afterMutation={local.afterRecommendationRating} />
+            </Show>
+            <Show when={local.relationType}>
+              <MediaCardRelationType relationType={local.relationType} />
             </Show>
           </div>
         </Show>

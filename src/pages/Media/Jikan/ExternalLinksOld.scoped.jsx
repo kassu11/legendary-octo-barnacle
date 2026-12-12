@@ -1,9 +1,9 @@
 import { Link } from "@/components/ui/Link.scoped.jsx";
 import { ErrorBoundary, For, Match, Show, Switch } from "solid-js";
-import "./ExternalLinks.scoped.css";
+import "./ExternalLinksOld.scoped.css";
 import { LinkIcon } from "@/assets/icons.jsx";
 
-export function ExternalLinks(props) {
+export function ExternalLinksOld(props) {
   return (
     <ErrorBoundary fallback="External links error">
       <Show when={props.hashtag || props.externalLinks?.length}>

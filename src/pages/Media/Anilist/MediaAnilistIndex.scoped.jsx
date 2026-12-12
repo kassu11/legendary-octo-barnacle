@@ -1,10 +1,11 @@
 import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from "@solidjs/router";
-import { AnilistRelationsPreview } from "./RelationsPreview.scoped.jsx";
+import { RelationsPreview } from "./RelationsPreview.scoped.jsx";
 import Characters from "@/pages/Media/Anilist/Characters.scoped.jsx";
-import { createEffect, createMemo, createRenderEffect, createSignal, ErrorBoundary, For, Match, on, onCleanup, onMount, Show, Switch } from "solid-js";
+import { createEffect, createMemo, createRenderEffect, createSignal, ErrorBoundary, Match, on, onCleanup, onMount, Show, Switch } from "solid-js";
 import { Markdown } from "@/components/Markdown.scoped.jsx";
 import { StaffPreview } from "./StaffPreview.scoped.jsx";
-import Friends from "@/pages/Media/Anilist/Friends.scoped.jsx";
+import { FriendsPreview } from "./Friends.scoped.jsx";
+import { WatchPreview } from "./Watch.scoped.jsx";
 import AnimeThemes from "@/components/media/AnimeThemes.scoped.jsx";
 import { RecommendationsPreview } from "./RecommendationsPreview.scoped.jsx";
 import { MediaInfoContext, useAuthentication, useEditMediaEntries, useMediaInfo } from "@/state/providers.js";
@@ -12,7 +13,7 @@ import { AnilistMediaInfo } from "./MediaInfo.scoped.jsx";
 import { Tags } from "@/pages/Media/Anilist/Tags.scoped.jsx";
 import { Rankings } from "@/pages/Media/Anilist/Rankings.scoped.jsx";
 import { ExtraInfo } from "@/pages/Media/Anilist/ExtraInfo.scoped.jsx";
-import { ExternalLinks } from "@/pages/Media/ExternalLinks.scoped.jsx";
+import { ExternalLinks } from "./ExternalLinks.scoped.jsx";
 import "./MediaAnilistIndex.scoped.css";
 import { queries } from "@/api/api.js";
 import { compactNumber, mediaUrl, numberCommas } from "@/utils/formatUtils.js";
@@ -20,15 +21,14 @@ import { navigationUtils } from "@/utils/utils.js";
 import { MediaNavigation } from "./MediaNavigation.scoped.jsx";
 import { MediaBanner } from "./Banner.scoped.jsx";
 import { FavouriteToggleOld } from "@/components/FavouriteToggleOld.scoped.jsx";
-import { Trailer } from "@/pages/Media/Trailer.scoped.jsx";
+import { Trailer } from "./Trailer.scoped.jsx";
 import { isTypeFunction } from "@/utils/functionUtils.js";
 import { createAnilistFetcher, createJsonGetFetcher, sendAnilistFetcher, sendFetcher } from "@/api/fetcherUtils.js";
 import { setFetcherValueToStorage } from "@/utils/storageUtils.js";
-import { MediaPageApiSwitcher } from "@/pages/Media/MediaPageApiSwitcher.scoped.jsx";
+import { MediaPageApiSwitcher } from "./MediaPageApiSwitcher.scoped.jsx";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
 import { authUserData, globalEditedMedia, mediaPageAnilistData, setMediaPageAnilistData } from "@/state/globalState";
 import { ListEntryQuickEdit } from "./ListEntryQuickEdit.scoped.jsx";
-import { GridReelAutoFill } from "@/components/ui/GridReelAutoFill.scoped.jsx";
 
 export function MediaInfoContent(props) {
   const params = useParams();
@@ -199,8 +199,7 @@ export function MediaInfoContent(props) {
                     mutateCache={mutateBothFavourite}
                   />
                 </Show>
-                <Trailer id={mediaPageAnilistData()?.data.data.Media?.trailer?.id} site={mediaPageAnilistData()?.data.data.Media?.trailer?.site} />
-                <MediaPageApiSwitcher anilistData={mediaPageAnilistData} jikanData={jikanData} />
+                <MediaPageApiSwitcher media={mediaPageAnilistData().data.data.Media} />
               </Show>
             </div>
             <div class="details">
@@ -221,7 +220,13 @@ export function MediaInfoContent(props) {
           <MediaDescription text={mediaPageAnilistData()?.data.data.Media?.description} loading={!mediaPageAnilistData()} />
           <div class="navigation">
             <Show when={mediaPageAnilistData()?.data.data.Media}>{media => (
-              <MediaNavigation media={media()} sub={params.sub} />
+              <MediaNavigation
+                media={media()}
+                sub={params.sub}
+                relations={media().relations?.edges.length > 0}
+                watch={media().type === "ANIME" && (media().streamingEpisodes?.length > 0 || media().externalLinks?.some(link => link.type === "STREAMING"))}
+                friends={!!accessToken()}
+              />
             )}</Show>
           </div>
           <div class="view">
@@ -314,14 +319,15 @@ export function MediaInfoHome() {
   return (
     <ErrorBoundary fallback="Media page home content error">
       <Show when={anilistData()?.data.data.Media}>
-        <AnilistRelationsPreview relations={anilistData().data.data.Media.relations}/>
+        <RelationsPreview relations={anilistData().data.data.Media.relations} href={mediaUrl(anilistData().data.data.Media) + "/relations"} />
         <Characters characters={anilistData().data.data.Media.characterPreview?.edges} countryOfOrigin={anilistData().data.data.Media.countryOfOrigin} isAdult={anilistData().data.data.Media.isAdult} />
         <StaffPreview staff={anilistData().data.data.Media.staffPreview?.edges} isAdult={anilistData().data.data.Media.isAdult} />
         <Show when={accessToken()}>
-          <Friends />
+          <FriendsPreview href={mediaUrl(anilistData().data.data.Media) + "/friends"} />
         </Show>
+        <Trailer id={anilistData().data.data.Media.trailer?.id} site={anilistData().data.data.Media.trailer?.site} />
         <AnimeThemes />
-        <StreamingEpisodes streamingEpisodes={anilistData().data.data.Media.streamingEpisodes} />
+        <WatchPreview streamingEpisodes={anilistData().data.data.Media.streamingEpisodes} href={mediaUrl(anilistData().data.data.Media) + "/watch"} />
         <RecommendationsPreview
           mediaId={anilistData().data.data.Media.id}
           href={mediaUrl(anilistData().data.data.Media) + "/recommendations"}
@@ -346,30 +352,3 @@ export function MediaPageRedirect() {
     <Navigate href={"/ani/" + params.type + "/" + params.id + "/" + (params.name || "") + location.search} />
   );
 }
-
-function StreamingEpisodes(props) {
-  return (
-    <Show when={props.streamingEpisodes?.length}>
-      <div class="no-overflow media-page-watch-episodes">
-        <h2>Watch</h2>
-        <GridReelAutoFill scoped class="grid-reel-auto-fill">
-          <For each={props.streamingEpisodes}>{episode => (
-            <div>
-              <Switch>
-                <Match when={episode.site === "Crunchyroll"}>
-                  <a href={episode.url} target="_blank" rel="noreferrer">
-                    <img src={episode.thumbnail} alt="Episode thumbnail" />
-                    <div class="wrapper">
-                      <p>{episode.title}</p>
-                    </div>
-                  </a>
-                </Match>
-              </Switch>
-            </div>
-          )}</For>
-        </GridReelAutoFill>
-      </div>
-    </Show>
-  );
-}
-

@@ -11,6 +11,7 @@
     outline-offset: 16px;
     isolation: isolate;
     outline-color: transparent;
+    --line-clamp: 2;
 
     @media (width < 40em) {
       font-size: var(--fs-300);

@@ -1,0 +1,103 @@
+@layer component {
+  .external-links {
+    padding: 12px;
+    border-radius: 8px;
+    background-color: var(--bg);
+    overflow-wrap: anywhere;
+
+    h2 {
+      margin-bottom: 4px;
+      font-size: var(--fs-500);
+    }
+
+    h3 {
+      margin-top: 8px;
+      margin-bottom: 4px;
+      color: var(--text-muted);
+      font-size: var(--fs-300);
+      font-weight: 600;
+    }
+
+    ul {
+      display: grid;
+      gap: 2px;
+      padding: 0;
+      list-style: none;
+
+      li {
+        a {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          margin-inline: -6px;
+          padding: 4px 6px;
+          border-radius: 6px;
+          color: var(--text);
+          text-decoration: none;
+          transition: background-color .15s;
+
+          &:hover, &:focus-visible {
+            background-color: var(--bg-light);
+
+            .external-icon {
+              opacity: 1;
+            }
+          }
+
+          .icon {
+            display: grid;
+            place-items: center;
+            flex: none;
+            width: 1.6rem;
+            aspect-ratio: 1;
+            border-radius: 4px;
+            background-color: var(--bg-light);
+
+            img, svg {
+              width: 1rem;
+              aspect-ratio: 1;
+              color: white;
+              object-fit: contain;
+            }
+          }
+
+          .name {
+            min-width: 0;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+          }
+
+          .language {
+            flex: none;
+            padding: 0 4px;
+            border-radius: 4px;
+            background-color: var(--bg-light);
+            color: var(--text-muted);
+            font-size: var(--fs-200);
+            font-weight: 700;
+          }
+
+          .external-icon {
+            flex: none;
+            width: .8rem;
+            margin-left: auto;
+            color: var(--text-muted);
+            opacity: 0;
+            transition: opacity .15s;
+          }
+        }
+
+        .notes {
+          padding-left: calc(1.6rem + 8px);
+          color: var(--text-muted);
+          font-size: var(--fs-200);
+        }
+      }
+    }
+
+    .hashtag {
+      color: var(--text-muted);
+    }
+  }
+}

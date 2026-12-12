@@ -1,9 +1,9 @@
 import { Match, Show, Switch } from "solid-js";
-import "./Scores.scoped.css";
+import "./ScoresOld.scoped.css";
 import { useMediaInfo } from "@/state/providers";
 import { numberCommas } from "@/utils/formatUtils.js";
 
-export function MediaPageScores() {
+export function MediaPageScoresOld() {
   const { anilistData, jikanData } = useMediaInfo();
 
   return (

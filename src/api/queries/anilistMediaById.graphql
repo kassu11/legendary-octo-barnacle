@@ -61,15 +61,52 @@ query media($id: Int, $idMal: Int, $type: MediaType, $isAdult: Boolean) {
         relationType(version: 2)
         node {
           id
+          idMal
+          type
+          bannerImage
+          averageScore
+          popularity
+          isAdult
           title {
             userPreferred
           }
-          format
-          type
+          mediaListEntry {
+            id
+            status
+          }
+          startDate {
+            year
+            month
+            day
+          }
           status(version: 2)
-          bannerImage
+          chapters
+          volumes
+          season
+          seasonYear
+          episodes
+          duration
+          format
+          genres
+          countryOfOrigin
+          nextAiringEpisode {
+            airingAt
+            timeUntilAiring
+            episode
+          }
           coverImage {
             large
+            extraLarge
+            color
+          }
+          studios(isMain: true) {
+            edges {
+              isMain
+              node {
+                id
+                name
+              }
+            }
           }
         }
       }
@@ -253,6 +290,7 @@ query media($id: Int, $idMal: Int, $type: MediaType, $isAdult: Boolean) {
       repeat
       score
       status
+      notes
     }
     stats {
       statusDistribution {

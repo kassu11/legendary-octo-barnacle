@@ -18,6 +18,7 @@
       @media (width < 40em) {
         --column-width: 7rem;
         --gap: 8px;
+        --spill-ratio: .5;
       }
     }
   }

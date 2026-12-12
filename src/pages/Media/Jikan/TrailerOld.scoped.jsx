@@ -1,8 +1,8 @@
 import { Button } from "@/components/ui/Button.scoped.jsx";
 import { createSignal, Match, Show, Switch } from "solid-js";
-import "./Trailer.scoped.css";
+import "./TrailerOld.scoped.css";
 
-export function Trailer(props) {
+export function TrailerOld(props) {
   const [open, setOpen] = createSignal(false);
   let dialog;
 

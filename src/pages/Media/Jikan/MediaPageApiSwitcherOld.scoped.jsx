@@ -2,10 +2,10 @@ import { A, useParams } from "@solidjs/router";
 import { Match, Show, Switch } from "solid-js";
 import { AnilistIcon, ExternalLinkIcon, MyAnimeListIcon } from "@/assets/icons.jsx";
 import { formatTitleToUrl } from "@/utils/formatUtils.js";
-import "./MediaPageApiSwitcher.scoped.css";
+import "./MediaPageApiSwitcherOld.scoped.css";
 import { localizations } from "@/constants/constants.js";
 
-export function MediaPageApiSwitcher(props) {
+export function MediaPageApiSwitcherOld(props) {
   const params = useParams();
 
   return (

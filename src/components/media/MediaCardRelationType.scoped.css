@@ -1,0 +1,25 @@
+@layer component {
+  .media-card-relation-type {
+    align-self: stretch;
+    padding: 6px 8px;
+    color: var(--text);
+    font-size: var(--fs-300);
+    font-weight: 700;
+    letter-spacing: .02em;
+    text-align: center;
+    text-transform: uppercase;
+
+    &:is([data-relation="SEQUEL"], [data-relation="PREQUEL"]) {
+      color: var(--light-blue-400);
+    }
+
+    &:is([data-relation="ADAPTATION"], [data-relation="SOURCE"]) {
+      color: var(--lime-400);
+    }
+
+    @media (width < 40em) {
+      padding: 4px;
+      font-size: var(--fs-200);
+    }
+  }
+}

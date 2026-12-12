@@ -1,0 +1,11 @@
+@layer component {
+  .trailer {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+
+    .embed {
+      width: min(100%, 40rem);
+    }
+  }
+}
