@@ -84,6 +84,12 @@
         display: grid;
         gap: 1rem;
         align-content: start;
+
+        .sub-page & {
+          @media (width < 50em) {
+            display: none;
+          }
+        }
       }
     }
 

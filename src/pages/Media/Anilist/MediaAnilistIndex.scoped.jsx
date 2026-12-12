@@ -167,7 +167,7 @@ export function MediaInfoContent(props) {
     <ErrorBoundary fallback="Media page error">
       <MediaInfoContext.Provider value={{ anilistData: mediaPageAnilistData, mediaListEntry, mutateBothAnilistData, jikanData }}>
         <MediaBanner scoped class="media-banner" src={mediaPageAnilistData()?.data.data.Media?.bannerImage} loading={loading()} />
-        <div class="media-page" classList={{ loading: loading() }}>
+        <div class="media-page" classList={{ loading: loading(), "sub-page": !!params.sub }}>
           <aside class="side">
             <div class="cover">
               <Show when={mediaPageAnilistData()?.data.data.Media?.coverImage.extraLarge}>
