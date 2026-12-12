@@ -105,7 +105,7 @@
           color: transparent;
         }
 
-        .text :is(img, video, .youtube) {
+        .text :is(img, video, .youtube, .media-card) {
           visibility: hidden;
         }
 
