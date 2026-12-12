@@ -83,6 +83,16 @@ query (
             image {
               large
             }
+            media(sort: POPULARITY_DESC, perPage: 1) {
+              nodes {
+                id
+                popularity
+                bannerImage
+                coverImage {
+                  color
+                }
+              }
+            }
           }
         }
       }
@@ -103,6 +113,26 @@ query (
             }
             image {
               large
+            }
+            staffMedia(sort: POPULARITY_DESC, perPage: 1) {
+              nodes {
+                id
+                popularity
+                bannerImage
+                coverImage {
+                  color
+                }
+              }
+            }
+            characterMedia(sort: POPULARITY_DESC, perPage: 1) {
+              nodes {
+                id
+                popularity
+                bannerImage
+                coverImage {
+                  color
+                }
+              }
             }
           }
         }
