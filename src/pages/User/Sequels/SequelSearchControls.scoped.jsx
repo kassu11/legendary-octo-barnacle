@@ -172,8 +172,8 @@ export function SequelSearchControls(props) {
       <div class="sequel-filters">
         <FilterGroups>
           <FilterGroup title="General">
-            <FilterSelect radio param="type" noEscapeCancel each={typeOptions} value={[params.type]} onPick={changeType} icon={<TypeIcon />} button="Type" tooltip="Sequels of the user's anime or manga list" />
-            <FilterSelect param="list" radio defaultValue={ALL_RELATIONS} each={relationListOptions} countOf={props.listCount} value={props.list()} icon={<ListIcon />} button="List" tooltip="Which lists to show, sequels and prequels as one list by default. Hold Ctrl to show sequels and prequels as separate lists" setSearchParams={setSearchParams} />
+            <FilterSelect radio autoClose param="type" noEscapeCancel each={typeOptions} value={[params.type]} onPick={changeType} icon={<TypeIcon />} button="Type" tooltip="Sequels of the user's anime or manga list" />
+            <FilterSelect param="list" radio autoClose defaultValue={ALL_RELATIONS} each={relationListOptions} countOf={props.listCount} value={props.list()} icon={<ListIcon />} button="List" tooltip="Which lists to show, sequels and prequels as one list by default. Hold Ctrl to show sequels and prequels as separate lists" setSearchParams={setSearchParams} />
             <FilterSelect param="sort" sort defaultValue="averageScore" each={sortOptions} value={props.sort()} icon={<SortIcon />} button="Sort" tooltip="Order of the media. Click a sort again to reverse it, hold Ctrl to sort by multiple fields, hold Shift to add every field in between" setSearchParams={setSearchParams} />
           </FilterGroup>
           <FilterGroup title="Relation">

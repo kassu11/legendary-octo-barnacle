@@ -16,6 +16,6 @@ export function VoiceActorLanguageSelect(props) {
   });
 
   return (
-    <FilterSelect radio param="language" noEscapeCancel tooltip="Language of the voice actors shown on the cards. Hold Ctrl to add a language to the selection. The selection is saved and used on every character page" each={languageOptions()} value={props.languages} countOf={id => props.counts?.[id] || 0} setSearchParams={({ language }) => setVoiceActorLanguages(language)} loading={!props.counts} emptyText="No voice actors" icon={<LanguageIcon />} button="Language" />
+    <FilterSelect radio autoClose param="language" noEscapeCancel tooltip="Language of the voice actors shown on the cards. Hold Ctrl to add a language to the selection. The selection is saved and used on every character page" each={languageOptions()} value={props.languages} countOf={id => props.counts?.[id] || 0} setSearchParams={({ language }) => setVoiceActorLanguages(language)} loading={!props.counts} emptyText="No voice actors" icon={<LanguageIcon />} button="Language" />
   );
 }

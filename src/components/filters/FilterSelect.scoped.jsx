@@ -61,7 +61,8 @@ function SortDirection(props) {
  *
  * Clicking the selected count moves the current selections to the top of the list
  *
- * Touch: opens in a Drawer, drag it down to close it. Tap works like a click, hold a row and drag to paint (scrolling near the edges).
+ * Touch: opens in a Drawer, which handles the dragging and the size. The search input is not focused, so the keyboard opens only when the input is tapped.
+ * Tap works like a click, hold a row and drag to paint (scrolling near the edges).
  * Sort and radio: hold a row to add it to the selection, and drag to add more
  *
  * Cancelling restores the whole url, because setSearchParams can also change the path
@@ -75,6 +76,7 @@ function SortDirection(props) {
  * @param {boolean} [props.excludable] Rows can also be excluded
  * @param {boolean} [props.sort] Rows are sort fields, at least one is always selected
  * @param {boolean} [props.radio] Click selects only one row, but more can be added to it. At least one is always selected
+ * @param {boolean} [props.autoClose] Clicking a row closes the select. Ctrl and Shift clicks, drags and touch holds keep it open
  * @param {string} [props.defaultValue] Value that is left out of the url. With radio this row can't be selected together with other rows. Without a row it is an empty selection, and clicking the only selected row deselects it
  * @param {(id: string) => number} [props.countOf] Number shown at the end of the row
  * @param {(id: string) => void} [props.onPick] Use with radio. Row only calls this and props.value decides what is selected, for selections that tokens can't express, like ranges
@@ -383,22 +385,14 @@ export function FilterSelect(props) {
     handleKeyDown(e);
   };
 
-  const keepPanelSize = () => {
+  // Drawer keeps its own size on touch, and it scrolls to the cursor after it is shown
+  createEffect(on(isOpen, opened => {
+    if (!opened || isTouch()) return;
+
     // Panel keeps its size while searching
     if (rows().length) scroller.style.height = scroller.offsetHeight + "px";
     scrollToCursor();
-  };
-
-  // Touch panel can be measured only after the drawer is shown
-  createEffect(on(isOpen, opened => {
-    if (opened && !isTouch()) keepPanelSize();
   }));
-
-  const handleDrawerShow = () => {
-    // The input is still below the screen, so it can't be focused without preventScroll
-    input.focus({ preventScroll: true });
-    keepPanelSize();
-  };
 
   const moveCursor = (delta, e) => {
     open();
@@ -577,6 +571,7 @@ export function FilterSelect(props) {
 
   function stopDrag() {
     if (!drag) return;
+    mouseDragged = drag.moved;
     cancelAnimationFrame(drag.frame);
     drag.controller?.abort();
     drag = null;
@@ -610,9 +605,11 @@ export function FilterSelect(props) {
   };
 
   let handledByMouse = false;
+  let mouseDragged = false;
 
   const handleRowPointerDown = (e, row) => {
     handledByMouse = !props.sort && e.pointerType === "mouse";
+    mouseDragged = false;
     if (!handledByMouse || e.button !== 0) return;
     if (!selectRow(row, e)) return;
 
@@ -684,13 +681,25 @@ export function FilterSelect(props) {
     elem.addEventListener("touchcancel", handleTouchEnd);
   };
 
+  const closeAfterClick = e => {
+    if (!props.autoClose || e.shiftKey || isAdditive(e)) return;
+    close();
+    // Input keeps the focus, like when the mouse closes the panel from the input
+    if (!isTouch()) setIsMouseClosed(true);
+  };
+
   const handleRowClick = (e, row) => {
-    if (handledByMouse) return;
+    // Mouse selected the row already on pointer down
+    if (handledByMouse) {
+      if (!mouseDragged) closeAfterClick(e);
+      return;
+    }
     if (ignoreNextClick) {
       ignoreNextClick = false;
       return;
     }
     selectRow(row, e);
+    closeAfterClick(e);
   };
 
   const handleTriggerClearClick = e => {
@@ -840,7 +849,7 @@ export function FilterSelect(props) {
 
       <Show when={isOpen() || isClosing()}>
         <Show when={isTouch()} fallback={panel()}>
-          <Drawer open={isOpen()} onClose={close} onEscape={handleEscape} onShow={handleDrawerShow} onClosed={finishClosing} label={props.button} title={props.button}>
+          <Drawer open={isOpen()} onClose={close} onEscape={handleEscape} onShow={scrollToCursor} onClosed={finishClosing} label={props.button} title={props.button}>
             {panel()}
           </Drawer>
         </Show>

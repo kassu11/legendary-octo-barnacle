@@ -365,6 +365,7 @@ export function EditMediaEntriesProvider(props) {
               <FilterGroup title="Entry">
                 <FilterSelect
                   radio
+                  autoClose
                   localValue
                   param="status"
                   button="Status"

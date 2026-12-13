@@ -197,13 +197,14 @@ export function CompareSearchControls(props) {
       <div class="compare-filters">
         <FilterGroups>
           <FilterGroup title="General">
-            <FilterSelect radio param="type" noEscapeCancel each={typeOptions} value={[params.type]} onPick={changeType} icon={<TypeIcon />} button="Type" tooltip="Compare the users' anime or manga lists" />
+            <FilterSelect radio autoClose param="type" noEscapeCancel each={typeOptions} value={[params.type]} onPick={changeType} icon={<TypeIcon />} button="Type" tooltip="Compare the users' anime or manga lists" />
             <CompareUsersSelect users={props.users()} excludedUsers={props.excludedUsers()} type={params.type} setSearchParams={setSearchParams} />
             <FilterSelect param="sort" sort defaultValue="score" each={sortOptions()} value={props.sort()} icon={<SortIcon />} button="Sort" tooltip="Order of the list. Click a sort again to reverse it, hold Ctrl to sort by multiple fields, hold Shift to add every field in between" setSearchParams={setSearchParams} />
             <Show when={props.users().length > 1}>
               <FilterSelect
                 param="reviewsNeeded"
                 radio
+                autoClose
                 noEscapeCancel
                 each={usersNeededOptions()}
                 value={["" + props.usersNeeded()]}
