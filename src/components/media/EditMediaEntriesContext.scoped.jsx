@@ -6,6 +6,7 @@ import { FilterSelect } from "@/components/filters/FilterSelect.scoped.jsx";
 import { BookOpenIcon, CloseIcon, EndDateIcon, ListIcon, PrivateIcon, ProgressIcon, RepeatOutlineIcon, ScoreIcon, StartDateIcon, StatusIcon } from "@/assets/icons.jsx";
 import { Tooltip } from "@/components/Tooltip.scoped.jsx";
 import { Drawer } from "@/components/ui/Drawer.scoped.jsx";
+import { ImageLoader } from "@/components/media/ImageLoader.scoped.jsx";
 import useMediaQuery from "@/hooks/useMediaQuery.js";
 import "./EditMediaEntriesContext.scoped.css";
 import { EditMediaEntriesContext } from "@/state/providers.js";
@@ -331,10 +332,8 @@ export function EditMediaEntriesProvider(props) {
       <Drawer open={editorOpen()} onClose={closeEditor} label="Edit media entry" centered={!isNarrow()} wide>
         <Show when={mediaListEntry()}>
           <form method="dialog" class="media-editor" onSubmit={handleSubmit}>
-            <header class="modal-header">
-              <Show when={mediaListEntry().bannerImage}>
-                <img src={mediaListEntry().bannerImage} class="banner" alt="Banner" />
-              </Show>
+            <header class="modal-header" style={{ "--media-background-color": mediaListEntry().coverImage?.color }}>
+              <ImageLoader scoped class="banner" waitBeforeFade={300} fadeIn src={mediaListEntry().bannerImage} />
               <Show when={mediaListEntry().coverImage?.large}>
                 <img src={mediaListEntry().coverImage.large} class="cover" alt="Cover" />
               </Show>
