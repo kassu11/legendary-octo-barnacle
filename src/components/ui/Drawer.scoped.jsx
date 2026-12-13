@@ -7,7 +7,12 @@ const PEEK_SCREEN_RATIO = .5;
 const PEEK_MIN_HEIGHT = 300;
 // Larger than the move limit of the FilterSelect touch hold, so a hold is always cancelled before the drawer starts to drag
 const DRAG_SLOP = 10;
+const SNAP_DURATION = 200;
+const SNAP_EASING = "cubic-bezier(.25, 1, .5, 1)";
 const SNAP_DISTANCE = 50;
+// Pixels per millisecond
+const FLING_VELOCITY = .4;
+const FLING_MAX_PAUSE = 80;
 const CLOSE_DRAG_DISTANCE = 100;
 const KEYBOARD_MIN_HEIGHT = 100;
 const MOUSE_UNDRAGGABLE = "button, a, input, textarea, select, label";
@@ -54,6 +59,7 @@ export function Drawer(props) {
   let gesture = null;
   // Click after a drag would select the row or press the button under the pointer
   let suppressClick = false;
+  let snapping = false;
 
   const fullHeight = () => Math.min(naturalHeight, viewportHeight());
   const peekHeight = () => Math.min(fullHeight(), Math.max(PEEK_MIN_HEIGHT, window.innerHeight * PEEK_SCREEN_RATIO));
@@ -62,18 +68,37 @@ export function Drawer(props) {
   const translateY = () => parseFloat(getComputedStyle(dialog).translate.split(" ")[1]) || 0;
   const visibleHeight = () => dialog.offsetHeight - translateY();
 
-  // Below the peek height the drawer keeps the peek height and moves down, so the content doesn't get squeezed
-  const setVisibleHeight = (visible, animate) => {
-    const peek = peekHeight();
-    dialog.style.transition = animate ? `height ${SLIDE_DURATION}ms ease-out, translate ${SLIDE_DURATION}ms ease-out` : "";
-    dialog.style.height = Math.min(Math.max(visible, peek), fullHeight()) + "px";
-    dialog.style.translate = visible < peek ? `0 ${peek - visible}px` : "";
+  const rest = () => {
+    snapping = false;
+    dialog.style.height = (expanded ? fullHeight() : peekHeight()) + "px";
+    dialog.style.translate = "";
   };
-  const settle = animate => setVisibleHeight(expanded ? fullHeight() : peekHeight(), animate);
+
+  // Drags and snaps only move the drawer, the part below the screen is hidden.
+  // A new height on every frame would lay out and paint the content again on every frame
+  const place = (visible, height) => {
+    dialog.style.height = height + "px";
+    dialog.style.translate = `0 ${height - visible}px`;
+  };
+
+  const settle = () => {
+    const visible = visibleHeight();
+    stopAnimations();
+    const target = expanded ? fullHeight() : peekHeight();
+    if (Math.abs(visible - target) < 1) return rest();
+
+    const height = Math.max(dialog.offsetHeight, target);
+    const from = `0 ${height - visible}px`;
+    place(target, height);
+    snapping = true;
+    const animation = dialog.animate({ translate: [from, dialog.style.translate] }, { duration: SNAP_DURATION, easing: SNAP_EASING });
+    animations = [animation];
+    animation.finished.then(rest, () => {});
+  };
 
   const expand = () => {
     expanded = true;
-    settle(true);
+    settle();
   };
 
   const measure = () => {
@@ -82,14 +107,14 @@ export function Drawer(props) {
     naturalHeight = dialog.offsetHeight;
     dialog.style.maxHeight = "";
     expanded = false;
-    settle(false);
+    rest();
   };
 
   const resetSize = () => {
     expanded = false;
+    snapping = false;
     dialog.style.height = "";
     dialog.style.translate = "";
-    dialog.style.transition = "";
     dialog.style.marginBottom = "";
   };
 
@@ -104,12 +129,13 @@ export function Drawer(props) {
     if (viewportHeight() > lastViewportHeight + KEYBOARD_MIN_HEIGHT && dialog.contains(active) && active.matches(TEXT_FIELD)) active.blur();
     lastViewportHeight = viewportHeight();
 
-    if (!props.centered && !gesture?.dragging) settle(false);
+    if (!props.centered && !closing && !gesture?.dragging && !snapping) rest();
   };
 
   const stopAnimations = () => {
     animations.forEach(animation => animation.cancel());
     animations = [];
+    snapping = false;
   };
 
   const slide = (translate, opacity, easing, fill) => [
@@ -124,6 +150,7 @@ export function Drawer(props) {
     const opacity = getComputedStyle(dialog, "::backdrop").opacity;
     closing = false;
     stopAnimations();
+    if (wasOpen && !props.centered) rest();
 
     if (!wasOpen) {
       dialog.showModal();
@@ -151,7 +178,6 @@ export function Drawer(props) {
     const translate = getComputedStyle(dialog).translate;
     const opacity = getComputedStyle(dialog, "::backdrop").opacity;
     stopAnimations();
-    dialog.style.transition = "";
     dialog.style.translate = "";
     // Fill keeps the drawer hidden until it is closed
     animations = slide([translate, "0 100%"], [opacity, 0], "ease-in", "forwards");
@@ -203,38 +229,49 @@ export function Drawer(props) {
     return scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 1;
   };
 
-  const startDrag = y => {
-    stopAnimations();
+  const startDrag = (y, time) => {
     const visible = visibleHeight();
-    gesture = { ...gesture, dragging: true, startY: y, startVisible: visible, visible, startFull: isFull() };
+    stopAnimations();
+    const height = fullHeight();
+    gesture = { ...gesture, dragging: true, startY: y, startVisible: visible, visible, height, startFull: isFull(), velocity: 0, lastTime: time };
     suppressClick = true;
-    setVisibleHeight(visible, false);
+    place(visible, height);
   };
 
-  const dragTo = y => {
-    gesture.visible = Math.max(0, Math.min(gesture.startVisible - (y - gesture.startY), fullHeight()));
-    setVisibleHeight(gesture.visible, false);
+  const dragTo = (y, time) => {
+    const visible = Math.max(0, Math.min(gesture.startVisible - (y - gesture.startY), gesture.height));
+    const elapsed = time - gesture.lastTime;
+    if (elapsed > 0) gesture.velocity = gesture.velocity * .2 + (visible - gesture.visible) / elapsed * .8;
+    gesture.visible = visible;
+    gesture.lastTime = time;
+    dialog.style.translate = `0 ${gesture.height - visible}px`;
   };
 
-  const release = () => {
-    const { visible, startVisible, startFull } = gesture;
+  const release = time => {
+    const { visible, startVisible, startFull, lastTime } = gesture;
+    // A finger that stopped before it was lifted doesn't fling
+    const velocity = time - lastTime > FLING_MAX_PAUSE ? 0 : gesture.velocity;
     gesture = null;
     setTimeout(() => suppressClick = false);
 
     const peek = peekHeight();
+    // The drawer can be only a little taller than the peek height, then a shorter drag is enough
+    const snapDistance = Math.min(SNAP_DISTANCE, (fullHeight() - peek) / 2);
     if (visible < peek) {
-      if (peek - visible > CLOSE_DRAG_DISTANCE) {
+      if (peek - visible > CLOSE_DRAG_DISTANCE || velocity < -FLING_VELOCITY) {
         props.onClose();
         // Closing animation starts from the dragged position
         if (!props.open) return;
       }
       expanded = false;
+    } else if (Math.abs(velocity) > FLING_VELOCITY) {
+      expanded = velocity > 0;
     } else if (startFull) {
-      expanded = startVisible - visible < SNAP_DISTANCE;
+      expanded = startVisible - visible < snapDistance;
     } else {
-      expanded = visible - startVisible > SNAP_DISTANCE;
+      expanded = visible - startVisible > snapDistance;
     }
-    settle(true);
+    settle();
   };
 
   const handleTouchStart = e => {
@@ -268,15 +305,15 @@ export function Drawer(props) {
         gesture = null;
         return;
       }
-      startDrag(clientY);
+      startDrag(clientY, e.timeStamp);
     }
 
     e.preventDefault();
-    dragTo(clientY);
+    dragTo(clientY, e.timeStamp);
   };
 
-  const handleTouchEnd = () => {
-    if (gesture?.dragging) release();
+  const handleTouchEnd = e => {
+    if (gesture?.dragging) release(e.timeStamp);
     gesture = null;
   };
 
@@ -297,16 +334,16 @@ export function Drawer(props) {
     suppressClick = false;
     if (!ownsEvent(e) || e.button !== 0 || !canMouseDragFrom(e.target)) return;
     e.preventDefault(); // Prevents text selection
-    startDrag(e.clientY);
+    startDrag(e.clientY, e.timeStamp);
     dialog.setPointerCapture(e.pointerId);
   };
 
   const handlePointerMove = e => {
-    if (e.pointerType !== "touch" && gesture?.dragging) dragTo(e.clientY);
+    if (e.pointerType !== "touch" && gesture?.dragging) dragTo(e.clientY, e.timeStamp);
   };
 
   const handlePointerUp = e => {
-    if (e.pointerType !== "touch" && gesture?.dragging) release();
+    if (e.pointerType !== "touch" && gesture?.dragging) release(e.timeStamp);
   };
 
   const handleClickCapture = e => {
