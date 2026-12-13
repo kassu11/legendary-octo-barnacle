@@ -193,6 +193,14 @@
           font: inherit;
           text-align: right;
 
+          &[type="date"]::-webkit-calendar-picker-indicator {
+            margin-left: 4px;
+          }
+
+          &[type="number"]::-webkit-inner-spin-button {
+            display: none;
+          }
+
           /* Prevent iOS from zooming in to the input */
           @media (hover: none) and (pointer: coarse) {
             font-size: max(16px, 1em);

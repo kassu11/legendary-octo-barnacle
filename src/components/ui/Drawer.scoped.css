@@ -38,6 +38,10 @@
       box-shadow: 0 4px 24px var(--shadow);
       touch-action: auto;
       will-change: auto;
+
+      &.wide {
+        width: min(100% - 2rem, 65rem);
+      }
     }
 
     &::backdrop {

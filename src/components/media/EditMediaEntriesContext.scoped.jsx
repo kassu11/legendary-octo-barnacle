@@ -328,7 +328,7 @@ export function EditMediaEntriesProvider(props) {
 
   return (
     <EditMediaEntriesContext.Provider value={{ openEditor }}>
-      <Drawer open={editorOpen()} onClose={closeEditor} label="Edit media entry" centered={!isNarrow()}>
+      <Drawer open={editorOpen()} onClose={closeEditor} label="Edit media entry" centered={!isNarrow()} wide>
         <Show when={mediaListEntry()}>
           <form method="dialog" class="media-editor" onSubmit={handleSubmit}>
             <header class="modal-header">
@@ -362,7 +362,7 @@ export function EditMediaEntriesProvider(props) {
               </button>
             </header>
             <div class="modal-content">
-              <FilterGroup title="Entry">
+              <FilterGroup fit title="Entry">
                 <FilterSelect
                   radio
                   autoClose
@@ -441,7 +441,18 @@ export function EditMediaEntriesProvider(props) {
                   />
                 </label>
               </FilterGroup>
-              <FilterGroup title="Dates">
+              <FilterGroup fit title="Lists">
+                <FilterSelect
+                  localValue
+                  param="lists"
+                  button="Lists"
+                  icon={<ListIcon />}
+                  each={listOptions()}
+                  value={listValues()}
+                  setSearchParams={handleListsChange}
+                />
+              </FilterGroup>
+              <FilterGroup wide fit title="Dates">
                 <label class="field" classList={{ empty: !state.startedAt() }}>
                   <span class="icon"><StartDateIcon /></span>
                   <span class="name">Started</span>
@@ -454,7 +465,7 @@ export function EditMediaEntriesProvider(props) {
                 </label>
               </FilterGroup>
               <Show when={state.advancedScoresEnabled() && state.advancedScoring().length}>
-                <FilterGroup wide title="Advanced scores">
+                <FilterGroup wide fit title="Advanced scores">
                   <For each={state.advancedScoring()}>{(scoreFieldName, i) => (
                     <div class="field" classList={{ empty: !state.advancedScores()[scoreFieldName] }}>
                       <span class="icon"><ScoreIcon /></span>
@@ -504,17 +515,6 @@ export function EditMediaEntriesProvider(props) {
                   )}</For>
                 </FilterGroup>
               </Show>
-              <FilterGroup title="Lists">
-                <FilterSelect
-                  localValue
-                  param="lists"
-                  button="Lists"
-                  icon={<ListIcon />}
-                  each={listOptions()}
-                  value={listValues()}
-                  setSearchParams={handleListsChange}
-                />
-              </FilterGroup>
               <FilterGroup title="Notes">
                 <label class="field notes" classList={{ empty: !state.notes() }}>
                   <span class="visually-hidden">Notes</span>

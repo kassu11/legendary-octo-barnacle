@@ -20,10 +20,11 @@ export function FilterGroups(props) {
  * @param {Object} props
  * @param {string} props.title
  * @param {boolean} [props.wide] Wider columns, for filters with long labels or large inputs
+ * @param {boolean} [props.fit] Columns grow to fill the row when there are fewer filters than fit in it
  */
 export function FilterGroup(props) {
   return (
-    <section class="filter-group" classList={{ [props.class]: !!props.class, wide: props.wide }}>
+    <section class="filter-group" classList={{ [props.class]: !!props.class, wide: props.wide, fit: props.fit }}>
       <h3>{props.title}</h3>
       <div class="filters">
         {props.children}

@@ -47,6 +47,7 @@ const viewportHeight = () => window.visualViewport?.height ?? window.innerHeight
  * @param {string} [props.title] Heading in the drawer header. Without it there is no header
  * @param {boolean} [props.closeButton] Close button in the header, use with title
  * @param {boolean} [props.centered] Centered modal without the slide and drag, for wide screens
+ * @param {boolean} [props.wide] Wider centered modal, for content with many fields
  * @param {import("solid-js").JSX.Element} props.children
  */
 export function Drawer(props) {
@@ -433,7 +434,7 @@ export function Drawer(props) {
   return (
     <dialog
       data-scope-root
-      classList={{ centered: props.centered }}
+      classList={{ centered: props.centered, wide: props.wide }}
       aria-label={props.label}
       ref={dialogRef}
       onPointerDown={handlePointerDown}

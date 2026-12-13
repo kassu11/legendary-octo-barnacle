@@ -77,6 +77,8 @@
   }
 
   .filter-group {
+    --scoped-column-repeat: auto-fill;
+    --scoped-column-width: 11rem;
     display: grid;
     gap: 8px;
     align-content: start;
@@ -99,7 +101,7 @@
 
     .filters {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+      grid-template-columns: repeat(var(--scoped-column-repeat), minmax(min(100%, var(--scoped-column-width)), 1fr));
       gap: 8px;
 
       .search-input {
@@ -107,8 +109,12 @@
       }
     }
 
-    &.wide .filters {
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    &.wide {
+      --scoped-column-width: 18rem;
+    }
+
+    &.fit {
+      --scoped-column-repeat: auto-fit;
     }
   }
 
