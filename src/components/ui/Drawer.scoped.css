@@ -22,6 +22,8 @@
     box-shadow: 0 -4px 24px var(--shadow);
     /* Touch events drag the drawer. Scroll containers inside it still scroll */
     touch-action: none;
+    /* A layer that is removed at the end of an animation paints the newly visible part again, which shows as one empty frame */
+    will-change: translate;
 
     &[open] {
       display: flex;
@@ -35,6 +37,7 @@
       border-radius: 16px;
       box-shadow: 0 4px 24px var(--shadow);
       touch-action: auto;
+      will-change: auto;
     }
 
     &::backdrop {

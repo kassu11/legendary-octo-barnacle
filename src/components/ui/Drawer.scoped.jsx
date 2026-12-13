@@ -77,7 +77,10 @@ export function Drawer(props) {
   let footers = [];
 
   const releaseFooters = () => {
-    for (const footer of footers) footer.style.translate = "";
+    for (const footer of footers) {
+      footer.style.translate = "";
+      footer.style.willChange = "";
+    }
     footers = [];
   };
 
@@ -90,13 +93,17 @@ export function Drawer(props) {
     dialog.style.height = height + "px";
     dialog.style.translate = `0 ${height - visible}px`;
     if (!footers.length) footers = [...dialog.querySelectorAll("[data-drawer-footer]")].filter(elem => elem.closest("dialog") === dialog);
-    for (const footer of footers) footer.style.translate = footerTranslate(visible, height);
+    for (const footer of footers) {
+      // Same as the dialog: the layer stays while the drawer is open
+      footer.style.willChange = "translate";
+      footer.style.translate = footerTranslate(visible, height);
+    }
   };
 
   const rest = () => {
     snapping = false;
     // Content can change while the drawer is open
-    releaseFooters();
+    footers = [];
     place(expanded ? fullHeight() : peekHeight(), fullHeight());
   };
 
