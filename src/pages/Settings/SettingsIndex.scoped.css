@@ -1,94 +1,128 @@
 @layer layout {
-  .settings {
-    width: min(100% - 2rem, 42rem);
-    margin: 24px auto;
+  .settings-page {
+    width: min(100% - 2rem, 48rem);
+    margin: 32px auto 64px;
     display: grid;
-    justify-items: start;
-    gap: 20px;
-    background: var(--bg);
-    border-radius: 8px;
-    padding: 24px;
+    gap: 32px;
 
-    input[type=checkbox] {
-      cursor: pointer;
-      accent-color: var(--text);
+    > h1 {
+      font-size: var(--fs-800);
     }
 
-    h1 {
-      margin-bottom: 16px;
-    }
-  }
+    section {
+      display: grid;
+      border: 1px solid var(--bg);
+      border-radius: 8px;
 
-  .footer {
-    display: flex;
-    justify-content: end;
-    gap: 8px;
-    padding-top: 12px;
-  }
-
-  dialog {
-    color: var(--text);
-    background: var(--bg);
-    border-radius: 8px;
-
-    input {
-      width: 100%;
-      padding: 8px 12px;
-      background: var(--bg-dark);
-      border: none;
-      border-radius: 6px;
-    }
-
-    padding: 0;
-    border: none;
-    max-height: min(calc(100dvh - .5rem), 30rem);
-    overscroll-behavior: contain;
-    touch-action: none;
-
-    &::backdrop {
-      background-color: rgb(0 0 0 / 60%);
-      backdrop-filter: blur(5px);
-    }
-
-    &.mobile {
-      margin: auto;
-      max-width: unset;
-      max-height: calc(100dvh - .5rem);
-      width: min(calc(100dvw - .5rem), 30rem);
-      height: 100%;
-
-      .wrapper {
-        display: grid;
-        grid-template-rows: auto;
+      h2 {
+        padding: 12px 16px;
+        font-size: var(--fs-500);
+        background-color: var(--bg);
       }
-    }
 
-    .wrapper {
-      pointer-events: all;
-      padding: 8px;
-      height: 100%;
-    }
-  }
+      .muted {
+        padding: 16px;
+        color: var(--text-muted);
+      }
 
-  .item {
-    cursor: pointer;
-    padding: 8px 12px;
-    border-radius: 6px;
+      .account {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 16px;
 
-    &.inc {
-      color: var(--lime-400);
-    }
+        img {
+          width: 48px;
+          aspect-ratio: 1;
+          object-fit: cover;
+          border-radius: 6px;
+        }
 
-    &.exc {
-      color: color-mix(in oklab, var(--red-400), white 35%);
-    }
+        .name {
+          margin-right: auto;
+          color: var(--text);
+          font-weight: 600;
+          font-size: var(--fs-500);
+          text-decoration: none;
 
-    &.active, &:hover {
-      background: var(--bg-light);
-    }
+          &:hover {
+            text-decoration: underline;
+          }
+        }
+      }
 
-    &.hidden {
-      display: none;
+      .setting {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px 24px;
+        padding: 16px;
+
+        & + .setting, .account + & {
+          border-top: 1px solid var(--bg);
+        }
+
+        &:is(label) {
+          cursor: pointer;
+
+          &:has(input:focus-visible) {
+            outline: 2px solid var(--light-blue-400);
+            outline-offset: -2px;
+            border-radius: 8px;
+          }
+        }
+
+        .text {
+          flex: 1 1 18rem;
+          display: grid;
+          gap: 4px;
+
+          h3 {
+            font-size: var(--fs-400);
+          }
+
+          p {
+            color: var(--text-muted);
+            font-size: var(--fs-300);
+          }
+
+          strong {
+            color: var(--text);
+          }
+        }
+
+        .anilist-links {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8px;
+          padding: 0;
+          list-style: none;
+
+          a {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 8px;
+            color: var(--text);
+            background-color: var(--bg);
+            font-size: var(--fs-300);
+            text-decoration: none;
+            transition: .15s filter;
+
+            &:is(:hover, :focus-visible) {
+              filter: brightness(1.3);
+            }
+
+            svg {
+              width: 1em;
+              height: 1em;
+              color: var(--text-muted);
+            }
+          }
+        }
+      }
     }
   }
 }
