@@ -14,6 +14,7 @@ const SNAP_DISTANCE = 50;
 const FLING_VELOCITY = .4;
 const FLING_MAX_PAUSE = 80;
 const CLOSE_DRAG_DISTANCE = 100;
+const CLOSE_MIN_DURATION = 100;
 const KEYBOARD_MIN_HEIGHT = 100;
 const MOUSE_UNDRAGGABLE = "button, a, input, textarea, select, label";
 const TEXT_FIELD = "textarea, input:not([type=checkbox], [type=radio], [type=range], [type=button], [type=submit], [type=reset], [type=file], [type=color])";
@@ -32,6 +33,8 @@ const viewportHeight = () => window.visualViewport?.height ?? window.innerHeight
  * when it is scrolled to the top. A drag that goes far enough below the peek height closes the drawer.
  *
  * The drawer keeps its size when its content changes, and it stays above the mobile keyboard.
+ * Mark elements at the bottom of the content with data-drawer-footer. They stay on the screen while the drawer moves,
+ * so they need a background.
  * The dialog itself gets the focus when it opens, so the mobile keyboard doesn't open.
  *
  * @param {Object} props
@@ -60,6 +63,8 @@ export function Drawer(props) {
   // Click after a drag would select the row or press the button under the pointer
   let suppressClick = false;
   let snapping = false;
+  // Pixels per millisecond, the closing animation starts at the speed of the drag that closed the drawer
+  let closeSpeed = 0;
 
   const fullHeight = () => Math.min(naturalHeight, viewportHeight());
   const peekHeight = () => Math.min(fullHeight(), Math.max(PEEK_MIN_HEIGHT, window.innerHeight * PEEK_SCREEN_RATIO));
@@ -68,17 +73,37 @@ export function Drawer(props) {
   const translateY = () => parseFloat(getComputedStyle(dialog).translate.split(" ")[1]) || 0;
   const visibleHeight = () => dialog.offsetHeight - translateY();
 
+  // Elements marked with data-drawer-footer, moved up during drags and snaps so they stay on the screen
+  let footers = [];
+
+  const releaseFooters = () => {
+    for (const footer of footers) {
+      footer.style.translate = "";
+      footer.style.willChange = "";
+    }
+    footers = [];
+  };
+
   const rest = () => {
     snapping = false;
     dialog.style.height = (expanded ? fullHeight() : peekHeight()) + "px";
     dialog.style.translate = "";
+    releaseFooters();
   };
+
+  // Footers stay at the bottom of the screen, below the peek height they move down with the drawer
+  const footerTranslate = (visible, height) => `0 ${Math.min(0, Math.max(visible, peekHeight()) - height)}px`;
 
   // Drags and snaps only move the drawer, the part below the screen is hidden.
   // A new height on every frame would lay out and paint the content again on every frame
   const place = (visible, height) => {
     dialog.style.height = height + "px";
     dialog.style.translate = `0 ${height - visible}px`;
+    if (!footers.length) footers = [...dialog.querySelectorAll("[data-drawer-footer]")].filter(elem => elem.closest("dialog") === dialog);
+    for (const footer of footers) {
+      footer.style.willChange = "translate";
+      footer.style.translate = footerTranslate(visible, height);
+    }
   };
 
   const settle = () => {
@@ -89,11 +114,15 @@ export function Drawer(props) {
 
     const height = Math.max(dialog.offsetHeight, target);
     const from = `0 ${height - visible}px`;
+    const footerFrom = footerTranslate(visible, height);
     place(target, height);
     snapping = true;
-    const animation = dialog.animate({ translate: [from, dialog.style.translate] }, { duration: SNAP_DURATION, easing: SNAP_EASING });
-    animations = [animation];
-    animation.finished.then(rest, () => {});
+    const options = { duration: SNAP_DURATION, easing: SNAP_EASING };
+    animations = [
+      dialog.animate({ translate: [from, dialog.style.translate] }, options),
+      ...footers.map(footer => footer.animate({ translate: [footerFrom, footer.style.translate] }, options)),
+    ];
+    animations[0].finished.then(rest, () => {});
   };
 
   const expand = () => {
@@ -116,6 +145,7 @@ export function Drawer(props) {
     dialog.style.height = "";
     dialog.style.translate = "";
     dialog.style.marginBottom = "";
+    releaseFooters();
   };
 
   const handleViewportChange = () => {
@@ -138,9 +168,9 @@ export function Drawer(props) {
     snapping = false;
   };
 
-  const slide = (translate, opacity, easing, fill) => [
-    dialog.animate({ translate }, { duration: SLIDE_DURATION, easing, fill }),
-    dialog.animate({ opacity }, { duration: SLIDE_DURATION, pseudoElement: "::backdrop", fill }),
+  const slide = (translate, opacity, easing, fill, duration = SLIDE_DURATION) => [
+    dialog.animate({ translate }, { duration, easing, fill }),
+    dialog.animate({ opacity }, { duration, pseudoElement: "::backdrop", fill }),
   ];
 
   const show = () => {
@@ -175,12 +205,27 @@ export function Drawer(props) {
     if (props.centered) return dialog.close();
 
     closing = true;
+    const speed = closeSpeed;
+    closeSpeed = 0;
     const translate = getComputedStyle(dialog).translate;
     const opacity = getComputedStyle(dialog, "::backdrop").opacity;
+    const distance = visibleHeight();
+    for (const footer of footers) footer.style.translate = getComputedStyle(footer).translate;
     stopAnimations();
     dialog.style.translate = "";
+
+    let easing = "ease-in";
+    let duration = SLIDE_DURATION;
+    // Start slope of the easing curve, 1 is the average speed of the animation
+    const slope = speed * SLIDE_DURATION / distance;
+    if (slope >= 1) {
+      easing = "linear";
+      duration = Math.max(CLOSE_MIN_DURATION, distance / speed);
+    } else if (slope > 0) {
+      easing = `cubic-bezier(.4, ${.4 * slope}, .8, .8)`;
+    }
     // Fill keeps the drawer hidden until it is closed
-    animations = slide([translate, "0 100%"], [opacity, 0], "ease-in", "forwards");
+    animations = slide([translate, "0 100%"], [opacity, 0], easing, "forwards", duration);
     // Opening again cancels the animation
     const finished = await animations[0].finished.then(() => true, () => false);
     if (finished) dialog.close();
@@ -245,6 +290,7 @@ export function Drawer(props) {
     gesture.visible = visible;
     gesture.lastTime = time;
     dialog.style.translate = `0 ${gesture.height - visible}px`;
+    for (const footer of footers) footer.style.translate = footerTranslate(visible, gesture.height);
   };
 
   const release = time => {
@@ -259,7 +305,9 @@ export function Drawer(props) {
     const snapDistance = Math.min(SNAP_DISTANCE, (fullHeight() - peek) / 2);
     if (visible < peek) {
       if (peek - visible > CLOSE_DRAG_DISTANCE || velocity < -FLING_VELOCITY) {
+        closeSpeed = Math.max(0, -velocity);
         props.onClose();
+        closeSpeed = 0;
         // Closing animation starts from the dragged position
         if (!props.open) return;
       }

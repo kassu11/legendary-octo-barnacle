@@ -757,7 +757,7 @@ export function FilterSelect(props) {
   const panel = () => (
     <div class="panel" classList={{ mobile: isTouch() }} ref={elem => panelRoot = elem} onMouseDown={handlePanelMouseDown}>
       {/* Always rendered, so selecting the first row doesn't move the rows under the pointer */}
-      <div class="selection-header">
+      <div class="selection-header" data-drawer-footer>
         <button type="button" class="selected-count" aria-pressed={!!pinned()} disabled={!selectedIdsWithoutPreview().length} onClick={togglePinned} onKeyDown={handleCountKeyDown}>
           {props.sort ? "Sorted by" : "Selected"} {selected().length}
           <Tooltip placements={["bottom", "top"]} delay={600}>Show selected first</Tooltip>
@@ -816,10 +816,12 @@ export function FilterSelect(props) {
         </div>
       </div>
       <Show when={isTouch()}>
-        {searchInput()}
-        <div class="footer">
-          <button type="button" class="cancel" onClick={cancel}>Cancel</button>
-          <button type="button" class="ok" onClick={close}>Ok</button>
+        <div class="bottom" data-drawer-footer>
+          {searchInput()}
+          <div class="footer">
+            <button type="button" class="cancel" onClick={cancel}>Cancel</button>
+            <button type="button" class="ok" onClick={close}>Ok</button>
+          </div>
         </div>
       </Show>
     </div>

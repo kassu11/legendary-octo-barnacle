@@ -523,7 +523,7 @@ export function EditMediaEntriesProvider(props) {
               </FilterGroup>
             </div>
             {/* Save is the first submit button. Thus the Enter key in an input does a normal save, not a silent save */}
-            <footer class="modal-footer">
+            <footer class="modal-footer" data-drawer-footer>
               <button type="submit" class="save">Save</button>
               <button type="submit" class="save-silently" value="silent">
                 Save silently

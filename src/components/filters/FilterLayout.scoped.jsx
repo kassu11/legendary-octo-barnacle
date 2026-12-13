@@ -184,7 +184,7 @@ export function MobileFilters(props) {
         <div class="modal-content">
           {props.children}
         </div>
-        <div class="modal-footer">
+        <div class="modal-footer" data-drawer-footer>
           <button class="show-results" onClick={closeFilters}>Show results</button>
         </div>
       </Drawer>
