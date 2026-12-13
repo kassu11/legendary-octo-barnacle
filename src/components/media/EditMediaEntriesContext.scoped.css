@@ -1,46 +1,8 @@
 @layer component {
-  /* The page under the editor can't scroll */
-  /* eslint-disable-next-line local-css/no-unscoped-selector */
-  _html:has(.media-editor[open]) {
-    overflow: hidden;
-    scrollbar-gutter: stable;
-  }
-
   .media-editor {
-    margin: auto;
-    padding: 0;
-    border: unset;
-    width: min(100% - 2rem, 46rem);
-    max-width: 100%;
-    max-height: calc(100dvh - 2rem);
-    border-radius: 16px;
-    background-color: var(--bg-dark);
-    color: var(--text);
-    box-shadow: 0 4px 24px var(--shadow);
-
-    /* Bottom sheet, the same as the mobile filters */
-    @media (width < 40em) {
-      margin: auto auto 0;
-      width: 100%;
-      max-height: 90dvh;
-      border-radius: 16px 16px 0 0;
-    }
-
-    &[open] {
-      display: flex;
-      flex-direction: column;
-    }
-
-    &:not(:has(.delete-dialog[open]))::backdrop {
-      background-color: rgb(0 0 0 / 60%);
-      backdrop-filter: blur(5px);
-    }
-
-    > form {
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-    }
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
 
     .modal-header {
       position: relative;
@@ -57,14 +19,6 @@
         gap: 12px;
         padding: 12px;
         padding-top: 3rem;
-        /* Header can be dragged down to close the editor */
-        touch-action: none;
-        user-select: none;
-        cursor: grab;
-
-        &:active {
-          cursor: grabbing;
-        }
       }
 
       &::before {
@@ -83,23 +37,6 @@
         height: 100%;
         object-fit: cover;
         opacity: .65;
-      }
-
-      .sheet-handle {
-        display: none;
-        position: absolute;
-        top: 8px;
-        left: 50%;
-        translate: -50%;
-        width: 2.5rem;
-        height: 4px;
-        border-radius: 100px;
-        background-color: var(--text-muted);
-        opacity: .6;
-
-        @media (width < 40em) {
-          display: block;
-        }
       }
 
       .cover {
@@ -301,6 +238,7 @@
       padding: 12px 16px;
       padding-bottom: calc(12px + env(safe-area-inset-bottom));
       border-top: 1px solid var(--bg);
+      background-color: var(--bg-dark);
 
       button {
         padding: .75em 1.25em;
@@ -346,53 +284,53 @@
         }
       }
     }
+  }
 
-    .delete-dialog {
-      margin: auto;
-      padding: 16px;
-      border: unset;
-      border-radius: 16px;
-      background-color: var(--bg-dark);
-      color: var(--text);
-      box-shadow: 0 4px 24px var(--shadow);
+  .delete-dialog {
+    margin: auto;
+    padding: 16px;
+    border: unset;
+    border-radius: 16px;
+    background-color: var(--bg-dark);
+    color: var(--text);
+    box-shadow: 0 4px 24px var(--shadow);
 
-      &::backdrop {
-        background-color: rgb(0 0 0 / 60%);
-        backdrop-filter: blur(5px);
+    &::backdrop {
+      background-color: rgb(0 0 0 / 60%);
+      backdrop-filter: blur(5px);
+    }
+
+    p {
+      font-weight: 600;
+    }
+
+    form {
+      display: flex;
+      justify-content: end;
+      gap: 8px;
+      margin-top: 16px;
+
+      button {
+        padding: .75em 1.25em;
+        border: unset;
+        border-radius: 100px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: .2s filter;
+
+        &:hover, &:focus-visible {
+          filter: brightness(1.15);
+        }
       }
 
-      p {
-        font-weight: 600;
+      .cancel {
+        background-color: var(--bg);
+        color: var(--text);
       }
 
-      form {
-        display: flex;
-        justify-content: end;
-        gap: 8px;
-        margin-top: 16px;
-
-        button {
-          padding: .75em 1.25em;
-          border: unset;
-          border-radius: 100px;
-          font-weight: 700;
-          cursor: pointer;
-          transition: .2s filter;
-
-          &:hover, &:focus-visible {
-            filter: brightness(1.15);
-          }
-        }
-
-        .cancel {
-          background-color: var(--bg);
-          color: var(--text);
-        }
-
-        .confirm-delete {
-          background-color: var(--crimson-400);
-          color: var(--bg-dark);
-        }
+      .confirm-delete {
+        background-color: var(--crimson-400);
+        color: var(--bg-dark);
       }
     }
   }

@@ -48,6 +48,6 @@ export function MediaTypeSelect(props) {
   };
 
   return (
-    <FilterSelect radio param="type" noEscapeCancel tooltip="Search anime, manga or both at the same time" each={typeOptions} value={typeValues()} onPick={handlePick} icon={<TypeIcon />} button="Type" />
+    <FilterSelect radio autoClose param="type" noEscapeCancel tooltip="Search anime, manga or both at the same time" each={typeOptions} value={typeValues()} onPick={handlePick} icon={<TypeIcon />} button="Type" />
   );
 }

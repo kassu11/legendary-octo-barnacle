@@ -5,6 +5,8 @@ import { FilterGroup } from "@/components/filters/FilterLayout.scoped.jsx";
 import { FilterSelect } from "@/components/filters/FilterSelect.scoped.jsx";
 import { BookOpenIcon, CloseIcon, EndDateIcon, ListIcon, PrivateIcon, ProgressIcon, RepeatOutlineIcon, ScoreIcon, StartDateIcon, StatusIcon } from "@/assets/icons.jsx";
 import { Tooltip } from "@/components/Tooltip.scoped.jsx";
+import { Drawer } from "@/components/ui/Drawer.scoped.jsx";
+import useMediaQuery from "@/hooks/useMediaQuery.js";
 import "./EditMediaEntriesContext.scoped.css";
 import { EditMediaEntriesContext } from "@/state/providers.js";
 import { queries } from "@/api/api.js";
@@ -110,14 +112,13 @@ function formState(auth, initialData) {
   }, setState];
 }
 
-const SLIDE_DURATION = 250;
-const CLOSE_DRAG_DISTANCE = 100;
-
 export function EditMediaEntriesProvider(props) {
   const [mediaListEntry, setMediaListEntry] = createSignal(undefined);
   const [mutates, setMutates] = createSignal(undefined);
+  const [editorOpen, setEditorOpen] = createSignal(false);
   const [state, setState] = formState();
-  let editor, warning;
+  const isNarrow = useMediaQuery("(width < 40em)");
+  let warning;
 
   const handleSubmit = async e => {
     e.preventDefault();
@@ -233,55 +234,7 @@ export function EditMediaEntriesProvider(props) {
     } 
   } 
 
-  const isBottomSheet = () => window.matchMedia("(width < 40em)").matches;
-  const slide = (from, to, easing, fill) => editor.animate({ translate: [from, to] }, { duration: SLIDE_DURATION, easing, fill });
-  const fadeBackdrop = (from, to, fill) => editor.animate({ opacity: [from, to] }, { duration: SLIDE_DURATION, pseudoElement: "::backdrop", fill });
-
-  let closing = false;
-  const closeEditor = async () => {
-    if (closing || !editor.open) return;
-    if (!isBottomSheet()) return editor.close();
-    closing = true;
-    const from = editor.style.translate || "0 0";
-    editor.style.translate = "";
-    // Fill keeps the editor hidden until it's closed, the animations are removed after closing
-    const animations = [fadeBackdrop(1, 0, "forwards"), slide(from, "0 100%", "ease-in", "forwards")];
-    await animations[1].finished.catch(() => {});
-    editor.close();
-    animations.forEach(animation => animation.cancel());
-    closing = false;
-  };
-
-  let pointerDownOnBackdrop = false;
-  const handleEditorPointerDown = e => pointerDownOnBackdrop = e.target === editor;
-  const handleEditorClick = e => {
-    if (pointerDownOnBackdrop && e.target === editor) closeEditor();
-  };
-  const handleEditorCancel = e => {
-    e.preventDefault();
-    closeEditor();
-  };
-
-  let dragStartY;
-  const dragDistance = e => Math.max(0, e.clientY - dragStartY);
-  const handleDragStart = e => {
-    if (!isBottomSheet() || e.button !== 0 || e.target.closest("button, label, a")) return;
-    e.preventDefault();
-    dragStartY = e.clientY;
-    e.currentTarget.setPointerCapture(e.pointerId);
-  };
-  const handleDragMove = e => {
-    if (dragStartY === undefined) return;
-    editor.style.translate = `0 ${dragDistance(e)}px`;
-  };
-  const handleDragEnd = e => {
-    if (dragStartY === undefined) return;
-    const distance = dragDistance(e);
-    dragStartY = undefined;
-    if (distance > CLOSE_DRAG_DISTANCE) return closeEditor();
-    editor.style.translate = "";
-    slide(`0 ${distance}px`, "0 0", "ease-out");
-  };
+  const closeEditor = () => setEditorOpen(false);
 
   const handleStatusChange = ({ status }) => {
     const value = status.at(-1);
@@ -355,11 +308,7 @@ export function EditMediaEntriesProvider(props) {
       setState(authUserData(), defaultData);
     });
 
-    editor.showModal();
-    if (isBottomSheet()) {
-      slide("0 100%", "0 0", "ease-out");
-      fadeBackdrop(0, 1);
-    }
+    setEditorOpen(true);
 
     const fetcher = createAnilistFetcher(queries.mediaListEntry, { mediaId: defaultData.id }, AbortSignal.timeout(30_000));
     const res = await fetcherToFetch(fetcher);
@@ -379,14 +328,13 @@ export function EditMediaEntriesProvider(props) {
 
   return (
     <EditMediaEntriesContext.Provider value={{ openEditor }}>
-      <dialog ref={elem => editor = elem} class="media-editor" onPointerDown={handleEditorPointerDown} onClick={handleEditorClick} onCancel={handleEditorCancel}>
+      <Drawer open={editorOpen()} onClose={closeEditor} label="Edit media entry" centered={!isNarrow()}>
         <Show when={mediaListEntry()}>
-          <form method="dialog" onSubmit={handleSubmit}>
-            <header class="modal-header" onPointerDown={handleDragStart} onPointerMove={handleDragMove} onPointerUp={handleDragEnd} onPointerCancel={handleDragEnd}>
+          <form method="dialog" class="media-editor" onSubmit={handleSubmit}>
+            <header class="modal-header">
               <Show when={mediaListEntry().bannerImage}>
                 <img src={mediaListEntry().bannerImage} class="banner" alt="Banner" />
               </Show>
-              <span class="sheet-handle" />
               <Show when={mediaListEntry().coverImage?.large}>
                 <img src={mediaListEntry().coverImage.large} class="cover" alt="Cover" />
               </Show>
@@ -417,6 +365,7 @@ export function EditMediaEntriesProvider(props) {
               <FilterGroup title="Entry">
                 <FilterSelect
                   radio
+                  autoClose
                   localValue
                   param="status"
                   button="Status"
@@ -574,7 +523,7 @@ export function EditMediaEntriesProvider(props) {
               </FilterGroup>
             </div>
             {/* Save is the first submit button. Thus the Enter key in an input does a normal save, not a silent save */}
-            <footer class="modal-footer">
+            <footer class="modal-footer" data-drawer-footer>
               <button type="submit" class="save">Save</button>
               <button type="submit" class="save-silently" value="silent">
                 Save silently
@@ -606,7 +555,7 @@ export function EditMediaEntriesProvider(props) {
             </form>
           </dialog>
         </Show>
-      </dialog>
+      </Drawer>
       {props.children}
     </EditMediaEntriesContext.Provider>
   );

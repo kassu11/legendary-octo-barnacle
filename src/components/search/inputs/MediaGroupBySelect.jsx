@@ -30,6 +30,6 @@ export function MediaGroupBySelect() {
   const handlePick = id => setGroupBy(id === parsedSearchParams().groupBy ? "none" : id);
 
   return (
-    <FilterSelect radio param="groupBy" noEscapeCancel tooltip="Split the results into sections. The results are sorted by the group first and then by the selected sort" each={groupOptions()} value={groupValues()} onPick={handlePick} onClear={() => setGroupBy("none")} icon={<GroupIcon />} button="Group By" />
+    <FilterSelect radio autoClose param="groupBy" noEscapeCancel tooltip="Split the results into sections. The results are sorted by the group first and then by the selected sort" each={groupOptions()} value={groupValues()} onPick={handlePick} onClear={() => setGroupBy("none")} icon={<GroupIcon />} button="Group By" />
   );
 }
