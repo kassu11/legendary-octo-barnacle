@@ -1,8 +1,18 @@
 @layer component {
   .media-editor {
+    --scoped-bg: color-mix(in oklab, var(--media-background-color, var(--bg)), var(--bg) 96%);
+    --scoped-bg-light: color-mix(in oklab, var(--media-background-color, var(--bg-light)), var(--bg-light) 96%);
+    --scoped-bg-dark: color-mix(in oklab, var(--media-background-color, var(--bg-dark)), var(--bg-dark) 96%);
     display: flex;
     flex-direction: column;
     min-height: 0;
+    background-color: var(--scoped-bg-dark);
+
+    > * {
+      --bg: var(--scoped-bg);
+      --bg-light: var(--scoped-bg-light);
+      --bg-dark: var(--scoped-bg-dark);
+    }
 
     .modal-header {
       position: relative;

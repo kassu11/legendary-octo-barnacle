@@ -331,8 +331,8 @@ export function EditMediaEntriesProvider(props) {
     <EditMediaEntriesContext.Provider value={{ openEditor }}>
       <Drawer open={editorOpen()} onClose={closeEditor} label="Edit media entry" centered={!isNarrow()} wide>
         <Show when={mediaListEntry()}>
-          <form method="dialog" class="media-editor" onSubmit={handleSubmit}>
-            <header class="modal-header" style={{ "--media-background-color": mediaListEntry().coverImage?.color }}>
+          <form method="dialog" class="media-editor" style={{ "--media-background-color": mediaListEntry().coverImage?.color }} onSubmit={handleSubmit}>
+            <header class="modal-header">
               <ImageLoader scoped class="banner" waitBeforeFade={300} fadeIn src={mediaListEntry().bannerImage} />
               <Show when={mediaListEntry().coverImage?.large}>
                 <img src={mediaListEntry().coverImage.large} class="cover" alt="Cover" />
