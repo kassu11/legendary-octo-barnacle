@@ -1,10 +1,12 @@
-import { For, Show } from "solid-js";
+import { createSignal, For, onMount, Show } from "solid-js";
 import { A } from "@solidjs/router";
-import { Button, ButtonGroup } from "@/components/ui/Button.scoped.jsx";
-import { Checkbox } from "@/components/ui/Checkbox.scoped.jsx";
-import { CardStyleToggle } from "@/components/search/CardStyleToggle.scoped.jsx";
-import { ExternalLinkIcon } from "@/assets/icons.jsx";
+import { Button } from "@/components/ui/Button.scoped.jsx";
+import { FilterSelect } from "@/components/filters/FilterSelect.scoped.jsx";
+import { ToggleButton } from "@/components/filters/TwoStateToggle.scoped.jsx";
+import { ExternalLinkIcon, GitBranchIcon, GroupIcon, LanguageIcon, LayoutGridIcon, PlayerMediumIcon, SeasonIcon, StartDateIcon, EditIcon } from "@/assets/icons.jsx";
 import { useAuthentication } from "@/state/providers";
+import { addApplicationNotification } from "@/state/notifications";
+import { clearIndexedDBStore } from "@/utils/indexedDBUtils";
 import {
   cachedUserInfos,
   currentMediaListCardStyle,
@@ -31,18 +33,24 @@ import {
 } from "@/state/globalState";
 import "./SettingsIndex.scoped.css";
 
+const CARD_STYLE_OPTIONS = [
+  { id: "cards", description: "Cards" },
+  { id: "rows", description: "Rows" },
+];
+
 const GROUP_BY_OPTIONS = [
-  { id: "none", label: "None" },
-  { id: "format", label: "Format" },
-  { id: "season", label: "Season" },
-  { id: "year", label: "Release year" },
+  { id: "format", description: "Format" },
+  { id: "season", description: "Season" },
+  { id: "year", description: "Release Year" },
 ];
 
 const THEME_PLAYER_SIZE_OPTIONS = [
-  { id: "small", label: "Small" },
-  { id: "medium", label: "Medium" },
-  { id: "full", label: "Full screen" },
+  { id: "small", description: "Small" },
+  { id: "medium", description: "Medium" },
+  { id: "full", description: "Full screen" },
 ];
+
+const VOICE_ACTOR_LANGUAGES = ["Japanese", "English", "Korean", "Chinese", "Spanish", "Portuguese", "French", "German", "Italian", "Hebrew", "Hungarian"];
 
 const ANILIST_SETTINGS_LINKS = [
   { href: "https://anilist.co/settings", label: "Profile" },
@@ -52,19 +60,43 @@ const ANILIST_SETTINGS_LINKS = [
   { href: "https://anilist.co/settings/notifications", label: "Notifications" },
 ];
 
-const DEFAULT_VOICE_ACTOR_LANGUAGES = ["Japanese"];
-
 export function SettingsPage() {
   const { authUserData, logoutUser } = useAuthentication();
+  const [storageUsage, setStorageUsage] = createSignal();
+  const [clearingCache, setClearingCache] = createSignal(false);
+
+  onMount(async () => {
+    const estimate = await navigator.storage?.estimate?.();
+    if (estimate) setStorageUsage(estimate.usage);
+  });
+
   const savedUserCount = () => Object.keys(cachedUserInfos() || {}).length;
-  const isDefaultVoiceActorLanguages = () => voiceActorLanguages()?.join() === DEFAULT_VOICE_ACTOR_LANGUAGES.join();
+
+  const voiceActorLanguageOptions = () => {
+    const languages = new Set([...VOICE_ACTOR_LANGUAGES, ...(voiceActorLanguages() || [])]);
+    return [...languages].map(language => ({ id: language, description: language }));
+  };
+
+  const clearCache = async () => {
+    setClearingCache(true);
+    try {
+      await clearIndexedDBStore("fetches");
+      for (const key of Object.keys(sessionStorage)) {
+        if (!key.startsWith("LOB-")) sessionStorage.removeItem(key);
+      }
+      location.reload();
+    } catch {
+      setClearingCache(false);
+      addApplicationNotification({ type: "error", message: "Clearing the cache failed", duration: 30_000 });
+    }
+  };
 
   return (
     <div class="settings-page">
       <h1>Settings</h1>
 
       <section>
-        <h2>AniList account</h2>
+        <h2>AniList</h2>
         <Show when={authUserData()?.data} fallback={
           <p class="muted">Sign in with AniList to edit your lists and see your account here.</p>
         }>{user => (
@@ -74,17 +106,14 @@ export function SettingsPage() {
             <Button onClick={() => logoutUser()}>Log out</Button>
           </div>
         )}</Show>
-        <div class="setting">
-          <div class="text">
-            <h3>AniList settings</h3>
-            <p>Title language, score format, list sections and notifications are saved on AniList. Change them there.</p>
-          </div>
-          <ul class="anilist-links">
+        <div class="anilist-settings">
+          <p class="muted">Title language, score format, list sections and notifications are saved on AniList.</p>
+          <ul>
             <For each={ANILIST_SETTINGS_LINKS}>{link => (
               <li>
                 <a href={link.href} target="_blank" rel="noreferrer">
                   {link.label}
-                  <ExternalLinkIcon />
+                  <ExternalLinkIcon scoped />
                 </a>
               </li>
             )}</For>
@@ -94,77 +123,28 @@ export function SettingsPage() {
 
       <section>
         <h2>Card style</h2>
-        <div class="setting">
-          <div class="text">
-            <h3>Search pages</h3>
-            <p>Search, character, staff and studio pages.</p>
-          </div>
-          <CardStyleToggle cardStyle={searchPageCardStyle()} setCardStyle={setSearchPageCardStyle} />
-        </div>
-        <div class="setting">
-          <div class="text">
-            <h3>User media lists</h3>
-            <p>Anime and manga lists on user pages.</p>
-          </div>
-          <CardStyleToggle cardStyle={userMediaListCardStyle()} setCardStyle={setUserMediaListCardStyle} />
-        </div>
-        <div class="setting">
-          <div class="text">
-            <h3>Currently watching</h3>
-            <p>Your current anime and manga on the home page.</p>
-          </div>
-          <CardStyleToggle cardStyle={currentMediaListCardStyle()} setCardStyle={setCurrentMediaListCardStyle} />
+        <div class="filters">
+          <FilterSelect radio autoClose param="searchCardStyle" noEscapeCancel tooltip="Card style on the search, character, staff and studio pages" each={CARD_STYLE_OPTIONS} value={[searchPageCardStyle()]} onPick={setSearchPageCardStyle} icon={<LayoutGridIcon />} button="Search Pages" />
+          <FilterSelect radio autoClose param="userListCardStyle" noEscapeCancel tooltip="Card style on the anime and manga lists of users" each={CARD_STYLE_OPTIONS} value={[userMediaListCardStyle()]} onPick={setUserMediaListCardStyle} icon={<LayoutGridIcon />} button="User Lists" />
+          <FilterSelect radio autoClose param="currentListCardStyle" noEscapeCancel tooltip="Card style of your current anime and manga on the home page" each={CARD_STYLE_OPTIONS} value={[currentMediaListCardStyle()]} onPick={setCurrentMediaListCardStyle} icon={<LayoutGridIcon />} button="Home Lists" />
         </div>
       </section>
 
       <section>
         <h2>Search grouping</h2>
-        <div class="setting">
-          <div class="text">
-            <h3>Search results</h3>
-            <p>Splits the search results into sections.</p>
-          </div>
-          <ChoiceGroup label="Search results grouping" options={GROUP_BY_OPTIONS} value={searchPageGroupBy()} onChange={setSearchPageGroupBy} />
-        </div>
-        <div class="setting">
-          <div class="text">
-            <h3>Seasonal pages</h3>
-            <p>Grouping on the seasonal anime pages.</p>
-          </div>
-          <ChoiceGroup label="Seasonal pages grouping" options={GROUP_BY_OPTIONS} value={searchPageGroupSeasonalBy()} onChange={setSearchPageGroupSeasonalBy} />
-        </div>
-        <div class="setting">
-          <div class="text">
-            <h3>TBA page</h3>
-            <p>Grouping for media without a release season.</p>
-          </div>
-          <ChoiceGroup label="TBA page grouping" options={GROUP_BY_OPTIONS} value={searchPageGroupTBABy()} onChange={setSearchPageGroupTBABy} />
+        <div class="filters">
+          <GroupBySelect param="groupBy" tooltip="Split the search results into sections" value={searchPageGroupBy()} onChange={setSearchPageGroupBy} icon={<GroupIcon />} button="Search" />
+          <GroupBySelect param="groupSeasonalBy" tooltip="Split the results on the seasonal anime pages into sections" value={searchPageGroupSeasonalBy()} onChange={setSearchPageGroupSeasonalBy} icon={<SeasonIcon />} button="Seasonal" />
+          <GroupBySelect param="groupTBABy" tooltip="Split the media without a release season into sections" value={searchPageGroupTBABy()} onChange={setSearchPageGroupTBABy} icon={<StartDateIcon />} button="TBA" />
         </div>
       </section>
 
       <section>
         <h2>Lists and media</h2>
-        <label class="setting">
-          <div class="text">
-            <h3>Auto save list edits</h3>
-            <p>Saves changes in the media list edit mode right away.</p>
-          </div>
-          <input type="checkbox" class="visually-hidden" checked={userMediaListAutoSave()} onChange={e => setUserMediaListAutoSave(e.target.checked)} />
-          <Checkbox checked={userMediaListAutoSave()} />
-        </label>
-        <div class="setting">
-          <div class="text">
-            <h3>Voice actor languages</h3>
-            <p>Shown on character cards: <strong>{voiceActorLanguages()?.join(", ") || "None"}</strong>. Change them with the language filter on a character page.</p>
-          </div>
-          <Button disabled={isDefaultVoiceActorLanguages()} onClick={() => setVoiceActorLanguages(DEFAULT_VOICE_ACTOR_LANGUAGES)}>Reset</Button>
-        </div>
-        <div class="setting">
-          <div class="text">
-            <h3>Theme player size</h3>
-            <p>Size of the player for anime openings and endings.</p>
-          </div>
-          <ChoiceGroup label="Theme player size" options={THEME_PLAYER_SIZE_OPTIONS} value={themePlayerSize()} onChange={setThemePlayerSize} />
+        <div class="filters">
+          <ToggleButton checked={userMediaListAutoSave()} icon={<EditIcon />} label="Auto save" tooltip="Save the changes in the media list edit mode right away" onChange={() => setUserMediaListAutoSave(!userMediaListAutoSave())} />
+          <FilterSelect radio autoClose localValue param="language" noEscapeCancel tooltip="Language of the voice actors shown on the character cards. Hold Ctrl to add a language to the selection" each={voiceActorLanguageOptions()} value={voiceActorLanguages() || []} setSearchParams={({ language }) => setVoiceActorLanguages(language)} icon={<LanguageIcon />} button="Voice Actors" />
+          <FilterSelect radio autoClose param="themePlayerSize" noEscapeCancel tooltip="Size of the player for anime openings and endings" each={THEME_PLAYER_SIZE_OPTIONS} value={[themePlayerSize()]} onPick={setThemePlayerSize} icon={<PlayerMediumIcon />} button="Theme Player" />
         </div>
       </section>
 
@@ -173,33 +153,43 @@ export function SettingsPage() {
         <div class="setting">
           <div class="text">
             <h3>Saved users</h3>
-            <p>Users you searched in the user filter and on the compare page: <strong>{savedUserCount()}</strong>.</p>
+            <p>Users from the user filter and the compare page: <strong>{savedUserCount()}</strong></p>
           </div>
           <Button disabled={!savedUserCount()} onClick={() => setCachedUserInfos({})}>Clear</Button>
+        </div>
+        <div class="setting">
+          <div class="text">
+            <h3>Cache</h3>
+            <p>
+              Saved API responses. Clearing the cache reloads the page.
+              <Show when={storageUsage() != null}>
+                {" "}Storage used: <strong>{formatStorageSize(storageUsage())}</strong>
+              </Show>
+            </p>
+          </div>
+          <Button disabled={clearingCache()} onClick={clearCache}>Clear cache</Button>
         </div>
       </section>
 
       <section>
         <h2>Developer</h2>
-        <label class="setting">
-          <div class="text">
-            <h3>Dev branches</h3>
-            <p>Shows the branch switcher in the footer.</p>
-          </div>
-          <input type="checkbox" class="visually-hidden" checked={settingsShowDevBranch()} onChange={e => setSettingsShowDevBranch(e.target.checked)} />
-          <Checkbox checked={settingsShowDevBranch()} />
-        </label>
+        <div class="filters">
+          <ToggleButton checked={settingsShowDevBranch()} icon={<GitBranchIcon />} label="Dev branches" tooltip="Show the branch switcher in the footer" onChange={() => setSettingsShowDevBranch(!settingsShowDevBranch())} />
+        </div>
       </section>
     </div>
   );
 }
 
-function ChoiceGroup(props) {
+function GroupBySelect(props) {
+  const handlePick = id => props.onChange(id === props.value ? "none" : id);
+
   return (
-    <ButtonGroup label={props.label}>
-      <For each={props.options}>{option => (
-        <Button choice aria-pressed={props.value === option.id} onClick={() => props.onChange(option.id)}>{option.label}</Button>
-      )}</For>
-    </ButtonGroup>
+    <FilterSelect radio autoClose param={props.param} noEscapeCancel tooltip={props.tooltip} each={GROUP_BY_OPTIONS} value={props.value === "none" ? [] : [props.value]} onPick={handlePick} onClear={() => props.onChange("none")} icon={props.icon} button={props.button} />
   );
+}
+
+function formatStorageSize(bytes) {
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }

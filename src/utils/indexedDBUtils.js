@@ -95,6 +95,16 @@ export const deleteIndexDBValue = async (storeName, key) => {
   store.delete(key);
 };
 
+export const clearIndexedDBStore = async (storeName) => {
+  const { promise, resolve, reject } = Promise.withResolvers();
+  const store = await openIndexDBStore(storeName, "readwrite");
+  const request = store.clear();
+  request.onerror = reject;
+  request.onsuccess = resolve;
+
+  return await promise;
+};
+
 export const mutateIndexDBValue = async (storeName, key, mutate) => {
   const { promise, resolve, reject } = Promise.withResolvers();
   const getStore = await openIndexDBStore(storeName, "readwrite");
