@@ -179,34 +179,6 @@
       }
     }
 
-    /* Bottom sheet */
-    dialog {
-      max-width: unset;
-      max-height: unset;
-      width: min(100%, 30rem);
-      margin: auto auto 0;
-      padding: 0;
-      /* Hidden can still be scrolled by focus. The panel starts below the dialog, so that would make it slide past its place */
-      overflow: clip;
-      border: unset;
-      background: transparent;
-      touch-action: none;
-
-      &::backdrop {
-        background-color: rgb(0 0 0 / 60%);
-        backdrop-filter: blur(5px);
-        transition: opacity .25s;
-
-        @starting-style {
-          opacity: 0;
-        }
-      }
-
-      .closing &::backdrop {
-        opacity: 0;
-      }
-    }
-
     .panel {
       position: absolute;
       top: 100%;
@@ -222,27 +194,38 @@
       border-radius: 0 0 4px 4px;
       background-color: var(--bg-dark);
       box-shadow: 0 4px 8px var(--shadow);
-      --slide-from: -6px;
       transition: opacity .12s, translate .12s;
 
       .closing & {
         opacity: 0;
-        translate: 0 var(--slide-from);
+        translate: 0 -6px;
         pointer-events: none;
       }
 
+      @starting-style {
+        opacity: 0;
+        translate: 0 -6px;
+      }
+
+      /* Drawer slides the panel in and out */
       &.mobile {
         position: static;
-        max-height: 90dvh;
+        flex: 1 1 auto;
+        min-height: 0;
+        max-height: none;
         border: unset;
-        border-radius: 16px 16px 0 0;
+        border-radius: 0;
         box-shadow: none;
-        opacity: 1;
-        --slide-from: 100%;
-        transition: translate .25s ease-out;
+        transition: none;
 
         .closing & {
-          transition-timing-function: ease-in;
+          opacity: 1;
+          translate: none;
+        }
+
+        @starting-style {
+          opacity: 1;
+          translate: none;
         }
 
         .row {
@@ -264,41 +247,6 @@
           &::placeholder {
             color: var(--text-muted);
           }
-        }
-      }
-
-      @starting-style {
-        opacity: 0;
-        translate: 0 var(--slide-from);
-      }
-
-      .sheet-header {
-        display: grid;
-        flex-shrink: 0;
-        justify-items: center;
-        gap: 8px;
-        order: -2;
-        padding: 8px 16px 12px;
-        border-bottom: 1px solid var(--bg);
-        /* Header can be dragged down to close the modal */
-        touch-action: none;
-        user-select: none;
-        cursor: grab;
-
-        &:active {
-          cursor: grabbing;
-        }
-
-        .sheet-handle {
-          width: 2.5rem;
-          height: 4px;
-          border-radius: 100px;
-          background-color: var(--bg-light);
-        }
-
-        h2 {
-          margin: 0;
-          font-size: var(--fs-500);
         }
       }
 

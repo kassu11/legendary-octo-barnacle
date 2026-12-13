@@ -1,0 +1,106 @@
+@layer component {
+  /* The page under an open drawer can't scroll */
+  /* eslint-disable-next-line local-css/no-unscoped-selector */
+  _html:has([data-scope-root][open]) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+
+  [data-scope-root] {
+    margin: auto auto 0;
+    padding: 0;
+    width: min(100%, 40rem);
+    max-width: 100%;
+    max-height: 90dvh;
+    /* Hidden can still be scrolled by focus. The drawer starts below the screen, so that would make it slide past its place */
+    overflow: clip;
+    border: unset;
+    border-radius: 16px 16px 0 0;
+    background-color: var(--bg-dark);
+    color: var(--text);
+    box-shadow: 0 -4px 24px var(--shadow);
+    /* Pointer events drag the drawer. Scroll containers inside it still scroll */
+    touch-action: none;
+
+    &[open] {
+      display: flex;
+      flex-direction: column;
+    }
+
+    &.centered {
+      margin: auto;
+      width: min(100% - 2rem, 46rem);
+      max-height: calc(100dvh - 2rem);
+      border-radius: 16px;
+      box-shadow: 0 4px 24px var(--shadow);
+      touch-action: auto;
+    }
+
+    &::backdrop {
+      background-color: rgb(0 0 0 / 60%);
+      backdrop-filter: blur(5px);
+    }
+
+    /* A normal modal opened inside the drawer has its own backdrop. Drawers opened inside a drawer stack their backdrops */
+    /* eslint-disable-next-line local-css/no-unscoped-selector */
+    &:has(_dialog[open]:not([data-scope-root]))::backdrop {
+      opacity: 0;
+    }
+
+    .handle {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      z-index: 1;
+      translate: -50%;
+      width: 2.5rem;
+      height: 4px;
+      border-radius: 100px;
+      background-color: var(--text-muted);
+      opacity: .6;
+      pointer-events: none;
+    }
+
+    .header {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 20px 16px 12px;
+      border-bottom: 1px solid var(--bg);
+      user-select: none;
+      cursor: grab;
+
+      .centered & {
+        padding-top: 12px;
+        cursor: auto;
+      }
+
+      &:active {
+        cursor: grabbing;
+      }
+
+      h2 {
+        margin: 0;
+        font-size: var(--fs-500);
+      }
+
+      .close-button {
+        display: grid;
+        place-items: center;
+        padding: 8px;
+        border: unset;
+        border-radius: 100px;
+        background-color: var(--bg);
+        color: var(--text);
+        cursor: pointer;
+
+        svg {
+          width: 1.25em;
+          height: 1.25em;
+        }
+      }
+    }
+  }
+}

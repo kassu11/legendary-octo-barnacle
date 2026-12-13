@@ -227,92 +227,31 @@
     }
   }
 
-  .filters-modal {
-    /* Bottom sheet */
-    margin: auto auto 0;
-    padding: 0;
-    border: unset;
-    width: 100%;
-    max-width: 100%;
-    max-height: 90dvh;
-    border-radius: 16px 16px 0 0;
-    background-color: var(--bg-dark);
-    color: var(--text);
-    box-shadow: 0 -4px 24px var(--shadow);
+  .modal-content {
+    display: grid;
+    gap: 24px;
+    padding: 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
 
-    &[open] {
-      display: flex;
-      flex-direction: column;
+    .filter-groups {
+      gap: 24px;
     }
+  }
 
-    &::backdrop {
-      background-color: rgb(0 0 0 / 60%);
-      backdrop-filter: blur(5px);
-    }
+  .modal-footer {
+    padding: 12px 16px;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--bg);
 
-    .modal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--bg);
-      /* Header can be dragged down to close the modal */
-      touch-action: none;
-      user-select: none;
-      cursor: grab;
-
-      &:active {
-        cursor: grabbing;
-      }
-
-      h2 {
-        margin: 0;
-        font-size: var(--fs-500);
-      }
-    }
-
-    .close-button {
-      display: grid;
-      place-items: center;
-      padding: 8px;
+    .show-results {
+      width: 100%;
+      padding: .75em 1em;
       border: unset;
       border-radius: 100px;
-      background-color: var(--bg);
-      color: var(--text);
-      cursor: pointer;
-
-      svg {
-        width: 1.25em;
-        height: 1.25em;
-      }
-    }
-
-    .modal-content {
-      display: grid;
-      gap: 24px;
-      padding: 16px;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-
-      .filter-groups {
-        gap: 24px;
-      }
-    }
-
-    .modal-footer {
-      padding: 12px 16px;
-      padding-bottom: calc(12px + env(safe-area-inset-bottom));
-      border-top: 1px solid var(--bg);
-
-      .show-results {
-        width: 100%;
-        padding: .75em 1em;
-        border: unset;
-        border-radius: 100px;
-        background-color: var(--light-blue-400);
-        color: var(--bg-dark);
-        font-weight: 700;
-      }
+      background-color: var(--light-blue-400);
+      color: var(--bg-dark);
+      font-weight: 700;
     }
   }
 }

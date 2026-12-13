@@ -5,6 +5,7 @@ import { Tooltip } from "@/components/Tooltip.scoped.jsx";
 import { LoaderCircle } from "@/components/LoaderCircle.scoped.jsx";
 import { CloseIcon, SortAlphabetAscendingIcon, SortAlphabetDescendingIcon, SortNumericAscendingIcon, SortNumericDescendingIcon } from "@/assets/icons.jsx";
 import { Checkbox } from "@/components/ui/Checkbox.scoped.jsx";
+import { Drawer } from "@/components/ui/Drawer.scoped.jsx";
 import "./FilterSelect.scoped.css";
 
 // Holding an arrow key would otherwise update the url and run the filtering around 30 times per second
@@ -16,7 +17,6 @@ const DRAG_SCROLL_SPEED = 8;
 const DRAG_START_DISTANCE = 5;
 const TOUCH_HOLD_MS = 300;
 const TOUCH_HOLD_MOVE_LIMIT = 8;
-const SHEET_CLOSE_DISTANCE = 100;
 export const SORT_REVERSE_SUFFIX = "_reverse";
 
 const sameIds = (a, b) => a.length === b.length && a.every((id, i) => id === b[i]);
@@ -61,7 +61,7 @@ function SortDirection(props) {
  *
  * Clicking the selected count moves the current selections to the top of the list
  *
- * Touch: opens as a bottom sheet, drag its header down to close it. Tap works like a click, hold a row and drag to paint (scrolling near the edges).
+ * Touch: opens in a Drawer, drag it down to close it. Tap works like a click, hold a row and drag to paint (scrolling near the edges).
  * Sort and radio: hold a row to add it to the selection, and drag to add more
  *
  * Cancelling restores the whole url, because setSearchParams can also change the path
@@ -166,7 +166,7 @@ export function FilterSelect(props) {
   };
   const triggerLabel = () => selected().length ? `${props.button}: ${props.valueLabel ?? selected().map(tokenLabel).join(", ")}` : props.button;
 
-  let root, input, openButton, panelRoot, scroller, list, dialog;
+  let root, input, openButton, panelRoot, scroller, list;
 
   let writeTimer;
   let hasPendingWrite = false;
@@ -305,11 +305,8 @@ export function FilterSelect(props) {
   const finishClosing = () => {
     if (!isClosing()) return;
 
-    // Before the dialog is removed, this returns the focus to the trigger button
-    if (dialog?.open) {
-      dialog.close();
-      setIsMouseClosed(true);
-    }
+    // Drawer returns the focus to the trigger button when it closes
+    if (isTouch()) setIsMouseClosed(true);
     setIsClosing(false);
     // Reset only now, so the rows don't change while they are fading out
     setPinned(null);
@@ -324,11 +321,12 @@ export function FilterSelect(props) {
     setPreview(null);
     setCursor(-1);
     if (isOpen()) {
-      // Keyboard closes with the sheet, so the focused input doesn't slide out of the screen while it is still open
-      if (dialog?.open) input.blur();
+      // Keyboard closes with the drawer, so the focused input doesn't slide out of the screen while it is still open
+      if (isTouch()) input.blur();
       setIsClosing(true);
       setIsOpen(false);
-      Promise.allSettled(panelRoot.getAnimations().map(animation => animation.finished)).then(finishClosing);
+      // Drawer calls finishClosing after its own closing animation
+      if (!isTouch()) Promise.allSettled(panelRoot.getAnimations().map(animation => animation.finished)).then(finishClosing);
     }
     flushWrite();
   };
@@ -385,20 +383,22 @@ export function FilterSelect(props) {
     handleKeyDown(e);
   };
 
-  createEffect(on(isOpen, opened => {
-    if (!opened) return;
-
-    if (isTouch()) {
-      // Without this the dialog focuses the first button. The input is still below the screen, so it can't be focused without preventScroll
-      dialog.setAttribute("autofocus", "");
-      // Typing in the search while the dialog is closing opens it again
-      if (!dialog.open) dialog.showModal();
-      input.focus({ preventScroll: true });
-    }
+  const keepPanelSize = () => {
     // Panel keeps its size while searching
     if (rows().length) scroller.style.height = scroller.offsetHeight + "px";
     scrollToCursor();
+  };
+
+  // Touch panel can be measured only after the drawer is shown
+  createEffect(on(isOpen, opened => {
+    if (opened && !isTouch()) keepPanelSize();
   }));
+
+  const handleDrawerShow = () => {
+    // The input is still below the screen, so it can't be focused without preventScroll
+    input.focus({ preventScroll: true });
+    keepPanelSize();
+  };
 
   const moveCursor = (delta, e) => {
     open();
@@ -704,41 +704,6 @@ export function FilterSelect(props) {
     if (e.target !== input) e.preventDefault();
   };
 
-  // Pointer events work for both touch and mouse
-  let sheetDragStartY, sheetDragged = false;
-  const sheetDragDistance = e => Math.max(0, e.clientY - sheetDragStartY);
-
-  const handleSheetDragStart = e => {
-    if (e.button !== 0) return;
-    sheetDragStartY = e.clientY;
-    sheetDragged = false;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    panelRoot.style.transition = "none";
-  };
-
-  const handleSheetDragMove = e => {
-    if (sheetDragStartY === undefined) return;
-    const distance = sheetDragDistance(e);
-    if (distance > DRAG_START_DISTANCE) sheetDragged = true;
-    panelRoot.style.translate = `0 ${distance}px`;
-  };
-
-  const handleSheetDragEnd = e => {
-    if (sheetDragStartY === undefined) return;
-    const distance = sheetDragDistance(e);
-    sheetDragStartY = undefined;
-    // Without the inline styles the panel transitions from where it was dragged, either back up or out of the screen
-    panelRoot.style.transition = "";
-    panelRoot.style.translate = "";
-    if (distance > SHEET_CLOSE_DISTANCE) close();
-  };
-
-  const handleDialogClick = e => {
-    // Clicked the backdrop
-    if (e.target === dialog && !sheetDragged) close();
-    sheetDragged = false;
-  };
-
   const searchInput = () => (
     <input
       type="text"
@@ -782,12 +747,6 @@ export function FilterSelect(props) {
 
   const panel = () => (
     <div class="panel" classList={{ mobile: isTouch() }} ref={elem => panelRoot = elem} onMouseDown={handlePanelMouseDown}>
-      <Show when={isTouch()}>
-        <div class="sheet-header" onPointerDown={handleSheetDragStart} onPointerMove={handleSheetDragMove} onPointerUp={handleSheetDragEnd} onPointerCancel={handleSheetDragEnd}>
-          <span class="sheet-handle" />
-          <h2>{props.button}</h2>
-        </div>
-      </Show>
       {/* Always rendered, so selecting the first row doesn't move the rows under the pointer */}
       <div class="selection-header">
         <button type="button" class="selected-count" aria-pressed={!!pinned()} disabled={!selectedIdsWithoutPreview().length} onClick={togglePinned} onKeyDown={handleCountKeyDown}>
@@ -881,14 +840,9 @@ export function FilterSelect(props) {
 
       <Show when={isOpen() || isClosing()}>
         <Show when={isTouch()} fallback={panel()}>
-          <dialog
-            ref={elem => dialog = elem}
-            aria-label={props.button}
-            onClick={handleDialogClick}
-            onCancel={e => { e.preventDefault(); handleEscape(); }}
-          >
+          <Drawer open={isOpen()} onClose={close} onEscape={handleEscape} onShow={handleDrawerShow} onClosed={finishClosing} label={props.button} title={props.button}>
             {panel()}
-          </dialog>
+          </Drawer>
         </Show>
       </Show>
     </div>
