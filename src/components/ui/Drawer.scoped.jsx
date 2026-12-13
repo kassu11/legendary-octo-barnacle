@@ -77,33 +77,27 @@ export function Drawer(props) {
   let footers = [];
 
   const releaseFooters = () => {
-    for (const footer of footers) {
-      footer.style.translate = "";
-      footer.style.willChange = "";
-    }
+    for (const footer of footers) footer.style.translate = "";
     footers = [];
-  };
-
-  const rest = () => {
-    snapping = false;
-    dialog.style.height = (expanded ? fullHeight() : peekHeight()) + "px";
-    dialog.style.translate = "";
-    releaseFooters();
   };
 
   // Footers stay at the bottom of the screen, below the peek height they move down with the drawer
   const footerTranslate = (visible, height) => `0 ${Math.min(0, Math.max(visible, peekHeight()) - height)}px`;
 
-  // Drags and snaps only move the drawer, the part below the screen is hidden.
-  // A new height on every frame would lay out and paint the content again on every frame
+  // The drawer always has the full height and only moves, the part below the screen is hidden.
+  // A new height would lay out and paint the content again, which shows as lag and flicker
   const place = (visible, height) => {
     dialog.style.height = height + "px";
     dialog.style.translate = `0 ${height - visible}px`;
     if (!footers.length) footers = [...dialog.querySelectorAll("[data-drawer-footer]")].filter(elem => elem.closest("dialog") === dialog);
-    for (const footer of footers) {
-      footer.style.willChange = "translate";
-      footer.style.translate = footerTranslate(visible, height);
-    }
+    for (const footer of footers) footer.style.translate = footerTranslate(visible, height);
+  };
+
+  const rest = () => {
+    snapping = false;
+    // Content can change while the drawer is open
+    releaseFooters();
+    place(expanded ? fullHeight() : peekHeight(), fullHeight());
   };
 
   const settle = () => {
@@ -112,7 +106,7 @@ export function Drawer(props) {
     const target = expanded ? fullHeight() : peekHeight();
     if (Math.abs(visible - target) < 1) return rest();
 
-    const height = Math.max(dialog.offsetHeight, target);
+    const height = fullHeight();
     const from = `0 ${height - visible}px`;
     const footerFrom = footerTranslate(visible, height);
     place(target, height);
@@ -196,8 +190,8 @@ export function Drawer(props) {
     if (props.centered) return;
 
     animations = wasOpen
-      ? slide([translate, "0 0"], [opacity, 1], "ease-out")
-      : slide(["0 100%", "0 0"], [0, 1], "ease-out");
+      ? slide([translate, dialog.style.translate], [opacity, 1], "ease-out")
+      : slide(["0 100%", dialog.style.translate], [0, 1], "ease-out");
   };
 
   const hide = async () => {
