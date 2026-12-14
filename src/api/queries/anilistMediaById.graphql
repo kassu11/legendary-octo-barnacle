@@ -11,6 +11,7 @@ query media($id: Int, $idMal: Int, $type: MediaType, $isAdult: Boolean) {
     coverImage {
       extraLarge
       large
+      color
     }
     bannerImage
     startDate {
