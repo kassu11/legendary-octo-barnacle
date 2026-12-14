@@ -12,7 +12,7 @@ const entities = new Map(Object.entries({
 const emphasisTags = new Map([["**", () => <strong />], ["__", () => <strong />], ["~~", () => <del />], ["*", () => <em />], ["_", () => <em />]]);
 const alignments = new Set(["left", "center", "right", "justify"]);
 
-const createLink = href => children(() => <Link external href={href} />)();
+const createLink = href => children(() => <Link scoped class="link" external href={href} />)();
 const createImage = (src, alt, width) => <img src={src} alt={alt} width={width} />;
 const alignClass = attributes => alignments.has(attributes.align?.toLowerCase()) ? "align-" + attributes.align.toLowerCase() : undefined;
 
@@ -278,7 +278,7 @@ function appendInline(stack, text, singleLineBreaks) {
       else appendUrl(bareUrl);
       i += bareUrl.length;
     } else if (mention) {
-      append(children(() => <Link href={"/user/" + mention}>{"@" + mention}</Link>)());
+      append(children(() => <Link scoped class="link" href={"/user/" + mention}>{"@" + mention}</Link>)());
       i += mention.length + 1;
     } else if (emphasis) {
       const canOpen = !isWhitespace(text[i + emphasis.length]) && (emphasis[0] !== "_" || wordStart) && !isOpen(emphasis);
