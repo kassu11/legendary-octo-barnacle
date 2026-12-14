@@ -10,6 +10,7 @@ import { ThemesPreview } from "./Themes.scoped.jsx";
 import { RecommendationsPreview } from "./RecommendationsPreview.scoped.jsx";
 import { MediaInfoContext, useAuthentication, useEditMediaEntries, useMediaInfo } from "@/state/providers.js";
 import { AnilistMediaInfo } from "./MediaInfo.scoped.jsx";
+import { MediaGenres } from "./Genres.scoped.jsx";
 import { Tags } from "@/pages/Media/Anilist/Tags.scoped.jsx";
 import { Rankings } from "@/pages/Media/Anilist/Rankings.scoped.jsx";
 import { ExtraInfo } from "@/pages/Media/Anilist/ExtraInfo.scoped.jsx";
@@ -27,8 +28,16 @@ import { createAnilistFetcher, createJsonGetFetcher, sendAnilistFetcher, sendFet
 import { setFetcherValueToStorage } from "@/utils/storageUtils.js";
 import { MediaPageApiSwitcher } from "./MediaPageApiSwitcher.scoped.jsx";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
-import { authUserData, globalEditedMedia, mediaPageAnilistData, setMediaPageAnilistData } from "@/state/globalState";
+import { authUserData, globalEditedMedia, mediaPageAnilistData, setMainNavigationHidden, setMediaPageAnilistData } from "@/state/globalState";
 import { ListEntryQuickEdit } from "./ListEntryQuickEdit.scoped.jsx";
+import { ChevronDownIcon } from "@/assets/icons.jsx";
+
+const swipeSlideSelectors = {
+  overview: [".view > *"],
+  relations: [".relations-page > .filters > :not(.bottom-bar, dialog)", ".relations-page > :not(.filters)"],
+  characters: [".entities-page > :not(.entities-list)", ".entities-list > .filters > :not(.bottom-bar, dialog)", ".entities-list > :not(.filters)"],
+  staff: [".entities-page > :not(.entities-list)", ".entities-list > .filters > :not(.bottom-bar, dialog)", ".entities-list > :not(.filters)"],
+};
 
 export function MediaInfoContent(props) {
   const params = useParams();
@@ -154,6 +163,92 @@ export function MediaInfoContent(props) {
     }
   };
 
+  let pageElement;
+  let navigationElement;
+  let swipeDirection = 0;
+  let swipeLeaveAnimations = [];
+  const slideElements = sub => {
+    const selectors = swipeSlideSelectors[sub ?? "overview"] ?? [".view > *"];
+    const elements = [...pageElement.querySelectorAll(selectors.join(", "))];
+    if (!sub && matchMedia("(width < 50em)").matches) {
+      elements.push(...pageElement.querySelectorAll(":scope > .side > :is(.details, .rankings, .tags, .links)"));
+    }
+    return elements;
+  };
+  const slide = (elements, from, to, options) => elements.map(element => element.animate([
+    { translate: from * 3 + "rem 0", opacity: from ? 0 : 1 },
+    { translate: to * 3 + "rem 0", opacity: to ? 0 : 1 },
+  ], options));
+
+  const slideIn = (sub, direction, framesLeft) => {
+    if (sub !== params.sub) return;
+    const elements = slideElements(sub);
+    if (elements.length) slide(elements, direction, 0, { duration: 220, easing: "cubic-bezier(.2, .8, .2, 1)" });
+    else if (framesLeft > 0) requestAnimationFrame(() => slideIn(sub, direction, framesLeft - 1));
+  };
+
+  createEffect(on(() => params.sub, () => {
+    for (const animation of swipeLeaveAnimations) animation.cancel();
+    swipeLeaveAnimations = [];
+    if (swipeDirection) {
+      slideIn(params.sub, swipeDirection, 10);
+      swipeDirection = 0;
+    }
+
+    navigationElement.style.position = "static";
+    const targetY = navigationElement.getBoundingClientRect().top + window.scrollY;
+    navigationElement.style.position = "";
+    if (window.scrollY <= targetY) return;
+    window.scrollTo(0, targetY);
+    window.addEventListener("scroll", () => setMainNavigationHidden(true), { once: true });
+  }, { defer: true }));
+
+  const insideHorizontalScroller = (element, root) => {
+    for (let elem = element; elem && elem !== root; elem = elem.parentElement) {
+      if (elem.tagName === "DIALOG") return true;
+      if (elem.scrollWidth > elem.clientWidth && /auto|scroll/.test(getComputedStyle(elem).overflowX)) return true;
+    }
+    return false;
+  };
+
+  let swipeStart;
+  const startSwipe = e => {
+    if (e.touches.length !== 1 || insideHorizontalScroller(e.target, e.currentTarget)) {
+      swipeStart = undefined;
+      return;
+    }
+    swipeStart = { x: e.touches[0].clientX, y: e.touches[0].clientY, time: e.timeStamp };
+  };
+  const endSwipe = e => {
+    if (!swipeStart) return;
+    const deltaX = e.changedTouches[0].clientX - swipeStart.x;
+    const deltaY = e.changedTouches[0].clientY - swipeStart.y;
+    const duration = e.timeStamp - swipeStart.time;
+    swipeStart = undefined;
+    if (Math.abs(deltaX) < 60 || Math.abs(deltaX) < Math.abs(deltaY) * 2 || duration > 800) return;
+
+    const links = [...navigationElement.querySelectorAll("a")];
+    const selectedIndex = links.findIndex(link => link.classList.contains("selected"));
+    if (selectedIndex === -1) return;
+    const direction = deltaX < 0 ? 1 : -1;
+    const targetLink = links[selectedIndex + direction];
+    if (!targetLink) return;
+
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      targetLink.click();
+      return;
+    }
+
+    swipeDirection = direction;
+    for (const animation of swipeLeaveAnimations) animation.cancel();
+    swipeLeaveAnimations = slide(slideElements(params.sub), 0, -direction, { duration: 120, easing: "ease-in", fill: "forwards" });
+    if (swipeLeaveAnimations.length === 0) {
+      targetLink.click();
+      return;
+    }
+    swipeLeaveAnimations[0].finished.then(() => targetLink.click(), () => {});
+  };
+
   const updateMediaListEntry = entry => {
     if (mediaPageAnilistData()?.data.data.Media?.id === entry?.media.id) {
       mutateBothAnilistData(api => {
@@ -167,7 +262,7 @@ export function MediaInfoContent(props) {
     <ErrorBoundary fallback="Media page error">
       <MediaInfoContext.Provider value={{ anilistData: mediaPageAnilistData, mediaListEntry, mutateBothAnilistData, jikanData }}>
         <MediaBanner scoped class="media-banner" src={mediaPageAnilistData()?.data.data.Media?.bannerImage} loading={loading()} />
-        <div class="media-page" classList={{ loading: loading(), "sub-page": !!params.sub }}>
+        <div class="media-page" ref={elem => pageElement = elem} classList={{ loading: loading(), "sub-page": !!params.sub }} onTouchStart={startSwipe} onTouchEnd={endSwipe} onTouchCancel={() => swipeStart = undefined}>
           <aside class="side">
             <div class="cover">
               <Show when={mediaPageAnilistData()?.data.data.Media?.coverImage.extraLarge}>
@@ -190,23 +285,36 @@ export function MediaInfoContent(props) {
                     }}
                   />
                 </Show>
-                <MediaPageApiSwitcher media={mediaPageAnilistData().data.data.Media} />
-                <Trailer id={mediaPageAnilistData().data.data.Media.trailer?.id} site={mediaPageAnilistData().data.data.Media.trailer?.site} />
+                <div class="shortcuts">
+                  <MediaPageApiSwitcher media={mediaPageAnilistData().data.data.Media} />
+                  <Trailer id={mediaPageAnilistData().data.data.Media.trailer?.id} site={mediaPageAnilistData().data.data.Media.trailer?.site} />
+                </div>
               </Show>
             </div>
-            <div class="details">
-              <Show when={mediaPageAnilistData()?.data.data.Media}>{media => (
-                <>
+            <Show when={mediaPageAnilistData()?.data.data.Media}>{media => (
+              <>
+                <div class="details">
                   <ExtraInfo media={media()} loading={loading()} />
+                </div>
+                <div class="rankings">
                   <Rankings rankings={media().rankings} type={media().type} loading={loading()} />
+                </div>
+                <div class="tags">
                   <Tags tags={media().tags} type={media().type} isAdult={media().isAdult} loading={loading()} />
+                </div>
+                <div class="links">
                   <ExternalLinks hashtag={media().hashtag} externalLinks={media().externalLinks} />
-                </>
-              )}</Show>
-            </div>
+                </div>
+              </>
+            )}</Show>
           </aside>
-          <div class="title">
-            <AnilistMediaInfo />
+          <div class="heading">
+            <div class="title">
+              <AnilistMediaInfo />
+            </div>
+            <div class="genres">
+              <MediaGenres genres={mediaPageAnilistData()?.data.data.Media?.genres} type={mediaPageAnilistData()?.data.data.Media?.type} isAdult={mediaPageAnilistData()?.data.data.Media?.isAdult} />
+            </div>
           </div>
           <MediaStats
             media={mediaPageAnilistData()?.data.data.Media}
@@ -216,7 +324,7 @@ export function MediaInfoContent(props) {
             mutateFavourite={mutateBothFavourite}
           />
           <MediaDescription text={mediaPageAnilistData()?.data.data.Media?.description} loading={!mediaPageAnilistData()} />
-          <div class="navigation">
+          <div class="navigation" ref={elem => navigationElement = elem}>
             <Show when={mediaPageAnilistData()?.data.data.Media}>{media => (
               <MediaNavigation
                 media={media()}
@@ -321,7 +429,10 @@ function MediaDescription(props) {
       </div>
       <Show when={overflowing()}>
         <button class="toggle" aria-expanded={expanded()} aria-controls="media-description-text" onClick={() => setExpanded(state => !state)}>
-          <Show when={expanded()} fallback="Read more">Show less</Show>
+          <span class="visually-hidden">
+            <Show when={expanded()} fallback="Read more">Show less</Show>
+          </span>
+          <ChevronDownIcon scoped class="icon" />
         </button>
       </Show>
     </section>

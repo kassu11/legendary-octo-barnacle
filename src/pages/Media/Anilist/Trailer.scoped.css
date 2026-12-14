@@ -5,7 +5,7 @@
     justify-content: center;
     gap: 10px;
     width: 100%;
-    padding: 6px 12px 6px 6px;
+    padding: 6px 12px;
     border: 1px solid color-mix(in oklab, var(--red-400) 45%, transparent);
     border-radius: 8px;
     background-color: color-mix(in oklab, var(--red-400) 18%, var(--bg));
@@ -15,22 +15,21 @@
     cursor: pointer;
     transition: background-color .15s;
 
+    @media (width < 50em) {
+      flex: 1 1 auto;
+      gap: 8px;
+      width: auto;
+      border-radius: 999px;
+      font-size: var(--fs-300);
+    }
+
     &:hover, &:focus-visible {
       background-color: color-mix(in oklab, var(--red-400) 30%, var(--bg));
     }
 
-    .play {
-      display: grid;
-      place-items: center;
-      padding: 4px 10px;
-      border-radius: 6px;
-      background-color: var(--red-400);
-      color: white;
-
-      svg {
-        width: 10px;
-        height: 10px;
-      }
+    .youtube {
+      flex: none;
+      height: 1.25rem;
     }
   }
 

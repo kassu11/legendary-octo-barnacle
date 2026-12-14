@@ -4,6 +4,10 @@
     flex-wrap: wrap;
     gap: 8px;
 
+    @media (width < 50em) {
+      flex: 2 1 auto;
+    }
+
     a {
       display: flex;
       flex: 1 0 auto;
@@ -19,6 +23,10 @@
       white-space: nowrap;
       text-decoration: none;
       transition: background-color .15s;
+
+      @media (width < 50em) {
+        border-radius: 999px;
+      }
 
       &:hover, &:focus-visible {
         background-color: var(--bg-light);

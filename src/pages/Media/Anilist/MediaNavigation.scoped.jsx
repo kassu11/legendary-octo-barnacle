@@ -1,10 +1,14 @@
 import { A } from "@solidjs/router";
-import { Show } from "solid-js";
+import { For, Show } from "solid-js";
+import { Dynamic } from "solid-js/web";
 import { mediaUrl } from "@/utils/formatUtils.js";
+import { BriefcaseIcon, GitBranchOutlineIcon, InfoOutlineIcon, MusicIcon, SparklesIcon, TvOutlineIcon, UserHeartIcon, UsersIcon } from "@/assets/icons.jsx";
+import { Tooltip } from "@/components/Tooltip.scoped.jsx";
+import useMediaQuery from "@/hooks/useMediaQuery.js";
 import "./MediaNavigation.scoped.css";
 
 /**
- * Tabs of the media page
+ * Tabs of the media page. Narrow screens show only the tab icons.
  * @param {Object} props
  * @param {Object} props.media Anilist media
  * @param {string} [props.sub] Selected sub page, overview when empty
@@ -14,41 +18,41 @@ import "./MediaNavigation.scoped.css";
  * @param {boolean} [props.friends] Shows the friends tab
  */
 export function MediaNavigation(props) {
+  const iconTooltips = useMediaQuery("(width < 50em) and (hover: hover)");
+
+  const tabs = () => [
+    { sub: undefined, label: "Overview", icon: InfoOutlineIcon, shown: true },
+    { sub: "relations", label: "Relations", icon: GitBranchOutlineIcon, shown: props.relations },
+    { sub: "characters", label: "Characters", icon: UsersIcon, shown: true },
+    { sub: "staff", label: "Staff", icon: BriefcaseIcon, shown: true },
+    { sub: "watch", label: "Watch", icon: TvOutlineIcon, shown: props.watch },
+    { sub: "themes", label: "Themes", icon: MusicIcon, shown: props.themes },
+    { sub: "friends", label: "Friends", icon: UserHeartIcon, shown: props.friends },
+    { sub: "recommendations", label: "Recommendations", icon: SparklesIcon, shown: true },
+  ];
+
   return (
     <nav class="media-navigation" aria-label="Media">
       <ul>
-        <li>
-          <A scoped class="navigation-link" classList={{ selected: !props.sub }} noScroll href={mediaUrl(props.media)}>Overview</A>
-        </li>
-        <Show when={props.relations}>
-          <li>
-            <A scoped class="navigation-link" classList={{ selected: props.sub === "relations" }} noScroll href={mediaUrl(props.media) + "/relations"}>Relations</A>
-          </li>
-        </Show>
-        <li>
-          <A scoped class="navigation-link" classList={{ selected: props.sub === "characters" }} noScroll href={mediaUrl(props.media) + "/characters"}>Characters</A>
-        </li>
-        <li>
-          <A scoped class="navigation-link" classList={{ selected: props.sub === "staff" }} noScroll href={mediaUrl(props.media) + "/staff"}>Staff</A>
-        </li>
-        <Show when={props.watch}>
-          <li>
-            <A scoped class="navigation-link" classList={{ selected: props.sub === "watch" }} noScroll href={mediaUrl(props.media) + "/watch"}>Watch</A>
-          </li>
-        </Show>
-        <Show when={props.themes}>
-          <li>
-            <A scoped class="navigation-link" classList={{ selected: props.sub === "themes" }} noScroll href={mediaUrl(props.media) + "/themes"}>Themes</A>
-          </li>
-        </Show>
-        <Show when={props.friends}>
-          <li>
-            <A scoped class="navigation-link" classList={{ selected: props.sub === "friends" }} noScroll href={mediaUrl(props.media) + "/friends"}>Friends</A>
-          </li>
-        </Show>
-        <li>
-          <A scoped class="navigation-link" classList={{ selected: props.sub === "recommendations" }} noScroll href={mediaUrl(props.media) + "/recommendations"}>Recommendations</A>
-        </li>
+        <For each={tabs()}>{tab => (
+          <Show when={tab.shown}>
+            <li>
+              <A
+                scoped
+                class="navigation-link"
+                classList={{ selected: props.sub === tab.sub }}
+                noScroll
+                href={mediaUrl(props.media) + (tab.sub ? "/" + tab.sub : "")}
+              >
+                <Dynamic scoped component={tab.icon} class="icon" />
+                <span class="label">{tab.label}</span>
+                <Show when={iconTooltips()}>
+                  <Tooltip placements={["bottom", "top"]}>{tab.label}</Tooltip>
+                </Show>
+              </A>
+            </li>
+          </Show>
+        )}</For>
       </ul>
     </nav>
   );

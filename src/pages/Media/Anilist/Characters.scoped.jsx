@@ -27,7 +27,7 @@ function Characters(props) {
     <ErrorBoundary fallback="Characters error">
       <Show when={merged.characters.length}>
         <div class="character-container">
-          <SectionHeader href="characters" title="Characters" />
+          <SectionHeader noScroll href="characters" title="Characters" />
           <ol class="grid-column-auto-fill">
             <For each={merged.characters}>{char => (
               <li class="character">

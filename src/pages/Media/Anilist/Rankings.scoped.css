@@ -6,6 +6,11 @@
     border-radius: 8px;
     background-color: var(--bg);
 
+    @media (width < 50em) {
+      padding: 0;
+      background: none;
+    }
+
     h2 {
       font-size: var(--fs-500);
     }

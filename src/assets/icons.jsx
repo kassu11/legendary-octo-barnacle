@@ -650,3 +650,38 @@ export const PackageIcon = props => (
 export const LinkOutlineIcon = props => (
   <OutlineSvg {...props}><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" /></OutlineSvg>
 );
+
+// ---------- Media page tabs ----------
+
+export const MusicIcon = props => (
+  <OutlineSvg {...props}><path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" /></OutlineSvg>
+);
+
+export const BriefcaseIcon = props => (
+  <OutlineSvg {...props}><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /><rect width="20" height="14" x="2" y="6" rx="2" /></OutlineSvg>
+);
+
+export const SparklesIcon = props => (
+  <OutlineSvg {...props}>
+    <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
+  </OutlineSvg>
+);
+
+export const InfoOutlineIcon = props => (
+  <OutlineSvg {...props}><circle cx="12" cy="12" r="10" /><path d="M12 16v-4M12 8h.01" /></OutlineSvg>
+);
+
+export const UserHeartIcon = props => (
+  <OutlineSvg {...props}>
+    <path d="M2 21a8 8 0 0 1 10.4-7.6" />
+    <circle cx="10" cy="8" r="5" />
+    <path d="M14 18.5c0-1.4 1.1-2.5 2.5-2.5.8 0 1.5.4 2 1 .5-.6 1.2-1 2-1 1.4 0 2.5 1.1 2.5 2.5 0 2-4.5 4.5-4.5 4.5S14 20.5 14 18.5" />
+  </OutlineSvg>
+);
+
+export const YoutubeIcon = props => (
+  <Svg viewBox="0 0 28 20" {...props}>
+    <path fill="#ff0000" d="M27.4 3.1A3.5 3.5 0 0 0 24.9.6C22.7 0 14 0 14 0S5.3 0 3.1.6A3.5 3.5 0 0 0 .6 3.1C0 5.3 0 10 0 10s0 4.7.6 6.9a3.5 3.5 0 0 0 2.5 2.5c2.2.6 10.9.6 10.9.6s8.7 0 10.9-.6a3.5 3.5 0 0 0 2.5-2.5c.6-2.2.6-6.9.6-6.9s0-4.7-.6-6.9z" />
+    <path fill="#ffffff" d="M11.2 14.3 18.5 10l-7.3-4.3z" />
+  </Svg>
+);

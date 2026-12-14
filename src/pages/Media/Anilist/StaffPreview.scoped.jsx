@@ -9,7 +9,7 @@ export function StaffPreview(props) {
     <ErrorBoundary fallback="Anilist staff preview error">
       <Show when={props.staff}>
         <div>
-          <SectionHeader href="staff" title="Staff" />
+          <SectionHeader noScroll href="staff" title="Staff" />
           <ol class="grid-row-clamp grid-column-auto-fill">
             <For each={props.staff}>{staff => (
               <li>

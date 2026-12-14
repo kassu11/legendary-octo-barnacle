@@ -30,7 +30,7 @@ export function ListEntryQuickEdit(props) {
           Add to list
         </button>
       }>
-        <div class="tiles">
+        <div class="floating">
           <Switch>
             <Match when={props.media.type === "ANIME" && props.media.format === "MOVIE"}>
               <ProgressIncrement {...props} label="Movie" progressKey="progress" maxProgressKey="episodes" />
@@ -45,14 +45,14 @@ export function ListEntryQuickEdit(props) {
               <ProgressIncrement {...props} label="Chapters" progressKey="progress" maxProgressKey="chapters" />
             </Match>
           </Switch>
-          <QuickScore {...props} />
+          <button class="edit" data-status={props.entry.status} onClick={() => props.onEdit()}>
+            <MediaStatusIcon status={props.entry.status} />
+            <span class="status">{formatUsersMediaStatus(props.entry.status, props.media.type.toLowerCase())}</span>
+            <EditIcon scoped class="icon" />
+            <Tooltip placements={["bottom", "top"]}>Edit list entry</Tooltip>
+          </button>
         </div>
-        <button class="edit" data-status={props.entry.status} onClick={() => props.onEdit()}>
-          <MediaStatusIcon status={props.entry.status} />
-          <span class="status">{formatUsersMediaStatus(props.entry.status, props.media.type.toLowerCase())}</span>
-          <EditIcon scoped class="icon" />
-          <Tooltip placements={["bottom", "top"]}>Edit list entry</Tooltip>
-        </button>
+        <QuickScore {...props} />
       </Show>
     </div>
   );
@@ -100,13 +100,13 @@ function ProgressIncrement(props) {
 
   return (
     <Show when={canIncrement()} fallback={
-      <div class="tile">
+      <div class="tile progress">
         <span class="caption">{props.label}</span>
         {value()}
       </div>
     }>
       <button
-        class="tile increment"
+        class="tile progress increment"
         aria-label={`Increase progress, ${props.label} ${count()}`}
         onClick={() => {
           const progress = count() + 1;
@@ -145,7 +145,7 @@ function QuickScore(props) {
   }, { defer: true }));
 
   return (
-    <div class="tile">
+    <div class="tile score">
       <span class="caption" aria-hidden="true">Score</span>
       <ScoreInput
         scoped

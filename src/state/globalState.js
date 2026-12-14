@@ -47,6 +47,9 @@ export const [token2, setToken2] = createOneTimeSessionStorageSignal("LOB-token"
 
 export const authedUserId = createRoot(() => createMemo(() => authUserData()?.data.id));
 export const [mainLoadingCount, setMainLoadingCount] = createSignal(0);
+const [mainNavigationHiddenSignal, setMainNavigationHiddenSignal] = createSignal(false);
+export const mainNavigationHidden = mainNavigationHiddenSignal;
+export const setMainNavigationHidden = hidden => setMainNavigationHiddenSignal(hidden && window.scrollY > 200);
 export const [mediaPageAnilistData, setMediaPageAnilistData] = createSignal(undefined, { equals: false });
 
 // "none", "format", "season" or "year"

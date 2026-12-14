@@ -13,11 +13,11 @@ import { createAnilistFetcher, createJsonGetFetcher, sendAnilistFetcher, sendFet
 import { getFetcherValueFromStorage, setFetcherValueToStorage } from "@/utils/storageUtils";
 import { isTypeFunction } from "@/utils/functionUtils";
 import { createCleanUpAbortController } from "@/utils/abortUtils";
-import { useMediaInfo } from "@/state/providers";
+import { useMediaInfo, useResponsive } from "@/state/providers";
 import { voiceActorLanguages } from "@/state/globalState";
 import { fuse } from "@/utils/stringUtils.js";
 import { jikanCharacterUrl, jikanStaffUrl } from "@/utils/urlUtils.js";
-import { FilterSearchInput } from "@/components/filters/FilterLayout.scoped.jsx";
+import { FilterSearchInput, MobileFilters } from "@/components/filters/FilterLayout.scoped.jsx";
 import { FilterSelect, SORT_REVERSE_SUFFIX } from "@/components/filters/FilterSelect.scoped.jsx";
 import { CharacterRoleSelect } from "@/components/search/inputs/CharacterRoleSelect.jsx";
 import { StaffRoleSelect } from "@/components/search/inputs/StaffRoleSelect.jsx";
@@ -177,32 +177,50 @@ function NoMalEntry(props) {
  * @param {string} props.noun Plural name of the entries, for example "characters"
  */
 function EntityFilters(props) {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const updateSearchParams = params => setSearchParams(params, { replace: true });
-  const sortOptions = () => props.favouritesSort ? [RELEVANCE_SORT, NAME_SORT, FAVOURITES_SORT] : [RELEVANCE_SORT, NAME_SORT];
-  const sortValues = () => searchParams.sort ? arrayUtils.wrapToArray(searchParams.sort) : [RELEVANCE_SORT.id];
+  const { isMobilLarge } = useResponsive();
+  const [searchParams] = useSearchParams();
   const totalText = () => props.totalCount + (props.incomplete ? "+" : "");
+  const filterCount = () => arrayUtils.wrapToArray(searchParams.role).length + (searchParams.source === "mal" ? 1 : 0);
 
   return (
     <div class="filters">
-      <FilterSearchInput scrollTarget={props.scrollTarget} />
-      <div class="selects">
-        <Show when={props.sourceSelect}>
-          <FilterSelect param="source" radio autoClose noEscapeCancel defaultValue="anilist" each={SOURCE_OPTIONS} value={[searchParams.source === "mal" ? "mal" : "anilist"]} icon={<SourceIcon />} button="Source" tooltip="Site the list is loaded from. MyAnimeList often lists more characters and staff" setSearchParams={updateSearchParams} />
-        </Show>
-        <Show when={props.characterFilters} fallback={<StaffRoleSelect counts={props.roleCounts} />}>
-          <CharacterRoleSelect counts={props.roleCounts} />
-          <Show when={props.languages.length}>
-            <VoiceActorLanguageSelect counts={props.languageCounts} languages={props.languages} />
-          </Show>
-        </Show>
-        <FilterSelect param="sort" sort noEscapeCancel defaultValue={RELEVANCE_SORT.id} each={sortOptions()} value={sortValues()} icon={<SortIcon />} button="Sort" tooltip="Order of the list. Click a sort again to reverse it, hold Ctrl to sort by multiple fields" setSearchParams={updateSearchParams} />
-      </div>
+      <Show when={isMobilLarge()} fallback={
+        <>
+          <FilterSearchInput scrollTarget={props.scrollTarget} />
+          <EntitySelects {...props} />
+        </>
+      }>
+        <MobileFilters search={<FilterSearchInput scrollTarget={props.scrollTarget} />} filterCount={filterCount()}>
+          <EntitySelects {...props} />
+        </MobileFilters>
+      </Show>
       <p class="count">
         <Show when={props.visibleCount !== props.totalCount} fallback={`${totalText()} ${props.noun}`}>
           {props.visibleCount} of {totalText()} {props.noun}
         </Show>
       </p>
+    </div>
+  );
+}
+
+function EntitySelects(props) {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const updateSearchParams = params => setSearchParams(params, { replace: true });
+  const sortOptions = () => props.favouritesSort ? [RELEVANCE_SORT, NAME_SORT, FAVOURITES_SORT] : [RELEVANCE_SORT, NAME_SORT];
+  const sortValues = () => searchParams.sort ? arrayUtils.wrapToArray(searchParams.sort) : [RELEVANCE_SORT.id];
+
+  return (
+    <div class="selects">
+      <Show when={props.sourceSelect}>
+        <FilterSelect param="source" radio autoClose noEscapeCancel defaultValue="anilist" each={SOURCE_OPTIONS} value={[searchParams.source === "mal" ? "mal" : "anilist"]} icon={<SourceIcon />} button="Source" tooltip="Site the list is loaded from. MyAnimeList often lists more characters and staff" setSearchParams={updateSearchParams} />
+      </Show>
+      <Show when={props.characterFilters} fallback={<StaffRoleSelect counts={props.roleCounts} />}>
+        <CharacterRoleSelect counts={props.roleCounts} />
+        <Show when={props.languages.length}>
+          <VoiceActorLanguageSelect counts={props.languageCounts} languages={props.languages} />
+        </Show>
+      </Show>
+      <FilterSelect param="sort" sort noEscapeCancel defaultValue={RELEVANCE_SORT.id} each={sortOptions()} value={sortValues()} icon={<SortIcon />} button="Sort" tooltip="Order of the list. Click a sort again to reverse it, hold Ctrl to sort by multiple fields" setSearchParams={updateSearchParams} />
     </div>
   );
 }

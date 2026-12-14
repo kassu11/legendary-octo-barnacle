@@ -1,5 +1,5 @@
 import { Link } from "@/components/ui/Link.scoped.jsx";
-import { ErrorBoundary, For, Show } from "solid-js";
+import { createRenderEffect, createSignal, ErrorBoundary, For, on, Show } from "solid-js";
 import { countryNameFromCountryCode, formatAnilistDate, formatMediaSource, formatTitleToUrl } from "@/utils/formatUtils";
 import { translateToInternalSearchParams } from "@/api/apiTranslations";
 import { useAuthentication } from "@/state/providers";
@@ -9,14 +9,16 @@ import "./ExtraInfo.scoped.css";
 export const ExtraInfo = (props) => {
   const { authUserData } = useAuthentication();
   const titleLanguage = () => authUserData()?.data.options.titleLanguage;
+  const [expanded, setExpanded] = createSignal(false);
+  createRenderEffect(on(() => props.media?.id, () => setExpanded(false)));
   const studioUrl = studio => "/ani/studio/" + studio.id + "/" + formatTitleToUrl(studio.name) + (props.media.isAdult ? "?age=any" : "");
 
   return (
     <ErrorBoundary fallback="Details error">
       <Show when={props.media}>
-        <section class="details" classList={{ loading: props.loading }}>
+        <section class="details" classList={{ loading: props.loading, expanded: expanded() }}>
           <h2>Details</h2>
-          <dl>
+          <dl id="media-details-list">
             <Show when={props.media.studios?.edges.filter(edge => edge.isMain)}>{edges => (
               <Show when={edges().length}>
                 <div>
@@ -101,6 +103,10 @@ export const ExtraInfo = (props) => {
               </div>
             </Show>
           </dl>
+          <button class="more" aria-expanded={expanded()} aria-controls="media-details-list" onClick={() => setExpanded(state => !state)}>
+            <ChevronDownIcon scoped class="chevron" />
+            <Show when={expanded()} fallback="More">Less</Show>
+          </button>
         </section>
       </Show>
     </ErrorBoundary>

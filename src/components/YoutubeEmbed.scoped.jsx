@@ -23,7 +23,7 @@ export function YoutubeEmbed(props) {
         <span class="play-icon" />
       </button>
       <Show when={playing()}>
-        <iframe src={`https://www.youtube.com/embed/${videoId()}?autoplay=1`} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen />
+        <iframe src={`https://www.youtube.com/embed/${videoId()}?autoplay=1&playsinline=1`} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen />
       </Show>
     </div>
   );

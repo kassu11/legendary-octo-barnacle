@@ -13,8 +13,16 @@
       overflow-y: clip;
       scrollbar-width: none;
 
+      @media (width < 50em) {
+        gap: 0;
+      }
+
       li {
         flex: none;
+
+        @media (width < 50em) {
+          flex: 1;
+        }
 
         .navigation-link {
           position: relative;
@@ -27,7 +35,30 @@
           transition: color .15s;
 
           @media (width < 50em) {
-            padding: 10px 12px;
+            display: grid;
+            place-items: center;
+            padding: 12px 4px;
+          }
+
+          .icon {
+            display: none;
+
+            @media (width < 50em) {
+              display: block;
+              width: 1.35rem;
+              height: 1.35rem;
+            }
+          }
+
+          .label {
+            @media (width < 50em) {
+              position: absolute;
+              width: 1px;
+              height: 1px;
+              overflow: hidden;
+              clip-path: inset(50%);
+              white-space: nowrap;
+            }
           }
 
           &::after {
@@ -36,7 +67,7 @@
             inset: auto 8px -1px;
             height: 3px;
             border-radius: 3px 3px 0 0;
-            background-color: var(--crimson-400);
+            background-color: color-mix(in oklab, var(--crimson-400), white 20%);
             scale: 0 1;
             transition: scale .2s;
           }

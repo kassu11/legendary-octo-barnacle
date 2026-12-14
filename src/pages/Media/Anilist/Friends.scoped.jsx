@@ -44,7 +44,7 @@ export function FriendsPreview(props) {
     <ErrorBoundary fallback="Friends error">
       <Show when={(friendsData()?.mediaList.length || mediaListEntry()) && anilistData() && authUserData()}>
         <section class="friends-preview">
-          <SectionHeader href={props.href} title="Friends" />
+          <SectionHeader noScroll href={props.href} title="Friends" />
           <FriendList entries={friendsData()?.mediaList || []} />
         </section>
       </Show>

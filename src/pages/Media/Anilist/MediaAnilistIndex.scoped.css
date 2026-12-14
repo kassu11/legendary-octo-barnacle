@@ -21,6 +21,7 @@
       "lpad side view        rpad";
     gap: 1rem 2rem;
     margin-top: calc(var(--scoped-overlap) * -1);
+    overflow-x: clip;
     transition: opacity .2s;
 
     @media (width < 50em) {
@@ -29,13 +30,39 @@
       grid-template-rows: none;
       grid-template-areas:
         "lpad cover       title       rpad"
+        "lpad genres      genres      rpad"
         "lpad stats       stats       rpad"
         "lpad actions     actions     rpad"
         "lpad description description rpad"
         "lpad navigation  navigation  rpad"
+        "lpad details     details     rpad"
+        "lpad tags        tags        rpad"
         "lpad view        view        rpad"
-        "lpad details     details     rpad";
-      gap: .75rem;
+        "lpad rankings    rankings    rpad"
+        "lpad links       links       rpad";
+      gap: 1rem .75rem;
+      padding-bottom: 5rem;
+    }
+
+    &.sub-page {
+      @media (width < 50em) {
+        grid-template-areas:
+          "lpad cover       title       rpad"
+          "lpad genres      genres      rpad"
+          "lpad stats       stats       rpad"
+          "lpad actions     actions     rpad"
+          "lpad description description rpad"
+          "lpad navigation  navigation  rpad"
+          "lpad view        view        rpad";
+      }
+
+      .side {
+        .details, .rankings, .tags, .links {
+          @media (width < 50em) {
+            display: none;
+          }
+        }
+      }
     }
 
     &.loading {
@@ -61,6 +88,10 @@
         box-shadow: 0 4px 16px var(--shadow-light);
         overflow: hidden;
 
+        @media (width < 50em) {
+          align-self: start;
+        }
+
         img {
           width: 100%;
           height: 100%;
@@ -77,30 +108,69 @@
         &:empty {
           display: none;
         }
+
+        .shortcuts {
+          display: grid;
+          gap: 8px;
+
+          @media (width < 50em) {
+            display: flex;
+            flex-wrap: wrap;
+          }
+        }
+      }
+
+      .details, .rankings, .tags, .links {
+        &:empty {
+          display: none;
+        }
       }
 
       .details {
         grid-area: details;
-        display: grid;
-        gap: 1rem;
-        align-content: start;
+      }
 
-        .sub-page & {
-          @media (width < 50em) {
-            display: none;
-          }
-        }
+      .rankings {
+        grid-area: rankings;
+      }
+
+      .tags {
+        grid-area: tags;
+      }
+
+      .links {
+        grid-area: links;
       }
     }
 
-    .title {
+    .heading {
       grid-area: title;
       display: grid;
+      gap: 8px;
+      align-content: end;
       min-height: var(--scoped-overlap);
       min-width: 0;
 
       @media (width < 50em) {
-        min-height: 0;
+        display: contents;
+      }
+
+      .title {
+        display: grid;
+        min-width: 0;
+
+        @media (width < 50em) {
+          grid-area: title;
+          align-self: end;
+        }
+      }
+
+      .genres {
+        min-width: 0;
+
+        @media (width < 50em) {
+          grid-area: genres;
+        }
       }
     }
 
@@ -111,8 +181,9 @@
       gap: 8px;
 
       @media (width < 50em) {
-        grid-template-columns: repeat(6, minmax(0, 1fr));
-        gap: 6px;
+        grid-template-columns: repeat(5, minmax(min-content, 1fr));
+        gap: 0;
+        padding-block: 4px;
       }
 
       .stat {
@@ -125,15 +196,16 @@
 
         @media (width < 50em) {
           justify-items: center;
-          padding: 8px 4px;
+          align-content: start;
+          padding: 0 4px;
+          border-radius: 0;
+          background: none;
           text-align: center;
         }
 
-        @media (width < 50em) {
-          grid-column: span 2;
-
-          &:nth-child(n + 4) {
-            grid-column: span 3;
+        &:not(:first-child) {
+          @media (width < 50em) {
+            border-left: 1px solid color-mix(in oklab, var(--text) 12%, transparent);
           }
         }
 
@@ -143,6 +215,12 @@
           font-weight: 600;
           text-transform: uppercase;
           letter-spacing: .05em;
+
+          @media (width < 50em) {
+            order: 1;
+            letter-spacing: .02em;
+            font-size: var(--fs-200);
+          }
         }
 
         dd {
@@ -159,17 +237,23 @@
           line-height: 1.2;
 
           @media (width < 50em) {
-            font-size: var(--fs-600);
+            font-size: var(--fs-500);
           }
         }
 
         .sub {
           color: var(--text-muted);
           font-size: var(--fs-300);
+
+          @media (width < 50em) {
+            display: none;
+          }
         }
 
-        &.favourites .value {
-          overflow: visible;
+        &.favourites {
+          .value {
+            overflow: visible;
+          }
         }
       }
     }
@@ -197,30 +281,32 @@
 
       .toggle {
         position: absolute;
-        right: 0;
-        bottom: 0;
-        padding: 2px 12px;
+        inset: auto 0 0;
+        display: flex;
+        align-items: end;
+        justify-content: center;
+        height: 2.5lh;
+        padding: 0;
         border: none;
-        border-radius: 999px;
-        background-color: var(--bg-light);
-        color: var(--text);
-        font-size: var(--fs-300);
-        font-weight: 700;
-        line-height: 1.6;
+        background: linear-gradient(to bottom, transparent, var(--bg-dark) 85%);
+        color: var(--text-muted);
         cursor: pointer;
+        transition: color .15s;
 
         &:hover, &:focus-visible {
-          background-color: color-mix(in oklab, var(--bg-light), var(--text) 15%);
+          color: var(--text);
         }
-      }
 
-      &.overflowing:not(.expanded) .text::after {
-        content: "";
-        position: absolute;
-        inset: auto 0 0;
-        height: 2lh;
-        background: linear-gradient(to bottom, transparent, var(--bg-dark));
-        pointer-events: none;
+        &:focus-visible {
+          outline: 2px solid var(--text);
+          outline-offset: 2px;
+        }
+
+        .icon {
+          width: 1.5rem;
+          height: 1.5rem;
+          transition: rotate .2s;
+        }
       }
 
       &.expanded {
@@ -230,9 +316,13 @@
 
         .toggle {
           position: static;
-          display: block;
-          margin-top: 6px;
-          margin-left: auto;
+          width: 100%;
+          height: auto;
+          background: none;
+
+          .icon {
+            rotate: 180deg;
+          }
         }
       }
     }
@@ -257,6 +347,7 @@
       gap: 1.5rem;
       align-content: start;
       min-width: 0;
+      min-height: 100vh;
     }
   }
 }

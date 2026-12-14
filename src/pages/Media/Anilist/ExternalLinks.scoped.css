@@ -5,6 +5,11 @@
     background-color: var(--bg);
     overflow-wrap: anywhere;
 
+    @media (width < 50em) {
+      padding: 0;
+      background: none;
+    }
+
     h2 {
       margin-bottom: 4px;
       font-size: var(--fs-500);
@@ -24,6 +29,12 @@
       padding: 0;
       list-style: none;
 
+      @media (width < 50em) {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
       li {
         a {
           display: flex;
@@ -35,6 +46,12 @@
           color: var(--text);
           text-decoration: none;
           transition: background-color .15s;
+
+          @media (width < 50em) {
+            margin-inline: 0;
+            padding: 4px 10px 4px 4px;
+            background-color: var(--bg);
+          }
 
           &:hover, &:focus-visible {
             background-color: var(--bg-light);
@@ -78,6 +95,10 @@
             color: var(--text-muted);
             opacity: 0;
             transition: opacity .15s;
+
+            @media (width < 50em) {
+              display: none;
+            }
           }
         }
 

@@ -5,6 +5,11 @@
     background-color: var(--bg);
     overflow-wrap: anywhere;
 
+    @media (width < 50em) {
+      padding: 0;
+      background: none;
+    }
+
     h2 {
       margin-bottom: 8px;
       font-size: var(--fs-500);
@@ -14,14 +19,24 @@
       display: grid;
       gap: 10px;
 
-      div {
+      > div {
         display: grid;
         gap: 1px;
+
+        @media (width < 50em) {
+          grid-template-columns: 7rem minmax(0, 1fr);
+          gap: 12px;
+        }
 
         dt {
           color: var(--text-muted);
           font-size: var(--fs-300);
           font-weight: 600;
+
+          @media (width < 50em) {
+            font-size: var(--fs-400);
+            font-weight: 400;
+          }
         }
 
         dd {
@@ -101,6 +116,47 @@
           }
         }
       }
+    }
+
+    .more {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 4px 0;
+      border: none;
+      background: none;
+      color: var(--text-muted);
+      font: inherit;
+      font-size: var(--fs-300);
+      font-weight: 700;
+      cursor: pointer;
+
+      &:hover, &:focus-visible {
+        color: var(--text);
+      }
+
+      .chevron {
+        width: 1.1em;
+        height: 1.1em;
+        transition: rotate .15s;
+      }
+    }
+
+    &:has(dl > div:nth-child(7)) .more {
+      @media (width < 50em) {
+        display: flex;
+      }
+    }
+
+    &:not(.expanded) dl > div:nth-child(n + 7) {
+      @media (width < 50em) {
+        display: none;
+      }
+    }
+
+    &.expanded .more .chevron {
+      rotate: 180deg;
     }
   }
 }

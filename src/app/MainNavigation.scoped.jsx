@@ -1,9 +1,9 @@
-import { createEffect, createSignal, Match, onCleanup, Switch } from "solid-js";
+import { createEffect, Match, onCleanup, Switch } from "solid-js";
 import { useMatch, useResolvedPath } from "@solidjs/router";
 import "./MainNavigation.scoped.css";
 import { queries } from "@/api/api";
 import { createAnilistFetcher, sendAnilistFetcher } from "@/api/fetcherUtils";
-import { authUserData, setAuthUserData, token2 } from "@/state/globalState";
+import { authUserData, mainNavigationHidden, setAuthUserData, setMainNavigationHidden, token2 } from "@/state/globalState";
 import { BookOutlineIcon, HomeIcon, SearchIcon, SettingsIcon, TvOutlineIcon } from "@/assets/icons.jsx";
 import { NavigationBrand } from "./navigation/NavigationBrand.scoped.jsx";
 import { NavigationLink } from "./navigation/NavigationLink.scoped.jsx";
@@ -14,11 +14,10 @@ import { LoginButton } from "./navigation/LoginButton.scoped.jsx";
 
 export function MainNavigation() {
   const onBrowseMediaPage = useMatch(useResolvedPath(() => "/ani/browse/media"));
-  const [hidden, setHidden] = createSignal(false);
   let lastScrollY = window.scrollY;
 
   const onScroll = () => {
-    setHidden(window.scrollY > 200 && window.scrollY > lastScrollY);
+    setMainNavigationHidden(window.scrollY > lastScrollY);
     lastScrollY = window.scrollY;
   };
   window.addEventListener("scroll", onScroll, { passive: true });
@@ -38,7 +37,7 @@ export function MainNavigation() {
   });
 
   return (
-    <nav class="main-navigation" classList={{ hidden: hidden() }} aria-label="Main">
+    <nav class="main-navigation" classList={{ hidden: mainNavigationHidden() }} aria-label="Main">
       <div class="bar">
         <NavigationBrand />
 

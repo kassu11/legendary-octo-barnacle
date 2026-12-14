@@ -1,10 +1,10 @@
 import { useSearchParams } from "@solidjs/router";
 import { createMemo, createRenderEffect, createSignal, ErrorBoundary, For, Show } from "solid-js";
 import { MediaCard } from "@/components/media/MediaCard.scoped";
-import { FilterSearchInput } from "@/components/filters/FilterLayout.scoped.jsx";
+import { FilterSearchInput, MobileFilters } from "@/components/filters/FilterLayout.scoped.jsx";
 import { FilterSelect, SORT_REVERSE_SUFFIX } from "@/components/filters/FilterSelect.scoped.jsx";
 import { FormatIcon, ListIcon, SortIcon, StatusIcon } from "@/assets/icons.jsx";
-import { useMediaInfo } from "@/state/providers.js";
+import { useMediaInfo, useResponsive } from "@/state/providers.js";
 import { formatMediaFormat, formatRelationType } from "@/utils/formatUtils.js";
 import { arrayUtils } from "@/utils/utils.js";
 import "./Relations.scoped.css";
@@ -69,7 +69,8 @@ const passes = (value, { included, excluded }) => (included.size === 0 || includ
 
 export function MediaInfoRelations() {
   const { anilistData } = useMediaInfo();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const { isMobilLarge } = useResponsive();
+  const [searchParams] = useSearchParams();
   const [visibleRelations, setVisibleRelations] = createSignal([]);
   const [relationCounts, setRelationCounts] = createSignal({ relation: {}, format: {}, status: {} });
   const [page, setPage] = createSignal();
@@ -117,7 +118,7 @@ export function MediaInfoRelations() {
     setVisibleRelations(visible);
   });
 
-  const updateSearchParams = params => setSearchParams(params, { replace: true });
+  const filterCount = () => relationValues().length + formatValues().length + statusValues().length;
   const totalCount = () => anilistData()?.data.data.Media.relations?.edges.length || 0;
 
   return (
@@ -125,13 +126,16 @@ export function MediaInfoRelations() {
       <section class="relations-page" ref={setPage}>
         <h2 class="visually-hidden">Relations</h2>
         <div class="filters">
-          <FilterSearchInput scrollTarget={page()} />
-          <div class="selects">
-            <FilterSelect param="relation" excludable noEscapeCancel each={RELATION_OPTIONS.filter(option => relationCounts().relation[option.id])} value={relationValues()} countOf={id => relationCounts().relation[id] || 0} icon={<ListIcon />} button="Relation" tooltip="How the media is related to this one. Click once to include, twice to exclude" setSearchParams={updateSearchParams} />
-            <FilterSelect param="format" excludable noEscapeCancel each={FORMAT_OPTIONS.filter(option => relationCounts().format[option.id])} value={formatValues()} countOf={id => relationCounts().format[id] || 0} icon={<FormatIcon />} button="Format" tooltip="How the media was released. Click once to include, twice to exclude" setSearchParams={updateSearchParams} />
-            <FilterSelect param="status" excludable noEscapeCancel each={STATUS_OPTIONS.filter(option => relationCounts().status[option.id])} value={statusValues()} countOf={id => relationCounts().status[id] || 0} icon={<StatusIcon />} button="Status" tooltip="Current release status of the media. Click once to include, twice to exclude" setSearchParams={updateSearchParams} />
-            <FilterSelect param="sort" sort noEscapeCancel defaultValue="relation" each={SORT_OPTIONS} value={sortValues()} icon={<SortIcon />} button="Sort" tooltip="Order of the relations. Click a sort again to reverse it, hold Ctrl to sort by multiple fields" setSearchParams={updateSearchParams} />
-          </div>
+          <Show when={isMobilLarge()} fallback={
+            <>
+              <FilterSearchInput scrollTarget={page()} />
+              <RelationSelects counts={relationCounts()} relationValues={relationValues()} formatValues={formatValues()} statusValues={statusValues()} sortValues={sortValues()} />
+            </>
+          }>
+            <MobileFilters search={<FilterSearchInput scrollTarget={page()} />} filterCount={filterCount()}>
+              <RelationSelects counts={relationCounts()} relationValues={relationValues()} formatValues={formatValues()} statusValues={statusValues()} sortValues={sortValues()} />
+            </MobileFilters>
+          </Show>
           <p class="count">
             <Show when={visibleRelations().length !== totalCount()} fallback={`${totalCount()} relations`}>
               {visibleRelations().length} of {totalCount()} relations
@@ -162,5 +166,19 @@ export function MediaInfoRelations() {
         </Show>
       </section>
     </ErrorBoundary>
+  );
+}
+
+function RelationSelects(props) {
+  const [, setSearchParams] = useSearchParams();
+  const updateSearchParams = params => setSearchParams(params, { replace: true });
+
+  return (
+    <div class="selects">
+      <FilterSelect param="relation" excludable noEscapeCancel each={RELATION_OPTIONS.filter(option => props.counts.relation[option.id])} value={props.relationValues} countOf={id => props.counts.relation[id] || 0} icon={<ListIcon />} button="Relation" tooltip="How the media is related to this one. Click once to include, twice to exclude" setSearchParams={updateSearchParams} />
+      <FilterSelect param="format" excludable noEscapeCancel each={FORMAT_OPTIONS.filter(option => props.counts.format[option.id])} value={props.formatValues} countOf={id => props.counts.format[id] || 0} icon={<FormatIcon />} button="Format" tooltip="How the media was released. Click once to include, twice to exclude" setSearchParams={updateSearchParams} />
+      <FilterSelect param="status" excludable noEscapeCancel each={STATUS_OPTIONS.filter(option => props.counts.status[option.id])} value={props.statusValues} countOf={id => props.counts.status[id] || 0} icon={<StatusIcon />} button="Status" tooltip="Current release status of the media. Click once to include, twice to exclude" setSearchParams={updateSearchParams} />
+      <FilterSelect param="sort" sort noEscapeCancel defaultValue="relation" each={SORT_OPTIONS} value={props.sortValues} icon={<SortIcon />} button="Sort" tooltip="Order of the relations. Click a sort again to reverse it, hold Ctrl to sort by multiple fields" setSearchParams={updateSearchParams} />
+    </div>
   );
 }

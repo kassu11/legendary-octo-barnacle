@@ -36,7 +36,7 @@ export function ThemesPreview(props) {
     <ErrorBoundary fallback="Themes preview error">
       <Show when={themeData()?.themes.length}>
         <section class="themes-preview">
-          <SectionHeader href={props.href} title="Themes" />
+          <SectionHeader noScroll href={props.href} title="Themes" />
           <GridReelAutoFill scoped class="grid-reel-auto-fill">
             <For each={themeData().themes}>{theme => (
               <A scoped class="theme-card" href={props.href + "?theme=" + encodeURIComponent(theme.slug) + "#" + encodeURIComponent(theme.slug)}>
