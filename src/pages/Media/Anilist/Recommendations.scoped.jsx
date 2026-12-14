@@ -92,8 +92,9 @@ export function MediaInfoRecommendations() {
   };
 
   return (
-    <div>
-      <Show when={entries().length} fallback={<p>No recommendations</p>}>
+    <section class="recommendations-page">
+      <h2>Recommendations</h2>
+      <Show when={entries().length} fallback={<p class="empty">No recommendations.</p>}>
         <VirtualGrid scoped class="recommendation-grid" each={entries()}>{entry => {
           if (entry.loadPage) {
             onMount(() => setRequestedPage(page => Math.max(page, entry.loadPage)));
@@ -116,6 +117,6 @@ export function MediaInfoRecommendations() {
           );
         }}</VirtualGrid>
       </Show>
-    </div>
+    </section>
   );
 };

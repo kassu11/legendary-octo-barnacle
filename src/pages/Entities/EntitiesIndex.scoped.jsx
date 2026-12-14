@@ -174,6 +174,7 @@ function NoMalEntry(props) {
  * @param {number} props.visibleCount
  * @param {number} props.totalCount
  * @param {boolean} [props.incomplete] Not every page is loaded yet
+ * @param {string} props.title Heading of the list, for example "Characters"
  * @param {string} props.noun Plural name of the entries, for example "characters"
  */
 function EntityFilters(props) {
@@ -184,6 +185,14 @@ function EntityFilters(props) {
 
   return (
     <div class="filters">
+      <div class="header">
+        <h2>{props.title}</h2>
+        <p class="count">
+          <Show when={props.visibleCount !== props.totalCount} fallback={`${totalText()} ${props.noun}`}>
+            {props.visibleCount} of {totalText()} {props.noun}
+          </Show>
+        </p>
+      </div>
       <Show when={isMobilLarge()} fallback={
         <>
           <FilterSearchInput scrollTarget={props.scrollTarget} />
@@ -194,11 +203,6 @@ function EntityFilters(props) {
           <EntitySelects {...props} />
         </MobileFilters>
       </Show>
-      <p class="count">
-        <Show when={props.visibleCount !== props.totalCount} fallback={`${totalText()} ${props.noun}`}>
-          {props.visibleCount} of {totalText()} {props.noun}
-        </Show>
-      </p>
     </div>
   );
 }
@@ -475,6 +479,7 @@ function CharactersPage(props) {
         visibleCount={visibleCharacters().length}
         totalCount={props.cache.length}
         incomplete={hasNextPage() && props.cache.length > 0}
+        title="Characters"
         noun="characters"
       />
       <ol class="grid-column-auto-fill">
@@ -608,6 +613,7 @@ function MalCharacters(props) {
           languages={shownLanguages()}
           visibleCount={visibleCharacters().length}
           totalCount={totalCount()}
+          title="Characters"
           noun="characters"
         />
       }>
@@ -770,6 +776,7 @@ function AnilistStaff(props) {
         visibleCount={visibleStaff().length}
         totalCount={totalCount()}
         incomplete={hasNextStaffPage() && totalCount() > 0}
+        title="Staff"
         noun="staff"
       />
       <ol class="grid-column-auto-fill">
@@ -864,6 +871,7 @@ function MalStaff(props) {
           roleCounts={roleCounts()}
           visibleCount={visibleStaff().length}
           totalCount={totalCount()}
+          title="Staff"
           noun="staff"
         />
       }>

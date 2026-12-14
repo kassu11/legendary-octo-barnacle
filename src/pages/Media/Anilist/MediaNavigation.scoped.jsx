@@ -25,7 +25,7 @@ export function MediaNavigation(props) {
     { sub: "relations", label: "Relations", icon: GitBranchOutlineIcon, shown: props.relations },
     { sub: "characters", label: "Characters", icon: UsersIcon, shown: true },
     { sub: "staff", label: "Staff", icon: BriefcaseIcon, shown: true },
-    { sub: "watch", label: "Watch", icon: TvOutlineIcon, shown: props.watch },
+    { sub: "episodes", label: "Episodes", icon: TvOutlineIcon, shown: props.watch },
     { sub: "themes", label: "Themes", icon: MusicIcon, shown: props.themes },
     { sub: "friends", label: "Friends", icon: UserHeartIcon, shown: props.friends },
     { sub: "recommendations", label: "Recommendations", icon: SparklesIcon, shown: true },

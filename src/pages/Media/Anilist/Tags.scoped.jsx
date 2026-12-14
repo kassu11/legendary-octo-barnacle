@@ -1,8 +1,7 @@
-import { Link } from "@/components/ui/Link.scoped.jsx";
-import { Button } from "@/components/ui/Button.scoped.jsx";
 import { createEffect, createMemo, createSignal, ErrorBoundary, For, on, Show } from "solid-js";
 import { A } from "@solidjs/router";
 import { Tooltip } from "@/components/Tooltip.scoped.jsx";
+import { ChevronDownIcon, EyeIcon, EyeOffIcon, SearchIcon } from "@/assets/icons.jsx";
 import "./Tags.scoped.css";
 
 const PREVIEW_COUNT = 10;
@@ -39,13 +38,23 @@ export const Tags = (props) => {
     <ErrorBoundary fallback="Tags error">
       <Show when={props.tags?.length}>
         <div class="pg-media-tags" classList={{loading: props.loading}}>
-          <div class="flex-space-between">
-            <h2><Link href={"/ani/search/" + props.type.toLowerCase() + "?" + nonSpoilerAndHighRankTags().join("&") + ageQuery()}>Tags</Link></h2>
+          <div class="header">
+            <h2>Tags</h2>
             <Show when={props.tags.some(isSpoiler)}>
-              <Button scoped class="spoilers" aria-expanded={showSpoilers()} onClick={() => setShowSpoilers(state => !state)}>
-                <Show when={!showSpoilers()} fallback="Hide spoilers">Show spoilers</Show>
-              </Button>
+              <button class="header-button" aria-pressed={showSpoilers()} onClick={() => setShowSpoilers(state => !state)}>
+                <span>
+                  <Show when={!showSpoilers()} fallback="Hide spoilers">Show spoilers</Show>
+                </span>
+                <Show when={!showSpoilers()} fallback={<EyeOffIcon scoped class="icon" />}>
+                  <EyeIcon scoped class="icon" />
+                </Show>
+              </button>
             </Show>
+            <A scoped class="header-button" href={"/ani/search/" + props.type.toLowerCase() + "?" + nonSpoilerAndHighRankTags().join("&") + ageQuery()}>
+              <span>Find similar</span>
+              <SearchIcon scoped class="icon" />
+              <Tooltip placements={["bottom", "top"]}>Search media with the top tags</Tooltip>
+            </A>
           </div>
           <ol id="media-tags-list">
             <For each={shownTags()}>{tag => (
@@ -59,7 +68,10 @@ export const Tags = (props) => {
           </ol>
           <Show when={visibleTags().length > PREVIEW_COUNT}>
             <button class="show-all" aria-expanded={showAll()} aria-controls="media-tags-list" onClick={() => setShowAll(state => !state)}>
-              <Show when={showAll()} fallback={`Show all ${visibleTags().length} tags`}>Show less</Show>
+              <span>
+                <Show when={showAll()} fallback={`Show all ${visibleTags().length} tags`}>Show less</Show>
+              </span>
+              <ChevronDownIcon scoped class="icon" />
             </button>
           </Show>
         </div>

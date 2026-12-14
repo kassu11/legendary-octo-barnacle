@@ -104,7 +104,7 @@ render(
               <Route path="/:sub" matchFilters={{ sub: "recommendations", type: ["anime", "manga"] }} component={MediaInfoRecommendations} />
               <Route path="/:sub" matchFilters={{ sub: "relations", type: ["anime", "manga"] }} component={MediaInfoRelations} />
               <Route path="/:sub" matchFilters={{ sub: "friends", type: ["anime", "manga"] }} component={MediaInfoFriends} />
-              <Route path="/:sub" matchFilters={{ sub: "watch", type: "anime" }} component={MediaInfoWatch} />
+              <Route path="/:sub" matchFilters={{ sub: "episodes", type: "anime" }} component={MediaInfoWatch} />
               <Route path="/:sub" matchFilters={{ sub: "themes", type: "anime" }} component={MediaInfoThemes} />
             </Route>
             <Route path="/:type/:id/:name?" matchFilters={{ ...idFilter, api: "mal" }} component={MediaInfoWrapperJikan}>

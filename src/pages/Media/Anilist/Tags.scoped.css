@@ -8,20 +8,61 @@
     background: none;
   }
 
-  .flex-space-between {
-    align-items: center;
+  .header {
+    display: flex;
+    flex-direction: column;
     gap: 6px;
     margin-bottom: 10px;
-  }
 
-  h2 {
-    flex-grow: 1;
-    font-size: var(--fs-500);
-  }
+    @media (width < 50em) {
+      flex-direction: row;
+      align-items: center;
+    }
 
-  .spoilers {
-    padding: 5px 8px;
-    font-size: var(--fs-300);
+    h2 {
+      flex-grow: 1;
+      font-size: var(--fs-500);
+    }
+
+    .header-button {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px;
+      border: none;
+      border-radius: 8px;
+      background-color: color-mix(in oklab, var(--bg-dark), var(--bg) 50%);
+      color: var(--text-muted);
+      font: inherit;
+      font-size: var(--fs-300);
+      font-weight: 500;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: .2s background-color, .2s color;
+
+      @media (width < 50em) {
+        background-color: var(--bg);
+      }
+
+      &:focus-visible {
+        background-color: var(--bg-light);
+        color: var(--text);
+      }
+
+      @media (hover: hover) {
+        &:hover {
+          background-color: var(--bg-light);
+          color: var(--text);
+        }
+      }
+
+      .icon {
+        width: 1em;
+        height: 1em;
+      }
+    }
   }
 
   ol {
@@ -83,6 +124,10 @@
   }
 
   .show-all {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
     width: 100%;
     margin-top: 8px;
     padding: 6px 8px;
@@ -94,10 +139,28 @@
     font-size: var(--fs-300);
     font-weight: 700;
     cursor: pointer;
+    transition: background-color .15s, color .15s;
 
-    &:is(:hover, :focus-visible) {
+    &:focus-visible {
       background: var(--bg-light);
       color: var(--text);
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        background: var(--bg-light);
+        color: var(--text);
+      }
+    }
+
+    .icon {
+      width: 1.25em;
+      height: 1.25em;
+      transition: rotate .2s;
+    }
+
+    &[aria-expanded=true] .icon {
+      rotate: 180deg;
     }
   }
 }

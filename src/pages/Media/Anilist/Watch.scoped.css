@@ -29,7 +29,7 @@
     gap: 24px;
 
     h2 {
-      margin-bottom: 12px;
+      margin-bottom: 6px;
     }
 
     .services ul {
@@ -105,19 +105,48 @@
   }
 
   .episode {
-    position: relative;
     display: grid;
     gap: 6px;
     color: var(--text);
     text-decoration: none;
 
-    img {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      object-fit: cover;
+    .thumbnail {
+      position: relative;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
       border-radius: 8px;
       background-color: var(--bg);
-      transition: filter .2s;
+
+      img {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+        transition: filter .2s;
+      }
+
+      .play {
+        position: absolute;
+        display: grid;
+        place-items: center;
+        width: 3rem;
+        aspect-ratio: 1;
+        border: 3px solid white;
+        border-radius: 50%;
+        background-color: color-mix(in oklab, black, transparent 70%);
+        box-shadow: 0 2px 12px var(--shadow);
+        color: white;
+        transition: scale .2s, background-color .2s;
+
+        @media (width < 40em) {
+          width: 2.5rem;
+        }
+
+        .icon {
+          width: 45%;
+          height: 45%;
+        }
+      }
     }
 
     &:hover, &:focus-visible {
@@ -125,26 +154,23 @@
         filter: brightness(1.15);
       }
 
+      .play {
+        scale: 1.1;
+        background-color: color-mix(in oklab, black, transparent 50%);
+      }
+
       .title {
         text-decoration: underline;
       }
     }
 
-    .site {
-      position: absolute;
-      top: 6px;
-      left: 6px;
-      padding: 1px 6px;
-      border-radius: 4px;
-      background-color: var(--shadow);
-      color: var(--text);
-      font-size: var(--fs-200);
-      font-weight: 600;
-    }
-
     .title {
       --line-clamp: 2;
-      font-size: var(--fs-300);
+      font-weight: 500;
+
+      @media (width < 40em) {
+        font-size: var(--fs-300);
+      }
     }
   }
 }

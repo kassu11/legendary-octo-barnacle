@@ -6,7 +6,7 @@
 
   .friends-page {
     display: grid;
-    gap: 12px;
+    gap: 6px;
 
     .empty {
       padding-block: 1rem;
@@ -78,6 +78,11 @@
             background-color: var(--bg-light);
             color: var(--text-muted);
             font-size: var(--fs-200);
+            transition: filter .2s;
+
+            .friend:hover &, .friend:focus-visible & {
+              filter: brightness(1.25);
+            }
           }
         }
 

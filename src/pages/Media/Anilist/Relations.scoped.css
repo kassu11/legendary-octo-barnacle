@@ -3,26 +3,33 @@
     display: grid;
     gap: 16px;
 
+    @media (width <= 48em) {
+      gap: 6px;
+    }
+
     .filters {
       --select-padding: .35em .5em;
       display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      align-items: center;
-      gap: 8px 12px;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 6px;
+
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12px;
+
+        .count {
+          color: var(--text-muted);
+          font-size: var(--fs-300);
+          white-space: nowrap;
+        }
+      }
 
       .selects {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
-        grid-column: 1 / -1;
         gap: 8px;
-      }
-
-      .count {
-        grid-row: 1;
-        grid-column: 2;
-        color: var(--text-muted);
-        font-size: var(--fs-300);
-        white-space: nowrap;
       }
     }
 

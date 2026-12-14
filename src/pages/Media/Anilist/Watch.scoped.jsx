@@ -1,5 +1,5 @@
 import { createMemo, ErrorBoundary, For, Show } from "solid-js";
-import { ExternalLinkIcon, LinkIcon } from "@/assets/icons.jsx";
+import { ExternalLinkIcon, LinkIcon, PlayIcon } from "@/assets/icons.jsx";
 import { GridReelAutoFill } from "@/components/ui/GridReelAutoFill.scoped.jsx";
 import { SectionHeader } from "@/components/ui/SectionHeader.scoped.jsx";
 import { useMediaInfo } from "@/state/providers.js";
@@ -9,7 +9,7 @@ export function WatchPreview(props) {
   return (
     <Show when={props.streamingEpisodes?.length}>
       <section class="watch-preview">
-        <SectionHeader noScroll href={props.href} title="Watch" />
+        <SectionHeader noScroll href={props.href} title="Episodes" />
         <GridReelAutoFill scoped class="grid-reel-auto-fill">
           <For each={props.streamingEpisodes}>{episode => (
             <Episode episode={episode} />
@@ -71,8 +71,12 @@ export function MediaInfoWatch() {
 function Episode(props) {
   return (
     <a class="episode" href={props.episode.url} target="_blank" rel="noreferrer">
-      <img src={props.episode.thumbnail} alt="" loading="lazy" />
-      <span class="site">{props.episode.site}</span>
+      <span class="thumbnail">
+        <img src={props.episode.thumbnail} alt="" loading="lazy" />
+        <span class="play">
+          <PlayIcon scoped class="icon" />
+        </span>
+      </span>
       <span class="title line-clamp">{props.episode.title}</span>
     </a>
   );

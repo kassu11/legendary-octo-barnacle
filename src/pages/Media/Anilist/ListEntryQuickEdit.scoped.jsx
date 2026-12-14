@@ -20,38 +20,43 @@ import "./ListEntryQuickEdit.scoped.css";
  * @param {string} [props.scoreFormat] Viewers score format, defaults to POINT_10_DECIMAL
  * @param {() => void} props.onEdit Opens the full list entry editor
  * @param {(entry: Object) => void} [props.afterMutation] Called with the saved list entry after a quick edit
+ * @param {boolean} [props.scoreOnly] Shows only the score, without the add, edit and progress buttons
  */
 export function ListEntryQuickEdit(props) {
   return (
     <div class="list-entry-quick-edit">
       <Show when={props.entry?.status} fallback={
-        <button class="add" onClick={() => props.onEdit()}>
-          <PlusIcon scoped class="icon" />
-          Add to list
-        </button>
-      }>
-        <div class="floating">
-          <Switch>
-            <Match when={props.media.type === "ANIME" && props.media.format === "MOVIE"}>
-              <ProgressIncrement {...props} label="Movie" progressKey="progress" maxProgressKey="episodes" />
-            </Match>
-            <Match when={props.media.type === "ANIME"}>
-              <ProgressIncrement {...props} label="Episodes" progressKey="progress" maxProgressKey="episodes" />
-            </Match>
-            <Match when={props.media.format === "NOVEL"}>
-              <ProgressIncrement {...props} label="Volumes" progressKey="progressVolumes" maxProgressKey="volumes" />
-            </Match>
-            <Match when={props.media.type === "MANGA"}>
-              <ProgressIncrement {...props} label="Chapters" progressKey="progress" maxProgressKey="chapters" />
-            </Match>
-          </Switch>
-          <button class="edit" data-status={props.entry.status} onClick={() => props.onEdit()}>
-            <MediaStatusIcon status={props.entry.status} />
-            <span class="status">{formatUsersMediaStatus(props.entry.status, props.media.type.toLowerCase())}</span>
-            <EditIcon scoped class="icon" />
-            <Tooltip placements={["bottom", "top"]}>Edit list entry</Tooltip>
+        <Show when={!props.scoreOnly}>
+          <button class="add" onClick={() => props.onEdit()}>
+            <PlusIcon scoped class="icon" />
+            Add to list
           </button>
-        </div>
+        </Show>
+      }>
+        <Show when={!props.scoreOnly}>
+          <div class="floating">
+            <Switch>
+              <Match when={props.media.type === "ANIME" && props.media.format === "MOVIE"}>
+                <ProgressIncrement {...props} label="Movie" progressKey="progress" maxProgressKey="episodes" />
+              </Match>
+              <Match when={props.media.type === "ANIME"}>
+                <ProgressIncrement {...props} label="Episodes" progressKey="progress" maxProgressKey="episodes" />
+              </Match>
+              <Match when={props.media.format === "NOVEL"}>
+                <ProgressIncrement {...props} label="Volumes" progressKey="progressVolumes" maxProgressKey="volumes" />
+              </Match>
+              <Match when={props.media.type === "MANGA"}>
+                <ProgressIncrement {...props} label="Chapters" progressKey="progress" maxProgressKey="chapters" />
+              </Match>
+            </Switch>
+            <button class="edit" data-status={props.entry.status} onClick={() => props.onEdit()}>
+              <MediaStatusIcon status={props.entry.status} />
+              <span class="status">{formatUsersMediaStatus(props.entry.status, props.media.type.toLowerCase())}</span>
+              <EditIcon scoped class="icon" />
+              <Tooltip placements={["bottom", "top"]}>Edit list entry</Tooltip>
+            </button>
+          </div>
+        </Show>
         <QuickScore {...props} />
       </Show>
     </div>

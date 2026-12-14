@@ -102,7 +102,7 @@ export function MediaInfoFriends() {
   return (
     <ErrorBoundary fallback="Friends page error">
       <section class="friends-page">
-        <h2 class="visually-hidden">Friends</h2>
+        <h2>Friends</h2>
         <Show when={friendsData().length || !friendsLoading()} fallback={<p class="empty">Loading friends</p>}>
           <Show when={entries().length || anilistData()?.data.data.Media.mediaListEntry} fallback={<p class="empty">None of the users you follow have this on their list.</p>}>
             <FriendList entries={entries()} />

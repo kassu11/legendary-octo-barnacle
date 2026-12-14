@@ -31,6 +31,7 @@ import { createCleanUpAbortController } from "@/utils/abortUtils.js";
 import { authUserData, globalEditedMedia, mediaPageAnilistData, setMainNavigationHidden, setMediaPageAnilistData } from "@/state/globalState";
 import { ListEntryQuickEdit } from "./ListEntryQuickEdit.scoped.jsx";
 import { ChevronDownIcon } from "@/assets/icons.jsx";
+import useMediaQuery from "@/hooks/useMediaQuery.js";
 
 const swipeSlideSelectors = {
   overview: [".view > *"],
@@ -45,6 +46,7 @@ export function MediaInfoContent(props) {
   const { accessToken } = useAuthentication();
   const [isFavourite, setIsFavourite] = createSignal();
   const [loading, setLoading] = createSignal(false);
+  const narrowLayout = useMediaQuery("(width < 50em)");
 
   if (params.id != mediaPageAnilistData()?.data.data.Media.id) setMediaPageAnilistData(undefined);
   onCleanup(() => setMediaPageAnilistData(undefined));
@@ -275,6 +277,7 @@ export function MediaInfoContent(props) {
                   <ListEntryQuickEdit
                     media={mediaPageAnilistData().data.data.Media}
                     entry={mediaListEntry()}
+                    scoreOnly={!!params.sub && narrowLayout()}
                     scoreFormat={authUserData()?.data.mediaListOptions.scoreFormat}
                     afterMutation={updateMediaListEntry}
                     onEdit={() => {
@@ -455,7 +458,7 @@ export function MediaInfoHome() {
         <Show when={anilistData().data.data.Media.type === "ANIME"}>
           <ThemesPreview mediaId={anilistData().data.data.Media.id} href={mediaUrl(anilistData().data.data.Media) + "/themes"} />
         </Show>
-        <WatchPreview streamingEpisodes={anilistData().data.data.Media.streamingEpisodes} href={mediaUrl(anilistData().data.data.Media) + "/watch"} />
+        <WatchPreview streamingEpisodes={anilistData().data.data.Media.streamingEpisodes} href={mediaUrl(anilistData().data.data.Media) + "/episodes"} />
         <RecommendationsPreview
           mediaId={anilistData().data.data.Media.id}
           href={mediaUrl(anilistData().data.data.Media) + "/recommendations"}

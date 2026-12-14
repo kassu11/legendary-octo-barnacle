@@ -124,8 +124,15 @@ export function MediaInfoRelations() {
   return (
     <ErrorBoundary fallback="Relations error">
       <section class="relations-page" ref={setPage}>
-        <h2 class="visually-hidden">Relations</h2>
         <div class="filters">
+          <div class="header">
+            <h2>Relations</h2>
+            <p class="count">
+              <Show when={visibleRelations().length !== totalCount()} fallback={`${totalCount()} relations`}>
+                {visibleRelations().length} of {totalCount()} relations
+              </Show>
+            </p>
+          </div>
           <Show when={isMobilLarge()} fallback={
             <>
               <FilterSearchInput scrollTarget={page()} />
@@ -136,11 +143,6 @@ export function MediaInfoRelations() {
               <RelationSelects counts={relationCounts()} relationValues={relationValues()} formatValues={formatValues()} statusValues={statusValues()} sortValues={sortValues()} />
             </MobileFilters>
           </Show>
-          <p class="count">
-            <Show when={visibleRelations().length !== totalCount()} fallback={`${totalCount()} relations`}>
-              {visibleRelations().length} of {totalCount()} relations
-            </Show>
-          </p>
         </div>
         <Show when={visibleRelations().length} fallback={
           <p class="empty">
