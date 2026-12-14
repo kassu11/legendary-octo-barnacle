@@ -12,5 +12,12 @@
     "commit": "ce1ea7d920dabe425f406597990065327171f96d",
     "dirty": false,
     "updatedAt": "2026-12-13T20:36:12.455Z"
+  },
+  {
+    "name": "mobile-testing",
+    "path": "mobile-testing",
+    "commit": "d7d7bbf65e5ef84ca37f9f702fd93ec431460f81",
+    "dirty": true,
+    "updatedAt": "2026-12-14T16:50:25.257Z"
   }
 ]
