@@ -28,13 +28,6 @@
     }
   }
 
-  .notes-text {
-    display: block;
-    max-width: 20rem;
-    white-space: pre-line;
-    overflow-wrap: anywhere;
-  }
-
   .friend-list {
     display: grid;
     grid-template-columns: 2.25rem minmax(0, 1fr) auto auto auto auto;
@@ -111,11 +104,8 @@
           grid-column: 4;
           display: grid;
           place-items: center;
+          padding: 4px;
           color: var(--text-muted);
-
-          svg {
-            width: 1em;
-          }
         }
 
         .repeat {

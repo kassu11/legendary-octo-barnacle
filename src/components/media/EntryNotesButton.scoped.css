@@ -1,0 +1,47 @@
+@layer component {
+  [data-scope-root] {
+    display: flex;
+    align-items: center;
+    padding: 0;
+    border: unset;
+    background: unset;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+
+    svg {
+      width: 1em;
+      height: 1lh;
+    }
+  }
+
+  .notes-preview {
+    display: -webkit-box;
+    max-width: 20rem;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    color: var(--text);
+  }
+
+  .read-more {
+    display: block;
+    margin-top: 4px;
+    font-size: var(--fs-300);
+    font-weight: 400;
+  }
+
+  .notes-dialog {
+    display: contents;
+  }
+
+  .notes-content {
+    padding: 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    overflow-wrap: anywhere;
+  }
+}

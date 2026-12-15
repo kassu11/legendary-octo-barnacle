@@ -15,9 +15,9 @@
     grid-template-rows: auto auto auto auto 1fr;
     grid-template-areas:
       "lpad side title       rpad"
+      "lpad side navigation  rpad"
       "lpad side stats       rpad"
       "lpad side description rpad"
-      "lpad side navigation  rpad"
       "lpad side view        rpad";
     gap: 1rem 2rem;
     margin-top: calc(var(--scoped-overlap) * -1);
@@ -31,10 +31,10 @@
       grid-template-areas:
         "lpad cover       title       rpad"
         "lpad genres      genres      rpad"
+        "lpad navigation  navigation  rpad"
         "lpad stats       stats       rpad"
         "lpad actions     actions     rpad"
         "lpad description description rpad"
-        "lpad navigation  navigation  rpad"
         "lpad details     details     rpad"
         "lpad tags        tags        rpad"
         "lpad view        view        rpad"
@@ -45,19 +45,23 @@
     }
 
     &.sub-page {
+      grid-template-rows: auto auto 1fr;
+      grid-template-areas:
+        "lpad side title      rpad"
+        "lpad side navigation rpad"
+        "lpad side view       rpad";
+
       @media (width < 50em) {
+        grid-template-rows: none;
         grid-template-areas:
-          "lpad cover       title       rpad"
-          "lpad genres      genres      rpad"
-          "lpad stats       stats       rpad"
-          "lpad actions     actions     rpad"
-          "lpad description description rpad"
-          "lpad navigation  navigation  rpad"
-          "lpad view        view        rpad";
+          "lpad cover      title      rpad"
+          "lpad genres     genres     rpad"
+          "lpad navigation navigation rpad"
+          "lpad view       view       rpad";
       }
 
       .side {
-        .details, .rankings, .tags, .links {
+        .actions, .details, .rankings, .tags, .links {
           @media (width < 50em) {
             display: none;
           }

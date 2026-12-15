@@ -2,12 +2,13 @@ import { batch, createEffect, createMemo, createSignal, ErrorBoundary, For, on, 
 import { A, useParams } from "@solidjs/router";
 import Status from "./Status";
 import Score from "@/components/media/Score.scoped";
+import { EntryNotesButton } from "@/components/media/EntryNotesButton.scoped.jsx";
 import { SectionHeader } from "@/components/ui/SectionHeader.scoped.jsx";
 import { Intersection } from "@/components/utils/Intersection.scoped.jsx";
 import { Tooltip } from "@/components/Tooltip.scoped.jsx";
 import { useMediaInfo } from "@/state/providers";
 import { queries } from "@/api/api.js";
-import { CommentIcon, RepeatIcon } from "@/assets/icons.jsx";
+import { RepeatIcon } from "@/assets/icons.jsx";
 import { createAnilistFetcher, sendAnilistFetcher } from "@/api/fetcherUtils";
 import { authUserData } from "@/state/globalState";
 import { createCleanUpAbortController } from "@/utils/abortUtils";
@@ -174,12 +175,7 @@ function Friend(props) {
         </span>
         <Status scoped class="status" friend={props.friend} media={props.media} type={props.media?.type} />
         <Show when={props.friend.notes}>
-          <span class="notes">
-            <CommentIcon scoped />
-            <Tooltip placements={["bottom", "top"]}>
-              <span class="notes-text">{props.friend.notes}</span>
-            </Tooltip>
-          </span>
+          <EntryNotesButton scoped class="notes" notes={props.friend.notes} title={props.friend.user.name + "'s notes"} />
         </Show>
         <Show when={props.friend.repeat}>
           <span class="repeat">

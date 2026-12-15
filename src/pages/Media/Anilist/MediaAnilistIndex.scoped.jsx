@@ -32,8 +32,10 @@ import { ListEntryQuickEdit } from "./ListEntryQuickEdit.scoped.jsx";
 import { ChevronDownIcon } from "@/assets/icons.jsx";
 import useMediaQuery from "@/hooks/useMediaQuery.js";
 
+const animeSubPages = new Set(["episodes", "themes"]);
+
 const swipeSlideSelectors = {
-  overview: [".view > *"],
+  overview: [":scope > :is(.stats, .description)", ".view > *"],
   relations: [".relations-page > .filters > :not(.bottom-bar, dialog)", ".relations-page > :not(.filters)"],
   characters: [".entities-page > :not(.entities-list)", ".entities-list > .filters > :not(.bottom-bar, dialog)", ".entities-list > :not(.filters)"],
   staff: [".entities-page > :not(.entities-list)", ".entities-list > .filters > :not(.bottom-bar, dialog)", ".entities-list > :not(.filters)"],
@@ -121,8 +123,9 @@ export function MediaInfoContent(props) {
 
   const openMedia = media => {
     if (!media) return;
+    const sub = media.type === "ANIME" || !animeSubPages.has(params.sub) ? params.sub : undefined;
     setMediaPageAnilistData({ data: { data: { Media: media } } });
-    navigate(mediaUrl(media));
+    navigate(mediaUrl(media) + (sub ? "/" + sub : ""));
   };
 
   createRenderEffect(() => {
@@ -179,7 +182,7 @@ export function MediaInfoContent(props) {
     const selectors = swipeSlideSelectors[sub ?? "overview"] ?? [".view > *"];
     const elements = [...pageElement.querySelectorAll(selectors.join(", "))];
     if (!sub && matchMedia("(width < 50em)").matches) {
-      elements.push(...pageElement.querySelectorAll(":scope > .side > :is(.details, .rankings, .tags, .links)"));
+      elements.push(...pageElement.querySelectorAll(":scope > .side > :is(.details, .rankings, .tags, .links), :scope > .side > .actions > :not(.list-entry-quick-edit), .list-entry-quick-edit > :not(.add, .floating)"));
     }
     return elements;
   };
@@ -297,19 +300,19 @@ export function MediaInfoContent(props) {
       swipeStart = undefined;
       return;
     }
-    const aboveNavigation = e.touches[0].clientY < navigationElement.getBoundingClientRect().top;
-    swipeStart = { x: e.touches[0].clientX, y: e.touches[0].clientY, time: e.timeStamp, aboveNavigation };
+    const belowNavigationTop = e.touches[0].clientY >= navigationElement.getBoundingClientRect().top;
+    swipeStart = { x: e.touches[0].clientX, y: e.touches[0].clientY, time: e.timeStamp, belowNavigationTop };
   };
   const endSwipe = e => {
     if (!swipeStart) return;
     const deltaX = e.changedTouches[0].clientX - swipeStart.x;
     const deltaY = e.changedTouches[0].clientY - swipeStart.y;
     const duration = e.timeStamp - swipeStart.time;
-    const { aboveNavigation } = swipeStart;
+    const { belowNavigationTop } = swipeStart;
     swipeStart = undefined;
     if (Math.abs(deltaX) < 60 || Math.abs(deltaX) < Math.abs(deltaY) * 2 || duration > 800) return;
 
-    if (aboveNavigation) {
+    if (!belowNavigationTop) {
       swipeToMedia(pickRelation(deltaX < 0 ? "SEQUEL" : "PREQUEL"), deltaX < 0 ? 1 : -1);
       return;
     }
@@ -404,14 +407,6 @@ export function MediaInfoContent(props) {
               <MediaGenres genres={mediaPageAnilistData()?.data.data.Media?.genres} type={mediaPageAnilistData()?.data.data.Media?.type} isAdult={mediaPageAnilistData()?.data.data.Media?.isAdult} />
             </div>
           </div>
-          <MediaStats
-            media={mediaPageAnilistData()?.data.data.Media}
-            jikanMedia={jikanData()?.data.data}
-            favourite={isFavourite()}
-            onFavouriteChange={accessToken() ? setIsFavourite : undefined}
-            mutateFavourite={mutateBothFavourite}
-          />
-          <MediaDescription text={mediaPageAnilistData()?.data.data.Media?.description} loading={!mediaPageAnilistData()} />
           <div class="navigation" ref={elem => navigationElement = elem}>
             <Show when={mediaPageAnilistData()?.data.data.Media}>{media => (
               <MediaNavigation
@@ -424,6 +419,16 @@ export function MediaInfoContent(props) {
               />
             )}</Show>
           </div>
+          <Show when={!params.sub}>
+            <MediaStats
+              media={mediaPageAnilistData()?.data.data.Media}
+              jikanMedia={jikanData()?.data.data}
+              favourite={isFavourite()}
+              onFavouriteChange={accessToken() ? setIsFavourite : undefined}
+              mutateFavourite={mutateBothFavourite}
+            />
+            <MediaDescription text={mediaPageAnilistData()?.data.data.Media?.description} loading={!mediaPageAnilistData()} />
+          </Show>
           <div class="view">
             {props.children}
           </div>
