@@ -5,7 +5,7 @@ import { addApplicationNotification } from "@/state/notifications.js";
 import { storeGlobalEditedMedia } from "@/state/globalState.js";
 import { leadingAndTrailingDebounce } from "@/utils/scheduleUtils.js";
 import { formatUsersMediaStatus, numberCommas } from "@/utils/formatUtils.js";
-import { EditIcon, PlusIcon } from "@/assets/icons.jsx";
+import { EditIcon, PlusIcon, RepeatIcon } from "@/assets/icons.jsx";
 import { MediaStatusIcon } from "@/components/media/MediaStatusIcon.scoped.jsx";
 import ScoreInput from "@/components/media/ScoreInput.scoped.jsx";
 import { Tooltip } from "@/components/Tooltip.scoped.jsx";
@@ -37,16 +37,16 @@ export function ListEntryQuickEdit(props) {
           <div class="floating">
             <Switch>
               <Match when={props.media.type === "ANIME" && props.media.format === "MOVIE"}>
-                <ProgressIncrement {...props} label="Movie" progressKey="progress" maxProgressKey="episodes" />
+                <ProgressIncrement {...props} label="Movie" repeatLabel="Rewatches" progressKey="progress" maxProgressKey="episodes" />
               </Match>
               <Match when={props.media.type === "ANIME"}>
-                <ProgressIncrement {...props} label="Episodes" progressKey="progress" maxProgressKey="episodes" />
+                <ProgressIncrement {...props} label="Episodes" repeatLabel="Rewatches" progressKey="progress" maxProgressKey="episodes" />
               </Match>
               <Match when={props.media.format === "NOVEL"}>
-                <ProgressIncrement {...props} label="Volumes" progressKey="progressVolumes" maxProgressKey="volumes" />
+                <ProgressIncrement {...props} label="Volumes" repeatLabel="Rereads" progressKey="progressVolumes" maxProgressKey="volumes" />
               </Match>
               <Match when={props.media.type === "MANGA"}>
-                <ProgressIncrement {...props} label="Chapters" progressKey="progress" maxProgressKey="chapters" />
+                <ProgressIncrement {...props} label="Chapters" repeatLabel="Rereads" progressKey="progress" maxProgressKey="chapters" />
               </Match>
             </Switch>
             <button class="edit" data-status={props.entry.status} onClick={() => props.onEdit()}>
@@ -105,10 +105,13 @@ function ProgressIncrement(props) {
 
   return (
     <Show when={canIncrement()} fallback={
-      <div class="tile progress">
-        <span class="caption">{props.label}</span>
-        {value()}
-      </div>
+      <>
+        <div class="tile progress">
+          <span class="caption">{props.label}</span>
+          {value()}
+        </div>
+        <RepeatIncrement {...props} label={props.repeatLabel} />
+      </>
     }>
       <button
         class="tile progress increment"
@@ -125,6 +128,48 @@ function ProgressIncrement(props) {
         <Tooltip placements={["bottom", "top"]}>Increase progress</Tooltip>
       </button>
     </Show>
+  );
+}
+
+function RepeatIncrement(props) {
+  const [count, setCount] = createSignal(props.entry.repeat ?? 0);
+
+  let saveTimeout;
+  const saveRepeat = repeat => {
+    clearTimeout(saveTimeout);
+    saveTimeout = setTimeout(async () => {
+      saveTimeout = undefined;
+      const entry = await saveEntry({ mediaId: props.media.id, repeat });
+      if (!entry || repeat !== count()) return;
+      batch(() => {
+        props.afterMutation?.(entry);
+        storeGlobalEditedMedia(entry.mediaId, entry);
+      });
+    }, REPEAT_SAVE_DELAY);
+  };
+
+  createEffect(on(() => props.entry.repeat, repeat => {
+    if (saveTimeout === undefined) setCount(repeat ?? 0);
+  }, { defer: true }));
+
+  return (
+    <button
+      class="tile repeat increment"
+      aria-label={`Increase ${props.label.toLowerCase()}, ${count()}`}
+      onClick={() => {
+        const repeat = count() + 1;
+        setCount(repeat);
+        saveRepeat(repeat);
+      }}
+    >
+      <span class="caption">{props.label}</span>
+      <span class="value">
+        <RepeatIcon scoped class="repeat-icon" />
+        {numberCommas(count())}
+      </span>
+      <PlusIcon scoped class="plus" />
+      <Tooltip placements={["bottom", "top"]}>Increase {props.label.toLowerCase()}</Tooltip>
+    </button>
   );
 }
 
@@ -171,3 +216,4 @@ function QuickScore(props) {
 }
 
 const SCORE_SAVE_DELAY = 1000;
+const REPEAT_SAVE_DELAY = 500;

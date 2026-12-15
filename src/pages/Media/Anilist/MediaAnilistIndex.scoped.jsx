@@ -38,6 +38,7 @@ const swipeSlideSelectors = {
   relations: [".relations-page > .filters > :not(.bottom-bar, dialog)", ".relations-page > :not(.filters)"],
   characters: [".entities-page > :not(.entities-list)", ".entities-list > .filters > :not(.bottom-bar, dialog)", ".entities-list > :not(.filters)"],
   staff: [".entities-page > :not(.entities-list)", ".entities-list > .filters > :not(.bottom-bar, dialog)", ".entities-list > :not(.filters)"],
+  recommendations: [".recommendations-page > .filters > :not(.bottom-bar, dialog)", ".recommendations-page > :not(.filters)"],
 };
 
 export function MediaInfoContent(props) {
@@ -213,21 +214,100 @@ export function MediaInfoContent(props) {
     return false;
   };
 
+  const startDateValue = media => {
+    const { year, month, day } = media.startDate || {};
+    if (!year) return Infinity;
+    return year * 10000 + (month || 12) * 100 + (day || 31);
+  };
+
+  const pickRelation = relationType => {
+    const media = mediaPageAnilistData()?.data.data.Media;
+    let candidates = [];
+    for (const edge of media?.relations?.edges || []) {
+      if (edge.relationType === relationType) candidates.push(edge.node);
+    }
+    if (candidates.length <= 1) return candidates[0];
+
+    const onList = candidates.filter(node => node.mediaListEntry);
+    if (onList.length === 1) return onList[0];
+    if (onList.length > 1) candidates = onList;
+
+    const sameType = candidates.filter(node => node.type === media.type);
+    if (sameType.length === 1) return sameType[0];
+    if (sameType.length > 1) candidates = sameType;
+
+    return candidates.reduce((first, node) => startDateValue(node) < startDateValue(first) ? node : first);
+  };
+
+  let mediaSwipeDirection = 0;
+  let mediaLeaveAnimations = [];
+  let mediaSwipeTimeout;
+  const pageSlideElements = () => {
+    const quickEditSelector = matchMedia("(width < 50em)").matches
+      ? ".list-entry-quick-edit > :not(.add, .floating)"
+      : ".list-entry-quick-edit > :not(.floating), .list-entry-quick-edit > .floating > *";
+    const viewSelectors = swipeSlideSelectors[params.sub ?? "overview"] ?? [".view > *"];
+    return [...pageElement.querySelectorAll([
+      ":scope > :not(.side, .heading, .view)",
+      ":scope > .heading > *",
+      ":scope > .side > :not(.actions)",
+      ":scope > .side > .actions > :not(.list-entry-quick-edit)",
+      quickEditSelector,
+      ...viewSelectors,
+    ].join(", "))];
+  };
+
+  const finishMediaSwipe = () => {
+    clearTimeout(mediaSwipeTimeout);
+    for (const animation of mediaLeaveAnimations) animation.cancel();
+    mediaLeaveAnimations = [];
+    if (mediaSwipeDirection) slide(pageSlideElements(), mediaSwipeDirection, 0, { duration: 220, easing: "cubic-bezier(.2, .8, .2, 1)" });
+    mediaSwipeDirection = 0;
+  };
+
+  const swipeToMedia = (media, direction) => {
+    if (!media) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      navigationUtils.navigateToMediaPage(navigate, media);
+      return;
+    }
+
+    for (const animation of mediaLeaveAnimations) animation.cancel();
+    mediaLeaveAnimations = slide(pageSlideElements(), 0, -direction, { duration: 120, easing: "ease-in", fill: "forwards" });
+    mediaLeaveAnimations[0].finished.then(() => {
+      mediaSwipeDirection = direction;
+      mediaSwipeTimeout = setTimeout(finishMediaSwipe, 4000);
+      navigationUtils.navigateToMediaPage(navigate, media);
+    }, () => {});
+  };
+
+  createEffect(on(() => mediaPageAnilistData()?.data.data.Media.id, id => {
+    if (mediaSwipeDirection && id == params.id) finishMediaSwipe();
+  }, { defer: true }));
+  onCleanup(() => clearTimeout(mediaSwipeTimeout));
+
   let swipeStart;
   const startSwipe = e => {
     if (e.touches.length !== 1 || insideHorizontalScroller(e.target, e.currentTarget)) {
       swipeStart = undefined;
       return;
     }
-    swipeStart = { x: e.touches[0].clientX, y: e.touches[0].clientY, time: e.timeStamp };
+    const aboveNavigation = e.touches[0].clientY < navigationElement.getBoundingClientRect().top;
+    swipeStart = { x: e.touches[0].clientX, y: e.touches[0].clientY, time: e.timeStamp, aboveNavigation };
   };
   const endSwipe = e => {
     if (!swipeStart) return;
     const deltaX = e.changedTouches[0].clientX - swipeStart.x;
     const deltaY = e.changedTouches[0].clientY - swipeStart.y;
     const duration = e.timeStamp - swipeStart.time;
+    const { aboveNavigation } = swipeStart;
     swipeStart = undefined;
     if (Math.abs(deltaX) < 60 || Math.abs(deltaX) < Math.abs(deltaY) * 2 || duration > 800) return;
+
+    if (aboveNavigation) {
+      swipeToMedia(pickRelation(deltaX < 0 ? "SEQUEL" : "PREQUEL"), deltaX < 0 ? 1 : -1);
+      return;
+    }
 
     const links = [...navigationElement.querySelectorAll("a")];
     const selectedIndex = links.findIndex(link => link.classList.contains("selected"));

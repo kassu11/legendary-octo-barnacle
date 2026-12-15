@@ -3,6 +3,33 @@
     display: grid;
     gap: 6px;
 
+    .filters {
+      --select-padding: .35em .5em;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12px;
+
+        .count {
+          color: var(--text-muted);
+          font-size: var(--fs-300);
+          white-space: nowrap;
+        }
+      }
+
+      .selects {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+        gap: 8px;
+      }
+    }
+
     .empty {
       padding-block: 2rem;
       color: var(--text-muted);

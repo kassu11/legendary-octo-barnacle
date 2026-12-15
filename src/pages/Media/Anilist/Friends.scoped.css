@@ -8,6 +8,19 @@
     display: grid;
     gap: 6px;
 
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+
+      .count {
+        color: var(--text-muted);
+        font-size: var(--fs-300);
+        white-space: nowrap;
+      }
+    }
+
     .empty {
       padding-block: 1rem;
       color: var(--text-muted);

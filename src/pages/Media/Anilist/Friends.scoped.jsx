@@ -58,6 +58,7 @@ export function MediaInfoFriends() {
   const [requestedPage, setRequestedPage] = createSignal(1);
   const [friendsData, setFriendsData] = createSignal([], { equals: false });
   const [friendsLoading, setFriendsLoading] = createSignal(false);
+  const [previewData, setPreviewData] = createSignal();
   const controller = createCleanUpAbortController();
 
   const mediaId = () => anilistData()?.data.data.Media.id ?? Number(params.id);
@@ -66,9 +67,22 @@ export function MediaInfoFriends() {
     controller.abortAndRenew();
     batch(() => {
       setFriendsData([]);
+      setPreviewData(undefined);
       setRequestedPage(1);
     });
   }, { defer: true }));
+
+  createEffect(on(mediaId, id => {
+    if (!id) return;
+    const fetcher = createAnilistFetcher(queries.anilistGetFriendMediaScore, { id, page: 1, perPage: PREVIEW_COUNT });
+    sendAnilistFetcher(fetcher, {
+      name: "Anilist friends",
+      cacheOnly: true,
+      setValue: res => {
+        if (untrack(mediaId) === id) setPreviewData(res.data.data.Page);
+      }
+    });
+  }));
 
   createEffect(on([mediaId, requestedPage], ([id, page]) => {
     if (!id) return;
@@ -90,6 +104,7 @@ export function MediaInfoFriends() {
   }));
 
   const entries = createMemo(() => {
+    if (!friendsData().length) return previewData()?.mediaList || [];
     const list = [];
     for (const page of friendsData()) {
       if (page) list.push(...page.mediaList);
@@ -97,13 +112,19 @@ export function MediaInfoFriends() {
     return list;
   });
 
+  const totalCount = () => (friendsData()[0] || previewData())?.pageInfo.total;
   const hasNextPage = () => friendsData().at(-1)?.pageInfo.hasNextPage && friendsData().length === requestedPage();
 
   return (
     <ErrorBoundary fallback="Friends page error">
       <section class="friends-page">
-        <h2>Friends</h2>
-        <Show when={friendsData().length || !friendsLoading()} fallback={<p class="empty">Loading friends</p>}>
+        <div class="header">
+          <h2>Friends</h2>
+          <Show when={totalCount() != null}>
+            <p class="count">{totalCount()} {totalCount() === 1 ? "friend" : "friends"}</p>
+          </Show>
+        </div>
+        <Show when={entries().length || !friendsLoading()} fallback={<p class="empty">Loading friends</p>}>
           <Show when={entries().length || anilistData()?.data.data.Media.mediaListEntry} fallback={<p class="empty">None of the users you follow have this on their list.</p>}>
             <FriendList entries={entries()} />
           </Show>

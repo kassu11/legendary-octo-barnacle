@@ -96,8 +96,10 @@
       @media (width < 50em) {
         flex-direction: row-reverse;
         gap: 6px;
-        padding: 6px 10px;
-        background: var(--bg);
+        padding: 5px 12px;
+        border: 1px solid color-mix(in oklab, var(--text) 16%, transparent);
+        border-radius: 999px;
+        background: none;
       }
 
       &:is(:hover, :focus-visible) {
@@ -115,6 +117,12 @@
     &.spoiler a {
       box-shadow: inset 3px 0 color-mix(in oklab, var(--crimson-400), white 15%);
       background: color-mix(in oklab, var(--crimson-400) 9%, var(--bg));
+
+      @media (width < 50em) {
+        border-color: color-mix(in oklab, var(--crimson-400) 60%, transparent);
+        box-shadow: none;
+        background: color-mix(in oklab, var(--crimson-400) 9%, transparent);
+      }
 
       &:is(:hover, :focus-visible) {
         background: color-mix(in oklab, var(--crimson-400) 18%, var(--bg));

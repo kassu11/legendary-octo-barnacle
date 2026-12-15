@@ -167,6 +167,33 @@
         }
       }
 
+      &.repeat {
+        order: 2;
+        grid-column: 1 / -1;
+
+        @media (width < 50em) {
+          box-shadow: 0 4px 16px var(--shadow);
+        }
+
+        .caption {
+          @media (width < 50em) {
+            display: none;
+          }
+        }
+
+        .value {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+        }
+
+        .repeat-icon {
+          width: .8em;
+          height: .8em;
+          color: var(--text-muted);
+        }
+      }
+
       &.increment {
         &:hover, &:focus-visible {
           background-color: var(--bg-light);
@@ -221,7 +248,7 @@
     }
 
     .edit {
-      order: 2;
+      order: 3;
       grid-column: 1 / -1;
       display: flex;
       align-items: center;

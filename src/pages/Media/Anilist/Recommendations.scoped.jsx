@@ -1,18 +1,54 @@
-import { useParams } from "@solidjs/router";
+import { useParams, useSearchParams } from "@solidjs/router";
 import { queries } from "@/api/api";
-import { batch, createEffect, createMemo, createSignal, on, onMount, Show, untrack } from "solid-js";
+import { batch, createEffect, createMemo, createRenderEffect, createSignal, on, onMount, Show, untrack } from "solid-js";
 import { MediaCard } from "@/components/media/MediaCard.scoped";
 import { VirtualGrid } from "@/components/VirtualGrid.scoped";
 import { createAnilistFetcher, sendAnilistFetcher } from "@/api/fetcherUtils";
 import { setFetcherValueToStorage } from "@/utils/storageUtils";
 import { createCleanUpAbortController } from "@/utils/abortUtils";
-import { useMediaInfo } from "@/state/providers";
+import { useAuthentication, useMediaInfo, useResponsive } from "@/state/providers";
+import { FilterSearchInput, MobileFilters } from "@/components/filters/FilterLayout.scoped.jsx";
+import { FilterSelect, SORT_REVERSE_SUFFIX } from "@/components/filters/FilterSelect.scoped.jsx";
+import { FormatIcon, OnListIcon, SortIcon } from "@/assets/icons.jsx";
+import { arrayUtils } from "@/utils/utils.js";
+import { fuse } from "@/utils/stringUtils.js";
+import { formatMediaFormat, formatUsersMediaStatus } from "@/utils/formatUtils.js";
 import "./Recommendations.scoped.css";
 
 const LOADER_COUNT = 4;
+const NOT_ON_LIST = "not_on_list";
+const UNKNOWN_FORMAT = "unknown";
+
+const SORT_OPTIONS = [
+  { id: "rating", description: "Rating", type: "numeric" },
+  { id: "title", description: "Title", type: "alphabetic" },
+  { id: "score", description: "Score", type: "numeric" },
+  { id: "popularity", description: "Popularity", type: "numeric" },
+];
+
+const SORT_COMPARES = {
+  rating: (a, b) => a.index - b.index,
+  title: (a, b) => a.title.localeCompare(b.title),
+  score: (a, b) => b.score - a.score,
+  popularity: (a, b) => b.popularity - a.popularity,
+};
+
+const splitTokens = tokens => {
+  const included = new Set();
+  const excluded = new Set();
+  for (const token of tokens) {
+    if (token[0] === "-") excluded.add(token.slice(1));
+    else included.add(token);
+  }
+  return { included, excluded };
+};
+
+const passesTokens = (value, { included, excluded }) => (!included.size || included.has(value)) && !excluded.has(value);
 
 export function MediaInfoRecommendations() {
   const params = useParams();
+  const [searchParams] = useSearchParams();
+  const { accessToken } = useAuthentication();
   const { anilistData, mutateBothAnilistData } = useMediaInfo();
   const mediaId = () => Number(params.id);
   const [requestedPage, setRequestedPage] = createSignal(0);
@@ -53,21 +89,80 @@ export function MediaInfoRecommendations() {
     });
   }));
 
-  // Loader entries are new objects for every page, so their cards mount again and request the next page
-  const entries = createMemo(() => {
+  const searchRegex = createMemo(() => fuse(decodeURIComponent(arrayUtils.wrapToArray(searchParams.q).at(-1) || "").trim()));
+  const formatValues = createMemo(() => arrayUtils.wrapToArray(searchParams.format));
+  const statusValues = createMemo(() => arrayUtils.wrapToArray(searchParams.status));
+  const sortValues = createMemo(() => searchParams.sort ? arrayUtils.wrapToArray(searchParams.sort) : [SORT_OPTIONS[0].id]);
+
+  const [visibleRecommendations, setVisibleRecommendations] = createSignal([]);
+  const [formatCounts, setFormatCounts] = createSignal({});
+  const [statusCounts, setStatusCounts] = createSignal({});
+  const [totalCount, setTotalCount] = createSignal(0);
+  const [hasNextPage, setHasNextPage] = createSignal(true);
+
+  createRenderEffect(() => {
     const responses = recommendationsData();
-    const pages = responses.length ? responses.map(res => res.data.data.Media.recommendations) : [previewRecommendations() || { nodes: [] }];
-    const list = [];
+    const preview = previewRecommendations()?.nodes || [];
+    const pages = responses.length ? responses.map(res => res.data.data.Media.recommendations) : [{ nodes: preview }];
+    const previewNodes = {};
+    for (const node of preview) previewNodes[node.id] = node;
+
+    const regex = searchRegex();
+    const formatFilter = splitTokens(formatValues());
+    const statusFilter = splitTokens(statusValues());
+    const formats = {};
+    const statuses = {};
+    const visible = [];
+    const sortFields = new Map();
+    let index = 0;
+
     for (const page of pages) {
       for (const node of page.nodes) {
-        if (node.mediaRecommendation) list.push(node);
+        const media = node.mediaRecommendation;
+        if (!media) continue;
+        index++;
+        const format = media.format?.toLowerCase() || UNKNOWN_FORMAT;
+        const status = media.mediaListEntry?.status.toLowerCase() || NOT_ON_LIST;
+        formats[format] = (formats[format] || 0) + 1;
+        statuses[status] = (statuses[status] || 0) + 1;
+
+        if (!passesTokens(format, formatFilter) || !passesTokens(status, statusFilter)) continue;
+        if (regex && !regex.test(media.title.userPreferred)) continue;
+        const entry = previewNodes[node.id] ?? node;
+        visible.push(entry);
+        sortFields.set(entry, { index, title: media.title.userPreferred, score: media.averageScore || 0, popularity: media.popularity || 0 });
       }
     }
 
-    if (responses.length === 0 || pages.at(-1).pageInfo.hasNextPage) {
-      for (let i = 0; i < LOADER_COUNT; i++) list.push({ loadPage: responses.length + 1 });
-    }
+    const sorts = sortValues().map(token => {
+      const reversed = token.endsWith(SORT_REVERSE_SUFFIX);
+      return { compare: SORT_COMPARES[reversed ? token.slice(0, -SORT_REVERSE_SUFFIX.length) : token], reversed };
+    }).filter(sort => sort.compare);
+    visible.sort((a, b) => {
+      const fieldsA = sortFields.get(a);
+      const fieldsB = sortFields.get(b);
+      for (const sort of sorts) {
+        const result = sort.compare(fieldsA, fieldsB) * (sort.reversed ? -1 : 1);
+        if (result) return result;
+      }
+      return fieldsA.index - fieldsB.index;
+    });
 
+    batch(() => {
+      setFormatCounts(formats);
+      setStatusCounts(statuses);
+      setTotalCount(index);
+      setHasNextPage(responses.length === 0 || pages.at(-1).pageInfo.hasNextPage);
+      setVisibleRecommendations(visible);
+    });
+  });
+
+  // Loader entries are new objects for every page, so their cards mount again and request the next page
+  const entries = createMemo(() => {
+    const list = [...visibleRecommendations()];
+    if (hasNextPage()) {
+      for (let i = 0; i < LOADER_COUNT; i++) list.push({ loadPage: recommendationsData().length + 1 });
+    }
     return list;
   });
 
@@ -91,10 +186,25 @@ export function MediaInfoRecommendations() {
     }
   };
 
+  const [pageSection, setPageSection] = createSignal();
+
   return (
-    <section class="recommendations-page">
-      <h2>Recommendations</h2>
-      <Show when={entries().length} fallback={<p class="empty">No recommendations.</p>}>
+    <section class="recommendations-page" ref={setPageSection}>
+      <RecommendationFilters
+        scrollTarget={pageSection()}
+        type={anilistData()?.data.data.Media.type}
+        formatCounts={formatCounts()}
+        statusCounts={statusCounts()}
+        statusSelect={!!accessToken()}
+        visibleCount={visibleRecommendations().length}
+        totalCount={totalCount()}
+        incomplete={hasNextPage() && totalCount() > 0}
+      />
+      <Show when={entries().length} fallback={
+        <p class="empty">
+          <Show when={totalCount()} fallback="No recommendations.">No recommendations match the filters.</Show>
+        </p>
+      }>
         <VirtualGrid scoped class="recommendation-grid" each={entries()}>{entry => {
           if (entry.loadPage) {
             onMount(() => setRequestedPage(page => Math.max(page, entry.loadPage)));
@@ -120,3 +230,69 @@ export function MediaInfoRecommendations() {
     </section>
   );
 };
+
+/**
+ * @param {Object} props
+ * @param {HTMLElement} [props.scrollTarget]
+ * @param {"ANIME" | "MANGA"} [props.type] Type of the media, used in the list status names
+ * @param {Object} props.formatCounts
+ * @param {Object} props.statusCounts
+ * @param {boolean} [props.statusSelect] Shows the list status filter
+ * @param {number} props.visibleCount
+ * @param {number} props.totalCount
+ * @param {boolean} [props.incomplete] Not every page is loaded yet
+ */
+function RecommendationFilters(props) {
+  const { isMobilLarge } = useResponsive();
+  const [searchParams] = useSearchParams();
+  const totalText = () => props.totalCount + (props.incomplete ? "+" : "");
+  const filterCount = () => arrayUtils.wrapToArray(searchParams.format).length + arrayUtils.wrapToArray(searchParams.status).length;
+
+  return (
+    <div class="filters">
+      <div class="header">
+        <h2>Recommendations</h2>
+        <p class="count">
+          <Show when={props.visibleCount !== props.totalCount} fallback={`${totalText()} recommendations`}>
+            {props.visibleCount} of {totalText()} recommendations
+          </Show>
+        </p>
+      </div>
+      <Show when={isMobilLarge()} fallback={
+        <>
+          <FilterSearchInput scrollTarget={props.scrollTarget} />
+          <RecommendationSelects {...props} />
+        </>
+      }>
+        <MobileFilters search={<FilterSearchInput scrollTarget={props.scrollTarget} />} filterCount={filterCount()}>
+          <RecommendationSelects {...props} />
+        </MobileFilters>
+      </Show>
+    </div>
+  );
+}
+
+function RecommendationSelects(props) {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const updateSearchParams = params => setSearchParams(params, { replace: true });
+  const sortValues = () => searchParams.sort ? arrayUtils.wrapToArray(searchParams.sort) : [SORT_OPTIONS[0].id];
+
+  const formatOptions = createMemo(() => Object.keys(props.formatCounts)
+    .map(format => ({ id: format, description: format === UNKNOWN_FORMAT ? "Unknown" : formatMediaFormat(format.toUpperCase()) }))
+    .sort((a, b) => a.description.localeCompare(b.description)));
+
+  const statusOptions = createMemo(() => Object.keys(props.statusCounts).map(status => ({
+    id: status,
+    description: status === NOT_ON_LIST ? "Not on list" : formatUsersMediaStatus(status.toUpperCase(), props.type?.toLowerCase()),
+  })));
+
+  return (
+    <div class="selects">
+      <FilterSelect param="format" excludable noEscapeCancel tooltip="How the media was released, e.g. TV series, movie, manga or light novel" each={formatOptions()} value={arrayUtils.wrapToArray(searchParams.format)} countOf={id => props.formatCounts[id] || 0} setSearchParams={updateSearchParams} icon={<FormatIcon />} button="Format" />
+      <Show when={props.statusSelect}>
+        <FilterSelect param="status" excludable noEscapeCancel tooltip="Your list status of the media" each={statusOptions()} value={arrayUtils.wrapToArray(searchParams.status)} countOf={id => props.statusCounts[id] || 0} setSearchParams={updateSearchParams} icon={<OnListIcon />} button="List status" />
+      </Show>
+      <FilterSelect param="sort" sort noEscapeCancel defaultValue={SORT_OPTIONS[0].id} each={SORT_OPTIONS} value={sortValues()} icon={<SortIcon />} button="Sort" tooltip="Order of the list. Click a sort again to reverse it, hold Ctrl to sort by multiple fields" setSearchParams={updateSearchParams} />
+    </div>
+  );
+}

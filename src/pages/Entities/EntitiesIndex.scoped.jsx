@@ -375,6 +375,13 @@ function CharactersPage(props) {
   const [languageCounts, setLanguageCounts] = createSignal({});
   const shownLanguages = createShownVoiceActorLanguages(languageCounts);
 
+  const previewCharacters = createMemo(() => {
+    const media = anilistData()?.data.data.Media;
+    if (media?.id != params.id || !media.characterPreview) return [];
+    return media.characterPreview.edges.map(edge => ({ ...edge, voiceActorRoles: edge.voiceActors.map(voiceActor => ({ voiceActor })) }));
+  });
+  const characterEdges = () => props.cache.length ? props.cache : previewCharacters();
+
   createRenderEffect(() => {
     const regex = searchRegex();
     const roleFilter = splitTokens(roleValues());
@@ -383,7 +390,7 @@ function CharactersPage(props) {
     const languageCount = {};
     const visible = [];
 
-    props.cache.forEach((edge, index) => {
+    characterEdges().forEach((edge, index) => {
       const role = edge.role.toLowerCase();
       roles[role] = (roles[role] || 0) + 1;
 
@@ -477,8 +484,8 @@ function CharactersPage(props) {
         languages={shownLanguages()}
         sourceSelect={!!props.idMal}
         visibleCount={visibleCharacters().length}
-        totalCount={props.cache.length}
-        incomplete={hasNextPage() && props.cache.length > 0}
+        totalCount={characterEdges().length}
+        incomplete={hasNextPage() && characterEdges().length > 0}
         title="Characters"
         noun="characters"
       />
@@ -738,6 +745,11 @@ function AnilistStaff(props) {
   const [roleCounts, setRoleCounts] = createSignal({});
   const [totalCount, setTotalCount] = createSignal(0);
 
+  const previewStaff = () => {
+    const media = anilistData()?.data.data.Media;
+    return media?.id == params.id ? media.staffPreview?.edges : undefined;
+  };
+
   createRenderEffect(() => {
     const regex = searchRegex();
     const roleFilter = splitTokens(roleValues());
@@ -745,7 +757,7 @@ function AnilistStaff(props) {
     const visible = [];
     let index = 0;
 
-    for (const edges of anilistStaffPages()) {
+    for (const edges of anilistStaffPages()[0] ? anilistStaffPages() : [previewStaff()]) {
       for (const edge of edges || []) {
         const roleGroup = staffRoleGroup(edge.role);
         roles[roleGroup] = (roles[roleGroup] || 0) + 1;
