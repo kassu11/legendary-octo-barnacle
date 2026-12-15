@@ -1,5 +1,4 @@
 export * as arrayUtils from "./arrayUtils.js";
-export * as navigationUtils from "./navigationUtils.js";
 export * as objectUtils from "./objectUtils.js";
 export * as functionUtils from "./functionUtils.js";
 export * as scheduleUtils from "./scheduleUtils.js";

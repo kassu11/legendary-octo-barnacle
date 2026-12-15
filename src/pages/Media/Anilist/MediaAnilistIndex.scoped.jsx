@@ -18,7 +18,6 @@ import { ExternalLinks } from "./ExternalLinks.scoped.jsx";
 import "./MediaAnilistIndex.scoped.css";
 import { queries } from "@/api/api.js";
 import { compactNumber, mediaUrl, numberCommas } from "@/utils/formatUtils.js";
-import { navigationUtils } from "@/utils/utils.js";
 import { MediaNavigation } from "./MediaNavigation.scoped.jsx";
 import { MediaBanner } from "./Banner.scoped.jsx";
 import { FavouriteToggle } from "@/components/FavouriteToggle.scoped.jsx";
@@ -120,6 +119,12 @@ export function MediaInfoContent(props) {
   const { openEditor } = useEditMediaEntries();
   const navigate = useNavigate();
 
+  const openMedia = media => {
+    if (!media) return;
+    setMediaPageAnilistData({ data: { data: { Media: media } } });
+    navigate(mediaUrl(media));
+  };
+
   createRenderEffect(() => {
     if (!mediaPageAnilistData()) return;
     if (params.sub) {
@@ -143,14 +148,14 @@ export function MediaInfoContent(props) {
       }
 
       if ((e.key === "l" && !e.ctrlKey) || (e.key === "ArrowRight" && e.ctrlKey)) {
-        navigationUtils.navigateToMediaPage(navigate, findTypeAndPreventDefault("SEQUEL"));
+        openMedia(findTypeAndPreventDefault("SEQUEL"));
       } else if ((e.key === "h" && !e.ctrlKey) || (e.key === "ArrowLeft" && e.ctrlKey)) {
-        navigationUtils.navigateToMediaPage(navigate, findTypeAndPreventDefault("PREQUEL"));
+        openMedia(findTypeAndPreventDefault("PREQUEL"));
       } else if ((e.key === "j" && !e.ctrlKey) || (e.key === "ArrowDown" && e.ctrlKey)) {
         const media = findTypeAndPreventDefault("ADAPTATION") || findTypeAndPreventDefault("ALTERNATIVE");
-        navigationUtils.navigateToMediaPage(navigate, media);
+        openMedia(media);
       } else if ((e.key === "k" && !e.ctrlKey) || (e.key === "ArrowUp" && e.ctrlKey)) {
-        navigationUtils.navigateToMediaPage(navigate, findTypeAndPreventDefault("SOURCE") || findTypeAndPreventDefault("PARENT"));
+        openMedia(findTypeAndPreventDefault("SOURCE") || findTypeAndPreventDefault("PARENT"));
       }
     }, { signal: keyController.signal });
   });
@@ -268,7 +273,7 @@ export function MediaInfoContent(props) {
   const swipeToMedia = (media, direction) => {
     if (!media) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      navigationUtils.navigateToMediaPage(navigate, media);
+      openMedia(media);
       return;
     }
 
@@ -277,13 +282,13 @@ export function MediaInfoContent(props) {
     mediaLeaveAnimations[0].finished.then(() => {
       mediaSwipeDirection = direction;
       mediaSwipeTimeout = setTimeout(finishMediaSwipe, 4000);
-      navigationUtils.navigateToMediaPage(navigate, media);
+      openMedia(media);
     }, () => {});
   };
 
-  createEffect(on(() => mediaPageAnilistData()?.data.data.Media.id, id => {
-    if (mediaSwipeDirection && id == params.id) finishMediaSwipe();
-  }, { defer: true }));
+  createEffect(() => {
+    if (mediaPageAnilistData()?.data.data.Media.id == params.id && mediaSwipeDirection) finishMediaSwipe();
+  });
   onCleanup(() => clearTimeout(mediaSwipeTimeout));
 
   let swipeStart;
