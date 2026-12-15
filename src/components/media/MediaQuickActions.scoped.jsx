@@ -25,7 +25,15 @@ export function MediaQuickActions(props) {
   const handleClick = status => async e => {
     e.preventDefault();
 
-    const fetcher = createAnilistFetcher(queries.anilistMutateMedia, { mediaId: local.media.id, status }, AbortSignal.timeout(30_000));
+    const variables = { mediaId: local.media.id, status };
+    const listEntry = local.mediaListEntry;
+    const startedAtMissing = listEntry?.startedAt ? !listEntry.startedAt.year : !local.status || !listEntry?.progress;
+    if (status === "COMPLETED" && startedAtMissing) {
+      const today = new Date();
+      variables.startedAt = { year: today.getFullYear(), month: today.getMonth() + 1, day: today.getDate() };
+    }
+
+    const fetcher = createAnilistFetcher(queries.anilistMutateMedia, variables, AbortSignal.timeout(30_000));
     const res = await fetcherToFetch(fetcher);
     if (res.status === 200) {
       const json = await res.json();
