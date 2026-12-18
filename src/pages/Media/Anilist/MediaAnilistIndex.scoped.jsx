@@ -191,6 +191,13 @@ export function MediaInfoContent(props) {
     { translate: to * 3 + "rem 0", opacity: to ? 0 : 1 },
   ], options));
 
+  const shake = elements => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    for (const element of elements) {
+      element.animate({ translate: ["0 0", "-6px 0", "5px 0", "-3px 0", "0 0"] }, { duration: 300, easing: "ease-out" });
+    }
+  };
+
   const slideIn = (sub, direction, framesLeft) => {
     if (sub !== params.sub) return;
     const elements = slideElements(sub);
@@ -274,7 +281,10 @@ export function MediaInfoContent(props) {
   };
 
   const swipeToMedia = (media, direction) => {
-    if (!media) return;
+    if (!media) {
+      shake(pageSlideElements());
+      return;
+    }
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
       openMedia(media);
       return;
@@ -322,7 +332,10 @@ export function MediaInfoContent(props) {
     if (selectedIndex === -1) return;
     const direction = deltaX < 0 ? 1 : -1;
     const targetLink = links[selectedIndex + direction];
-    if (!targetLink) return;
+    if (!targetLink) {
+      shake(slideElements(params.sub));
+      return;
+    }
 
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
       targetLink.click();

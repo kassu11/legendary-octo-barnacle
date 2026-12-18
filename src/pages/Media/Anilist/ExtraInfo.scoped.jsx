@@ -1,6 +1,6 @@
 import { Link } from "@/components/ui/Link.scoped.jsx";
 import { createRenderEffect, createSignal, ErrorBoundary, For, on, Show } from "solid-js";
-import { countryNameFromCountryCode, formatAnilistDate, formatMediaSource, formatTitleToUrl } from "@/utils/formatUtils";
+import { countryNameFromCountryCode, formatAnilistDate, formatMediaDuration, formatMediaSource, formatTitleToUrl } from "@/utils/formatUtils";
 import { translateToInternalSearchParams } from "@/api/apiTranslations";
 import { useAuthentication } from "@/state/providers";
 import { ChevronDownIcon } from "@/assets/icons.jsx";
@@ -51,7 +51,7 @@ export const ExtraInfo = (props) => {
               <div><dt>Chapters</dt><dd>{props.media.chapters}</dd></div>
             </Show>
             <Show when={props.media.duration}>
-              <div><dt>Duration</dt><dd>{props.media.duration} mins</dd></div>
+              <div><dt>Duration</dt><dd>{formatMediaDuration(props.media.duration)}</dd></div>
             </Show>
             <Show when={formatAnilistDate(props.media.startDate)}>{date => (
               <div><dt>Start date</dt><dd>{date()}</dd></div>

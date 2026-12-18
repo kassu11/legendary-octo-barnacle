@@ -2,7 +2,7 @@ import { Link } from "@/components/ui/Link.scoped.jsx";
 import "./MediaInfo.scoped.css";
 import { ErrorBoundary, Match, Show, splitProps, Switch } from "solid-js";
 import { useMediaInfo } from "@/state/providers";
-import { capitalize, formatMediaFormat, formatMediaStatus, languageFromCountry, numberCommas } from "@/utils/formatUtils.js";
+import { capitalize, formatMediaDuration, formatMediaFormat, formatMediaStatus, languageFromCountry, numberCommas } from "@/utils/formatUtils.js";
 import { translateToInternalSearchParams } from "@/api/apiTranslations";
 import { EpisodeTime2 } from "@/components/media/EpisodeTime";
 import { FormatIcon, ProgressIcon, StatusIcon } from "@/assets/icons.jsx";
@@ -63,7 +63,7 @@ export function AnilistMediaInfo(props) {
                 </Match>
               </Switch>
               <Show when={media().duration}>
-                <span class="part">{media().duration} min</span>
+                <span class="part">{formatMediaDuration(media().duration)}</span>
               </Show>
             </li>
           </ul>

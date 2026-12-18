@@ -47,7 +47,7 @@ export function MediaQuickActions(props) {
     }
   };
 
-  const hover = createHover();
+  const hover = createHover({ keepOpenOnClick: true });
   // Tooltips on the sides would cover the neighbouring buttons in a row
   const tooltipPlacements = () => local.horizontal ? ["top", "bottom"] : ["left", "right", "bottom"];
 

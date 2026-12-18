@@ -1,6 +1,6 @@
 import { For, Match, Show, Switch } from "solid-js";
-import { capitalize, formatAnilistDate, formatAnilistDateDelta, formatMediaFormat, formatMediaStatus, languageFromCountry, plural } from "@/utils/formatUtils";
-import { DurationToTime, EpisodeTime2 } from "@/components/media/EpisodeTime";
+import { capitalize, formatAnilistDate, formatAnilistDateDelta, formatMediaDuration, formatMediaFormat, formatMediaStatus, languageFromCountry, plural } from "@/utils/formatUtils";
+import { EpisodeTime2 } from "@/components/media/EpisodeTime";
 import "./MediaHoverCard.scoped.css";
 import { ImageLoader } from "./ImageLoader.scoped";
 
@@ -74,7 +74,7 @@ export function MediaHoverCard(props) {
               <Match when={props.media?.type === "ANIME"}>
                 <Switch>
                   <Match when={props.media?.format === "MOVIE" && props.media?.duration}>
-                    <DurationToTime time={props.media?.duration * 60} minute=" minute" hour=" hour" />
+                    {formatMediaDuration(props.media.duration)}
                   </Match>
                   <Match when={props.media?.format !== "MOVIE" && props.media?.episodes}>
                     {props.media?.episodes} Episode{plural(props.media?.episodes)}

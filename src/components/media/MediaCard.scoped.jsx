@@ -121,7 +121,7 @@ export function MediaCard(props) {
   });
 
   // Hover tracking polls every frame, so only create it when something uses it
-  const hover = (local.hoverCard || local.quickActions) && createHover({ placements: ["right-start", "right-end", "left-start", "left-end", "bottom", "top"], offset: 25, alignOffset: 25 });
+  const hover = (local.hoverCard || local.quickActions) && createHover({ placements: ["right-start", "right-end", "left-start", "left-end", "bottom", "top"], offset: 25, alignOffset: 25, keepOpenOnClick: true });
 
   return (
     <div {...scoping} data-scope-root ref={hover?.triggerRef} classList={{ "media-card": !local.class, [local.class]: !!local.class, "zoom-in": cardZoomIn, "loading": local.loading, "hide-title": local.hideTitle, "selectable": local.selectable, "selected": local.selected }} style={{ "--media-background-color": local.media?.coverImage?.color }}>

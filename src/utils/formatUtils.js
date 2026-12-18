@@ -226,3 +226,11 @@ export const formatTimeToDate = (time) => {
   const options = { "year" : "numeric", "month" : "short", "day" : "numeric" };
   return date.toLocaleDateString("us-US", options);
 }
+
+export const formatMediaDuration = minutes => {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (!hours) return `${rest} min${plural(rest)}`;
+  if (!rest) return `${hours} hour${plural(hours)}`;
+  return `${hours} hour${plural(hours)} ${rest} min${plural(rest)}`;
+}

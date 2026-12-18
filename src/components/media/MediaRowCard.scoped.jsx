@@ -1,7 +1,6 @@
 import { A } from "@solidjs/router";
 import { createMemo, For, Match, Show, splitProps, Switch } from "solid-js";
-import { capitalize, formatMediaFormat, formatMediaStatus, mediaUrl, numberCommas } from "@/utils/formatUtils.js";
-import { formatSecondsToLongString } from "@/utils/timeUtils.js";
+import { capitalize, formatMediaDuration, formatMediaFormat, formatMediaStatus, mediaUrl, numberCommas } from "@/utils/formatUtils.js";
 import { CheckIcon, StarIcon } from "@/assets/icons.jsx";
 import EmojiByScore from "@/components/EmojiByScore.scoped.jsx";
 import { createHover, HoverPortal } from "@/hooks/createHover";
@@ -50,7 +49,7 @@ export function MediaRowCard(props) {
 }
 
 function MediaRowCardContent(props) {
-  const hover = createHover({ placements: ["left-center", "bottom", "top"], offset: 25, alignOffset: 25 });
+  const hover = createHover({ placements: ["left-center", "bottom", "top"], offset: 25, alignOffset: 25, keepOpenOnClick: true });
   // A given entry can belong to another user, so session edits only override it when they are for the same entry
   const mediaListEntry = createMemo(() => {
     const entry = globalEditedMedia[props.media.id];
@@ -159,7 +158,7 @@ function MediaRowCardContent(props) {
             <p>
               <Switch>
                 <Match when={props.media.type === "ANIME" && props.media.format === "MOVIE"}>
-                  {formatSecondsToLongString(props.media.duration)}
+                  {formatMediaDuration(props.media.duration)}
                 </Match>
                 <Match when={props.showProgress && props.media.type === "ANIME" && mediaListEntry()}>
                   Ep {numberCommas(mediaListEntry().progress)}

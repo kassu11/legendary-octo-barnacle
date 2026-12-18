@@ -1,4 +1,3 @@
-import { plural } from "./formatUtils";
 import { weekInSeconds } from "@/constants/time.js";
 
 export function formatMSToString(ms) {
@@ -6,15 +5,6 @@ export function formatMSToString(ms) {
   if (ms < 60_000) return `${(ms / 1000).toFixed(1)} s`;
   if (ms < 3_600_000) return `${Math.floor(ms / 60_000)} m ${Math.floor(ms / 1000) % 60} s`;
   return `${Math.floor(ms / 3_600_000)} h ${Math.floor(ms / 60_000) % 60} m ${Math.floor(ms / 1000) % 60} s`;
-}
-
-export function formatSecondsToLongString(s) {
-  let h = Math.floor(s / 60);
-  let m = s % 60;
-
-  if (h && m) return `${h} hour${plural(h)}, ${m} min${plural(m)}`;
-  if (h) return `${h} hour${plural(h)}`;
-  return `${m} min${plural(m)}`;
 }
 
 export function timeStringToMs(string) {

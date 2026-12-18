@@ -12,6 +12,7 @@ import { Portal } from "solid-js/web";
  * @property {number} [alignOffset] Inset from the aligned edge for "start" and "end" alignments, e.g. "right-start" with 25 moves the floating element 25px down
  * @property {(trigger: HTMLElement, floating: HTMLElement) => void} [place] Custom positioning, replaces placements. placeFirstFit can be used inside it
  * @property {boolean} [stopPropagation] While this hover is open, the hovers of its ancestor triggers stay closed, e.g. a hover inside a card that has its own hover
+ * @property {boolean} [keepOpenOnClick] Clicking a button or a link inside the trigger doesn't close the hover, e.g. a card with its own quick actions
  *
  * @typedef {Object} Hover
  * @property {(elem: HTMLElement) => void} triggerRef Ref for the element that opens the hover
@@ -37,6 +38,7 @@ const EDGE_SCROLL_MAX_SPEED = 1.5;
  * @property {(open: boolean) => void} setOpen
  * @property {(trigger: HTMLElement, floating: HTMLElement) => void} [place]
  * @property {boolean} [stopPropagation]
+ * @property {boolean} [keepOpenOnClick]
  * @property {boolean} [disposed]
  */
 
@@ -44,6 +46,10 @@ const EDGE_SCROLL_MAX_SPEED = 1.5;
 const entriesByTrigger = new WeakMap();
 /** @type {Set<HoverEntry>} */
 const openEntries = new Set();
+// Hovers closed by a click stay closed until their trigger is no longer hovered or focused
+/** @type {Set<HoverEntry>} */
+const clickedEntries = new Set();
+const CLICKABLE_SELECTOR = "a[href], button, input, select, textarea, label, summary, [role='button']";
 let entryCount = 0;
 let frame;
 let pointerTarget;
@@ -217,6 +223,20 @@ function isInsideTrigger(elem) {
   return false;
 }
 
+// A click usually opens something else, like a drawer or a new page, so the hovers of the clicked element close.
+// Touch devices would otherwise keep them open, because the tapped element stays hovered.
+function handleClick(e) {
+  if (!(e.target instanceof Element) || !e.target.closest(CLICKABLE_SELECTOR)) {
+    return;
+  }
+
+  for (let elem = e.target; elem; elem = elem.parentElement) {
+    entriesByTrigger.get(elem)?.forEach(entry => {
+      if (!entry.keepOpenOnClick) clickedEntries.add(entry);
+    });
+  }
+}
+
 const listeners = [
   ["pointerover", e => {
     pointerTarget = e.target;
@@ -229,6 +249,7 @@ const listeners = [
   ["contextmenu", preventTouchDefault, {}],
   ["selectstart", preventTouchDefault, {}],
   ["dragstart", preventTouchDefault, {}],
+  ["click", handleClick, { passive: true }],
 ];
 for (const [type, listener, options] of listeners) {
   window.addEventListener(type, listener, { ...options, capture: true });
@@ -240,6 +261,7 @@ for (const [type, listener, options] of listeners) {
 // so we don't need to check every registered trigger.
 function tick() {
   const candidates = new Set(openEntries);
+  clickedEntries.forEach(entry => candidates.add(entry));
   addAncestorEntries(candidates, pointerTarget);
   addAncestorEntries(candidates, touchTarget);
   addAncestorEntries(candidates, document.activeElement);
@@ -250,7 +272,9 @@ function tick() {
     const hovered = !!entry.trigger?.isConnected && (touchInput
       ? entry.trigger.contains(touchTarget) || entry.trigger.matches(FOCUS_SELECTOR)
       : entry.trigger.matches(HOVER_SELECTOR));
-    if (hovered) {
+    if (!hovered) {
+      clickedEntries.delete(entry);
+    } else if (!clickedEntries.has(entry)) {
       hoveredEntries.add(entry);
       if (entry.stopPropagation) stoppingTriggers.push(entry.trigger);
     }
@@ -321,6 +345,7 @@ function unregister(entry) {
   entryCount--;
   removeTrigger(entry);
   openEntries.delete(entry);
+  clickedEntries.delete(entry);
 }
 
 import.meta.hot?.dispose(() => {
@@ -332,6 +357,7 @@ import.meta.hot?.dispose(() => {
   }
   entryCount = 0;
   openEntries.clear();
+  clickedEntries.clear();
 });
 
 /**
@@ -358,6 +384,7 @@ export function createHover(options = {}) {
     setOpen,
     place: options.place ?? (options.placements && placeFirstFit(options)),
     stopPropagation: options.stopPropagation,
+    keepOpenOnClick: options.keepOpenOnClick,
   };
 
   register();
