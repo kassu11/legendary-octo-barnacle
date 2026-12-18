@@ -13,7 +13,8 @@ import { scrollYBelowNavigation } from "@/utils/scrollUtils.js";
 import { AgeIcon, CountryIcon, FormatIcon, GenreIcon, ListIcon, OnListIcon, SearchIcon, SortIcon, StatusIcon, TypeIcon, YearIcon } from "@/assets/icons.jsx";
 import "./SequelSearchControls.scoped.css";
 
-const animeFormatOptions = [
+// Relations can have a format of the other media type, so both are listed and only the formats of the relations are shown
+const formatOptions = [
   { description: "Movie",            id: "MOVIE"    },
   { description: "Music",            id: "MUSIC"    },
   { description: "ONA",              id: "ONA"      },
@@ -21,9 +22,6 @@ const animeFormatOptions = [
   { description: "Special",          id: "SPECIAL"  },
   { description: "TV",               id: "TV"       },
   { description: "TV Short",         id: "TV_SHORT" },
-];
-
-const mangaFormatOptions = [
   { description: "Light Novel",      id: "NOVEL"    },
   { description: "Manga",            id: "MANGA"    },
   { description: "One-shot",         id: "ONE_SHOT" },
@@ -114,6 +112,9 @@ export function SequelSearchControls(props) {
     { description: params.type === "anime" ? "Rewatching" : "Rereading", id: "REPEATING" },
   ]);
 
+  // Selected formats stay in the options, so they can still be removed after the relations change
+  const shownFormatOptions = createMemo(() => formatOptions.filter(option => props.formats?.includes(option.id) || props.format().some(token => token === option.id || token === "-" + option.id)));
+
   const activeQueries = createMemo(() => {
     const queries = [];
     const optionDescription = options => id => options.find(option => option.id === id)?.description ?? id;
@@ -137,7 +138,7 @@ export function SequelSearchControls(props) {
     statusQuery("sequelStatus", "Sequels of", props.sequelStatus());
     statusQuery("prequelStatus", "Prequels of", props.prequelStatus());
     if (props.matchFormat() === "true") queries.push(createActiveQuery({ description: "Same format", icon: FormatIcon, query: { matchFormat: undefined } }, setSearchParams));
-    queries.push(...createValueActiveQueries ("format",          props.format(),          excludableValueActiveQuery("Format",      FormatIcon,    optionDescription(params.type === "anime" ? animeFormatOptions : mangaFormatOptions)), setSearchParams));
+    queries.push(...createValueActiveQueries ("format",          props.format(),          excludableValueActiveQuery("Format",      FormatIcon,    optionDescription(formatOptions)),       setSearchParams));
     queries.push(...createValueActiveQueries ("status",          props.status(),          excludableValueActiveQuery("Status",      StatusIcon,    optionDescription(statusOptions)),       setSearchParams));
     queries.push(...createValueActiveQueries ("countryOfOrigin", props.countryOfOrigin(), excludableValueActiveQuery("Country",     CountryIcon,   optionDescription(countryOptions)),      setSearchParams));
     queries.push(...createValueActiveQueries ("year",            props.year(),            excludableValueActiveQuery("Year",        YearIcon),                                              setSearchParams));
@@ -186,7 +187,7 @@ export function SequelSearchControls(props) {
             <ToggleButton checked={props.matchFormat() === "true"} icon={<FormatIcon />} label="Same format" tooltip="Show only relations with the same format as the entry on the list. Movies are always shown" onChange={() => setSearchParams({ matchFormat: props.matchFormat() === "true" ? undefined : "true" })} />
           </FilterGroup>
           <FilterGroup title="Media">
-            <FilterSelect param="format"          excludable each={ params.type === "anime" ? animeFormatOptions : mangaFormatOptions } value={ props.format() } icon={ <FormatIcon /> } button="Format" tooltip={`How the media was released, e.g. ${params.type === "anime" ? "TV series or movie" : "manga or light novel"}. Click once to include, twice to exclude`} setSearchParams={ setSearchParams } />
+            <FilterSelect param="format"          excludable each={ shownFormatOptions() } loading={ !props.formats } value={ props.format() } icon={ <FormatIcon /> } button="Format" tooltip={`How the media was released, e.g. ${params.type === "anime" ? "TV series or movie" : "manga or light novel"}. Click once to include, twice to exclude`} setSearchParams={ setSearchParams } />
             <FilterSelect param="status"          excludable each={ statusOptions  } value={ props.status()          } icon={ <StatusIcon />  } button="Status"  tooltip="Current release status of the media. Click once to include, twice to exclude" setSearchParams={ setSearchParams } />
             <FilterSelect param="countryOfOrigin" excludable each={ countryOptions } value={ props.countryOfOrigin() } icon={ <CountryIcon /> } button="Country" tooltip="Country of origin. Click once to include, twice to exclude"                   setSearchParams={ setSearchParams } />
             <FilterSelect param="year"            excludable each={ yearOptions    } value={ props.year()            } icon={ <YearIcon />    } button="Year"    tooltip="Year the media started releasing. Click once to include, twice to exclude"    setSearchParams={ setSearchParams } />

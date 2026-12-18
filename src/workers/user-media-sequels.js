@@ -59,14 +59,22 @@ function findSequels(listData, options) {
     }
   }
 
-  const all = relatedMedia.filter(media => !hiddenMedia.has(media.id) && filter(media, options));
+  // Formats of every shown relation before the media filters, so the format filter doesn't lose its options when it is used.
+  // Relations can have a format of the other media type, e.g. a manga prequel of an anime
+  const formats = new Set();
+  const all = [];
+  for (const media of relatedMedia) {
+    if (hiddenMedia.has(media.id)) continue;
+    if (media.format) formats.add(media.format);
+    if (filter(media, options)) all.push(media);
+  }
   all.sort(generateSortFunction(options.sort));
 
   const lists = { ALL: all, SEQUEL: [], PREQUEL: [] };
   for (const media of all) {
     for (const type of relationTypes.get(media.id)) lists[type].push(media);
   }
-  return lists;
+  return { lists, formats: [...formats] };
 }
 
 // Sort values are "field" or "field_reverse", later fields settle the ties of the earlier ones

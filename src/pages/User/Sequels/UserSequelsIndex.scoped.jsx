@@ -165,9 +165,9 @@ export function UserSequels() {
     postObject.data = userSequelsData()?.data.data.MediaListCollection;
 
     worker.postMessage(postObject);
-    worker.onmessage = ({ data }) => {
-      sequelPageSizes[key] = Object.fromEntries(Object.entries(data).map(([id, media]) => [id, media.length]));
-      const dataDiff = reconcile({ data, loading: userSequelsLoading() });
+    worker.onmessage = ({ data: { lists, formats } }) => {
+      sequelPageSizes[key] = Object.fromEntries(Object.entries(lists).map(([id, media]) => [id, media.length]));
+      const dataDiff = reconcile({ data: lists, formats, loading: userSequelsLoading() });
       listData.data ? setListDataDebounced(dataDiff) : setListData(dataDiff)
     };
   }
@@ -206,6 +206,7 @@ export function UserSequels() {
         prequelStatus={prequelStatus}
         matchFormat={matchFormat}
         format={format}
+        formats={listData.formats}
         status={status}
         countryOfOrigin={countryOfOrigin}
         year={year}
