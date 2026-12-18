@@ -35,13 +35,19 @@
       min-width: 0;
       line-height: 1.25;
 
-      .label, .format {
-        white-space: nowrap;
+      .label {
+        display: -webkit-box;
         overflow: hidden;
-        text-overflow: ellipsis;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        text-wrap: balance;
       }
 
       .format {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
         color: var(--text-muted);
         font-size: .9em;
         font-weight: 500;

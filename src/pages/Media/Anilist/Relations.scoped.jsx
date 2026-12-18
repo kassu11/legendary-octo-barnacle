@@ -9,7 +9,7 @@ import { formatMediaFormat, formatRelationType } from "@/utils/formatUtils.js";
 import { arrayUtils } from "@/utils/utils.js";
 import "./Relations.scoped.css";
 
-const RELATION_ORDER = ["PREQUEL", "SEQUEL", "PARENT", "SOURCE", "ADAPTATION", "SIDE_STORY", "SPIN_OFF", "ALTERNATIVE", "SUMMARY", "COMPILATION", "CONTAINS", "CHARACTER", "OTHER"];
+const RELATION_ORDER = ["PREQUEL", "SEQUEL", "PARENT", "SOURCE", "ADAPTATION", "SIDE_STORY", "SPIN_OFF", "ALTERNATIVE", "SUMMARY", "COMPILATION", "CONTAINS", "CHARACTER", "SAME_UNIVERSE", "OTHER"];
 const RELATION_OPTIONS = RELATION_ORDER.map(id => ({ id, description: formatRelationType(id) }));
 const FORMAT_OPTIONS = ["TV", "TV_SHORT", "MOVIE", "SPECIAL", "OVA", "ONA", "MUSIC", "MANGA", "NOVEL", "ONE_SHOT"].map(id => ({ id, description: formatMediaFormat(id) }));
 const STATUS_OPTIONS = [

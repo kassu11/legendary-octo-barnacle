@@ -1,6 +1,6 @@
 import { Show } from "solid-js";
 import { Dynamic } from "solid-js/web";
-import { ArrowLeftLineIcon, ArrowLeftRightIcon, ArrowRightLineIcon, CornerLeftUpIcon, GitBranchOutlineIcon, LayersIcon, LinkOutlineIcon, PackageIcon, SplitIcon, SproutIcon, UserIcon, WandIcon } from "@/assets/icons.jsx";
+import { ArrowLeftLineIcon, ArrowLeftRightIcon, ArrowRightLineIcon, CornerLeftUpIcon, GitBranchOutlineIcon, GlobeIcon, LayersIcon, LinkOutlineIcon, PackageIcon, SplitIcon, SproutIcon, UserIcon, WandIcon } from "@/assets/icons.jsx";
 import { formatMediaFormat, formatRelationType } from "@/utils/formatUtils.js";
 import "./MediaCardRelationType.scoped.css";
 
@@ -17,6 +17,7 @@ const relationIcons = {
   SUMMARY: LayersIcon,
   COMPILATION: LayersIcon,
   CONTAINS: PackageIcon,
+  SAME_UNIVERSE: GlobeIcon,
 };
 
 /**

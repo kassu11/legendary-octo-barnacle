@@ -59,7 +59,7 @@ query media($id: Int, $idMal: Int, $type: MediaType, $isAdult: Boolean) {
     relations {
       edges {
         id
-        relationType(version: 2)
+        relationType(version: 3)
         node {
           id
           idMal
