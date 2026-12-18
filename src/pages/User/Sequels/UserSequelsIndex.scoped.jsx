@@ -5,7 +5,7 @@ import { createCleanUpAbortController } from "@/utils/abortUtils";
 import { createAnilistFetcher, sendAnilistFetcher } from "@/api/fetcherUtils";
 import { queries } from "@/api/api";
 import { capitalize  } from "@/utils/formatUtils";
-import UserMediaSequelsWorker from "@/workers/user-media-sequels.js?worker";
+import UserMediaRelationsWorker from "@/workers/user-media-relations.js?worker";
 import { debounce } from "@solid-primitives/scheduled";
 import "./UserSequelsIndex.scoped.css";
 import { safeStringifyJson } from "@/utils/jsonUtils";
@@ -143,8 +143,7 @@ export function UserSequels() {
     const postObject = {
       search: search(),
       sort: sort(),
-      sequelStatus: sequelStatus(),
-      prequelStatus: prequelStatus(),
+      relationStatus: { SEQUEL: sequelStatus(), PREQUEL: prequelStatus() },
       matchFormat: matchFormat(),
       format: format(),
       status: status(),
@@ -160,7 +159,7 @@ export function UserSequels() {
     if (!window.Worker) return;
     if (!userSequelsData()) return;
 
-    worker = worker instanceof Worker ? worker : new UserMediaSequelsWorker();
+    worker = worker instanceof Worker ? worker : new UserMediaRelationsWorker();
 
     postObject.data = userSequelsData()?.data.data.MediaListCollection;
 

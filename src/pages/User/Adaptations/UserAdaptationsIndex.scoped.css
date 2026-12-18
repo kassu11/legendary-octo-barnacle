@@ -1,0 +1,29 @@
+@layer layout {
+  .adaptations {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    scroll-margin-top: var(--user-page-scroll-margin);
+
+    .adaptations-content {
+      min-height: 100vh;
+
+      .list-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 8px;
+
+        h2 {
+          margin: 0;
+
+          .count {
+            color: var(--text-muted);
+            font-weight: 400;
+          }
+        }
+      }
+    }
+  }
+}

@@ -41,6 +41,7 @@ import { Socials } from "./pages/User/Socials/UserSocialsIndex.scoped.jsx";
 import { SettingsPage } from "./pages/Settings/SettingsIndex.scoped";
 import { SearchPage } from "./pages/Search/SearchIndex.scoped";
 import { UserSequels } from "./pages/User/Sequels/UserSequelsIndex.scoped";
+import { UserAdaptations } from "./pages/User/Adaptations/UserAdaptationsIndex.scoped.jsx";
 import { isSearchHeaderForType } from "./utils/searchHeaderUtils";
 
 const root = document.getElementById("root")
@@ -128,6 +129,8 @@ render(
               <Route path="/" component={() => <Navigate href="list" />} />
               <Route path="/list/:list?" component={UserMediaList} />
               <Route path="/sequels" component={UserSequels} />
+              <Route path="/adaptations" component={() => <UserAdaptations relationType="ADAPTATION" />} />
+              <Route path="/sources" component={() => <UserAdaptations relationType="SOURCE" />} />
 
               {/* User stats page */}
               <Route path="/stats" component={Stats}>

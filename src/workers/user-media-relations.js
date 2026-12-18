@@ -1,10 +1,10 @@
 import { fuse } from "@/utils/stringUtils.js";
 
-onmessage = ({ data: { data, ...filtering } }) => {
-  postMessage(findSequels(data, filtering));
+onmessage = ({ data: { data, hiddenIds, ...filtering } }) => {
+  postMessage(findRelations(data, hiddenIds, filtering));
 }
 
-const tokenFilters = ["format", "status", "countryOfOrigin", "year", "genre", "sequelStatus", "prequelStatus"];
+const tokenFilters = ["format", "status", "countryOfOrigin", "year", "genre"];
 
 // Excluded values have a "-" prefix
 function parseTokens(tokens) {
@@ -21,14 +21,20 @@ const matchesAll = ({ include, exclude }, test) => include.every(test) && !exclu
 // "true" keeps the entries that match, "false" keeps the ones that don't and any other value doesn't filter
 const matchesToggle = (value, matches) => (value !== "true" && value !== "false") || matches === (value === "true");
 
-function findSequels(listData, options) {
+// relationStatus has the relation types to find, and the statuses of the list entries they are related to, e.g. { SEQUEL: ["COMPLETED"] }.
+// hiddenIds are media ids that are on the user's other lists
+function findRelations(listData, hiddenIds, options) {
   options.searchRegex = fuse(options.search);
   for (const name of tokenFilters) {
     options[name] = parseTokens(options[name]);
   }
+  const relationStatus = {};
+  for (const [relationType, tokens] of Object.entries(options.relationStatus)) {
+    relationStatus[relationType] = parseTokens(tokens);
+  }
 
-  // Media that is already on the list, or is only a different version of media on the list
-  const hiddenMedia = new Set();
+  // Media that is already on the lists, or is only a different version of media on the list
+  const hiddenMedia = new Set(hiddenIds);
   // Relation types of the media by its id, the same media can be a sequel of one entry and a prequel of another
   const relationTypes = new Map();
   const relatedMedia = [];
@@ -45,8 +51,8 @@ function findSequels(listData, options) {
           continue;
         }
 
-        if (edge.relationType !== "SEQUEL" && edge.relationType !== "PREQUEL") continue;
-        if (!matchesAny(edge.relationType === "SEQUEL" ? options.sequelStatus : options.prequelStatus, status => status === entry.status)) continue;
+        if (!relationStatus[edge.relationType]) continue;
+        if (!matchesAny(relationStatus[edge.relationType], status => status === entry.status)) continue;
         if (edge.node.status === "CANCELLED") continue;
         if (options.matchFormat === "true" && edge.node.format !== "MOVIE" && edge.node.format !== entry.media.format) continue;
 
@@ -70,7 +76,8 @@ function findSequels(listData, options) {
   }
   all.sort(generateSortFunction(options.sort));
 
-  const lists = { ALL: all, SEQUEL: [], PREQUEL: [] };
+  const lists = { ALL: all };
+  for (const relationType in relationStatus) lists[relationType] = [];
   for (const media of all) {
     for (const type of relationTypes.get(media.id)) lists[type].push(media);
   }
