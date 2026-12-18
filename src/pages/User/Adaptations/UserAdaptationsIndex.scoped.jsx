@@ -18,7 +18,7 @@ import { CardStyleToggle } from "@/components/search/CardStyleToggle.scoped.jsx"
 import { setUserMediaListCardStyle, tabTime, userMediaListCardStyle } from "@/state/globalState";
 import { arrayUtils } from "@/utils/utils.js";
 import { scrollYBelowNavigation } from "@/utils/scrollUtils.js";
-import { AdaptationSearchControls, ANY_STATUS, LIST_STATUS_DEFAULT, relationTexts } from "./AdaptationSearchControls.scoped.jsx";
+import { AdaptationSearchControls, ANY_LIST_STATUS, LIST_STATUS_DEFAULT, relationTexts } from "./AdaptationSearchControls.scoped.jsx";
 import "./UserAdaptationsIndex.scoped.css";
 
 const mediaIds = new Set();
@@ -148,11 +148,11 @@ export function UserAdaptations(props) {
   const search = () => decodeURIComponent(arrayUtils.wrapToArray(searchParams.q).at(-1) || "");
   const sortParam = multiParam("sort");
   const sort = () => sortParam().length ? sortParam() : ["averageScore"];
-  // Without the param the defaults are used, so ANY_STATUS is the only way to show every status
+  // Without the param the defaults are used, so ANY_LIST_STATUS is the only way to show every status
   const listStatusParam = multiParam("listStatus");
   const listStatus = () => {
     if (!listStatusParam().length) return LIST_STATUS_DEFAULT;
-    return listStatusParam().includes(ANY_STATUS) ? [] : listStatusParam();
+    return listStatusParam().includes(ANY_LIST_STATUS) ? [] : listStatusParam();
   };
   const format = multiParam("format");
   const status = multiParam("status");

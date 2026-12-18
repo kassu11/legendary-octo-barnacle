@@ -54,7 +54,7 @@ const countryOptions = [
 // Status of the entry on the list that the adaptation or source is related to. Every entry the user hasn't given up on by default
 export const LIST_STATUS_DEFAULT = ["COMPLETED", "CURRENT", "PAUSED", "PLANNING", "REPEATING"];
 // The status param uses the defaults when it is empty, so this token is used for showing every status
-export const ANY_STATUS = "ANY";
+export const ANY_LIST_STATUS = "ANY";
 
 const typeOptions = [
   { description: "Anime",            id: "anime" },
@@ -100,7 +100,7 @@ export function AdaptationSearchControls(props) {
   const setListStatusParam = query => {
     const tokens = query.listStatus;
     const isDefault = tokens.length === LIST_STATUS_DEFAULT.length && LIST_STATUS_DEFAULT.every(token => tokens.includes(token));
-    setSearchParams({ listStatus: !tokens.length ? ANY_STATUS : isDefault ? undefined : tokens });
+    setSearchParams({ listStatus: !tokens.length ? ANY_LIST_STATUS : isDefault ? undefined : tokens });
   };
 
   const userStatusOptions = createMemo(() => [
