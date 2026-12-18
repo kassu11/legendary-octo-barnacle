@@ -41,8 +41,8 @@ export function FavouritesPageScoped(props) {
     if (favouritesData()?.data.data.User.favourites[type]?.edges.length > 0) {
       untrack(allEdges).splice((props.page - 1) * 25, 25, ...favouritesData().data.data.User.favourites[type].edges);
     }
-    if (props.page === 1) {
-      props.setVisible(favouritesData()?.data.data.User.favourites[type]?.edges.length > 0)
+    if (props.page === 1 && favouritesData()) {
+      props.setHasFavourites(favouritesData().data.data.User.favourites[type]?.edges.length > 0);
     }
   });
 

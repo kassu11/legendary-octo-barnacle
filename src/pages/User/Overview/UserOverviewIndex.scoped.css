@@ -1,58 +1,68 @@
 @layer layout {
   .user-profile-overview-body {
     display: grid;
-    margin-top: 16px;
-    grid-template-columns: minmax(29rem, 2fr) 3fr;
-    gap: 24px;
+    grid-template-columns: minmax(min(28rem, 100%), 2fr) minmax(0, 3fr);
+    gap: 1.5rem 2rem;
     align-items: start;
 
-    @media (width < 55em) {
-      grid-template-columns: 1fr;
+    @media (width < 65em) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.5rem;
     }
 
     .user-info-container {
       display: grid;
-      gap: 24px;
+      gap: 1.5rem;
+      min-width: 0;
 
-      @media (width < 55em) {
+      @media (width < 65em) {
         display: contents;
       }
 
-      .donator-badge {
-        justify-self: start;
-        padding: 4px 12px;
-        border-radius: 8px;
-        background-color: var(--bg);
-        color: var(--gold-400);
-        font-weight: 500;
+      .favourites {
+        display: grid;
+        gap: 1.5rem;
+        min-width: 0;
+
+        &:empty {
+          display: none;
+        }
+
+        @media (width < 65em) {
+          order: 1;
+        }
       }
     }
 
     .user-activity-container {
       display: grid;
-      gap: 24px;
+      gap: 1.5rem;
+      min-width: 0;
 
-      @media (width < 55em) {
+      @media (width < 65em) {
         display: contents;
       }
 
       .user-profile-progress {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 16px;
+        display: grid;
+        gap: 1rem;
 
-        @media (width < 55em) {
-          order: -1;
+        @media (width < 50em) {
+          gap: .75rem;
         }
       }
 
       .user-profile-genres {
         display: flex;
         flex-wrap: wrap;
-        gap: 16px;
+        gap: 1rem;
+      }
 
-        @media (width < 55em) {
-          order: -1;
+      .activity-feed {
+        min-width: 0;
+
+        @media (width < 65em) {
+          order: 2;
         }
       }
     }

@@ -7,17 +7,24 @@
     .grid-reel-auto-fill {
       --column-width: 6.25rem;
       --spill-ratio: .3;
-      --padding-inline: 12px;
-      padding-block: 12px;
-      border-radius: 8px;
-      background-color: var(--bg);
+      --padding-inline: 1rem;
+      margin-inline: -1rem;
+      padding-block: 4px 8px;
       scrollbar-width: none;
+
+      @media (width < 50em) {
+        --padding-inline: .75rem;
+        margin-inline: -.75rem;
+      }
 
       @media (width < 30em) {
         --column-width: 5.25rem;
       }
 
-      @media (width >= 55em) {
+      @media (width >= 65em) {
+        --padding-inline: 0px;
+        margin-inline: 0;
+        padding-block: 0;
         grid-template-columns: repeat(5, 1fr);
         grid-auto-flow: row;
         overflow: visible;

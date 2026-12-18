@@ -3,12 +3,12 @@
     margin-inline: auto;
     display: grid;
     gap: 16px;
-    width: min(100% - 64px, 100rem);
+    width: min(100% - 64px, var(--page-width));
     margin-top: 8px;
     margin-bottom: 16px;
 
     &.mobile {
-      width: min(100% - 16px, 90rem);
+      width: min(100% - 16px, var(--page-width));
       margin-bottom: 8px;
     }
   }

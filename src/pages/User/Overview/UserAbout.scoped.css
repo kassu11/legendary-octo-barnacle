@@ -1,0 +1,75 @@
+@layer component {
+  [data-scope-root] {
+    display: grid;
+    gap: 8px;
+    scroll-margin-top: var(--user-page-scroll-margin);
+
+    .card {
+      position: relative;
+      padding: 12px 16px;
+      border-radius: 8px;
+      background-color: var(--bg);
+      overflow-wrap: anywhere;
+
+      .text {
+        max-height: 20rem;
+        overflow: hidden;
+
+        @media (width < 55em) {
+          max-height: 12rem;
+        }
+      }
+
+      .toggle {
+        position: absolute;
+        inset: auto 0 0;
+        display: flex;
+        align-items: end;
+        justify-content: center;
+        height: 4rem;
+        padding: 0 0 4px;
+        border: none;
+        border-radius: 0 0 8px 8px;
+        background: linear-gradient(to bottom, transparent, var(--bg) 85%);
+        color: var(--text-muted);
+        cursor: pointer;
+        transition: color .15s;
+
+        &:hover, &:focus-visible {
+          color: var(--text);
+        }
+
+        &:focus-visible {
+          outline: 2px solid var(--text);
+          outline-offset: 2px;
+        }
+
+        .icon {
+          width: 1.5rem;
+          height: 1.5rem;
+          transition: rotate .2s;
+        }
+      }
+    }
+
+    &.expanded .card {
+      .text {
+        max-height: none;
+      }
+
+      .toggle {
+        position: sticky;
+        inset: auto 0 0;
+        width: 100%;
+        height: 3rem;
+        margin-bottom: -12px;
+        padding-bottom: 8px;
+        background: linear-gradient(to bottom, transparent, var(--bg) 60%);
+
+        .icon {
+          rotate: 180deg;
+        }
+      }
+    }
+  }
+}

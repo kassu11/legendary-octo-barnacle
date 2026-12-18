@@ -1,29 +1,55 @@
-@layer layout {
+@layer component {
   [data-scope-root] {
-    display: flex;
-    flex: 1 1 min(20rem, 100%);
-    flex-wrap: wrap;
-    gap: 16px;
-    justify-content: space-around;
-    padding: 16px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0;
+    padding: 12px 4px;
     border-radius: 8px;
     background-color: var(--bg);
 
-    .item {
-      flex: 1;
-      text-align: center;
+    @media (width < 50em) {
+      padding: 0;
+      background: none;
+    }
 
-      .value {
-        font-size: var(--fs-600);
-        font-weight: 600;
-        color: var(--text);
-        font-variant-numeric: tabular-nums;
+    .stat {
+      display: flex;
+      flex-direction: column-reverse;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 2px;
+      padding: 0 8px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+
+      @media (width < 50em) {
+        padding: 0 4px;
       }
 
-      .label {
-        font-size: var(--fs-300);
+      &:not(:first-child) {
+        border-left: 1px solid color-mix(in oklab, var(--text) 12%, transparent);
+      }
+
+      dt {
         color: var(--text-muted);
+        font-size: var(--fs-300);
+        text-wrap: balance;
+
+        @media (width < 50em) {
+          font-size: var(--fs-200);
+        }
+      }
+
+      dd {
+        margin: 0;
+        font-size: var(--fs-600);
+        font-weight: 700;
+        line-height: 1.2;
         white-space: nowrap;
+
+        @media (width < 50em) {
+          font-size: var(--fs-500);
+        }
       }
     }
   }

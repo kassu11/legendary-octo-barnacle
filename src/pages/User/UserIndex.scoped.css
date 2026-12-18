@@ -1,91 +1,208 @@
 @layer layout {
   .user-page {
-    max-width: min(100% - 1rem, 90rem);
-    margin-inline: auto;
-  }
-
-  .profile-banner-container {
-    --_height: 20rem;
-    height: var(--_height);
-    isolation: isolate;
+    --scoped-overlap: 4rem;
+    --scoped-banner-height: 16rem;
+    --scoped-navigation-height: 3rem;
+    --scoped-row-gap: 1rem;
+    --scoped-avatar-width: 8rem;
+    --user-page-scroll-margin: calc(var(--scoped-navigation-height) + var(--scoped-row-gap));
+    --user-color: oklch(from var(--user-profile-color, var(--light-blue-400)) clamp(.6, l, .8) c h);
     display: grid;
-    @media (width < 35em) {
-      --_height: 10rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, var(--page-width)) minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr;
+    grid-template-areas:
+      "lpad banner     rpad"
+      "lpad profile    rpad"
+      "lpad navigation rpad"
+      "lpad view       rpad";
+    gap: var(--scoped-row-gap);
+    overflow-x: clip;
+
+    @media (width < 50em) {
+      --scoped-overlap: 2.5rem;
+      --scoped-banner-height: clamp(8rem, 35vw, 12rem);
+      --scoped-avatar-width: 5rem;
+      gap: var(--scoped-row-gap) .75rem;
     }
 
     .banner {
-      position: absolute;
-      width: 100%;
-      height: var(--_height);
-      object-fit: cover;
-      left: 0px;
-      z-index: -1;
-      background-color: var(--bg);
-      filter: brightness(.75);
-    }
-  }
+      grid-area: banner;
+      grid-column: 1 / -1;
+      position: relative;
+      height: var(--scoped-banner-height);
+      background:
+        radial-gradient(circle at 20% 0%, color-mix(in oklab, var(--user-color, var(--light-blue-400)), transparent 75%), transparent 60%),
+        radial-gradient(circle at 85% 30%, color-mix(in oklab, var(--crimson-400), transparent 88%), transparent 55%),
+        var(--bg);
+      overflow: hidden;
 
-  .user-profile-container {
-    display: flex;
-    color: white;
-    gap: 1rem;
-    align-items: end;
-    margin-top: auto;
-    padding-bottom: .5rem;
-
-    .profile {
-      max-width: 10rem;
-      max-height: 15rem;
-      object-fit: cover;
-      @media (width < 35em) {
-        max-width: 5rem;
-      }
-    }
-
-    .content {
-      @media (width < 35em) {
-        font-size: .75rem;
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to bottom, transparent 40%, var(--bg-dark));
       }
 
-      overflow-wrap: anywhere;
-    }
-  }
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 50% 35%;
+        opacity: .85;
 
-  .user-profile-following-badge {
-    background-color: var(--bg);
-    color: var(--text-muted);
-    font-size: .60em;
-    padding: .25em .5em;
-    margin-left: 1em;
-    border-radius: .25em;
-  }
-
-  .cp-profile-navigation {
-    margin-bottom: 16px;
-
-    ul {
-      background-color: var(--bg);
-      border-radius: 8px;
-      display: flex;
-      flex-wrap: wrap;
-      list-style: none;
-      justify-content: center;
-      gap: 4px;
-      padding: 6px;
-
-      a {
-        display: block;
-        padding: 8px 14px;
-        border-radius: 6px;
-        color: var(--text-muted);
-        text-decoration: none;
-        transition: .2s background-color, .2s color;
-
-        &:hover, &:focus-visible, &[aria-current="page"] {
-          background-color: var(--bg-light);
-          color: var(--text);
+        @media (width < 50em) {
+          opacity: .6;
         }
       }
+    }
+
+    .profile {
+      grid-area: profile;
+      position: relative;
+      display: grid;
+      grid-template-columns: var(--scoped-avatar-width) minmax(0, 1fr) auto;
+      grid-template-areas: "avatar heading follow";
+      align-items: end;
+      gap: 1rem 1.5rem;
+      min-height: var(--scoped-avatar-width);
+      margin-top: calc(var(--scoped-overlap) * -1);
+
+      @media (width < 50em) {
+        grid-template-columns: var(--scoped-avatar-width) minmax(0, 1fr);
+        grid-template-areas:
+          "avatar heading"
+          "avatar follow";
+        gap: .5rem .75rem;
+      }
+
+      .avatar {
+        grid-area: avatar;
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        max-height: calc(100% + var(--scoped-banner-height) - var(--scoped-overlap));
+        border-radius: 8px;
+        object-fit: contain;
+        object-position: bottom;
+        filter: drop-shadow(0 4px 12px var(--shadow-light));
+      }
+
+      .heading {
+        grid-area: heading;
+        display: grid;
+        gap: 6px;
+        min-width: 0;
+        text-shadow: 0 1px 3px var(--shadow);
+
+        h1 {
+          font-size: var(--fs-800);
+          line-height: 1.1;
+          overflow-wrap: anywhere;
+
+          @media (width < 50em) {
+            font-size: var(--fs-600);
+          }
+        }
+
+        .meta {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 4px 12px;
+          padding: 0;
+          list-style: none;
+          color: var(--text-muted);
+          font-size: var(--fs-400);
+
+          @media (width < 50em) {
+            font-size: var(--fs-300);
+          }
+
+          .following-badge {
+            padding: 2px 10px;
+            border-radius: 999px;
+            background-color: color-mix(in oklab, var(--bg-light), transparent 20%);
+            color: var(--text);
+            font-size: var(--fs-300);
+            font-weight: 600;
+            text-shadow: none;
+          }
+
+          .donator-badge {
+            padding: 2px 10px;
+            border: 1px solid color-mix(in oklab, var(--gold-400), transparent 50%);
+            border-radius: 999px;
+            background-color: color-mix(in oklab, var(--gold-400), var(--bg-dark) 85%);
+            color: var(--gold-400);
+            font-size: var(--fs-300);
+            font-weight: 600;
+            text-shadow: none;
+
+            &.tier-2 {
+              border-color: var(--gold-400);
+              background-color: color-mix(in oklab, var(--gold-400), var(--bg-dark) 75%);
+              box-shadow: 0 0 10px color-mix(in oklab, var(--gold-400), transparent 70%);
+            }
+
+            &.tier-3 {
+              border-color: transparent;
+              background:
+                linear-gradient(var(--bg-dark), var(--bg-dark)) padding-box,
+                linear-gradient(90deg, #ff6b6b, #ffd93d, #6bff95, #6bc5ff, #c56bff, #ff6b6b) border-box;
+              background-size: 100% 100%, 200% 100%;
+              color: var(--text);
+              animation: donator-shimmer 4s linear infinite;
+
+              @media (prefers-reduced-motion: reduce) {
+                animation: none;
+              }
+            }
+          }
+
+          .load-time {
+            font-size: var(--fs-300);
+          }
+        }
+      }
+
+      .follow {
+        grid-area: follow;
+
+        @media (width < 50em) {
+          justify-self: start;
+        }
+      }
+    }
+
+    .navigation {
+      grid-area: navigation;
+      grid-column: 1 / -1;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: subgrid;
+      height: var(--scoped-navigation-height);
+      background-color: color-mix(in oklab, var(--bg-dark) 75%, transparent);
+      backdrop-filter: blur(16px);
+
+      .navigation-content {
+        grid-column: 2;
+        min-width: 0;
+      }
+    }
+
+    .view {
+      grid-area: view;
+      min-width: 0;
+      min-height: 100vh;
+    }
+  }
+
+  @keyframes donator-shimmer {
+    to {
+      background-position: 0 0, 200% 0;
     }
   }
 }

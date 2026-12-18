@@ -1,9 +1,9 @@
 @layer layout {
   .section-header {
-    padding-inline: 64px;
+    padding-inline: max(32px, (100% - var(--page-width)) / 2);
 
-    @media (width < 40em) {
-      padding-inline: 16px;
+    @media (width <= 48em) {
+      padding-inline: 8px;
     }
   }
 
@@ -15,14 +15,18 @@
     --spill-ratio: 0;
     /* Fits 7 columns at the full browse page width */
     --column-width: 10rem;
-    --padding-inline: 64px;
-    --gap: 32px;
+    --padding-inline: max(32px, (100% - var(--page-width)) / 2);
+    --gap: 16px;
     --line-clamp: 2;
     overflow-y: clip;
     scrollbar-width: none;
 
+    @media (width <= 48em) {
+      --padding-inline: 8px;
+      --spill-ratio: .05;
+    }
+
     @media (width < 40em) {
-      --padding-inline: 16px;
       --gap: 8px;
       --column-width: 6.5rem;
     }

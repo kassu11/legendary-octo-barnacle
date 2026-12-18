@@ -51,7 +51,7 @@ export function ActivityHistoryScoped(props) {
   return (
     <Show when={history().at(-1)?.date > start}>
       <div data-scope-root class="activity-history">
-        <h3>Activity</h3>
+        <h2>Activity</h2>
         <div class="activity-history-container">
           <ol class="activity-history-header-list">
             <For each={dayNames}>{(_, i) => (

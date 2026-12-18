@@ -4,37 +4,37 @@ import { numberCommas } from "@/utils/formatUtils.js";
 
 export function MediaStatistics(props) {
   return (
-    <div data-scope-root class="media-statistics">
-      <div class="item">
-        <p class="value">{numberCommas(props.statistics.count)}</p>
-        <p class="label">Total {props.type}</p>
+    <dl data-scope-root class="media-statistics">
+      <div class="stat">
+        <dt>Total {props.type}</dt>
+        <dd>{numberCommas(props.statistics.count)}</dd>
       </div>
       <Switch>
         <Match when={props.type === "anime"}>
-          <div class="item">
-            <p class="value">{(props.statistics.minutesWatched / 60 / 24).toFixed(1)}</p>
-            <p class="label">Days watched</p>
+          <div class="stat">
+            <dt>Days watched</dt>
+            <dd>{(props.statistics.minutesWatched / 60 / 24).toFixed(1)}</dd>
           </div>
-          <div class="item">
-            <p class="value">{numberCommas(props.statistics.episodesWatched)}</p>
-            <p class="label">Episodes watched</p>
+          <div class="stat">
+            <dt>Episodes watched</dt>
+            <dd>{numberCommas(props.statistics.episodesWatched)}</dd>
           </div>
         </Match>
         <Match when={props.type === "manga"}>
-          <div class="item">
-            <p class="value">{numberCommas(props.statistics.chaptersRead)}</p>
-            <p class="label">Chapters read</p>
+          <div class="stat">
+            <dt>Chapters read</dt>
+            <dd>{numberCommas(props.statistics.chaptersRead)}</dd>
           </div>
-          <div class="item">
-            <p class="value">{numberCommas(props.statistics.volumesRead)}</p>
-            <p class="label">Volumes read</p>
+          <div class="stat">
+            <dt>Volumes read</dt>
+            <dd>{numberCommas(props.statistics.volumesRead)}</dd>
           </div>
         </Match>
       </Switch>
-      <div class="item">
-        <p class="value">{props.statistics.meanScore}</p>
-        <p class="label">Mean score</p>
+      <div class="stat">
+        <dt>Mean score</dt>
+        <dd>{props.statistics.meanScore}</dd>
       </div>
-    </div>
+    </dl>
   );
 }

@@ -36,6 +36,8 @@ query ($id: Int, $name: String) {
         genrePreview: genres(limit: 10, sort: COUNT_DESC) {
           genre
           count
+          meanScore
+          minutesWatched
         }
       }
       manga {
@@ -47,6 +49,8 @@ query ($id: Int, $name: String) {
         genrePreview: genres(limit: 10, sort: COUNT_DESC) {
           genre
           count
+          meanScore
+          chaptersRead
         }
       }
     }

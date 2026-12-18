@@ -12,7 +12,7 @@ import { addApplicationNotification } from "@/state/notifications";
 export function FavouriteSectionScoped(props) {
   asserts.assertTruthy(props.title, "title missing");
   asserts.assertTruthy(props.type, "type missing");
-  const [visible, setVisible] = createSignal(false);
+  const [hasFavourites, setHasFavourites] = createSignal(true);
   const [reorder, setReorder] = createSignal(false);
   const [allEdges, setAllEdges] = createSignal([]);
   const { authUserData } = useAuthentication();
@@ -104,13 +104,13 @@ export function FavouriteSectionScoped(props) {
   }
 
   return (
-    <details classList={{hidden: !visible()}} open>
-      <summary>
-        <h3>{props.title}</h3>
+    <section class="favourite-section">
+      <div class="header">
+        <h2>{props.title}</h2>
         <Show when={user().id === authUserData()?.data.id}>
           <Switch>
             <Match when={reorder()}>
-              <Button scoped class="action" onClick={async () => {
+              <Button onClick={async () => {
                 const newIds = [...ol.querySelectorAll(".favourite-item")].map(elem => +elem.dataset.id);
                 const newOrder = newIds.map((_, i) => i + 1);
 
@@ -134,22 +134,25 @@ export function FavouriteSectionScoped(props) {
                   addApplicationNotification({ type: "error", message: "Saving favourites has failed", duration: 30_000 });
                 }
               }}>Save</Button>
-              <Button scoped class="action" onClick={resetOrder}>Cancel</Button>
+              <Button onClick={resetOrder}>Cancel</Button>
             </Match>
             <Match when={!reorder()}>
-              <Button scoped class="action" onClick={() => setReorder(v => !v)}>Reorder</Button>
+              <Button onClick={() => setReorder(v => !v)}>Reorder</Button>
             </Match>
           </Switch>
         </Show>
-      </summary>
+      </div>
+      <Show when={!hasFavourites()}>
+        <p class="empty">No {props.title.toLowerCase()}</p>
+      </Show>
       <ol ref={el => ol = el} classList={{reorder: reorder(), grid: props.type !== "studios", flex: props.type === "studios"}} onMouseMove={dragMove} onTouchMove={dragMove} onTouchEnd={dragEnd} onMouseDown={dragStart} onTouchStart={dragStart} >
         <FavouritesContext.Provider value={{ type: props.type, setAllEdges, allEdges, reorder }}>
           <Show when={user().id} keyed>
-            <FavouritesPageScoped page={1} setVisible={setVisible} />
+            <FavouritesPageScoped page={1} setHasFavourites={setHasFavourites} />
           </Show>
         </FavouritesContext.Provider>
       </ol>
-    </details>
+    </section>
   );
 }
 

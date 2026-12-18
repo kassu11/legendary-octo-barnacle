@@ -4,10 +4,10 @@
     gap: 16px;
 
     .section-header {
-      padding-inline: 64px;
+      padding-inline: max(32px, (100% - var(--page-width)) / 2);
 
-      @media (width < 40em) {
-        padding-inline: 16px;
+      @media (width <= 48em) {
+        padding-inline: 8px;
       }
     }
 
@@ -17,10 +17,10 @@
       gap: 16px;
       /* Row cards switch to their narrow layout by this container */
       container-type: inline-size;
-      padding-inline: 64px;
+      padding-inline: max(32px, (100% - var(--page-width)) / 2);
 
-      @media (width < 40em) {
-        padding-inline: 16px;
+      @media (width <= 48em) {
+        padding-inline: 8px;
       }
 
       .vertical-search-card {

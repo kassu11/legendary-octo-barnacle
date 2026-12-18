@@ -22,7 +22,7 @@
       align-items: center;
       gap: 24px;
       height: 100%;
-      width: min(1360px, 100% - 16px);
+      width: min(var(--page-width), 100% - 16px);
       margin-inline: auto;
 
       @media (width < 640px) {

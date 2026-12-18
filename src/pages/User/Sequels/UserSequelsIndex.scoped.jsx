@@ -18,6 +18,7 @@ import { VirtualList } from "@/components/VirtualList.scoped.jsx";
 import { CardStyleToggle } from "@/components/search/CardStyleToggle.scoped.jsx";
 import { setUserMediaListCardStyle, tabTime, userMediaListCardStyle } from "@/state/globalState";
 import { arrayUtils } from "@/utils/utils.js";
+import { scrollYBelowNavigation } from "@/utils/scrollUtils.js";
 import { ALL_RELATIONS, ANY_STATUS, PREQUEL_STATUS_DEFAULT, relationListOptions, SEQUEL_STATUS_DEFAULT, SequelSearchControls } from "./SequelSearchControls.scoped.jsx";
 
 const mediaIds = new Set();
@@ -178,6 +179,16 @@ export function UserSequels() {
   });
 
   const [sequelsBody, setSequelsBody] = createSignal();
+
+  // Skip the profile banner when landing on the page. Waits for the lists, so the page is tall enough to scroll
+  let scrolledToSequels = false;
+  createEffect(() => {
+    const target = sequelsBody();
+    if (scrolledToSequels || !target || !listData.data) return;
+    scrolledToSequels = true;
+    const targetY = scrollYBelowNavigation(target);
+    if (window.scrollY < targetY) window.scrollTo(0, targetY);
+  });
   // Sequels are shown above prequels, no matter the order they were selected in
   const shownLists = createMemo(() => relationListOptions.filter(option => list().includes(option.id)));
   const skeletons = id => Array(previousHistoryCounts()?.[id] ?? 0).fill(null);

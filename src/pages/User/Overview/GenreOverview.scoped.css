@@ -1,36 +1,144 @@
-@layer layout {
+@layer component {
   [data-scope-root] {
-    display: grid;
     flex: 1 1 min(16rem, 100%);
-    align-content: start;
-    gap: 8px;
+    align-self: start;
+    padding: 12px;
+    border-radius: 8px;
+    background: var(--bg);
 
-    ol {
-      display: grid;
-      gap: 4px;
+    @media (width < 50em) {
       padding: 0;
-      list-style: none;
+      background: none;
+    }
 
-      .item .link {
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+
+      @media (width < 50em) {
+        margin-bottom: 8px;
+      }
+
+      h2 {
+        flex-grow: 1;
+        font-size: var(--fs-500);
+      }
+
+      .header-button {
         display: flex;
-        justify-content: space-between;
-        gap: 16px;
-        padding: 6px 12px;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 12px;
         border-radius: 8px;
-        background-color: var(--bg);
-        color: var(--text);
+        background-color: color-mix(in oklab, var(--bg-dark), var(--bg) 50%);
+        color: var(--text-muted);
+        font-size: var(--fs-300);
+        font-weight: 500;
         text-decoration: none;
-        transition: .2s background-color;
+        white-space: nowrap;
+        transition: .2s background-color, .2s color;
+
+        @media (width < 50em) {
+          background-color: var(--bg);
+        }
 
         &:hover, &:focus-visible {
           background-color: var(--bg-light);
+          color: var(--text);
+
+          .icon {
+            translate: 4px 1px;
+          }
         }
 
-        .percentage {
-          color: var(--text-muted);
-          font-variant-numeric: tabular-nums;
+        .icon {
+          width: 10px;
+          height: 100%;
+          translate: 0 1px;
+          transition: .2s translate;
         }
       }
     }
+
+    ol {
+      display: grid;
+      gap: 3px;
+      padding: 0;
+      list-style: none;
+
+      @media (width < 50em) {
+        grid-template-rows: repeat(5, auto);
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        gap: 4px 8px;
+      }
+
+      li {
+        font-size: .9em;
+
+        a {
+          display: flex;
+          align-items: baseline;
+          gap: 8px;
+          padding: 6px 8px;
+          border-radius: 6px;
+          background:
+            linear-gradient(to right,
+              color-mix(in oklab, var(--user-color, var(--light-blue-400)), transparent 72%) var(--genre-percentage),
+              transparent var(--genre-percentage)),
+            color-mix(in oklab, var(--bg-dark), var(--bg) 50%);
+          color: var(--text);
+          text-decoration: none;
+          transition: .2s background-color;
+
+          @media (width < 50em) {
+            gap: 6px;
+            padding: 4px 8px;
+            background:
+              linear-gradient(to right,
+                color-mix(in oklab, var(--user-color, var(--light-blue-400)), transparent 72%) var(--genre-percentage),
+                transparent var(--genre-percentage)),
+              var(--bg);
+          }
+
+          &:is(:hover, :focus-visible) {
+            background-color: var(--bg-light);
+          }
+
+          .name {
+            flex-grow: 1;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+          }
+
+          .count, .percentage {
+            flex: none;
+            color: var(--text-muted);
+            font-size: var(--fs-300);
+            font-variant-numeric: tabular-nums;
+          }
+
+          .count {
+            @media (width < 50em) {
+              display: none;
+            }
+          }
+
+          .percentage {
+            min-width: 3ch;
+            text-align: right;
+          }
+        }
+      }
+    }
+  }
+
+  .tooltip-title {
+    font-weight: 600;
   }
 }

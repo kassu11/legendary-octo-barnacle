@@ -1,5 +1,42 @@
 @layer layout {
   .user-profile-favourites {
     display: grid;
+    gap: 1rem;
+
+    .favourite-types ul {
+      display: flex;
+      gap: 6px;
+      padding: 0;
+      list-style: none;
+      overflow-x: auto;
+      scrollbar-width: none;
+
+      li {
+        flex: none;
+
+        .type-link {
+          display: block;
+          padding: 5px 14px;
+          border: 1px solid color-mix(in oklab, var(--text) 16%, transparent);
+          border-radius: 999px;
+          color: var(--text-muted);
+          font-size: var(--fs-300);
+          font-weight: 600;
+          text-decoration: none;
+          transition: .2s background-color, .2s color, .2s border-color;
+
+          &:hover, &:focus-visible {
+            background-color: var(--bg);
+            color: var(--text);
+          }
+
+          &.selected {
+            border-color: transparent;
+            background-color: var(--bg-light);
+            color: var(--text);
+          }
+        }
+      }
+    }
   }
 }

@@ -146,7 +146,7 @@ render(
               </Route>
 
             </Route>
-            <Route path="/favourites" component={IndexFavouriteScoped} />
+            <Route path="/favourites/:favouriteType?" component={IndexFavouriteScoped} />
             <Route path="/socials" component={Socials} />
 
           </Route>

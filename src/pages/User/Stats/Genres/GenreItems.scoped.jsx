@@ -4,6 +4,7 @@ import { useUser } from "@/state/providers.js";
 import { For } from "solid-js";
 import { GenresCardStats } from "./GenresCardStats.scoped.jsx";
 import { GenreMediaCardsScoped } from "./GenreMediaCards.scoped.jsx";
+import { COMBINED_LIST } from "@/constants/mediaLists.js";
 import "./GenreItems.scoped.css";
 
 export function GenreItems(props) {
@@ -29,7 +30,7 @@ export function GenreItems(props) {
           <div class="wrapper">
             <div className="flex-space-between">
               <p>User {params.type}</p>
-              <Link noScroll href={"/user/" + user().name + "/" + params.type + "/list?genre=" + encodeURIComponent(genre.genre)}>Show all</Link>
+              <Link noScroll href={"/user/" + user().name + "/" + params.type + "/list?genre=" + encodeURIComponent(genre.genre) + "&list=" + COMBINED_LIST + "&userStatus=-PLANNING"}>Show all</Link>
             </div>
             <GenreMediaCardsScoped store={props.store} setStore={props.setStore} mediaIds={genre.mediaIds} allMediaIds={props.mediaIds()} />
           </div>

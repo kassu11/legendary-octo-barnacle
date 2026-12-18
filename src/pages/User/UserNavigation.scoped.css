@@ -1,0 +1,92 @@
+@layer component {
+  .user-navigation {
+    height: 100%;
+    border-bottom: 1px solid color-mix(in oklab, var(--text) 15%, transparent);
+
+    ul {
+      display: flex;
+      height: 100%;
+      gap: 4px;
+      padding: 0;
+      list-style: none;
+      overflow-x: auto;
+      overflow-y: clip;
+      scrollbar-width: none;
+
+      @media (width < 50em) {
+        gap: 0;
+      }
+
+      li {
+        flex: none;
+
+        @media (width < 50em) {
+          flex: 1;
+        }
+
+        .navigation-link {
+          position: relative;
+          display: flex;
+          align-items: center;
+          height: 100%;
+          padding: 0 14px;
+          color: var(--text-muted);
+          font-weight: 600;
+          text-decoration: none;
+          white-space: nowrap;
+          transition: color .15s;
+
+          @media (width < 50em) {
+            display: grid;
+            place-items: center;
+            padding: 0 4px;
+          }
+
+          .icon {
+            display: none;
+
+            @media (width < 50em) {
+              display: block;
+              width: 1.35rem;
+              height: 1.35rem;
+            }
+          }
+
+          .label {
+            @media (width < 50em) {
+              position: absolute;
+              width: 1px;
+              height: 1px;
+              overflow: hidden;
+              clip-path: inset(50%);
+              white-space: nowrap;
+            }
+          }
+
+          &::after {
+            content: "";
+            position: absolute;
+            inset: auto 8px -1px;
+            height: 3px;
+            border-radius: 3px 3px 0 0;
+            background-color: var(--user-color, color-mix(in oklab, var(--crimson-400), white 20%));
+            scale: 0 1;
+            transition: scale .2s;
+          }
+
+          &:hover, &:focus-visible {
+            color: var(--text);
+          }
+
+          &.active, &.selected {
+            color: var(--text);
+
+            &::after {
+              scale: 1 1;
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -11,7 +11,7 @@
     --scoped-overlap: 8rem;
     position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 14rem minmax(0, 65rem) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 14rem minmax(0, calc(var(--page-width) - 16rem)) minmax(0, 1fr);
     grid-template-rows: auto auto auto auto 1fr;
     grid-template-areas:
       "lpad side title       rpad"
