@@ -120,6 +120,7 @@ function EditModeButton(props) {
  * @param {Object} props
  * @param {HTMLElement} [props.scrollTarget] Passed to the search input
  * @param {boolean} [props.searchFocusShortcut] Ctrl + F focuses the search input
+ * @param {boolean} [props.searchAutofocus] Focuses the search input whenever this turns true
  * @param {number} props.filterCount Shown on top of the filters button
  * @param {boolean} [props.editModeButton] Button next to the search input that toggles edit mode
  * @param {boolean} [props.editMode] Use with editModeButton
@@ -132,7 +133,7 @@ export function DesktopFilters(props) {
   return (
     <div class="desktop-filters">
       <div class="search-row">
-        <FilterSearchInput scrollTarget={props.scrollTarget} focusShortcut={props.searchFocusShortcut} />
+        <FilterSearchInput scrollTarget={props.scrollTarget} focusShortcut={props.searchFocusShortcut} autofocus={props.searchAutofocus} />
         <Show when={props.editModeButton}>
           <EditModeButton editMode={props.editMode} onEditModeChange={props.onEditModeChange} />
         </Show>

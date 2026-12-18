@@ -83,12 +83,6 @@
     gap: 8px;
     align-content: start;
 
-    &.search {
-      @media (width < 55em) {
-        grid-column: 1 / -1;
-      }
-    }
-
     h3 {
       margin: 0;
       font-size: var(--fs-300);

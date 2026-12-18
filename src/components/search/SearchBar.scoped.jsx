@@ -22,7 +22,7 @@ import { CharacterRoleSelect } from "./inputs/CharacterRoleSelect";
 import { VoiceActorLanguageSelect } from "./inputs/VoiceActorLanguageSelect";
 import { StaffRoleSelect } from "./inputs/StaffRoleSelect";
 import { LicensedIcon, OnListIcon } from "@/assets/icons.jsx";
-import { FilterGroup, FilterGroups, FilterSearchInput, MobileFilters } from "@/components/filters/FilterLayout.scoped.jsx";
+import { DesktopFilters, FilterGroup, FilterGroups, FilterSearchInput, MobileFilters } from "@/components/filters/FilterLayout.scoped.jsx";
 import { ScrollToListStartButton } from "@/components/filters/ScrollToListStartButton.scoped.jsx";
 import { createMemo, Show } from "solid-js";
 
@@ -46,16 +46,14 @@ export function SearchBar(props) {
   return (
     <Show when={isMobilLarge()} fallback={
       <div class="search-bar">
-        <SearchFilters typeSelect={props.typeSelect} typeSearchParam={props.typeSearchParam} characterFilters={props.characterFilters} staffFilters={props.staffFilters} roleCounts={props.roleCounts} languageCounts={props.languageCounts} voiceActorLanguages={props.voiceActorLanguages}>
-          <FilterGroup title="Search" class="search">
-            <FilterSearchInput autofocus={props.focusSearch} />
-          </FilterGroup>
-        </SearchFilters>
+        <DesktopFilters searchFocusShortcut searchAutofocus={props.focusSearch} filterCount={activeFilterCount()}>
+          <SearchFilters typeSelect={props.typeSelect} typeSearchParam={props.typeSearchParam} characterFilters={props.characterFilters} staffFilters={props.staffFilters} roleCounts={props.roleCounts} languageCounts={props.languageCounts} voiceActorLanguages={props.voiceActorLanguages} />
+        </DesktopFilters>
         <SearchActiveQueries cardStyleToggle={props.cardStyleToggle} />
       </div>
     }>
       <div class="search-bar mobile">
-        <MobileFilters search={<FilterSearchInput autofocus={props.focusSearch} />} filterCount={activeFilterCount()} action={<ScrollToListStartButton />}>
+        <MobileFilters search={<FilterSearchInput autofocus={props.focusSearch} focusShortcut />} filterCount={activeFilterCount()} action={<ScrollToListStartButton />}>
           <SearchActiveQueries />
           <SearchFilters typeSelect={props.typeSelect} typeSearchParam={props.typeSearchParam} characterFilters={props.characterFilters} staffFilters={props.staffFilters} roleCounts={props.roleCounts} languageCounts={props.languageCounts} voiceActorLanguages={props.voiceActorLanguages} />
         </MobileFilters>
@@ -69,7 +67,6 @@ function SearchFilters(props) {
 
   return (
     <FilterGroups>
-      {props.children}
       <Show when={props.characterFilters}>
         <FilterGroup title="Roles">
           <CharacterRoleSelect counts={props.roleCounts} />
