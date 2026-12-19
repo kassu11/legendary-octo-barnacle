@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/Button.scoped.jsx";
-import { createEffect, createMemo, createRenderEffect, createSignal, Show } from "solid-js";
+import { createEffect, createMemo, createRenderEffect, createSignal, ErrorBoundary, onCleanup, Show } from "solid-js";
 import { debounce } from "@solid-primitives/scheduled";
 import "./ActivityFeed.scoped.css";
 import { ActivityCard } from "./Activity.scoped.jsx";
@@ -76,13 +76,10 @@ export function ActivityFeed(props) {
   const [isDebug, setIsDebug] = signals.debug();
   const activitiesController = createCleanUpAbortController();
   let pagelessFetcher, activitiesFetcher, listRef;
-  // The first page is fetched first on every visit, so new activities are shown
-  let firstPageOutdated = true;
 
   createRenderEffect(async () => {
     activitiesController.abortAndRenew();
     activitiesFetcher = undefined;
-    firstPageOutdated = true;
     setActivitiesLoading(false);
     setFirstPageFetching(false);
     setHasNextPage(true);
@@ -91,8 +88,8 @@ export function ActivityFeed(props) {
     pagelessFetcher = createAnilistFetcher(props.query, { ...props.variables, page: "pageless2" });
     const cacheKey = pagelessFetcher.cacheKey;
     const data = await getFetcherValueFromStorage(pagelessFetcher, null, { sessionCache: false });
-    if (cacheKey !== pagelessFetcher.cacheKey) return;
-    if (data) fetchActivityLinkedMedia([...data.data.fresh, ...data.data.stale.flat()]);
+    if (cacheKey !== pagelessFetcher?.cacheKey) return;
+    if (data) fetchActivityLinkedMedia(data.data.fresh);
 
     setPagelessCacheData(data || {
       data: { fresh: [], stale: [], pinnedCount: 0 },
@@ -167,7 +164,6 @@ export function ActivityFeed(props) {
           entry.data = mergeCursorPage(entry.data, activities, highestId, hasNextPage);
         } else {
           entry.data = mergeFirstPage(entry.data, activities, hasNextPage);
-          firstPageOutdated = false;
         }
         if (!hasNextPage) setHasNextPage(false);
         setPagelessCacheData(entry);
@@ -177,18 +173,22 @@ export function ActivityFeed(props) {
   }
 
   // Fetches the highest rendered activity that hasn't been fetched in this session.
-  // Fresh activities are only extended from their end, so everything after them continues from the last fresh activity
+  // The first page is only fetched when the top of the list is rendered, so returning to a scrolled feed keeps the cached activities.
+  // Fresh activities are only extended from their end, so the loader continues from the last fresh activity
   const fetchVisibleActivities = debounce(() => {
     if (isDebug() || activitiesLoading() || pagelessCacheLoading() || !listRef) return;
-    if (firstPageOutdated) return fetchActivities();
 
     let topIndex = Infinity;
     for (const element of listRef.querySelectorAll("[data-fetch-index]")) {
       topIndex = Math.min(topIndex, Number(element.dataset.fetchIndex));
     }
     const { fresh, pinnedCount } = pagelessCacheData().data;
-    if (topIndex < pinnedCount) return fetchActivities();
-    if (topIndex < fresh.length) return fetchActivities({ activity: fresh[topIndex], inclusive: true });
+    if (topIndex <= pinnedCount) return fetchActivities();
+    if (topIndex < fresh.length) {
+      // The DOM can keep an old fetch index when rendering fails. Fetching the same activity again would never change it
+      if (fresh[topIndex].modified >= tabTime) return;
+      return fetchActivities({ activity: fresh[topIndex], inclusive: true });
+    }
     if (topIndex !== Infinity && hasNextPage() && fresh.length > pinnedCount) fetchActivities({ activity: fresh.at(-1), inclusive: false });
   }, 300);
 
@@ -198,6 +198,13 @@ export function ActivityFeed(props) {
 
   const { signal } = createCleanUpAbortController();
   window.addEventListener("scroll", fetchVisibleActivities, { signal, passive: true });
+
+  // A fetch that already started isn't aborted, so its callbacks can run after the feed is gone.
+  // Without this, they keep fetching the activities of the removed list elements
+  onCleanup(() => {
+    activitiesFetcher = undefined;
+    pagelessFetcher = undefined;
+  });
 
   const saveCache = () => {
     if (!pagelessCacheLoading()) setFetcherValueToStorage(pagelessCacheData(), { sessionCache: false });
@@ -229,8 +236,8 @@ export function ActivityFeed(props) {
     const data = pagelessCacheData()?.data;
     if (pagelessCacheLoading() || !data) return [];
 
+    // Stale chunks aren't shown, because there can be missing activities between them and the fresh activities
     const items = [...data.fresh];
-    for (const chunk of data.stale) items.push(...chunk);
     if (hasNextPage()) items.push(LOADER);
     return items;
   });
@@ -238,7 +245,6 @@ export function ActivityFeed(props) {
   const listCacheKey = createMemo(() => createAnilistFetcher(props.query, { ...props.variables, page: "pageless2" }).cacheKey);
 
   const fetchIndex = (activity, index) => {
-    if (index >= freshCount()) return freshCount();
     if (!(activity.modified >= tabTime)) return index;
   };
 
@@ -264,7 +270,12 @@ export function ActivityFeed(props) {
           </div>
         }>
           <div class="activity" data-fetch-index={fetchIndex(activity, index())}>
-            <ActivityCard activity={activity} mutateCache={saveCache} onDelete={deleteActivity} hideProfile={props.hideProfile} />
+            <ErrorBoundary fallback={error => {
+              console.error(error, activity);
+              return <p class="error">This activity can't be shown</p>;
+            }}>
+              <ActivityCard activity={activity} mutateCache={saveCache} onDelete={deleteActivity} hideProfile={props.hideProfile} />
+            </ErrorBoundary>
           </div>
         </Show>
       )}</ActivityVirtualList>

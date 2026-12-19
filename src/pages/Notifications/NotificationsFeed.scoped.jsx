@@ -119,7 +119,7 @@ export function NotificationsFeed(props) {
     const cacheKey = pagelessFetcher.cacheKey;
     if (untrack(previousHistoryCount) === undefined) setPreviousHistoryCount(feedLayouts[cacheKey] ?? 0);
     const data = await getFetcherValueFromStorage(pagelessFetcher, null, { sessionCache: false });
-    if (cacheKey !== pagelessFetcher.cacheKey) return;
+    if (cacheKey !== pagelessFetcher?.cacheKey) return;
 
     setPagelessCacheData(data || {
       data: { fresh: [], stale: [], pinnedCount: 0 },
@@ -197,7 +197,7 @@ export function NotificationsFeed(props) {
   }
 
   // Fetches the page of the highest rendered notification that hasn't been fetched in this session.
-  // Fresh notifications are only extended from their end, so everything after them points to the page after the last fresh notification
+  // Fresh notifications are only extended from their end, so the loader points to the page after the last fresh notification
   const fetchVisibleStalePage = debounce(() => {
     if (props.fetchesDisabled || loadingPage() || pagelessCacheLoading() || !listRef) return;
     if (firstPageOutdated || !perPage) return fetchPage(1);
@@ -228,15 +228,18 @@ export function NotificationsFeed(props) {
     const data = pagelessCacheData()?.data;
     if (pagelessCacheLoading() || !data) return Array(previousHistoryCount() ?? 0).fill(HISTORY_PLACEHOLDER);
 
+    // Stale chunks aren't shown, because there can be missing notifications between them and the fresh notifications
     const items = [...data.fresh];
-    for (const chunk of data.stale) items.push(...chunk);
     if (hasNextPage()) items.push(LOADER);
     return items;
   });
 
   onCleanup(() => {
+    // A fetch that already started isn't aborted, so its callbacks can run after the feed is gone
+    notificationsFetcher = undefined;
+    pagelessFetcher = undefined;
     const entry = pagelessCacheData();
-    if (entry && !pagelessCacheLoading()) feedLayouts[entry.cacheKey] = entry.data.fresh.length + entry.data.stale.reduce((count, chunk) => count + chunk.length, 0) + (hasNextPage() ? 1 : 0);
+    if (entry && !pagelessCacheLoading()) feedLayouts[entry.cacheKey] = entry.data.fresh.length + (hasNextPage() ? 1 : 0);
   });
 
   const listCacheKey = createMemo(() => {
@@ -245,7 +248,6 @@ export function NotificationsFeed(props) {
   });
 
   const fetchIndex = (notification, index) => {
-    if (index >= freshCount()) return freshCount();
     if (!(notification.modified >= tabTime)) return index;
   };
 

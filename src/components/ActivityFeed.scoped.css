@@ -19,6 +19,13 @@
 
     .activity {
       display: grid;
+
+      .error {
+        padding: 1rem 16px;
+        border-radius: 8px;
+        background-color: var(--bg);
+        color: var(--text-muted);
+      }
     }
 
     .empty {
