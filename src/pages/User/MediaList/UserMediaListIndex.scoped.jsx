@@ -32,6 +32,7 @@ export function UserMediaList() {
   const name = createMemo(() => user().name);
   const [userMediaTime, startUserMediaTimer, stopUserMediaTimer] = createTimer();
   const [userMediaData, setUserMediaData] = createSignal(undefined, { equals: false });
+  const [listData, setListData] = createSignal({});
   const userMediaController = createCleanUpAbortController();
   let userMediaFetcher;
   createEffect(() => {
@@ -42,7 +43,14 @@ export function UserMediaList() {
 
     if (!userName || !type) return;
 
+    const previousCacheKey = userMediaFetcher?.cacheKey;
     userMediaFetcher = createAnilistFetcher(queries.anilistUserMediaList, { userName, type }, signal);
+    if (previousCacheKey !== userMediaFetcher.cacheKey) {
+      batch(() => {
+        setUserMediaData(undefined);
+        setListData({});
+      });
+    }
 
     sendAnilistFetcher(userMediaFetcher, {
       name: "Anilist user media page",
@@ -66,7 +74,6 @@ export function UserMediaList() {
   }
 
   const [searchParams, _setSearchParams] = useSearchParams();
-  const [listData, setListData] = createSignal({});
   let worker;
 
   const setSearchParams = (options) => {
@@ -141,6 +148,7 @@ export function UserMediaList() {
       postToWorker(postObject);
       return;
     }
+    if (sentCollection !== untrack(userMediaData)?.data.data.MediaListCollection) return;
 
     const { entries, indecies, studios, tags, startedYears, completedYears } = preparedData;
     setListData({
