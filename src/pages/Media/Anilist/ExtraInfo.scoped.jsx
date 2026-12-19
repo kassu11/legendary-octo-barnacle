@@ -35,7 +35,7 @@ export const ExtraInfo = (props) => {
               <div>
                 <dt>Source</dt>
                 <dd>
-                  <Link href={"/ani/search/" + props.media.type.toLowerCase() + "?source=" + translateToInternalSearchParams.source[props.media.source]}>
+                  <Link href={"/ani/search/" + props.media.type.toLowerCase() + "?source=" + translateToInternalSearchParams.source[props.media.source] + (props.media.isAdult ? "&age=rx" : "")}>
                     {formatMediaSource(props.media.source)}
                   </Link>
                 </dd>

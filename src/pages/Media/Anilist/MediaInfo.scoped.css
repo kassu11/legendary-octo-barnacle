@@ -15,6 +15,38 @@
       }
     }
 
+    .title {
+      h1 {
+        display: inline;
+        margin-right: 12px;
+      }
+
+      .adult {
+        display: inline-block;
+        padding: 2px 10px;
+        border-radius: 8px;
+        vertical-align: .3em;
+        background-color: color-mix(in oklab, var(--red-400), transparent 15%);
+        color: white;
+        font-size: var(--fs-500);
+        font-weight: 800;
+        line-height: 1.2;
+        text-decoration: none;
+        text-shadow: none;
+        white-space: nowrap;
+        transition: background-color .15s;
+
+        @media (width < 50em) {
+          font-size: var(--fs-400);
+          vertical-align: .15em;
+        }
+
+        &:is(:hover, :focus-visible) {
+          background-color: var(--red-400);
+        }
+      }
+    }
+
     .skeleton {
       color: transparent;
       text-shadow: none;

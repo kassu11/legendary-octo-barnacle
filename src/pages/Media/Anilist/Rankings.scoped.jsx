@@ -38,6 +38,7 @@ export const Rankings = (props) => {
     if (format) query.set("format", format);
     if (ranking.season) query.set("season", ranking.season.toLowerCase());
     if (!ranking.allTime && ranking.year) query.set("year", ranking.year);
+    if (props.isAdult) query.set("age", "any");
     const queryString = query.toString();
     return "/ani/search/" + props.type.toLowerCase() + "/" + header + (queryString ? "?" + queryString : "");
   };

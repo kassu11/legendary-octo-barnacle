@@ -399,7 +399,7 @@ export function MediaInfoContent(props) {
                   <ExtraInfo media={media()} loading={loading()} />
                 </div>
                 <div class="rankings">
-                  <Rankings rankings={media().rankings} type={media().type} loading={loading()} />
+                  <Rankings rankings={media().rankings} type={media().type} isAdult={media().isAdult} loading={loading()} />
                 </div>
                 <div class="tags">
                   <Tags tags={media().tags} type={media().type} isAdult={media().isAdult} loading={loading()} />
