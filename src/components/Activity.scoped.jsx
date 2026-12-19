@@ -14,18 +14,19 @@ import { CreatedAt } from "./CreatedAt.jsx";
 import { createAnilistFetcher, fetcherToFetch, sendAnilistFetcher } from "@/api/fetcherUtils.js";
 import { addApplicationNotification } from "@/state/notifications";
 import { createAbortController } from "@/utils/abortUtils.js";
-import { addDeletedActivityId, authedUserId } from "@/state/globalState.js";
+import { addDeletedActivityId, authedUserId, setMediaPageAnilistData } from "@/state/globalState.js";
 import { deleteFetcherValueFromStorage } from "@/utils/storageUtils.js";
 import { ArrowRightIcon, CommentIcon, HeartIcon, TrashIcon } from "@/assets/icons.jsx";
 
 function ActivityMediaLink(props) {
   const hover = createHover({ placements: ["right-start", "left-start", "bottom", "top"], offset: 12 });
+  const preloadMedia = () => setMediaPageAnilistData({ data: { data: { Media: props.media } } });
   return (
     <>
       <Show when={props.cover} fallback={
-        <A scoped class="media-title line-clamp" ref={hover.triggerRef} href={mediaUrl(props.media)}>{props.media.title.userPreferred}</A>
+        <A scoped class="media-title line-clamp" ref={hover.triggerRef} href={mediaUrl(props.media)} onClick={preloadMedia}>{props.media.title.userPreferred}</A>
       }>
-        <A scoped class="cover-link" ref={hover.triggerRef} href={mediaUrl(props.media)} tabIndex={-1}>
+        <A scoped class="cover-link" ref={hover.triggerRef} href={mediaUrl(props.media)} tabIndex={-1} onClick={preloadMedia}>
           <img class="cover" src={props.media.coverImage.large} alt="" />
         </A>
       </Show>

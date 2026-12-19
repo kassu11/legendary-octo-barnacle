@@ -1,5 +1,6 @@
 import { createEffect, createMemo, createSignal, For, onCleanup, onMount, Show, untrack } from "solid-js";
 import { debounce } from "@solid-primitives/scheduled";
+import { useBeforeLeave } from "@solidjs/router";
 import "./ActivityVirtualList.scoped.css";
 import { historyNavigation } from "@/state/globalState.js";
 
@@ -153,11 +154,17 @@ export function ActivityVirtualList(props) {
   };
 
   // Saved to the history entry, so it is still there when the user comes back with the back button
-  const saveAnchor = debounce(() => {
+  const saveAnchorNow = () => {
     if (restoring || location.pathname + location.search !== mountPath) return;
     const activityAnchor = anchor && { cacheKey: props.cacheKey, ...anchor };
     history.replaceState({ ...history.state, activityAnchor }, "");
-  }, 200);
+  };
+  const saveAnchor = debounce(saveAnchorNow, 200);
+  // A link can be clicked before the debounced save, for example while the page still scrolls
+  useBeforeLeave(() => {
+    saveAnchor.clear();
+    saveAnchorNow();
+  });
 
   // Rows above the anchor can change their height or new activities can come on top,
   // so the anchor is moved back to where it was

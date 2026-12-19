@@ -74,6 +74,7 @@ query (
           }
           bannerImage
           format
+          countryOfOrigin
           genres
           episodes
           chapters
