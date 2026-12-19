@@ -60,6 +60,7 @@ export function UserMediaList() {
 
   const mutateMediaListCache = (mutate, afterCallBack) => {
     if (isTypeFunction(mutate)) mutate = mutate(untrack(userMediaData));
+    collectionMutated = true;
     setFetcherValueToStorage(mutate, { sessionCache: false });
     afterCallBack?.();
   }
@@ -105,16 +106,60 @@ export function UserMediaList() {
   const studio = multiParam("studio");
   const tag = multiParam("tag");
 
-  const postToWorker = debouncer(postObject => {
+  // The worker keeps the list data, so it is sent only when it changes. The results are indexes to the entries that the worker sent with the data.
+  // Reusing the same entry objects lets the cards of the entries that are still in the results stay rendered
+  let sentCollection, sentType, preparedData;
+  let collectionMutated = false;
+  // Only one filtering runs at a time. Filters that change during it wait for it, and its outdated result isn't rendered
+  let workerBusy = false;
+  let queuedPostObject;
+
+  const postToWorker = postObject => {
+    if (workerBusy) {
+      queuedPostObject = postObject;
+      return;
+    }
+    const { collection, ...message } = postObject;
+    if (collection !== sentCollection || message.type !== sentType || collectionMutated) {
+      message.data = collection;
+      sentCollection = collection;
+      sentType = message.type;
+      collectionMutated = false;
+    }
     worker = worker instanceof Worker ? worker : new UserMediaListWorker();
-    worker.postMessage(postObject);
-    worker.onmessage = setListData;
-  });
+    worker.onmessage = receiveFromWorker;
+    workerBusy = true;
+    worker.postMessage(message);
+  };
+
+  const receiveFromWorker = ({ data: { prepared, total, lists } }) => {
+    workerBusy = false;
+    if (prepared) preparedData = prepared;
+    if (queuedPostObject) {
+      const postObject = queuedPostObject;
+      queuedPostObject = undefined;
+      postToWorker(postObject);
+      return;
+    }
+
+    const { entries, indecies, studios, tags, startedYears, completedYears } = preparedData;
+    setListData({
+      data: {
+        indecies,
+        studios,
+        tags,
+        startedYears,
+        completedYears,
+        total,
+        lists: lists.map(({ entryIds, ...list }) => ({ ...list, entries: Array.from(entryIds, id => entries[id]) })),
+      },
+    });
+  };
 
   const updateListInfo = () => {
     if (window.Worker && userMediaData()) {
       const postObject = {
-        data: userMediaData()?.data.data.MediaListCollection,
+        collection: userMediaData()?.data.data.MediaListCollection,
         search: search(),
         format: format(),
         status: status(),
@@ -139,7 +184,7 @@ export function UserMediaList() {
         tag: tag(),
       };
 
-      postToWorker(100, postObject);
+      postToWorker(postObject);
     }
   }
 

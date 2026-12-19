@@ -1,6 +1,6 @@
 import { useParams } from "@solidjs/router";
 import { useUser, useUserMediaList } from "@/state/providers.js";
-import { createEffect, createMemo, For, onCleanup, Show } from "solid-js";
+import { createEffect, createMemo, For, Index, onCleanup, Show } from "solid-js";
 import "./MediaListContainer.scoped.css";
 import { objectUtils } from "@/utils/utils.js";
 import { converStatusToListName } from "./UserMediaListIndex.scoped.jsx";
@@ -215,27 +215,27 @@ export function MediaListContainerScoped(props) {
   return (
     <div class="list-content" onPointerDown={handlePointerDown} onClick={handleClick}>
       <Show when={props.listData()?.data} fallback={<CardsLoading isListVisible={props.isListVisible} />}>
-        <For each={props.listData().data.lists}>{(list, listIndex) => (
-          <Show when={list.entries.length && props.isListVisible(list.name)}>
+        <Index each={props.listData().data.lists}>{(list, listIndex) => (
+          <Show when={list().entries.length && props.isListVisible(list().name)}>
             <section>
               <div class="list-header">
-                <h2>{listTitle(list.name)} <span class="count">{list.entries.length}</span></h2>
-                <Show when={list === firstVisibleList()}>
+                <h2>{listTitle(list().name)} <span class="count">{list().entries.length}</span></h2>
+                <Show when={list() === firstVisibleList()}>
                   <CardStyleToggle cardStyle={userMediaListCardStyle()} setCardStyle={setUserMediaListCardStyle} />
                 </Show>
               </div>
               <Show when={userMediaListCardStyle() === "rows"} fallback={
-                <VirtualGrid each={list.entries}>{(entry, index) => (
-                  <MediaCard selectable={props.editMode} selected={props.editMode && props.selectedIds.has(entry.media.id)} data-list-index={listIndex()} data-entry-index={index()} showScore showScoreDelta={props.showScoreDelta} showStatus={list.name === COMBINED_LIST} hoverCard showDates showAdult showRepeats showNotes showHaltedStatus showFooter showEpisodesBehind={entry.status === "CURRENT" || entry.status === "REPEATING"} showAdvancedScores scoreFormat={user().mediaListOptions.scoreFormat} progressIncrement={isOwnProfile()} quickActions otherUsersEntry={!isOwnProfile()} media={entry.media} mediaListEntry={entryWithShownScore(entry)} afterMutation={responseEntry => mutateEntry(entry, responseEntry)} afterProgressMutation={responseEntry => mutateEntry(entry, responseEntry, false)} afterDelete={() => deleteEntry(entry)} />
+                <VirtualGrid each={list().entries}>{(entry, index) => (
+                  <MediaCard selectable={props.editMode} selected={props.editMode && props.selectedIds.has(entry.media.id)} data-list-index={listIndex} data-entry-index={index()} showScore showScoreDelta={props.showScoreDelta} showStatus={list().name === COMBINED_LIST} hoverCard showDates showAdult showRepeats showNotes showHaltedStatus showFooter showEpisodesBehind={entry.status === "CURRENT" || entry.status === "REPEATING"} showAdvancedScores scoreFormat={user().mediaListOptions.scoreFormat} progressIncrement={isOwnProfile()} quickActions otherUsersEntry={!isOwnProfile()} media={entry.media} mediaListEntry={entryWithShownScore(entry)} afterMutation={responseEntry => mutateEntry(entry, responseEntry)} afterProgressMutation={responseEntry => mutateEntry(entry, responseEntry, false)} afterDelete={() => deleteEntry(entry)} />
                 )}</VirtualGrid>
               }>
-                <VirtualList cacheKey={`${params.name}-${params.type}-${list.name}`} each={list.entries}>{(entry, index) => (
-                  <MediaRowCard selectable={props.editMode} selected={props.editMode && props.selectedIds.has(entry.media.id)} data-list-index={listIndex()} data-entry-index={index()} type={params.type} showStatus={list.name === COMBINED_LIST} showDates showProgress showUserScore scoreFormat={user().mediaListOptions.scoreFormat} otherUsersEntry={!isOwnProfile()} media={entry.media} mediaListEntry={entryWithShownScore(entry)} afterMutation={responseEntry => mutateEntry(entry, responseEntry)} afterDelete={() => deleteEntry(entry)} />
+                <VirtualList cacheKey={`${params.name}-${params.type}-${list().name}`} each={list().entries}>{(entry, index) => (
+                  <MediaRowCard selectable={props.editMode} selected={props.editMode && props.selectedIds.has(entry.media.id)} data-list-index={listIndex} data-entry-index={index()} type={params.type} showStatus={list().name === COMBINED_LIST} showDates showProgress showUserScore scoreFormat={user().mediaListOptions.scoreFormat} otherUsersEntry={!isOwnProfile()} media={entry.media} mediaListEntry={entryWithShownScore(entry)} afterMutation={responseEntry => mutateEntry(entry, responseEntry)} afterDelete={() => deleteEntry(entry)} />
                 )}</VirtualList>
               </Show>
             </section>
           </Show>
-        )}</For>
+        )}</Index>
       </Show>
     </div>
   );

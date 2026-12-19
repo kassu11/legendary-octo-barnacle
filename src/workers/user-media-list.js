@@ -2,8 +2,14 @@ import { fuse } from "@/utils/stringUtils.js";
 import { COMBINED_LIST } from "@/constants/mediaLists.js";
 import { skipAiredEpisodes } from "@/utils/timeUtils.js";
 
+// The list data is sent only when it changes. Filter changes send only the filters, and the result has the indexes of the entries
+let entries = [];
+let lists = [];
+
 onmessage = ({ data: { data, type, ...filtering } }) => {
-  modifyMediaListData(data, type, filtering);
+  const prepared = data ? prepareMediaListData(data, type) : undefined;
+  const result = filterMediaListData(filtering);
+  postMessage({ prepared, ...result }, result.lists.map(list => list.entryIds.buffer));
 }
 
 const tokenFilters = ["format", "status", "countryOfOrigin", "year", "startedYear", "completedYear", "genre", "userStatus", "studio", "tag"];
@@ -23,29 +29,23 @@ const matchesAll = ({ include, exclude }, test) => include.every(test) && !exclu
 // "true" keeps the entries that match, "false" keeps the ones that don't and any other value doesn't filter
 const matchesToggle = (value, matches) => (value !== "true" && value !== "false") || matches === (value === "true");
 
-function modifyMediaListData(listData, type, options) {
-  options.searchRegex = fuse(options.search);
-  for (const name of tokenFilters) {
-    options[name] = parseTokens(options[name]);
-  }
-
-  const mediaSet = new Set();
+function prepareMediaListData(listData, type) {
   const tagsSet = new Set();
   const studiosSet = new Set();
   const startedYears = new Set();
   const completedYears = new Set();
   const maxScore = maxScores[listData.user.mediaListOptions.scoreFormat] ?? 10;
   const now = Date.now() / 1000;
-  listData.indecies = {};
-  listData.lists.forEach((list, i) => {
-    let tail = 0;
-    list.entries.forEach((entry, j, arr) => {
+  const indecies = {};
+  entries = [];
+  lists = listData.lists.map((list, i) => {
+    const entryIds = list.entries.map((entry, j) => {
       if (entry.startedAt?.year) startedYears.add(entry.startedAt.year);
       if (entry.completedAt?.year) completedYears.add(entry.completedAt.year);
       skipAiredEpisodes(entry.media, now);
       entry.scoreDelta = entry.score && entry.media.averageScore ? entry.score * 100 / maxScore - entry.media.averageScore : null;
-      listData.indecies[entry.media.id] ??= []
-      listData.indecies[entry.media.id].push([i, j]);
+      indecies[entry.media.id] ??= [];
+      indecies[entry.media.id].push([i, j]);
       for (const studio of entry.media.studios.edges) {
         if (studio.isMain) {
           studiosSet.add(studio.node.name);
@@ -60,51 +60,67 @@ function modifyMediaListData(listData, type, options) {
           break;
         }
       }
-
-      if (filter(entry, options)) {
-        mediaSet.add(entry.media.id);
-
-        if (tail++ < j) {
-          arr[tail - 1] = entry;
-        }
-      }
+      return entries.push(entry) - 1;
     });
-
-    list.entries.length = tail;
-  });
-  listData.total = mediaSet.size;
-  listData.studios = Array.from(studiosSet).sort();
-  listData.tags = Array.from(tagsSet).sort();
-  listData.startedYears = Array.from(startedYears).sort((a, b) => b - a).map(String);
-  listData.completedYears = Array.from(completedYears).sort((a, b) => b - a).map(String);
-
-  const sortFunction = generateSortFunction(options.sort);
-  listData.lists.forEach(list => {
-    list.entries.sort(sortFunction);
+    list.entryIds = entryIds;
+    delete list.entries;
+    return list;
   });
 
   // Sorting the lists doesn't break the indecies, they point to the lists of the cached response that the edits mutate
   const sectionOrder = listData.user.mediaListOptions[type === "anime" ? "animeList" : "mangaList"].sectionOrder;
   const sectionSortOrder = Object.fromEntries(Object.entries(sectionOrder).map(([key, val]) => ([val, +key])));
-  listData.lists.sort((a, b) => (sectionSortOrder[a.name] ?? sectionOrder.length) - (sectionSortOrder[b.name] ?? sectionOrder.length));
+  lists.sort((a, b) => (sectionSortOrder[a.name] ?? sectionOrder.length) - (sectionSortOrder[b.name] ?? sectionOrder.length));
+
+  return {
+    entries,
+    indecies,
+    studios: Array.from(studiosSet).sort(),
+    tags: Array.from(tagsSet).sort(),
+    startedYears: Array.from(startedYears).sort((a, b) => b - a).map(String),
+    completedYears: Array.from(completedYears).sort((a, b) => b - a).map(String),
+  };
+}
+
+function filterMediaListData(options) {
+  options.searchRegex = fuse(options.search);
+  for (const name of tokenFilters) {
+    options[name] = parseTokens(options[name]);
+  }
+
+  const mediaSet = new Set();
+  const sortFunction = generateSortFunction(options.sort);
+  const sortById = (a, b) => sortFunction(entries[a], entries[b]);
+  const filteredLists = lists.map(list => {
+    const entryIds = [];
+    for (const id of list.entryIds) {
+      if (!filter(entries[id], options)) continue;
+      mediaSet.add(entries[id].media.id);
+      entryIds.push(id);
+    }
+    return { ...list, entryIds: entryIds.sort(sortById) };
+  });
 
   // With the list order sort first, the sorted lists are already in the right order
   const [firstSort] = options.sort;
   const seenMedia = new Set();
-  const combinedList = { name: COMBINED_LIST, isCustomList: false, isCompletedList: false, entries: [] };
-  for (const list of firstSort === "list_reverse" ? listData.lists.toReversed() : listData.lists) {
-    for (const entry of list.entries) {
-      if (seenMedia.has(entry.media.id)) continue;
-      seenMedia.add(entry.media.id);
-      combinedList.entries.push(entry);
+  const combinedIds = [];
+  for (const list of firstSort === "list_reverse" ? filteredLists.toReversed() : filteredLists) {
+    for (const id of list.entryIds) {
+      if (seenMedia.has(entries[id].media.id)) continue;
+      seenMedia.add(entries[id].media.id);
+      combinedIds.push(id);
     }
   }
-  if (firstSort !== "list" && firstSort !== "list_reverse") combinedList.entries.sort(sortFunction);
-  listData.lists.unshift(combinedList);
+  if (firstSort !== "list" && firstSort !== "list_reverse") combinedIds.sort(sortById);
+  filteredLists.unshift({ name: COMBINED_LIST, isCustomList: false, isCompletedList: false, entryIds: combinedIds });
 
-  postMessage(listData);
+  for (const list of filteredLists) {
+    list.entryIds = Int32Array.from(list.entryIds);
+  }
+
+  return { total: mediaSet.size, lists: filteredLists };
 }
-
 // Sort values are "field" or "field_reverse", later fields settle the ties of the earlier ones
 function generateSortFunction(sort) {
   const comparators = sort.flatMap(value => {
@@ -127,9 +143,12 @@ function generateSortFunction(sort) {
 
 const maxScores = { POINT_100: 100, POINT_10_DECIMAL: 10, POINT_10: 10, POINT_5: 5, POINT_3: 3 };
 
+// Same order as localeCompare, but much faster when the list has many titles to compare
+const titleCollator = new Intl.Collator();
+
 const sortFunctions = {
   "score": (a, b) => (b.score || 0) - (a.score || 0),
-  "title": (a, b) => a.media.title.userPreferred.localeCompare(b.media.title.userPreferred),
+  "title": (a, b) => titleCollator.compare(a.media.title.userPreferred, b.media.title.userPreferred),
   "progress": (a, b) => (b.progress || 0) - (a.progress || 0),
   "updatedAt": (a, b) => (b.updatedAt || 0) - (a.updatedAt || 0),
   "startedAt": (a, b) => (b.startedAt?.year || 0) - (a.startedAt?.year || 0) || (b.startedAt?.month || 0) - (a.startedAt?.month || 0) || (b.startedAt?.day || 0) - (a.startedAt?.day || 0),
@@ -150,11 +169,12 @@ const sortFields = {
 
 function filter(entry, filterObject) {
   if (filterObject.searchRegex) search: {
-    if ((entry.searchMatch = entry.media.title.userPreferred.match(filterObject.searchRegex))) { break search; }
-    if ((entry.searchMatch = entry.media.title.native?.match(filterObject.searchRegex))) { break search; }
-    if ((entry.searchMatch = entry.media.title.english?.match(filterObject.searchRegex))) { break search; }
-    if ((entry.searchMatch = entry.media.title.romaji?.match(filterObject.searchRegex))) { break search; }
-    if ((entry.searchMatch = entry.media.synonyms?.some(synonym => synonym.match(filterObject.searchRegex)))) { break search; }
+    const { title, synonyms } = entry.media;
+    if (filterObject.searchRegex.test(title.userPreferred)) { break search; }
+    if (title.native && filterObject.searchRegex.test(title.native)) { break search; }
+    if (title.english && filterObject.searchRegex.test(title.english)) { break search; }
+    if (title.romaji && filterObject.searchRegex.test(title.romaji)) { break search; }
+    if (synonyms?.some(synonym => filterObject.searchRegex.test(synonym))) { break search; }
     return false;
   }
 
