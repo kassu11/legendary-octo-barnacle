@@ -31,6 +31,7 @@ import { authUserData, globalEditedMedia, mediaPageAnilistData, scrollToSubNavig
 import { ListEntryQuickEdit } from "./ListEntryQuickEdit.scoped.jsx";
 import { ChevronDownIcon } from "@/assets/icons.jsx";
 import useMediaQuery from "@/hooks/useMediaQuery.js";
+import { createQuickSwitch } from "@/hooks/createQuickSwitch.js";
 
 const animeSubPages = new Set(["episodes", "themes"]);
 
@@ -176,8 +177,6 @@ export function MediaInfoContent(props) {
 
   let pageElement;
   let navigationElement;
-  let swipeDirection = 0;
-  let swipeLeaveAnimations = [];
   const slideElements = sub => {
     const selectors = swipeSlideSelectors[sub ?? "overview"] ?? [".view > *"];
     const elements = [...pageElement.querySelectorAll(selectors.join(", "))];
@@ -186,46 +185,26 @@ export function MediaInfoContent(props) {
     }
     return elements;
   };
-  const slide = (elements, from, to, options) => elements.map(element => element.animate([
-    { translate: from * 3 + "rem 0", opacity: from ? 0 : 1 },
-    { translate: to * 3 + "rem 0", opacity: to ? 0 : 1 },
-  ], options));
-
-  const shake = elements => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    for (const element of elements) {
-      element.animate({ translate: ["0 0", "-6px 0", "5px 0", "-3px 0", "0 0"] }, { duration: 300, easing: "ease-out" });
-    }
-  };
-
-  const slideIn = (sub, direction, framesLeft) => {
-    if (sub !== params.sub) return;
-    const elements = slideElements(sub);
-    if (elements.length) slide(elements, direction, 0, { duration: 220, easing: "cubic-bezier(.2, .8, .2, 1)" });
-    else if (framesLeft > 0) requestAnimationFrame(() => slideIn(sub, direction, framesLeft - 1));
-  };
 
   createEffect(on(() => params.sub, () => {
-    for (const animation of swipeLeaveAnimations) animation.cancel();
-    swipeLeaveAnimations = [];
-    if (swipeDirection) {
-      slideIn(params.sub, swipeDirection, 10);
-      swipeDirection = 0;
-    }
-
     navigationElement.style.position = "static";
     const targetY = navigationElement.getBoundingClientRect().top + window.scrollY;
     navigationElement.style.position = "";
     if (window.scrollY > targetY) scrollToSubNavigation(targetY);
   }, { defer: true }));
 
-  const insideHorizontalScroller = (element, root) => {
-    for (let elem = element; elem && elem !== root; elem = elem.parentElement) {
-      if (elem.tagName === "DIALOG") return true;
-      if (elem.scrollWidth > elem.clientWidth && /auto|scroll/.test(getComputedStyle(elem).overflowX)) return true;
-    }
-    return false;
-  };
+  const belowNavigationTop = touch => touch.clientY >= navigationElement.getBoundingClientRect().top;
+
+  const subPageSwitch = createQuickSwitch({
+    acceptSwipe: belowNavigationTop,
+    slideElements: () => slideElements(params.sub),
+    target: direction => {
+      const links = [...navigationElement.querySelectorAll("a")];
+      const selectedIndex = links.findIndex(link => link.classList.contains("selected"));
+      const targetLink = selectedIndex === -1 ? undefined : links[selectedIndex + direction];
+      return targetLink && (() => targetLink.click());
+    },
+  });
 
   const startDateValue = media => {
     const { year, month, day } = media.startDate || {};
@@ -252,103 +231,27 @@ export function MediaInfoContent(props) {
     return candidates.reduce((first, node) => startDateValue(node) < startDateValue(first) ? node : first);
   };
 
-  let mediaSwipeDirection = 0;
-  let mediaLeaveAnimations = [];
-  let mediaSwipeTimeout;
-  const pageSlideElements = () => {
-    const quickEditSelector = matchMedia("(width < 50em)").matches
-      ? ".list-entry-quick-edit > :not(.add, .floating)"
-      : ".list-entry-quick-edit > :not(.floating), .list-entry-quick-edit > .floating > *";
-    const viewSelectors = swipeSlideSelectors[params.sub ?? "overview"] ?? [".view > *"];
-    return [...pageElement.querySelectorAll([
-      ":scope > :not(.side, .heading, .view)",
-      ":scope > .heading > *",
-      ":scope > .side > :not(.actions)",
-      ":scope > .side > .actions > :not(.list-entry-quick-edit)",
-      quickEditSelector,
-      ...viewSelectors,
-    ].join(", "))];
-  };
-
-  const finishMediaSwipe = () => {
-    clearTimeout(mediaSwipeTimeout);
-    for (const animation of mediaLeaveAnimations) animation.cancel();
-    mediaLeaveAnimations = [];
-    if (mediaSwipeDirection) slide(pageSlideElements(), mediaSwipeDirection, 0, { duration: 220, easing: "cubic-bezier(.2, .8, .2, 1)" });
-    mediaSwipeDirection = 0;
-  };
-
-  const swipeToMedia = (media, direction) => {
-    if (!media) {
-      shake(pageSlideElements());
-      return;
-    }
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      openMedia(media);
-      return;
-    }
-
-    for (const animation of mediaLeaveAnimations) animation.cancel();
-    mediaLeaveAnimations = slide(pageSlideElements(), 0, -direction, { duration: 120, easing: "ease-in", fill: "forwards" });
-    mediaLeaveAnimations[0].finished.then(() => {
-      mediaSwipeDirection = direction;
-      mediaSwipeTimeout = setTimeout(finishMediaSwipe, 4000);
-      openMedia(media);
-    }, () => {});
-  };
-
-  createEffect(() => {
-    if (mediaPageAnilistData()?.data.data.Media.id == params.id && mediaSwipeDirection) finishMediaSwipe();
+  const mediaSwitch = createQuickSwitch({
+    acceptSwipe: touch => !belowNavigationTop(touch),
+    slideElements: () => {
+      const quickEditSelector = matchMedia("(width < 50em)").matches
+        ? ".list-entry-quick-edit > :not(.add, .floating)"
+        : ".list-entry-quick-edit > :not(.floating), .list-entry-quick-edit > .floating > *";
+      const viewSelectors = swipeSlideSelectors[params.sub ?? "overview"] ?? [".view > *"];
+      return [...pageElement.querySelectorAll([
+        ":scope > :not(.side, .heading, .view)",
+        ":scope > .heading > *",
+        ":scope > .side > :not(.actions)",
+        ":scope > .side > .actions > :not(.list-entry-quick-edit)",
+        quickEditSelector,
+        ...viewSelectors,
+      ].join(", "))];
+    },
+    target: direction => {
+      const media = pickRelation(direction === 1 ? "SEQUEL" : "PREQUEL");
+      return media && (() => openMedia(media));
+    },
   });
-  onCleanup(() => clearTimeout(mediaSwipeTimeout));
-
-  let swipeStart;
-  const startSwipe = e => {
-    if (e.touches.length !== 1 || insideHorizontalScroller(e.target, e.currentTarget)) {
-      swipeStart = undefined;
-      return;
-    }
-    const belowNavigationTop = e.touches[0].clientY >= navigationElement.getBoundingClientRect().top;
-    swipeStart = { x: e.touches[0].clientX, y: e.touches[0].clientY, time: e.timeStamp, belowNavigationTop };
-  };
-  const endSwipe = e => {
-    if (!swipeStart) return;
-    const deltaX = e.changedTouches[0].clientX - swipeStart.x;
-    const deltaY = e.changedTouches[0].clientY - swipeStart.y;
-    const duration = e.timeStamp - swipeStart.time;
-    const { belowNavigationTop } = swipeStart;
-    swipeStart = undefined;
-    if (Math.abs(deltaX) < 60 || Math.abs(deltaX) < Math.abs(deltaY) * 2 || duration > 800) return;
-
-    if (!belowNavigationTop) {
-      swipeToMedia(pickRelation(deltaX < 0 ? "SEQUEL" : "PREQUEL"), deltaX < 0 ? 1 : -1);
-      return;
-    }
-
-    const links = [...navigationElement.querySelectorAll("a")];
-    const selectedIndex = links.findIndex(link => link.classList.contains("selected"));
-    if (selectedIndex === -1) return;
-    const direction = deltaX < 0 ? 1 : -1;
-    const targetLink = links[selectedIndex + direction];
-    if (!targetLink) {
-      shake(slideElements(params.sub));
-      return;
-    }
-
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      targetLink.click();
-      return;
-    }
-
-    swipeDirection = direction;
-    for (const animation of swipeLeaveAnimations) animation.cancel();
-    swipeLeaveAnimations = slide(slideElements(params.sub), 0, -direction, { duration: 120, easing: "ease-in", fill: "forwards" });
-    if (swipeLeaveAnimations.length === 0) {
-      targetLink.click();
-      return;
-    }
-    swipeLeaveAnimations[0].finished.then(() => targetLink.click(), () => {});
-  };
 
   const updateMediaListEntry = entry => {
     if (mediaPageAnilistData()?.data.data.Media?.id === entry?.media.id) {
@@ -363,7 +266,23 @@ export function MediaInfoContent(props) {
     <ErrorBoundary fallback="Media page error">
       <MediaInfoContext.Provider value={{ anilistData: mediaPageAnilistData, mediaListEntry, mutateBothAnilistData, jikanData }}>
         <MediaBanner scoped class="media-banner" src={mediaPageAnilistData()?.data.data.Media?.bannerImage} loading={loading()} />
-        <div class="media-page" ref={elem => pageElement = elem} classList={{ loading: loading(), "sub-page": !!params.sub }} onTouchStart={startSwipe} onTouchEnd={endSwipe} onTouchCancel={() => swipeStart = undefined}>
+        <div
+          class="media-page"
+          ref={elem => pageElement = elem}
+          classList={{ loading: loading(), "sub-page": !!params.sub }}
+          onTouchStart={e => {
+            subPageSwitch.onTouchStart(e);
+            mediaSwitch.onTouchStart(e);
+          }}
+          onTouchEnd={e => {
+            subPageSwitch.onTouchEnd(e);
+            mediaSwitch.onTouchEnd(e);
+          }}
+          onTouchCancel={() => {
+            subPageSwitch.onTouchCancel();
+            mediaSwitch.onTouchCancel();
+          }}
+        >
           <aside class="side">
             <div class="cover">
               <Show when={mediaPageAnilistData()?.data.data.Media?.coverImage.extraLarge}>

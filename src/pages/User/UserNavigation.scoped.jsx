@@ -15,6 +15,7 @@ export function UserNavigation(props) {
   const iconTooltips = useMediaQuery("(width < 50em) and (hover: hover)");
   const userUrl = () => "/user/" + props.userName;
   const statsMatch = useMatch(useResolvedPath(() => userUrl() + "/:type/stats/*"));
+  const sequelsMatch = useMatch(useResolvedPath(() => userUrl() + "/:type/sequels"));
   const adaptationsMatch = useMatch(useResolvedPath(() => userUrl() + "/:type/adaptations"));
   const sourcesMatch = useMatch(useResolvedPath(() => userUrl() + "/:type/sources"));
 
@@ -22,7 +23,7 @@ export function UserNavigation(props) {
     { href: userUrl(), label: "Overview", icon: InfoOutlineIcon, end: true },
     { href: userUrl() + "/anime/list", label: "Anime list", icon: TvOutlineIcon },
     { href: userUrl() + "/manga/list", label: "Manga list", icon: BookOutlineIcon },
-    { href: userUrl() + "/anime/sequels", label: "Sequels", icon: GitBranchOutlineIcon },
+    { href: userUrl() + "/anime/sequels", label: "Sequels", icon: GitBranchOutlineIcon, selected: () => !!sequelsMatch() },
     { href: userUrl() + "/manga/adaptations", label: "Adaptations", icon: WandIcon, selected: () => !!adaptationsMatch() },
     { href: userUrl() + "/anime/sources", label: "Sources", icon: SproutIcon, selected: () => !!sourcesMatch() },
     { href: userUrl() + "/favourites", label: "Favourites", icon: HeartOutlineIcon },

@@ -17,6 +17,10 @@ import { authUserData, logoutUser } from "@/state/globalState.js";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
 import { addApplicationNotification } from "@/state/notifications.js";
 import { profileColors } from "@/constants/profileColors.js";
+import { createQuickSwitch } from "@/hooks/createQuickSwitch.js";
+
+// Translate moves fixed elements with their ancestor, so these and their ancestors don't slide
+const fixedElementsSelector = ".bottom-bar, dialog, .edit-mode-bar";
 
 export function User(props) {
   const params = useParams();
@@ -99,8 +103,38 @@ function Content(props) {
     setIsFollowing(user().isFollowing);
   });
 
+  let navigationElement;
+  let viewElement;
+  const subPageSwitch = createQuickSwitch({
+    keyboard: true,
+    slideElements: () => {
+      const elements = [];
+      const collectSlidableChildren = parent => {
+        for (const child of parent.children) {
+          if (child.matches(fixedElementsSelector)) continue;
+          if (child.querySelector(fixedElementsSelector)) collectSlidableChildren(child);
+          else elements.push(child);
+        }
+      };
+      collectSlidableChildren(viewElement);
+      return elements;
+    },
+    target: direction => {
+      const links = [...navigationElement.querySelectorAll("a")];
+      const selectedIndex = links.findIndex(link => link.matches(".active, .selected"));
+      const targetLink = selectedIndex === -1 ? undefined : links[selectedIndex + direction];
+      return targetLink && (() => targetLink.click());
+    },
+  });
+
   return (
-    <div class="user-page" style={{ "--user-profile-color": profileColors[user().options.profileColor] || user().options.profileColor }}>
+    <div
+      class="user-page"
+      style={{ "--user-profile-color": profileColors[user().options.profileColor] || user().options.profileColor }}
+      onTouchStart={subPageSwitch.onTouchStart}
+      onTouchEnd={subPageSwitch.onTouchEnd}
+      onTouchCancel={subPageSwitch.onTouchCancel}
+    >
       <div class="banner">
         <Show when={user().bannerImage}>
           <img src={user().bannerImage} alt="" />
@@ -146,12 +180,12 @@ function Content(props) {
           </div>
         </Show>
       </div>
-      <div class="navigation">
+      <div class="navigation" ref={elem => navigationElement = elem}>
         <div class="navigation-content">
           <UserNavigation userName={user().name} />
         </div>
       </div>
-      <div class="view">
+      <div class="view" ref={elem => viewElement = elem}>
         {props.children}
       </div>
     </div>

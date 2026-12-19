@@ -89,6 +89,10 @@ CSS cascade layers are declared in `src/index.css`: `reset, base, utility, compo
 
 `src/state` holds global signals (`globalState.js`: auth tokens via `token2`, `authUserData`, loading count), app notifications (`notifications.js`), and context providers (authentication, responsive, etc.) wired up in `src/index.jsx`.
 
+### Quick switch
+
+Pages that switch between sibling pages with a horizontal touch swipe (and optionally Ctrl + ArrowLeft / ArrowRight) use `createQuickSwitch` (`src/hooks/createQuickSwitch.js`). The page gives the elements that slide and a `target(direction)` that returns a function to open the page, then puts the returned touch handlers on its root element. Examples: the user profile tabs (`src/pages/User/UserIndex.scoped.jsx`), the media page tabs and sequels (`src/pages/Media/Anilist/MediaAnilistIndex.scoped.jsx`) and the seasonal search (`src/pages/Search/SearchIndex.scoped.jsx`).
+
 ### Workers
 
 Heavy list processing (user media lists, compare, relations) runs in web workers in `src/workers/`, imported with Vite's `?worker` suffix.
