@@ -27,10 +27,14 @@ const FOCUS_SELECTOR = ":focus-visible, :has(:focus-visible)";
 const LONG_PRESS_DELAY = 300;
 // How far the finger can move before the touch counts as scrolling
 const TOUCH_MOVE_TOLERANCE = 10;
-// Height of the zones at the top and bottom of the viewport that scroll the page while drag hovering
-const EDGE_SCROLL_SIZE = 80;
-// Scroll speed in pixels per millisecond when the finger is at the very edge of the viewport
-const EDGE_SCROLL_MAX_SPEED = 1.5;
+// How far the finger can move up or down from where the drag started before the page starts to scroll
+const DRAG_SCROLL_DEAD_ZONE = 60;
+// How far past the dead zone the finger moves to reach the max scroll speed
+const DRAG_SCROLL_RAMP = 120;
+// Smallest scroll zone kept between the dead zone and the viewport edge, so a drag that starts near the edge can still scroll
+const DRAG_SCROLL_MIN_ZONE = 32;
+// Scroll speed in pixels per millisecond at the end of the ramp
+const DRAG_SCROLL_MAX_SPEED = 1.5;
 
 /**
  * @typedef {Object} HoverEntry
@@ -61,11 +65,11 @@ let touchTarget;
 let releaseButton;
 /** @type {{ id: number, x: number, y: number, target: Element, onTrigger: boolean, dragging: boolean, timer?: number } | undefined} */
 let touch;
-/** @type {{ x: number, y: number, frame: number, time?: number, remainder: number } | undefined} */
-let edgeScroll;
+/** @type {{ x: number, y: number, startY: number, frame: number, time?: number, remainder: number } | undefined} */
+let dragScroll;
 
 // Touch events are always dispatched to the element the touch started on.
-// Virtualized lists can remove that element while edge scrolling, and then the events no longer reach window,
+// Virtualized lists can remove that element while drag scrolling, and then the events no longer reach window,
 // so these are listened to on the element itself for the duration of the touch.
 const touchTargetListeners = [
   ["touchmove", handleTouchMove, { passive: false }],
@@ -76,9 +80,10 @@ const touchTargetListeners = [
 // Holding a finger still on a trigger starts drag hovering.
 // While dragging, the page doesn't scroll and the hovers follow the element under the finger,
 // so multiple hovers can be checked in one press. The last one stays open after lifting the finger.
-// Holding the finger near the top or bottom edge scrolls the page. Lifting it there keeps scrolling until the next tap.
+// Moving the finger far enough up or down from where the drag started scrolls the page and closes the hovers until the scrolling stops.
+// Lifting the finger while the page scrolls keeps it scrolling until the next tap.
 function handleTouchStart(e) {
-  stopEdgeScroll();
+  stopDragScroll();
   cancelTouch();
   if (e.touches.length !== 1) {
     return;
@@ -98,7 +103,7 @@ function handleTouchStart(e) {
 function startTouchDrag() {
   touch.dragging = true;
   touchTarget = touch.target;
-  edgeScroll = { x: touch.x, y: touch.y, remainder: 0, frame: requestAnimationFrame(updateEdgeScroll) };
+  dragScroll = { x: touch.x, y: touch.y, startY: touch.y, remainder: 0, frame: requestAnimationFrame(updateDragScroll) };
 }
 
 function handleTouchMove(e) {
@@ -111,10 +116,11 @@ function handleTouchMove(e) {
     if (e.cancelable) {
       e.preventDefault();
     }
-    edgeScroll.x = point.clientX;
-    edgeScroll.y = point.clientY;
+    dragScroll.x = point.clientX;
+    dragScroll.y = point.clientY;
+    // While the page scrolls, the hovers stay closed, so the finger doesn't open every card it passes.
     // Floating elements in #hovers have pointer-events: none, so they are skipped
-    setDragTarget(document.elementFromPoint(point.clientX, point.clientY));
+    setDragTarget(dragScrollSpeed(dragScroll) ? undefined : document.elementFromPoint(point.clientX, point.clientY));
   } else if (Math.hypot(point.clientX - touch.x, point.clientY - touch.y) > TOUCH_MOVE_TOLERANCE) {
     // Scrolling closes the touch hovers
     cancelTouch();
@@ -133,9 +139,9 @@ function handleTouchEnd(e) {
       e.preventDefault();
     }
     releaseButton?.click();
-    // Lifting the finger inside an edge zone keeps the page scrolling
-    if (!edgeScrollSpeed(edgeScroll.y)) {
-      stopEdgeScroll();
+    // Lifting the finger inside a scroll zone keeps the page scrolling
+    if (!dragScrollSpeed(dragScroll)) {
+      stopDragScroll();
     }
   } else {
     // A tap moves the hover like :hover does
@@ -171,7 +177,7 @@ function findReleaseButton(elem) {
 }
 
 function handleTouchCancel() {
-  stopEdgeScroll();
+  stopDragScroll();
   cancelTouch();
 }
 
@@ -189,50 +195,57 @@ function cancelTouch() {
   touch = undefined;
 }
 
-function updateEdgeScroll(time) {
+function updateDragScroll(time) {
   // Long frames are capped, so the page doesn't jump after the tab was in the background
-  const elapsed = Math.min(time - (edgeScroll.time ?? time), 50);
-  edgeScroll.time = time;
+  const elapsed = Math.min(time - (dragScroll.time ?? time), 50);
+  dragScroll.time = time;
 
-  // Sub-pixel amounts are carried over, because scrollBy can round them away
-  edgeScroll.remainder += edgeScrollSpeed(edgeScroll.y) * elapsed;
-  const amount = Math.trunc(edgeScroll.remainder);
-  if (amount) {
-    edgeScroll.remainder -= amount;
-    window.scrollBy({ top: amount, behavior: "instant" });
-    // The page moved under the finger. After the finger is lifted, the page only keeps scrolling
-    if (touch?.dragging) {
-      setDragTarget(document.elementFromPoint(edgeScroll.x, edgeScroll.y));
+  const speed = dragScrollSpeed(dragScroll);
+  if (speed) {
+    // Scrolling in whole device pixels keeps the steps even on high-DPI screens.
+    // Smaller amounts are carried over to the next frame, because scrollBy can round them away
+    const pixelRatio = window.devicePixelRatio || 1;
+    dragScroll.remainder += speed * elapsed;
+    const amount = Math.trunc(dragScroll.remainder * pixelRatio) / pixelRatio;
+    if (amount) {
+      dragScroll.remainder -= amount;
+      window.scrollBy({ top: amount, behavior: "instant" });
     }
+  } else {
+    dragScroll.remainder = 0;
   }
 
-  edgeScroll.frame = requestAnimationFrame(updateEdgeScroll);
+  dragScroll.frame = requestAnimationFrame(updateDragScroll);
 }
 
-function stopEdgeScroll() {
-  if (edgeScroll) {
-    cancelAnimationFrame(edgeScroll.frame);
-    edgeScroll = undefined;
+function stopDragScroll() {
+  if (dragScroll) {
+    cancelAnimationFrame(dragScroll.frame);
+    dragScroll = undefined;
   }
 }
 
 /**
- * @param {number} y Finger position in the viewport
- * @returns {number} Scroll speed in pixels per millisecond, negative scrolls up and 0 is outside the edge zones
+ * @param {{ y: number, startY: number }} scroll Finger position and drag start position in the viewport
+ * @returns {number} Scroll speed in pixels per millisecond, negative scrolls up and 0 is inside the dead zone
  */
-function edgeScrollSpeed(y) {
+function dragScrollSpeed({ y, startY }) {
   const viewportHeight = window.innerHeight;
-  const size = Math.min(EDGE_SCROLL_SIZE, viewportHeight / 4);
-  const topDepth = size - y;
-  const bottomDepth = y - (viewportHeight - size);
-  const depth = Math.max(topDepth, bottomDepth);
+  const topStart = Math.max(startY - DRAG_SCROLL_DEAD_ZONE, DRAG_SCROLL_MIN_ZONE);
+  const bottomStart = Math.min(startY + DRAG_SCROLL_DEAD_ZONE, viewportHeight - DRAG_SCROLL_MIN_ZONE);
+  const topDepth = topStart - y;
+  const bottomDepth = y - bottomStart;
+  const up = topDepth > 0;
+  const depth = up ? topDepth : bottomDepth;
   if (depth <= 0) {
     return 0;
   }
 
-  // Speed eases in, so the scrolling starts slow at the inner edge of the zone
-  const speed = Math.min(depth / size, 1) ** 2 * EDGE_SCROLL_MAX_SPEED;
-  return topDepth > 0 ? -speed : speed;
+  // The max speed is always reachable before the viewport edge
+  const ramp = Math.min(DRAG_SCROLL_RAMP, up ? topStart : viewportHeight - bottomStart);
+  // Speed eases in, so the scrolling starts slow just outside the dead zone
+  const speed = Math.min(depth / ramp, 1) ** 2 * DRAG_SCROLL_MAX_SPEED;
+  return up ? -speed : speed;
 }
 
 // Long pressing a trigger shouldn't open the browser's context menu, select text or start dragging a link
@@ -384,7 +397,7 @@ function unregister(entry) {
 
 import.meta.hot?.dispose(() => {
   cancelAnimationFrame(frame);
-  stopEdgeScroll();
+  stopDragScroll();
   cancelTouch();
   for (const [type, listener] of listeners) {
     window.removeEventListener(type, listener, { capture: true });
