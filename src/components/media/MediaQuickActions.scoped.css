@@ -38,6 +38,12 @@
         box-shadow: 0 0 5px 0 var(--shadow-dark), 0 0 10px 0 var(--shadow-light);
       }
 
+      &[data-release-target] {
+        background-color: var(--text);
+        color: var(--bg-dark);
+        scale: 1.25;
+      }
+
       svg {
         width: 14px;
         height: 14px;

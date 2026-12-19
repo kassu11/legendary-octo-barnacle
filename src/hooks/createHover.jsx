@@ -13,6 +13,7 @@ import { Portal } from "solid-js/web";
  * @property {(trigger: HTMLElement, floating: HTMLElement) => void} [place] Custom positioning, replaces placements. placeFirstFit can be used inside it
  * @property {boolean} [stopPropagation] While this hover is open, the hovers of its ancestor triggers stay closed, e.g. a hover inside a card that has its own hover
  * @property {boolean} [keepOpenOnClick] Clicking a button or a link inside the trigger doesn't close the hover, e.g. a card with its own quick actions
+ * @property {boolean} [touchMenu] The buttons inside the trigger are a menu on touch devices. While drag hovering, the button under the finger gets the data-release-target attribute, and lifting the finger clicks it. A tap on one of the buttons closes all the touch hovers
  *
  * @typedef {Object} Hover
  * @property {(elem: HTMLElement) => void} triggerRef Ref for the element that opens the hover
@@ -39,6 +40,7 @@ const EDGE_SCROLL_MAX_SPEED = 1.5;
  * @property {(trigger: HTMLElement, floating: HTMLElement) => void} [place]
  * @property {boolean} [stopPropagation]
  * @property {boolean} [keepOpenOnClick]
+ * @property {boolean} [touchMenu]
  * @property {boolean} [disposed]
  */
 
@@ -56,6 +58,7 @@ let pointerTarget;
 // Touch devices keep :hover stuck on the last tapped element, so touch input opens hovers based on touchTarget instead
 let touchInput = false;
 let touchTarget;
+let releaseButton;
 /** @type {{ id: number, x: number, y: number, target: Element, onTrigger: boolean, dragging: boolean, timer?: number } | undefined} */
 let touch;
 /** @type {{ x: number, y: number, frame: number, time?: number, remainder: number } | undefined} */
@@ -111,7 +114,7 @@ function handleTouchMove(e) {
     edgeScroll.x = point.clientX;
     edgeScroll.y = point.clientY;
     // Floating elements in #hovers have pointer-events: none, so they are skipped
-    touchTarget = document.elementFromPoint(point.clientX, point.clientY);
+    setDragTarget(document.elementFromPoint(point.clientX, point.clientY));
   } else if (Math.hypot(point.clientX - touch.x, point.clientY - touch.y) > TOUCH_MOVE_TOLERANCE) {
     // Scrolling closes the touch hovers
     cancelTouch();
@@ -129,6 +132,7 @@ function handleTouchEnd(e) {
     if (e.cancelable) {
       e.preventDefault();
     }
+    releaseButton?.click();
     // Lifting the finger inside an edge zone keeps the page scrolling
     if (!edgeScrollSpeed(edgeScroll.y)) {
       stopEdgeScroll();
@@ -138,6 +142,32 @@ function handleTouchEnd(e) {
     touchTarget = touch.target;
   }
   cancelTouch();
+}
+
+function setDragTarget(elem) {
+  touchTarget = elem;
+  const button = findReleaseButton(elem);
+  if (button !== releaseButton) {
+    releaseButton?.removeAttribute("data-release-target");
+    button?.setAttribute("data-release-target", "");
+    releaseButton = button;
+  }
+}
+
+// Lifting the finger on the button the long press started on does nothing, so the press can be cancelled
+function findReleaseButton(elem) {
+  const button = elem?.closest(CLICKABLE_SELECTOR);
+  if (!button || button === touch.target.closest(CLICKABLE_SELECTOR)) {
+    return;
+  }
+
+  for (let ancestor = button; ancestor; ancestor = ancestor.parentElement) {
+    for (const entry of entriesByTrigger.get(ancestor) ?? []) {
+      if (entry.touchMenu) {
+        return button;
+      }
+    }
+  }
 }
 
 function handleTouchCancel() {
@@ -151,6 +181,8 @@ function cancelTouch() {
   }
 
   clearTimeout(touch.timer);
+  releaseButton?.removeAttribute("data-release-target");
+  releaseButton = undefined;
   for (const [type, listener, options] of touchTargetListeners) {
     touch.target.removeEventListener(type, listener, options);
   }
@@ -170,7 +202,7 @@ function updateEdgeScroll(time) {
     window.scrollBy({ top: amount, behavior: "instant" });
     // The page moved under the finger. After the finger is lifted, the page only keeps scrolling
     if (touch?.dragging) {
-      touchTarget = document.elementFromPoint(edgeScroll.x, edgeScroll.y);
+      setDragTarget(document.elementFromPoint(edgeScroll.x, edgeScroll.y));
     }
   }
 
@@ -233,6 +265,8 @@ function handleClick(e) {
   for (let elem = e.target; elem; elem = elem.parentElement) {
     entriesByTrigger.get(elem)?.forEach(entry => {
       if (!entry.keepOpenOnClick) clickedEntries.add(entry);
+      // A choice in a touch menu is done, so the menu and the hovers around it close
+      if (entry.touchMenu && touchInput) touchTarget = undefined;
     });
   }
 }
@@ -385,6 +419,7 @@ export function createHover(options = {}) {
     place: options.place ?? (options.placements && placeFirstFit(options)),
     stopPropagation: options.stopPropagation,
     keepOpenOnClick: options.keepOpenOnClick,
+    touchMenu: options.touchMenu,
   };
 
   register();

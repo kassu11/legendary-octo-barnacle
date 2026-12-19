@@ -1,7 +1,7 @@
 import { batch, Show, splitProps } from "solid-js";
 import "./MediaQuickActions.scoped.css";
 import { CalendarIcon, CheckIcon, EditIcon, PlayIcon, RepeatIcon } from "@/assets/icons.jsx";
-import { useEditMediaEntries } from "@/state/providers";
+import { useEditMediaEntries, useResponsive } from "@/state/providers";
 import { createAnilistFetcher, fetcherToFetch } from "@/api/fetcherUtils";
 import { queries } from "@/api/api";
 import { addApplicationNotification } from "@/state/notifications";
@@ -47,13 +47,16 @@ export function MediaQuickActions(props) {
     }
   };
 
-  const hover = createHover({ keepOpenOnClick: true });
+  const { isTouch } = useResponsive();
+  const hover = createHover({ keepOpenOnClick: true, touchMenu: true });
+  // Touch devices show the quick actions only after a long press on the card, so all of them show at once
+  const expanded = () => hover.isOpen() || isTouch();
   // Tooltips on the sides would cover the neighbouring buttons in a row
   const tooltipPlacements = () => local.horizontal ? ["top", "bottom"] : ["left", "right", "bottom"];
 
   return (
     <Show when={token2()}>
-      <div {...scoping} data-scope-root data-status={local.status} classList={{ "media-quick-actions": !local.class, [local.class]: !!local.class, horizontal: local.horizontal, open: hover.isOpen() }} ref={hover.triggerRef}>
+      <div {...scoping} data-scope-root data-status={local.status} classList={{ "media-quick-actions": !local.class, [local.class]: !!local.class, horizontal: local.horizontal, open: expanded() }} ref={hover.triggerRef}>
 
         <QuickActionButton label="Edit media" placements={tooltipPlacements()} onClick={e => {
           e.preventDefault();
@@ -65,7 +68,7 @@ export function MediaQuickActions(props) {
           <EditIcon scoped />
         </QuickActionButton>
 
-        <Show when={hover.isOpen()}>
+        <Show when={expanded()}>
 
           <QuickActionButton active={local.status === "PLANNING"} onClick={handleClick("PLANNING")} placements={tooltipPlacements()} label="Set to planning">
             <CalendarIcon scoped />

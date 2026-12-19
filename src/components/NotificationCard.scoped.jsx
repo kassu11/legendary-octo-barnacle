@@ -7,6 +7,7 @@ import { Link } from "@/components/ui/Link.scoped.jsx";
 import { MediaCard } from "@/components/media/MediaCard.scoped.jsx";
 import { MediaQuickActions } from "@/components/media/MediaQuickActions.scoped.jsx";
 import { UserHoverCard } from "@/components/user/UserHoverCard.scoped.jsx";
+import { createHover } from "@/hooks/createHover";
 import { globalEditedMedia, setMediaPageAnilistData } from "@/state/globalState.js";
 import "./NotificationCard.scoped.css";
 
@@ -70,9 +71,10 @@ export function NotificationCard(props) {
   };
 
   const mediaListEntry = () => globalEditedMedia[target().media.id] ?? target().media.mediaListEntry;
+  const hover = createHover({ keepOpenOnClick: true });
 
   return (
-    <article {...scoping} data-scope-root data-category={category()} classList={{ "notification-card": !local.class, [local.class]: !!local.class, "pinned": local.pinned }}>
+    <article {...scoping} data-scope-root data-category={category()} classList={{ "notification-card": !local.class, [local.class]: !!local.class, "pinned": local.pinned }} ref={hover.triggerRef}>
       <Switch>
         <Match when={target().external}>
           <a class="card-link" href={target().href} target="_blank" rel="noreferrer" aria-label="Open notification" />
@@ -136,7 +138,7 @@ export function NotificationCard(props) {
           </Show>
         </div>
       </Show>
-      <Show when={target().media}>
+      <Show when={target().media && hover.isOpen()}>
         <MediaQuickActions scoped class="quick-actions" horizontal media={target().media} mediaListEntry={mediaListEntry()} status={mediaListEntry()?.status} />
       </Show>
     </article>
