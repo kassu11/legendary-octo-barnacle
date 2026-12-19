@@ -59,7 +59,7 @@ export function SeasonControls() {
           <A scoped class="arrow year-arrow" href={seasonUrlByDelta(-seasons.length)} aria-label="Previous year">
             <ChevronsLeftIcon scoped />
           </A>
-          <A scoped class="arrow" href={seasonUrlByDelta(-1)} aria-label="Previous season">
+          <A scoped class="arrow" href={seasonUrlByDelta(-1)} rel="prev" aria-label="Previous season">
             <ChevronLeftIcon scoped />
           </A>
           <For each={seasons}>{season => (
@@ -68,7 +68,7 @@ export function SeasonControls() {
               <span class="year">{yearOrCurrentYear()}</span>
             </A>
           )}</For>
-          <A scoped class="arrow" href={seasonUrlByDelta(1)} aria-label="Next season">
+          <A scoped class="arrow" href={seasonUrlByDelta(1)} rel="next" aria-label="Next season">
             <ChevronRightIcon scoped />
           </A>
           <A scoped class="arrow year-arrow" href={seasonUrlByDelta(seasons.length)} aria-label="Next year">

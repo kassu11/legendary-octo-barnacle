@@ -78,6 +78,75 @@ export function SearchPage() {
 
   const pageTitle = createMemo(() => getSearchHeaderTitle(params.header, params.type, parsedSearchParams()));
 
+  let pageElement;
+  let swipeDirection = 0;
+  let swipeLeaveAnimations = [];
+  const slideElements = () => [...pageElement.querySelectorAll(":scope > .page-header > h1, :scope > .search-results")];
+  const slide = (elements, from, to, options) => elements.map(element => element.animate([
+    { translate: from * 3 + "rem 0", opacity: from ? 0 : 1 },
+    { translate: to * 3 + "rem 0", opacity: to ? 0 : 1 },
+  ], options));
+
+  createEffect(on(() => location.pathname + location.search, () => {
+    for (const animation of swipeLeaveAnimations) animation.cancel();
+    swipeLeaveAnimations = [];
+    if (swipeDirection && pageElement) slide(slideElements(), swipeDirection, 0, { duration: 220, easing: "cubic-bezier(.2, .8, .2, 1)" });
+    swipeDirection = 0;
+  }, { defer: true }));
+
+  const insideHorizontalScroller = (element, root) => {
+    for (let elem = element; elem && elem !== root; elem = elem.parentElement) {
+      if (elem.tagName === "DIALOG") return true;
+      if (elem.scrollWidth > elem.clientWidth && /auto|scroll/.test(getComputedStyle(elem).overflowX)) return true;
+    }
+    return false;
+  };
+
+  let swipeStart;
+  const startSwipe = e => {
+    if (e.touches.length !== 1 || insideHorizontalScroller(e.target, e.currentTarget)) {
+      swipeStart = undefined;
+      return;
+    }
+    swipeStart = { x: e.touches[0].clientX, y: e.touches[0].clientY, time: e.timeStamp };
+  };
+  const endSwipe = e => {
+    if (!swipeStart) return;
+    const deltaX = e.changedTouches[0].clientX - swipeStart.x;
+    const deltaY = e.changedTouches[0].clientY - swipeStart.y;
+    const duration = e.timeStamp - swipeStart.time;
+    swipeStart = undefined;
+    if (Math.abs(deltaX) < 60 || Math.abs(deltaX) < Math.abs(deltaY) * 2 || duration > 800) return;
+    switchSeason(deltaX < 0 ? 1 : -1);
+  };
+
+  const keyController = createCleanUpAbortController();
+  window.addEventListener("keydown", e => {
+    if (e.target !== document.body || !e.ctrlKey || e.shiftKey || e.altKey || !pageElement?.isConnected) return;
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    if (switchSeason(e.key === "ArrowRight" ? 1 : -1)) e.preventDefault();
+  }, { signal: keyController.signal });
+
+  const switchSeason = direction => {
+    const seasonLink = pageElement.querySelector(direction === 1 ? ".season-controls a[rel=next]" : ".season-controls a[rel=prev]");
+    if (!seasonLink) return false;
+
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      seasonLink.click();
+      return true;
+    }
+
+    swipeDirection = direction;
+    for (const animation of swipeLeaveAnimations) animation.cancel();
+    swipeLeaveAnimations = slide(slideElements(), 0, -direction, { duration: 120, easing: "ease-in", fill: "forwards" });
+    if (swipeLeaveAnimations.length === 0) {
+      seasonLink.click();
+      return true;
+    }
+    swipeLeaveAnimations[0].finished.then(() => seasonLink.click(), () => {});
+    return true;
+  };
+
   return (
     <ErrorBoundary fallback="Search page has crashed">
       <SearchBar typeSelect cardStyleToggle={!isMobilLarge() && !pageTitle()} focusSearch={location.state?.focusSearch} />
@@ -100,7 +169,7 @@ export function SearchPage() {
           <BrowsePage cards={anilistBrowseData} loading={anilistBrowseLoading()} />
         </Match>
         <Match when={params.mode === "search"}>
-          <div class="search-page">
+          <div class="search-page" ref={elem => pageElement = elem} onTouchStart={startSwipe} onTouchEnd={endSwipe} onTouchCancel={() => swipeStart = undefined}>
             <Show when={pageTitle()}>
               <div class="page-header">
                 <h1>{pageTitle()}</h1>
