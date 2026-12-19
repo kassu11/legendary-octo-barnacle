@@ -77,6 +77,36 @@ export function MediaListContainerScoped(props) {
     }));
   });
 
+  // Media ids by list name whose cards have played the zoom in animation, so scrolling or reloading the list doesn't play it again.
+  // Entries that leave the results are removed, so they animate again when a search or filter brings them back
+  const animatedIds = new Map();
+  createEffect(() => {
+    const lists = props.listData()?.data?.lists;
+    if (!lists) return;
+    const listNames = new Set();
+    for (const list of lists) {
+      listNames.add(list.name);
+      const ids = animatedIds.get(list.name);
+      if (!ids?.size) continue;
+      const keptIds = new Set();
+      for (const entry of list.entries) {
+        if (ids.has(entry.media.id)) keptIds.add(entry.media.id);
+      }
+      animatedIds.set(list.name, keptIds);
+    }
+    for (const name of animatedIds.keys()) {
+      if (!listNames.has(name)) animatedIds.delete(name);
+    }
+  });
+
+  const shouldAnimate = (listName, mediaId) => {
+    if (!animatedIds.has(listName)) animatedIds.set(listName, new Set());
+    const ids = animatedIds.get(listName);
+    if (ids.has(mediaId)) return false;
+    ids.add(mediaId);
+    return true;
+  };
+
   const entryWithShownScore = entry => {
     const score = props.shownScores.get(entry.media.id);
     return score === undefined ? entry : { ...entry, score };
@@ -225,9 +255,13 @@ export function MediaListContainerScoped(props) {
                 </Show>
               </div>
               <Show when={userMediaListCardStyle() === "rows"} fallback={
-                <VirtualGrid each={list().entries}>{(entry, index) => (
-                  <MediaCard selectable={props.editMode} selected={props.editMode && props.selectedIds.has(entry.media.id)} data-list-index={listIndex} data-entry-index={index()} showScore showScoreDelta={props.showScoreDelta} showStatus={list().name === COMBINED_LIST} hoverCard showDates showAdult showRepeats showNotes showHaltedStatus showFooter showEpisodesBehind={entry.status === "CURRENT" || entry.status === "REPEATING"} showAdvancedScores scoreFormat={user().mediaListOptions.scoreFormat} progressIncrement={isOwnProfile()} quickActions otherUsersEntry={!isOwnProfile()} media={entry.media} mediaListEntry={entryWithShownScore(entry)} afterMutation={responseEntry => mutateEntry(entry, responseEntry)} afterProgressMutation={responseEntry => mutateEntry(entry, responseEntry, false)} afterDelete={() => deleteEntry(entry)} />
-                )}</VirtualGrid>
+                <VirtualGrid each={list().entries}>{(entry, index) => {
+                  const animate = shouldAnimate(list().name, entry.media.id);
+
+                  return (
+                    <MediaCard cardZoomIn={animate} coverFadeIn={animate} selectable={props.editMode} selected={props.editMode && props.selectedIds.has(entry.media.id)} data-list-index={listIndex} data-entry-index={index()} showScore showScoreDelta={props.showScoreDelta} showStatus={list().name === COMBINED_LIST} hoverCard showDates showAdult showRepeats showNotes showHaltedStatus showFooter showEpisodesBehind={entry.status === "CURRENT" || entry.status === "REPEATING"} showAdvancedScores scoreFormat={user().mediaListOptions.scoreFormat} progressIncrement={isOwnProfile()} quickActions otherUsersEntry={!isOwnProfile()} media={entry.media} mediaListEntry={entryWithShownScore(entry)} afterMutation={responseEntry => mutateEntry(entry, responseEntry)} afterProgressMutation={responseEntry => mutateEntry(entry, responseEntry, false)} afterDelete={() => deleteEntry(entry)} />
+                  );
+                }}</VirtualGrid>
               }>
                 <VirtualList cacheKey={`${params.name}-${params.type}-${list().name}`} each={list().entries}>{(entry, index) => (
                   <MediaRowCard selectable={props.editMode} selected={props.editMode && props.selectedIds.has(entry.media.id)} data-list-index={listIndex} data-entry-index={index()} type={params.type} showStatus={list().name === COMBINED_LIST} showDates showProgress showUserScore scoreFormat={user().mediaListOptions.scoreFormat} otherUsersEntry={!isOwnProfile()} media={entry.media} mediaListEntry={entryWithShownScore(entry)} afterMutation={responseEntry => mutateEntry(entry, responseEntry)} afterDelete={() => deleteEntry(entry)} />
