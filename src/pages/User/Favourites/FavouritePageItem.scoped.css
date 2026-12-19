@@ -1,6 +1,7 @@
 @layer layout {
   li {
     position: relative;
+    isolation: isolate;
 
     &.hidden {
       display: none;
@@ -23,7 +24,7 @@
 
       &.dragging {
         pointer-events: none;
-        z-index: 4;
+        z-index: 2;
         scale: 1.05;
         filter: drop-shadow(0 6px 12px #000000b0);
       }

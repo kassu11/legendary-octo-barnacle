@@ -13,6 +13,7 @@ import "./StudioCard.scoped.css";
 export function StudioCard(props) {
   const [local, scoping] = splitProps(props, ["studio", "class"]);
   const covers = () => local.studio.media?.nodes || [];
+  const coversBackToFront = () => covers().toReversed();
 
   return (
     <A
@@ -25,8 +26,13 @@ export function StudioCard(props) {
     >
       <div class="covers" aria-hidden="true">
         <Show when={covers().length} fallback={<StudioIcon scoped class="placeholder" />}>
-          <For each={covers()}>{media => (
-            <img src={media.coverImage.large} alt="" loading="lazy" />
+          <For each={coversBackToFront()}>{(media, index) => (
+            <img
+              src={media.coverImage.large}
+              alt=""
+              loading="lazy"
+              style={{ "--scoped-depth": covers().length - 1 - index() }}
+            />
           )}</For>
         </Show>
       </div>

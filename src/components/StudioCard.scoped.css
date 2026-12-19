@@ -16,18 +16,13 @@
       border-color: color-mix(in oklab, var(--scoped-color) 75%, transparent);
 
       .covers img {
-        &:nth-child(2) {
-          translate: 4px 0;
-        }
-
-        &:nth-child(3) {
-          translate: 8px 0;
-        }
+        translate: calc(var(--scoped-depth) * 4px) 0;
       }
     }
 
     .covers {
       display: flex;
+      flex-direction: row-reverse;
       flex-shrink: 0;
       align-items: center;
       justify-content: center;
@@ -41,22 +36,11 @@
         border-radius: 4px;
         background-color: var(--bg);
         box-shadow: 0 2px 6px #0000009e;
+        scale: calc(1 - var(--scoped-depth) * .1);
         transition: .2s translate;
 
-        &:nth-child(1) {
-          z-index: 3;
-        }
-
-        &:nth-child(2) {
-          z-index: 2;
+        &:not(:last-child) {
           margin-left: -1.75rem;
-          scale: .9;
-        }
-
-        &:nth-child(3) {
-          z-index: 1;
-          margin-left: -1.75rem;
-          scale: .8;
         }
       }
 
