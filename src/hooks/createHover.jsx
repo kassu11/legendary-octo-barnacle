@@ -472,6 +472,15 @@ export function createHover(options = {}) {
 }
 
 /**
+ * A long press started drag hovering, so other touch gestures, like dragging a scroll container, should ignore the current touch
+ *
+ * @returns {boolean}
+ */
+export function isTouchDragHovering() {
+  return !!touch?.dragging;
+}
+
+/**
  * Renders children inside the global #hovers layer, so they are not clipped by overflow of the parent elements.
  * Remember to add position: absolute to the floating element.
  */

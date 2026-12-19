@@ -1,5 +1,6 @@
 import { onCleanup, onMount, splitProps } from "solid-js";
 import "./GridReelAutoFill.scoped.css";
+import { isTouchDragHovering } from "@/hooks/createHover";
 
 // Distance in px a pointer has to move before a press turns into a drag
 const DRAG_THRESHOLD = 10;
@@ -140,6 +141,12 @@ export function GridReelAutoFill(props) {
     if (scrollbarPressed && !(e.buttons & 1)) releaseScrollbar();
     if (e.pointerId !== pointerId) return;
     if (pointerType === "mouse" && e.buttons !== 1) return handlePointerUp(e);
+    // The finger moves sideways to choose a quick action, which must not drag the reel or cancel the click on release
+    if (!dragging && pointerType === "touch" && isTouchDragHovering()) {
+      pointerId = null;
+      preventClick = false;
+      return;
+    }
 
     const deltaX = e.clientX - startX;
     if (!dragging) {
