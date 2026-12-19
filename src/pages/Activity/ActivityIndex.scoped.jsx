@@ -5,6 +5,7 @@ import "./ActivityIndex.scoped.css";
 import { ActivityCard } from "@/components/Activity.scoped.jsx";
 import { Markdown } from "@/components/Markdown.scoped.jsx";
 import { CreatedAt } from "@/components/CreatedAt.jsx";
+import { UserHoverCard } from "@/components/user/UserHoverCard.scoped.jsx";
 import { createAnilistFetcher, sendAnilistFetcher } from "@/api/fetcherUtils.js";
 import { queries } from "@/api/api.js";
 import { createTimer } from "@/hooks/createTimer.js";
@@ -80,7 +81,10 @@ export function ActivityPage() {
             <div class="header">
               <div class="message-card-profile-header">
                 <img class="profile" src={reply.user.avatar.large} alt="Profile" />
-                <Link href={"/user/" + reply.user.name}>{reply.user.name}</Link>
+                <Link href={"/user/" + reply.user.name}>
+                  {reply.user.name}
+                  <UserHoverCard user={reply.user} />
+                </Link>
               </div>
               <CreatedAt createdAt={reply.createdAt} />
             </div>

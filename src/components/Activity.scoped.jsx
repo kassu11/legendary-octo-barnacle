@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/Button.scoped.jsx";
 import { createHover, HoverPortal } from "@/hooks/createHover";
 import { MediaHoverCard } from "./media/MediaHoverCard.scoped";
+import { UserHoverCard } from "./user/UserHoverCard.scoped.jsx";
 import { Switch, Show, Match, createSignal, mergeProps, For, createEffect } from "solid-js";
 import { Markdown } from "./Markdown.scoped.jsx";
 import "./Activity.scoped.css";
@@ -44,6 +45,7 @@ function ActivityProfile(props) {
     <A scoped class="profile-link" href={"/user/" + props.user.name}>
       <img class="avatar" src={props.user.avatar.large} alt="" />
       <span class="name">{props.user.name}</span>
+      <UserHoverCard user={props.user} />
     </A>
   );
 }

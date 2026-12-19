@@ -48,6 +48,7 @@ export { default as anilistGenresAndTags } from "./queries/anilistGenresAndTags.
 export { default as anilistExternalSources } from "./queries/anilistExternalSources.graphql";
 export { default as mediaListEntry } from "./queries/mediaListEntry.graphql";
 export { default as getUserByName } from "./queries/getUserByName.graphql";
+export { default as anilistUserHoverCard } from "./queries/anilistUserHoverCard.graphql";
 export { default as profileActivity } from "./queries/profileActivity.graphql";
 export { default as currentUser } from "./queries/currentUser.graphql";
 export { default as animeThemesByExternalSite } from "./queries/animeThemesByExternalSite.graphql";

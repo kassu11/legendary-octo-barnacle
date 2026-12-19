@@ -6,6 +6,7 @@ import { EntryNotesButton } from "@/components/media/EntryNotesButton.scoped.jsx
 import { SectionHeader } from "@/components/ui/SectionHeader.scoped.jsx";
 import { Intersection } from "@/components/utils/Intersection.scoped.jsx";
 import { Tooltip } from "@/components/Tooltip.scoped.jsx";
+import { UserHoverCard } from "@/components/user/UserHoverCard.scoped.jsx";
 import { useMediaInfo } from "@/state/providers";
 import { queries } from "@/api/api.js";
 import { RepeatIcon } from "@/assets/icons.jsx";
@@ -185,6 +186,7 @@ function Friend(props) {
           </span>
         </Show>
         <Score scoped highlight class="score" format={props.friend.user.mediaListOptions.scoreFormat} score={props.friend.score} />
+        <UserHoverCard user={props.friend.user} />
       </A>
     </li>
   );

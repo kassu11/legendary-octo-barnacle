@@ -6,6 +6,7 @@ import { CreatedAt } from "@/components/CreatedAt.jsx";
 import { Link } from "@/components/ui/Link.scoped.jsx";
 import { MediaCard } from "@/components/media/MediaCard.scoped.jsx";
 import { MediaQuickActions } from "@/components/media/MediaQuickActions.scoped.jsx";
+import { UserHoverCard } from "@/components/user/UserHoverCard.scoped.jsx";
 import { globalEditedMedia, setMediaPageAnilistData } from "@/state/globalState.js";
 import "./NotificationCard.scoped.css";
 
@@ -100,6 +101,7 @@ export function NotificationCard(props) {
           <Match when={target().avatar}>
             <A scoped class="image-link" href={userUrl(local.notification.user)} aria-label={local.notification.user.name}>
               <img src={target().image} alt="" />
+              <UserHoverCard user={local.notification.user} />
             </A>
           </Match>
           <Match when={target().image}>
@@ -142,7 +144,7 @@ export function NotificationCard(props) {
 }
 
 function NotificationText(props) {
-  const userLink = () => <strong class="strong"><Link href={userUrl(props.notification.user)}>{props.notification.user.name}</Link></strong>;
+  const userLink = () => <strong class="strong"><Link href={userUrl(props.notification.user)}>{props.notification.user.name}<UserHoverCard user={props.notification.user} /></Link></strong>;
   const mediaLink = () => (
     <strong class="strong">
       <Link href={mediaUrl(props.notification.media)} onClick={() => setMediaPageAnilistData({ data: { data: { Media: props.notification.media } } })}>

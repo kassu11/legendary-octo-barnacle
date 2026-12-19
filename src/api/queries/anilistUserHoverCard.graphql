@@ -1,0 +1,30 @@
+query ($id: Int!) {
+  User(id: $id) {
+    id
+    name
+    avatar {
+      large
+    }
+    bannerImage
+    createdAt
+    donatorTier
+    donatorBadge
+    isFollowing
+    isFollower
+    options {
+      profileColor
+    }
+    statistics {
+      anime {
+        count
+        meanScore
+        minutesWatched
+      }
+      manga {
+        count
+        meanScore
+        chaptersRead
+      }
+    }
+  }
+}

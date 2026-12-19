@@ -1,5 +1,5 @@
 @layer component {
-  [data-scope-root] {
+  .user-hover-card {
     --scoped-readable-color: oklch(from var(--user-profile-color, var(--text)) max(l, .75) c h);
     position: absolute;
     display: grid;
