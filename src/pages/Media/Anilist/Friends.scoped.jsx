@@ -184,7 +184,7 @@ function Friend(props) {
             <Tooltip placements={["bottom", "top"]}>Repeated {props.friend.repeat} {props.friend.repeat === 1 ? "time" : "times"}</Tooltip>
           </span>
         </Show>
-        <Score scoped class="score" format={props.friend.user.mediaListOptions.scoreFormat} score={props.friend.score} />
+        <Score scoped highlight class="score" format={props.friend.user.mediaListOptions.scoreFormat} score={props.friend.score} />
       </A>
     </li>
   );
