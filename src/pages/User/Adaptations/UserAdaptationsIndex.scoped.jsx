@@ -1,5 +1,5 @@
 import { useParams, useSearchParams } from "@solidjs/router";
-import { createEffect, createMemo, createRenderEffect, createSignal, onCleanup, Show } from "solid-js";
+import { createEffect, createMemo, createRenderEffect, createSignal, onCleanup, Show, untrack } from "solid-js";
 import { createStore, reconcile } from "solid-js/store";
 import { debounce } from "@solid-primitives/scheduled";
 import { useUser } from "@/state/providers";
@@ -15,7 +15,7 @@ import { MediaRowCard } from "@/components/media/MediaRowCard.scoped.jsx";
 import { VirtualGrid } from "@/components/VirtualGrid.scoped.jsx";
 import { VirtualList } from "@/components/VirtualList.scoped.jsx";
 import { CardStyleToggle } from "@/components/search/CardStyleToggle.scoped.jsx";
-import { setUserMediaListCardStyle, tabTime, userMediaListCardStyle } from "@/state/globalState";
+import { historyNavigation, scrollToSubNavigation, setUserMediaListCardStyle, tabTime, userMediaListCardStyle } from "@/state/globalState";
 import { arrayUtils } from "@/utils/utils.js";
 import { scrollYBelowNavigation } from "@/utils/scrollUtils.js";
 import { AdaptationSearchControls, ANY_LIST_STATUS, LIST_STATUS_DEFAULT, relationTexts } from "./AdaptationSearchControls.scoped.jsx";
@@ -209,14 +209,17 @@ export function UserAdaptations(props) {
 
   const [adaptationsBody, setAdaptationsBody] = createSignal();
 
-  // Skips the profile banner when landing on the page. Waits for the list, so the page is tall enough to scroll
-  let scrolledToAdaptations = false;
+  // Opening the page shows the list from the start, below the profile navigation, and hides the main navigation. History navigation only skips the profile banner, so the restored scroll position is kept
+  // Waits for the list, so the page is tall enough to scroll
+  let scrolledListKey;
   createEffect(() => {
     const target = adaptationsBody();
-    if (scrolledToAdaptations || !target || !listData.data) return;
-    scrolledToAdaptations = true;
+    const listKey = name() + "/" + params.type;
+    if (!target || !listData.data || scrolledListKey === listKey) return;
+    scrolledListKey = listKey;
     const targetY = scrollYBelowNavigation(target);
-    if (window.scrollY < targetY) window.scrollTo(0, targetY);
+    if (!untrack(historyNavigation)) scrollToSubNavigation(targetY);
+    else if (window.scrollY < targetY) window.scrollTo(0, targetY);
   });
 
   const skeletons = () => Array(previousHistoryCount() ?? 0).fill(null);

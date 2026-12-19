@@ -1,8 +1,9 @@
 @layer layout {
   .adaptations {
+    grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
+    grid-template-columns: subgrid;
+    row-gap: 8px;
     scroll-margin-top: var(--user-page-scroll-margin);
 
     .adaptations-content {
@@ -25,5 +26,14 @@
         }
       }
     }
+  }
+}
+
+/* The children are mostly other components, so they don't have this file's scope. They are in the content column by default.
+   A lower layer and no specificity let full width components, like the mobile active queries, place themselves over the side columns */
+@layer component {
+  /* eslint-disable-next-line local-css/no-unscoped-selector */
+  :where(.adaptations) > _* {
+    grid-column: 2;
   }
 }

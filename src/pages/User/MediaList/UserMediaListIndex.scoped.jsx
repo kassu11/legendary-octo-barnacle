@@ -16,7 +16,7 @@ import { formatMSToString } from "@/utils/timeUtils.js";
 import { isTypeFunction } from "@/utils/functionUtils.js";
 import { asserts, arrayUtils } from "@/utils/utils.js";
 import { setFetcherValueToStorage } from "@/utils/storageUtils.js";
-import { authUserData, globalEditedMedia, setUserMediaListAutoSave, storeGlobalEditedMedia, userMediaListAutoSave } from "@/state/globalState";
+import { authUserData, globalEditedMedia, historyNavigation, scrollToSubNavigation, setUserMediaListAutoSave, storeGlobalEditedMedia, userMediaListAutoSave } from "@/state/globalState";
 import { createCleanUpAbortController } from "@/utils/abortUtils";
 import { COMBINED_LIST } from "@/constants/mediaLists.js";
 import { scrollYBelowNavigation } from "@/utils/scrollUtils.js";
@@ -327,14 +327,16 @@ export function UserMediaList() {
 
   const [listBody, setListBody] = createSignal();
 
-  // Skip the profile banner when landing on the page. Waits for the list, so the page is tall enough to scroll
-  let scrolledToList = false;
+  // Opening a list shows it from the start, below the profile navigation, and hides the main navigation. History navigation only skips the profile banner, so the restored scroll position is kept
+  let scrolledListKey;
   createEffect(() => {
     const target = listBody();
-    if (scrolledToList || !target) return;
-    scrolledToList = true;
+    const listKey = name() + "/" + params.type;
+    if (!target || scrolledListKey === listKey) return;
+    scrolledListKey = listKey;
     const targetY = scrollYBelowNavigation(target);
-    if (window.scrollY < targetY) window.scrollTo(0, targetY);
+    if (!untrack(historyNavigation)) scrollToSubNavigation(targetY);
+    else if (window.scrollY < targetY) window.scrollTo(0, targetY);
   });
 
   return (

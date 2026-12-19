@@ -193,8 +193,13 @@
       }
     }
 
+    /* Subgrid, so the pages can place full width elements in the side columns */
     .view {
       grid-area: view;
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: subgrid;
+      align-content: start;
       min-width: 0;
       min-height: 100vh;
     }
@@ -204,5 +209,14 @@
     to {
       background-position: 0 0, 200% 0;
     }
+  }
+}
+
+/* The pages come from the router, so they don't have this file's scope. They are in the content column by default.
+   A lower layer and no specificity let the pages place themselves over the side columns */
+@layer component {
+  /* eslint-disable-next-line local-css/no-unscoped-selector */
+  :where(.user-page .view) > _* {
+    grid-column: 2;
   }
 }

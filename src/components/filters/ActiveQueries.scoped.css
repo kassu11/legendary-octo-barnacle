@@ -1,20 +1,37 @@
 @layer component {
-  .active-queries {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    padding: 0;
-    margin: 0;
-    list-style: none;
+  [data-scope-root] {
+    ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 0;
+      margin: 0;
+      list-style: none;
+    }
 
     /* Active queries should not take multiple rows of the screen in mobile */
     &.single-row {
-      flex-wrap: nowrap;
       overflow-x: auto;
       scrollbar-width: none;
 
-      li {
-        flex-shrink: 0;
+      ul {
+        flex-wrap: nowrap;
+
+        li {
+          flex-shrink: 0;
+        }
+      }
+    }
+
+    /* The chips start in the content column, and the scrolling row reaches the side columns */
+    &.full-bleed {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: subgrid;
+
+      ul {
+        grid-column: 2;
+        min-width: 0;
       }
     }
 

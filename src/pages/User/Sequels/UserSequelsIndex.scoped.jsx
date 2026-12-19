@@ -1,6 +1,6 @@
 import { useParams, useSearchParams } from "@solidjs/router";
 import { useUser } from "@/state/providers";
-import { createEffect, createMemo, createRenderEffect, createSignal, For, onCleanup, Show } from "solid-js";
+import { createEffect, createMemo, createRenderEffect, createSignal, For, onCleanup, Show, untrack } from "solid-js";
 import { createCleanUpAbortController } from "@/utils/abortUtils";
 import { createAnilistFetcher, sendAnilistFetcher } from "@/api/fetcherUtils";
 import { queries } from "@/api/api";
@@ -16,7 +16,7 @@ import { MediaRowCard } from "@/components/media/MediaRowCard.scoped.jsx";
 import { VirtualGrid } from "@/components/VirtualGrid.scoped.jsx";
 import { VirtualList } from "@/components/VirtualList.scoped.jsx";
 import { CardStyleToggle } from "@/components/search/CardStyleToggle.scoped.jsx";
-import { setUserMediaListCardStyle, tabTime, userMediaListCardStyle } from "@/state/globalState";
+import { historyNavigation, scrollToSubNavigation, setUserMediaListCardStyle, tabTime, userMediaListCardStyle } from "@/state/globalState";
 import { arrayUtils } from "@/utils/utils.js";
 import { scrollYBelowNavigation } from "@/utils/scrollUtils.js";
 import { ALL_RELATIONS, ANY_STATUS, PREQUEL_STATUS_DEFAULT, relationListOptions, SEQUEL_STATUS_DEFAULT, SequelSearchControls } from "./SequelSearchControls.scoped.jsx";
@@ -179,14 +179,17 @@ export function UserSequels() {
 
   const [sequelsBody, setSequelsBody] = createSignal();
 
-  // Skip the profile banner when landing on the page. Waits for the lists, so the page is tall enough to scroll
-  let scrolledToSequels = false;
+  // Opening the page shows the lists from the start, below the profile navigation, and hides the main navigation. History navigation only skips the profile banner, so the restored scroll position is kept
+  // Waits for the lists, so the page is tall enough to scroll
+  let scrolledListKey;
   createEffect(() => {
     const target = sequelsBody();
-    if (scrolledToSequels || !target || !listData.data) return;
-    scrolledToSequels = true;
+    const listKey = name() + "/" + params.type;
+    if (!target || !listData.data || scrolledListKey === listKey) return;
+    scrolledListKey = listKey;
     const targetY = scrollYBelowNavigation(target);
-    if (window.scrollY < targetY) window.scrollTo(0, targetY);
+    if (!untrack(historyNavigation)) scrollToSubNavigation(targetY);
+    else if (window.scrollY < targetY) window.scrollTo(0, targetY);
   });
   // Sequels are shown above prequels, no matter the order they were selected in
   const shownLists = createMemo(() => relationListOptions.filter(option => list().includes(option.id)));

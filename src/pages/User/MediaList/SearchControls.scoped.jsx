@@ -166,7 +166,7 @@ export function SearchControlsScoped(props) {
         <ActiveQueries activeQueries={activeQueries()} />
         <Filters />
       </MobileFilters>
-      <ActiveQueries activeQueries={activeQueries()} singleRow />
+      <ActiveQueries activeQueries={activeQueries()} singleRow fullBleed />
     </Show>
   );
 

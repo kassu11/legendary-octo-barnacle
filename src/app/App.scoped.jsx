@@ -12,7 +12,7 @@ import { MainLoadingBar } from "./MainLoadingBar.scoped";
 import { ApplicationNotifications } from "./ApplicationNotifications.scoped";
 import { createParsedSearchParams } from "@/components/search/parsedSearchParams";
 import { ParsedSearchParamsContext } from "@/state/providers";
-import { setOnReloadedView, settingsShowDevBranch } from "@/state/globalState";
+import { setHistoryNavigation, setOnReloadedView, settingsShowDevBranch } from "@/state/globalState";
 import { createCleanUpAbortController } from "@/utils/abortUtils";
 
 const portIsOpen = port => fetch("http://localhost:" + port, { signal: AbortSignal.timeout(100) }).then(() => true).catch(() => false);
@@ -39,6 +39,8 @@ function App(props) {
   });
 
   useBeforeLeave(e => {
+    // The router gives back and forward navigation as a history delta in place of a url
+    setHistoryNavigation(typeof e.to === "number");
     // Leaving the reloaded page ends the reload. Redirects like "/" -> "/anime" still count as the reloaded page,
     // but filter changes also use replace, so a replace counts as leaving when the search params change
     if (!e.options?.replace || new URL(e.to, location.href).search !== location.search) setOnReloadedView(false);

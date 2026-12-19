@@ -27,7 +27,7 @@ import { createAnilistFetcher, createJsonGetFetcher, sendAnilistFetcher, sendFet
 import { setFetcherValueToStorage } from "@/utils/storageUtils.js";
 import { MediaPageApiSwitcher } from "./MediaPageApiSwitcher.scoped.jsx";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
-import { authUserData, globalEditedMedia, mediaPageAnilistData, setMainNavigationHidden, setMediaPageAnilistData } from "@/state/globalState";
+import { authUserData, globalEditedMedia, mediaPageAnilistData, scrollToSubNavigation, setMediaPageAnilistData } from "@/state/globalState";
 import { ListEntryQuickEdit } from "./ListEntryQuickEdit.scoped.jsx";
 import { ChevronDownIcon } from "@/assets/icons.jsx";
 import useMediaQuery from "@/hooks/useMediaQuery.js";
@@ -216,9 +216,7 @@ export function MediaInfoContent(props) {
     navigationElement.style.position = "static";
     const targetY = navigationElement.getBoundingClientRect().top + window.scrollY;
     navigationElement.style.position = "";
-    if (window.scrollY <= targetY) return;
-    window.scrollTo(0, targetY);
-    window.addEventListener("scroll", () => setMainNavigationHidden(true), { once: true });
+    if (window.scrollY > targetY) scrollToSubNavigation(targetY);
   }, { defer: true }));
 
   const insideHorizontalScroller = (element, root) => {
