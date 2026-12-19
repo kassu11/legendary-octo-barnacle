@@ -1,30 +1,16 @@
 @layer layout {
   [data-scope-root] {
-    position: relative;
+    min-width: 0;
 
-    .loader-circle {
-      left: 50%;
-      transform: translateX(-50%);
+    header {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      margin-bottom: 12px;
 
-      &.refresh {
-        position: absolute;
-        z-index: 2;
-        top: 8px;
-      }
-
-      &.new {
-        margin-block: 16px;
-      }
-    }
-
-    .activities-container {
-      gap: .5rem;
-
-      .activity-placeholder {
-        height: 5rem;
-        border-radius: 8px;
-        background-color: var(--bg);
-        opacity: .5;
+      h2 {
+        margin-right: auto;
       }
     }
   }

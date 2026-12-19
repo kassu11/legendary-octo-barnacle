@@ -1,0 +1,24 @@
+@layer layout {
+  [data-scope-root] {
+    position: relative;
+
+    .loader-circle {
+      left: 50%;
+      transform: translateX(-50%);
+
+      &.refresh {
+        position: absolute;
+        z-index: 2;
+        top: 8px;
+      }
+
+      &.new {
+        margin-block: 16px;
+      }
+    }
+
+    .activity {
+      display: grid;
+    }
+  }
+}

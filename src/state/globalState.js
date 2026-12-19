@@ -21,7 +21,8 @@ export const [anilistMediaById, storeAnilistMediaById] = createStore({});
 const requestedLinkedMediaIds = new Set();
 export const fetchActivityLinkedMedia = activities => {
   const ids = [];
-  for (const { text } of activities) {
+  for (const activity of activities) {
+    const text = activity.text ?? activity.message;
     for (let index = text?.indexOf("anilist.co/") ?? -1; index !== -1; index = text.indexOf("anilist.co/", index + 1)) {
       const idStart = index + "anilist.co/anime/".length;
       const id = Number.parseInt(text.slice(idStart, idStart + 9), 10);

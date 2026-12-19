@@ -1,7 +1,8 @@
 import { Button, ButtonGroup } from "@/components/ui/Button.scoped.jsx";
 import "./Activity.scoped.css";
 import { batch, createEffect, Show } from "solid-js";
-import { HomePageActivityReel } from "./ActivityReel.jsx";
+import { queries } from "@/api/api.js";
+import { ActivityFeed } from "@/components/ActivityFeed.scoped.jsx";
 import { createLocalStorageBooleanSignal, createLocalStorageJsonSignal, createLocalStorageSignal } from "@/utils/localStorageUtils.js";
 
 export function Activity() {
@@ -52,7 +53,7 @@ export function Activity() {
         </ButtonGroup>
       </header>
       <Show when={variables()} keyed>
-        <HomePageActivityReel variables={variables()}/>
+        <ActivityFeed query={queries.anilistActivity} variables={variables()} />
       </Show>
     </section>
   );

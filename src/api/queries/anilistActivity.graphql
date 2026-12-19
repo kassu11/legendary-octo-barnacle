@@ -3,6 +3,7 @@ query (
   $hasReplies: Boolean = false
   $activityType: ActivityType
   $page: Int
+  $createdAtLesser: Int
 ) {
   Page(page: $page, perPage: 25) {
     pageInfo {
@@ -17,6 +18,7 @@ query (
       type: $activityType
       hasRepliesOrTypeText: $hasReplies
       type_in: [TEXT, ANIME_LIST, MANGA_LIST]
+      createdAt_lesser: $createdAtLesser
       sort: ID_DESC
     ) {
       ... on TextActivity {

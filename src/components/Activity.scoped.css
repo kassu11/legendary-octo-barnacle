@@ -1,195 +1,237 @@
-.activity-card-text {
-  min-height: 5rem;
-  background-color: var(--bg);
-  border-radius: 8px;
-  padding: 1rem;
-
-  .header {
-    display: flex;
-    justify-content: space-between;
-  }
-  .content {
-    margin-top: .5rem;
-    overflow-wrap: anywhere;
-    /* Inherited by the markdown HTML, which can't be scoped */
-    white-space: break-spaces;
-    max-height: 800px;
-    overflow: auto;
-
-    /* eslint-disable-next-line local-css/no-unscoped-selector */
-    _* {
-      overflow-wrap: anywhere;
-      white-space: break-spaces;
-    }
-  }
-  .footer {
-    margin-top: .5rem;
-    gap: .5rem;
-    display: flex;
-    justify-content: end;
-  }
-}
-
-.activity-like-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  gap: .25rem;
-
-  li {
-    display: flex;
-    align-items: center;
-    gap: .5rem;
-  }
-  img {
-    aspect-ratio: 1/1;
-    width: 2rem;
-    border-radius: 8px;
-  }
-}
-
-.activity-card-media {
-  position: relative;
-  display: grid;
-  gap: .75rem;
-  grid-template-columns: 5.5rem minmax(0, 1fr) auto;
-  background-color: var(--bg);
-  border-radius: 8px;
-
-  &.small {
-    grid-template-columns: 3.5rem minmax(0, 1fr) auto;
-  }
-
-  &, &.small {
-    @media (width < 35em) {
-      grid-template-columns: 4.5rem minmax(0, 1fr);
-      gap: 0 10px;
-    }
-  }
-
-  > .activity-media-link {
-    @media (width < 35em) {
-      grid-row: span 2;
-    }
-
-    overflow: clip;
-    border-radius: 8px 0 0 8px;
-  }
-
-  .cover {
-    height: 100%;
-    width: 100%;
-    object-fit: cover;
-    aspect-ratio: 5.5/8;
-  }
-
-  .main {
-    padding-block: .75rem;
-    color: var(--text-muted);
-    overflow-wrap: anywhere;
-
-    @media (width < 35em) {
-      padding-right: 8px;
-    }
-
-    p {
-      margin-top: 8px;
-    }
-  }
-
-  .right {
-    padding: .75rem .75rem .75rem 0;
-    display: flex;
-    flex-direction: column;
+@layer component {
+  /* The tooltip is rendered in a portal outside the card */
+  .activity-like-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
     gap: .25rem;
-    align-items: end;
 
-    @media (width < 35em) {
-      flex-direction: row;
-      align-items: center;
-      padding-top: 0;
-    }
-  }
-}
-
-.activity-card-media, .activity-card-text {
-  box-shadow: 0 3px 8px #0000009e;
-
-  .activity-profile-header {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    width: fit-content;
-    max-width: 100%;
-    font-weight: 600;
-  }
-
-  .profile {
-    border-radius: 50%;
-    object-fit: cover;
-    flex: none;
-    height: 2rem;
-    width: 2rem;
-  }
-
-  .created-at {
-    margin-bottom: auto;
-    font-size: var(--fs-300);
-    color: var(--text-muted);
-    text-align: right;
-
-    @media (width < 35em) {
-      margin: 0 auto 0 0;
-      text-align: left;
-    }
-  }
-
-  button {
-    font-size: var(--fs-300);
-    padding: 5px 10px;
-    border-radius: 16px;
-    border: none;
-    cursor: pointer;
-    background: var(--bg-light);
-    color: var(--text);
-    transition: .15s filter;
-
-    &:hover, &:focus-visible {
-      filter: brightness(1.3);
-    }
-  }
-
-  button.active {
-    color: color-mix(in oklab, var(--crimson-400), white 40%);
-    background-color: color-mix(in oklab, var(--crimson-400) 15%, var(--bg));
-    border-color: transparent;
-  }
-
-  .cp-activity-delete svg {
-    display: block;
-    margin-inline: auto;
-    width: 1rem;
-    height: 1rem;
-  }
-
-  .activity-delete-dialog {
-    margin: auto;
-    padding: 20px;
-    border: none;
-    border-radius: 8px;
-    background: var(--bg);
-    color: var(--text);
-
-    form {
+    li {
       display: flex;
-      justify-content: end;
-      gap: 8px;
-      margin-top: 16px;
+      align-items: center;
+      gap: .5rem;
     }
 
-    &::backdrop {
-      background-color: var(--shadow);
+    img {
+      aspect-ratio: 1 / 1;
+      width: 2rem;
+      border-radius: 6px;
+      object-fit: cover;
+    }
+  }
+
+  [data-scope-root] {
+    display: grid;
+    min-width: 0;
+    background-color: var(--bg);
+    border-radius: 8px;
+    box-shadow: 0 3px 8px #0000009e;
+    overflow: clip;
+
+    &.list {
+      grid-template-columns: 4.5rem minmax(0, 1fr);
+
+      &.no-header {
+        grid-template-columns: 3.75rem minmax(0, 1fr);
+      }
+    }
+
+    .cover-link {
+      display: block;
+      background-color: var(--bg-light);
+
+      .cover {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        aspect-ratio: 5.5 / 8;
+      }
+    }
+
+    .body {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+      padding: 10px 12px 8px;
+
+      .header {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px 8px;
+
+        .profile-link {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          min-width: 0;
+          color: var(--text);
+          font-weight: 600;
+          text-decoration: none;
+
+          &:hover .name, &:focus-visible .name {
+            text-decoration: underline;
+          }
+
+          .avatar {
+            flex: none;
+            width: 2rem;
+            height: 2rem;
+            border-radius: 6px;
+            object-fit: cover;
+          }
+
+          .name {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+          }
+        }
+
+        .message-arrow {
+          flex: none;
+          width: .875rem;
+          height: .875rem;
+          color: var(--text-muted);
+        }
+
+        .badge {
+          padding: 1px 8px;
+          border-radius: 4px;
+          background-color: var(--bg-light);
+          color: var(--text-muted);
+          font-size: var(--fs-300);
+
+          &.private {
+            color: var(--gold-400);
+          }
+        }
+      }
+
+      .list-status {
+        color: var(--text-muted);
+        font-size: var(--fs-300);
+
+        .status {
+          color: var(--status-color, var(--text-muted));
+          font-weight: 600;
+        }
+
+        .progress {
+          color: var(--text);
+          font-weight: 600;
+        }
+      }
+
+      .media-title {
+        --line-clamp: 2;
+        width: fit-content;
+        color: var(--text);
+        font-weight: 600;
+        line-height: 1.3;
+        text-decoration: none;
+        overflow-wrap: anywhere;
+
+        &:hover, &:focus-visible {
+          text-decoration: underline;
+        }
+      }
+
+      .content {
+        overflow-wrap: anywhere;
+        /* Inherited by the markdown HTML, which can't be scoped */
+        white-space: break-spaces;
+        max-height: 800px;
+        overflow: auto;
+
+        /* eslint-disable-next-line local-css/no-unscoped-selector */
+        _* {
+          overflow-wrap: anywhere;
+          white-space: break-spaces;
+        }
+      }
+
+      .footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: auto;
+
+        .created-at {
+          color: var(--text-muted);
+          font-size: var(--fs-300);
+        }
+
+        .actions {
+          display: flex;
+          align-items: center;
+          gap: 4px;
+
+          .action {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-height: 1.75rem;
+            min-width: 1.75rem;
+            justify-content: center;
+            padding: 4px 8px;
+            border: none;
+            border-radius: 6px;
+            background: none;
+            color: var(--text-muted);
+            font-size: var(--fs-300);
+            text-decoration: none;
+            cursor: pointer;
+            transition: .15s background-color, .15s color;
+
+            &:hover, &:focus-visible {
+              background-color: var(--bg-light);
+              color: var(--text);
+            }
+
+            &:disabled {
+              cursor: default;
+              opacity: .5;
+            }
+
+            .icon {
+              width: .875rem;
+              height: .875rem;
+            }
+
+            &.like[aria-pressed="true"] {
+              color: color-mix(in oklab, var(--crimson-400), white 30%);
+            }
+
+            &.delete:hover, &.delete:focus-visible {
+              color: var(--red-400);
+            }
+          }
+
+          .activity-delete-dialog {
+            margin: auto;
+            padding: 20px;
+            border: none;
+            border-radius: 8px;
+            background: var(--bg);
+            color: var(--text);
+
+            form {
+              display: flex;
+              justify-content: end;
+              gap: 8px;
+              margin-top: 16px;
+            }
+
+            &::backdrop {
+              background-color: var(--shadow);
+            }
+          }
+        }
+      }
     }
   }
 }

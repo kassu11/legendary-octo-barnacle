@@ -1,4 +1,4 @@
-query ($id: Int, $type: ActivityType, $page: Int) {
+query ($id: Int, $type: ActivityType, $page: Int, $createdAtLesser: Int) {
   Page(page: $page, perPage: 25) {
     pageInfo {
       total
@@ -7,7 +7,7 @@ query ($id: Int, $type: ActivityType, $page: Int) {
       lastPage
       hasNextPage
     }
-    activities(userId: $id, type: $type, sort: [PINNED, ID_DESC]) {
+    activities(userId: $id, type: $type, createdAt_lesser: $createdAtLesser, sort: [PINNED, ID_DESC]) {
       ... on ListActivity {
         id
         type
