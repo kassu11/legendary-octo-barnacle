@@ -287,6 +287,15 @@ function CardsLoading(props) {
   const params = useParams();
   const lists = createMemo(() => localListCounts[params.name] ?? []);
   const firstVisibleList = createMemo(() => lists().find(list => list.entries.length && props.isListVisible(list.name)));
+  // Loader positions by list name that have played the zoom in animation, so scrolling doesn't play it again
+  const animatedIndexes = new Map();
+  const shouldAnimate = (listName, index) => {
+    if (!animatedIndexes.has(listName)) animatedIndexes.set(listName, new Set());
+    const indexes = animatedIndexes.get(listName);
+    if (indexes.has(index)) return false;
+    indexes.add(index);
+    return true;
+  };
 
   return (
     <For each={lists()}>{list => (
@@ -299,8 +308,8 @@ function CardsLoading(props) {
             </Show>
           </div>
           <Show when={userMediaListCardStyle() === "rows"} fallback={
-            <VirtualGrid each={list.entries}>{() => (
-              <MediaCard />
+            <VirtualGrid each={list.entries}>{(_, index) => (
+              <MediaCard cardZoomIn={shouldAnimate(list.name, index())} />
             )}</VirtualGrid>
           }>
             <VirtualList each={list.entries}>{() => (
