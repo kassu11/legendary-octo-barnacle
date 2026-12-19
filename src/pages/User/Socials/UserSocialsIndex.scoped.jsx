@@ -1,8 +1,10 @@
 import { A, useParams } from "@solidjs/router";
-import { createEffect, For, on, Show } from "solid-js";
+import { createEffect, createSignal, For, on, Show, untrack } from "solid-js";
 import { useUser } from "@/state/providers.js";
 import { signals } from "@/utils/utils.js";
 import { modes } from "@/constants/constants.js";
+import { historyNavigation, scrollToSubNavigation } from "@/state/globalState.js";
+import { scrollYBelowNavigation } from "@/utils/scrollUtils.js";
 import { SocialUserList } from "./SocialUserList.scoped.jsx";
 import "./UserSocialsIndex.scoped.css";
 
@@ -21,8 +23,22 @@ export function Socials() {
 
   const selected = () => SOCIAL_TYPES.find(social => social.type === params.socialType) || SOCIAL_TYPES[0];
 
+  const [pageElement, setPageElement] = createSignal();
+
+  // Opening the page shows it below the profile navigation and hides the main navigation. History navigation keeps the restored scroll position, but not above the page
+  let scrolledPageKey;
+  createEffect(() => {
+    const target = pageElement();
+    const pageKey = user().name;
+    if (!target || scrolledPageKey === pageKey) return;
+    scrolledPageKey = pageKey;
+    const targetY = scrollYBelowNavigation(target);
+    if (!untrack(historyNavigation)) scrollToSubNavigation(targetY);
+    else if (window.scrollY < targetY) window.scrollTo(0, targetY);
+  });
+
   return (
-    <div class="user-profile-socials">
+    <div ref={setPageElement} class="user-profile-socials">
       <div class="header">
         <nav class="social-types" aria-label="Social types">
           <ul>

@@ -180,12 +180,11 @@ export function UserSequels() {
   const [sequelsBody, setSequelsBody] = createSignal();
 
   // Opening the page shows the lists from the start, below the profile navigation, and hides the main navigation. History navigation only skips the profile banner, so the restored scroll position is kept
-  // Waits for the lists, so the page is tall enough to scroll
   let scrolledListKey;
   createEffect(() => {
     const target = sequelsBody();
     const listKey = name() + "/" + params.type;
-    if (!target || !listData.data || scrolledListKey === listKey) return;
+    if (!target || scrolledListKey === listKey) return;
     scrolledListKey = listKey;
     const targetY = scrollYBelowNavigation(target);
     if (!untrack(historyNavigation)) scrollToSubNavigation(targetY);

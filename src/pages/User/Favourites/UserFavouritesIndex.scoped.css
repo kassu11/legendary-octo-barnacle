@@ -1,5 +1,6 @@
 @layer layout {
   .user-profile-favourites {
+    scroll-margin-top: var(--user-page-scroll-margin);
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 1rem;

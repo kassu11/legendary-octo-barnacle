@@ -210,12 +210,11 @@ export function UserAdaptations(props) {
   const [adaptationsBody, setAdaptationsBody] = createSignal();
 
   // Opening the page shows the list from the start, below the profile navigation, and hides the main navigation. History navigation only skips the profile banner, so the restored scroll position is kept
-  // Waits for the list, so the page is tall enough to scroll
   let scrolledListKey;
   createEffect(() => {
     const target = adaptationsBody();
     const listKey = name() + "/" + params.type;
-    if (!target || !listData.data || scrolledListKey === listKey) return;
+    if (!target || scrolledListKey === listKey) return;
     scrolledListKey = listKey;
     const targetY = scrollYBelowNavigation(target);
     if (!untrack(historyNavigation)) scrollToSubNavigation(targetY);
