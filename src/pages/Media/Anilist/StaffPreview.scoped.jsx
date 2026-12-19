@@ -10,7 +10,7 @@ export function StaffPreview(props) {
       <Show when={props.staff}>
         <div>
           <SectionHeader noScroll href="staff" title="Staff" />
-          <ol class="grid-row-clamp grid-column-auto-fill">
+          <ol>
             <For each={props.staff}>{staff => (
               <li>
                 <A scoped href={"/ani/staff/" + staff.node.id + "/" + formatTitleToUrl(staff.node.name.userPreferred) + (props.isAdult ? "?age=any" : "")}>

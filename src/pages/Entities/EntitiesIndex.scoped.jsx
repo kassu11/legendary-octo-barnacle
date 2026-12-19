@@ -489,7 +489,7 @@ function CharactersPage(props) {
         title="Characters"
         noun="characters"
       />
-      <ol class="grid-column-auto-fill">
+      <ol class="entity-grid">
         <For each={visibleCharacters()}>{character => (
           <Show when={character.actorRoles.length} fallback={
             <EntityCard
@@ -647,7 +647,7 @@ function MalCharacters(props) {
 
 function MalCharacterList(props) {
   return (
-    <ol class="grid-column-auto-fill">
+    <ol class="entity-grid">
       <For each={props.characters}>{character => (
         <Show when={character.voiceActors.length} fallback={
           <EntityCard
@@ -791,7 +791,7 @@ function AnilistStaff(props) {
         title="Staff"
         noun="staff"
       />
-      <ol class="grid-column-auto-fill">
+      <ol class="entity-grid">
         <For each={visibleStaff()}>{staff => (
           <EntityCard
             href={"/ani/staff/" + staff.edge.node.id + ageQuery()}
@@ -893,7 +893,7 @@ function MalStaff(props) {
           </Show>
         </h2>
       </Show>
-      <ol class="grid-column-auto-fill">
+      <ol class="entity-grid">
         <For each={visibleStaff()}>{staff => (
           <EntityCard
             href={jikanStaffUrl(staff.entry.person)}

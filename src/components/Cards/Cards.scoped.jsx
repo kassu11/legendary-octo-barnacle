@@ -14,10 +14,10 @@ function JikanMediaCardListBody(props) {
   asserts.assertTruthy(props.media, "Missing media");
 
   return (
-    <li class="cp-media-card inline-container">
-      <A class="block-link" href={urlUtils.jikanMediaUrl(props.type, props.media)}>
+    <li class="cp-media-card">
+      <A scoped class="link" href={urlUtils.jikanMediaUrl(props.type, props.media)}>
         <div class="wrapper">
-          <img class="absolute-inset" src={props.media.images.webp.large_image_url} alt="Cover." />
+          <img class="cover" src={props.media.images.webp.large_image_url} alt="Cover." />
           <Show when={props.media.score}>
             <div class="score">
               <StarIcon scoped /> {(props.media.score)}
@@ -134,7 +134,7 @@ export function MalCharacterCard(props) {
           name={props.voiceActor.person.name}
           extra={props.voiceActor.language}
           alt="Voice actor."
-          class="dir-rtl"
+          rtl
         />
       </Show>
     </li>
@@ -195,7 +195,7 @@ export function MalVoiceRoleCard(props) {
         src={props.anime.images.webp.image_url}
         name={props.anime.title}
         alt="Cover."
-        class="dir-rtl"
+        rtl
       />
     </li>
   );
@@ -205,9 +205,9 @@ function CharacterSection(props) {
   asserts.assertTypeString(props.alt);
 
   return (
-    <A className="clean-link flex" class={props.class} href={props.href}>
+    <A scoped class="character-section" classList={{ rtl: props.rtl }} href={props.href}>
       <img loading="lazy" src={props.src} alt={props.alt} />
-      <div class="grid">
+      <div class="details">
         <span>{props.name}</span>
         <span>{props.extra}</span>
       </div>

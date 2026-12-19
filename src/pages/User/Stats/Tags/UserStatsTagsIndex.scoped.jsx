@@ -97,15 +97,15 @@ function StatsTags(props) {
 
   return (
     <section class="user-profile-stats-genres">
-      <div class="flex-space-between">
+      <div class="section-header">
         <h2>Tags</h2>
         <SortHeaderButtons state={state()} setState={setState} />
       </div>
-      <ol class="grid-column-auto-fill">
+      <ol class="stats-grid">
         <For each={props.genres.sort((a, b) => b[state()] - a[state()] || a.tag.name.localeCompare(b.tag.name))}>{(genre, i) => (
           <li class="item">
             <div class="header">
-              <div class="flex-space-between">
+              <div class="item-header">
                 <h2>
                   <Link href={"/ani/search/" + params.type + "?onList=false&tag=" + encodeURIComponent(genre.tag.name)}>
                     {genre.tag.name}
@@ -113,7 +113,7 @@ function StatsTags(props) {
                 </h2>
                 <p class="ranking">#{i() + 1}</p>
               </div>
-              <ol class="flex-space-between">
+              <ol class="stats">
                 <li>
                   <p class="value">{numberCommas(genre.count || 0)}</p>
                   <p class="title">Count</p>
@@ -141,7 +141,7 @@ function StatsTags(props) {
               </ol>
             </div>
             <div class="wrapper tags">
-              <div className="flex-space-between">
+              <div class="list-header">
                 <p>User {params.type}</p>
                 <Link noScroll href={"/user/" + user().name + "/" + params.type + "/list?tag=" + encodeURIComponent(genre.tag.name)}>Show all</Link>
               </div>
@@ -187,7 +187,7 @@ function Cards(props) {
   }));
 
   return (
-    <div class="inline-container">
+    <div class="reel-container">
       <GridReelAutoFill scoped class="grid-reel-auto-fill" onScroll={() => {
         if (!fetchNewCards) {
           return;

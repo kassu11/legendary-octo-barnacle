@@ -1,7 +1,10 @@
 @layer layout {
-  .grid-column-auto-fill {
-    --grid-column-width: 22rem;
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
     gap: 2rem;
+    padding: 0;
+    list-style: none;
 
     .item {
       border-radius: 8px;
@@ -13,6 +16,13 @@
         gap: .5rem;
         padding: 1rem;
 
+        .item-header {
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: space-between;
+          gap: .5rem;
+        }
+
         .ranking {
           font-size: var(--fs-600);
           font-weight: 500;
@@ -22,7 +32,11 @@
       .wrapper {
         background-color: color-mix(in oklab, var(--bg-dark), var(--bg) 50%);
 
-        .flex-space-between {
+        .list-header {
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: space-between;
+          gap: .5rem;
           padding-inline: 1rem;
           padding-block: .25rem;
         }

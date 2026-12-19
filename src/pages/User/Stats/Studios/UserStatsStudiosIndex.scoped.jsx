@@ -94,15 +94,15 @@ function StatsStudios(props) {
 
   return (
     <section class="user-profile-stats-genres">
-      <div class="flex-space-between">
+      <div class="section-header">
         <h2>Studios</h2>
         <SortHeaderButtons state={state()} setState={setState} />
       </div>
-      <ol class="grid-column-auto-fill">
+      <ol class="stats-grid">
         <For each={props.genres.sort((a, b) => b[state()] - a[state()] || a.studio.name.localeCompare(b.studio.name))}>{(genre, i) => (
           <li class="item">
             <div class="header">
-              <div class="flex-space-between">
+              <div class="item-header">
                 <h2>
                   <Link href={"/ani/studio/" + genre.studio.id + "/" + formatTitleToUrl(genre.studio.name)}>
                     {genre.studio.name}
@@ -110,7 +110,7 @@ function StatsStudios(props) {
                 </h2>
                 <p class="ranking">#{i() + 1}</p>
               </div>
-              <ol class="flex-space-between">
+              <ol class="stats">
                 <li>
                   <p class="value">{numberCommas(genre.count || 0)}</p>
                   <p class="title">Count</p>
@@ -138,7 +138,7 @@ function StatsStudios(props) {
               </ol>
             </div>
             <div class="wrapper tags">
-              <div className="flex-space-between">
+              <div class="list-header">
                 <p>From user list</p>
                 <Link noScroll href={"/user/" + user().name + "/" + params.type + "/list?studio=" + genre.studio.name}>Show all</Link>
               </div>
@@ -185,7 +185,7 @@ function Cards(props) {
   }));
 
   return (
-    <div class="inline-container">
+    <div class="reel-container">
       <GridReelAutoFill scoped class="grid-reel-auto-fill" onScroll={() => {
         if (!fetchNewCards) {
           return;

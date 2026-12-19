@@ -1,4 +1,8 @@
 @layer layout {
+  #page-content {
+    min-height: 100vh;
+  }
+
   .dev-branch {
     position: fixed;
     border: 1px solid currentColor;

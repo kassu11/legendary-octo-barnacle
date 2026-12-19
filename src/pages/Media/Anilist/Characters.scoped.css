@@ -1,7 +1,11 @@
 .character-container {
-  .grid-column-auto-fill {
+  .characters {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+    gap: 8px;
     margin-top: 12px;
-    --grid-column-width: 21rem;
+    padding: 0;
+    list-style: none;
 
     .character {
       background-color: var(--bg);

@@ -9,6 +9,7 @@ import { createTimer } from "@/hooks/createTimer.js";
 import { formatMSToString } from "@/utils/timeUtils.js";
 import { createAnilistFetcher, sendAnilistFetcher } from "@/api/fetcherUtils.js";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
+import "./UserStatsGenresIndex.scoped.css";
 
 export function StatsMediaGenres() {
   const params = useParams();
@@ -89,7 +90,7 @@ function StatsGenres(props) {
 
   return (
     <section class="user-profile-stats-genres">
-      <div class="flex-space-between">
+      <div class="section-header">
         <h2>Genres</h2>
         <SortHeaderButtons state={state()} setState={setState} />
       </div>

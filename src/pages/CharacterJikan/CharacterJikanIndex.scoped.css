@@ -1,0 +1,31 @@
+@layer layout {
+  .pg-jikan-character {
+    width: min(1360px, 100% - 16px);
+    margin-inline: auto;
+
+    .media-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+      gap: 32px 16px;
+      padding: 0;
+      list-style: none;
+
+      @media (width < 700px) {
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr));
+      }
+
+      @media (width < 450px) {
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 6rem), 1fr));
+        gap: 32px 8px;
+      }
+    }
+
+    .staff-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 25rem), 1fr));
+      gap: 8px;
+      padding: 0;
+      list-style: none;
+    }
+  }
+}

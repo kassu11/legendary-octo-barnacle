@@ -30,7 +30,7 @@ export function FavouriteToggleOld(props) {
   const disabled = () => !props.idType || !props.onChange || !props.variableId || !props.mutateCache || !props.idType;
 
   return (
-    <label class="cp-toggle-favourite-button flex-no-shrink" classList={{ disabled: disabled() }}>
+    <label class="cp-toggle-favourite-button" classList={{ disabled: disabled() }}>
       <input disabled={disabled()} type="checkbox" id="favourite-toggle" name="favourite-toggle" checked={props.checked} onChange={(e) => {
         if (untrack(disabled)) {
           return;
@@ -52,9 +52,9 @@ export function FavouriteToggleOld(props) {
 
     return (
       <Show when={jikan() || anilist()}>
-        <div class="flex-no-shrink">
+        <div class="scores">
           <Show when={anilist()}>
-            <div class="grid-center">
+            <div class="score">
               <span class="visually-hidden">Anilist favourites: </span>
               <AnilistIcon scoped />
               <Switch>
@@ -65,7 +65,7 @@ export function FavouriteToggleOld(props) {
             </div>
           </Show>
           <Show when={jikan()}>
-            <div class="grid-center">
+            <div class="score">
               <span class="visually-hidden">MyAnimeList favourites: </span>
               <MyAnimeListIcon scoped />
               <Switch>

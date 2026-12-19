@@ -1,5 +1,6 @@
 import { SectionHeader } from "@/components/ui/SectionHeader.scoped.jsx";
 import { Link } from "@/components/ui/Link.scoped.jsx";
+import { BulletList } from "@/components/ui/BulletList.scoped.jsx";
 import { A, useParams } from "@solidjs/router";
 import { MediaInfoContext, useMediaInfo } from "@/state/providers.js";
 import { queries } from "@/api/api.js";
@@ -137,7 +138,7 @@ export function MediaInfoWrapperJikan(props) {
               <p class="time">{formatMSToString(time())}</p>
               <div class="header">
                 <h1>{jikanData().data.data.title}</h1>
-                <ul class="flex-bullet-separator">
+                <BulletList scoped class="facts">
                   <li>
                     <Switch>
                       <Match when={jikanData().data.data.year && jikanData().data.data.season}>
@@ -166,7 +167,7 @@ export function MediaInfoWrapperJikan(props) {
                     <Link href={"/ani/search/" + params.type + "?format=" + jikanData().data.data.type.toLowerCase() + "&malSearch=true"}>{jikanData().data.data.type}</Link>
                   </li>
                   <li>{statusUtils.jikanEnumToFlavorText(jikanData()?.data.data.status)}</li>
-                </ul>
+                </BulletList>
                 <ul>
                   <Show when={jikanData()?.data.data.source}>
                     <li>Source:{" "}
@@ -257,7 +258,7 @@ export function MediaInfoHomeJikan() {
         <Show when={jikanData().data.data.relations?.length}>
           <div class="relations">
             <h2>Relations</h2>
-            <ol class="grid-column-auto-fill">
+            <ol class="relations-grid">
               <For each={jikanData().data.data.relations}>{relation => (
                 <For each={relation.entry}>{entry => (
                   <li>
@@ -275,7 +276,7 @@ export function MediaInfoHomeJikan() {
           <div>
             <p>{formatMSToString(charTime())}</p>
             <SectionHeader href="characters" title="Characters" />
-            <ol class="grid-column-auto-fill">
+            <ol class="cards">
               <For each={charData().data.data.slice(0, 6)}>{({voice_actors, ...rest}) => (
                 <MalCharacterCard
                   voiceActor={arrayUtils.findOrFirst(voice_actors, (({language}) => (language === localizations.Japanese)))}
@@ -289,7 +290,7 @@ export function MediaInfoHomeJikan() {
           <div>
             <p>{formatMSToString(staffTime())}</p>
             <SectionHeader href="staff" title="Staff" />
-            <ol class="grid-column-auto-fill">
+            <ol class="cards">
               <For each={staffData().data.data.slice(0, 6)}>{({person, positions}) => (
                 <MalStaffCard staff={person} positions={positions} />
               )}</For>

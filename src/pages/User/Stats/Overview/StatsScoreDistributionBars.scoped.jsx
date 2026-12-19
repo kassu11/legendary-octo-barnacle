@@ -17,7 +17,7 @@ export function StatsScoreDistributionBarsScoped(props) {
 
   return (
     <section>
-      <div class="flex-space-between">
+      <div class="section-header">
         <h2>Score distributions</h2>
         <ButtonGroup label="Metric">
           <Button choice aria-pressed={state() === "count"} onClick={() => setState("count")}>

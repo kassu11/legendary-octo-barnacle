@@ -67,7 +67,7 @@ export function MediaInfoCharactersJikan() {
                 )}</For>
               </select>
             </Show>
-            <ol className="grid-column-auto-fill" class={params.type}>
+            <ol class="cards" classList={{ manga: params.type === "manga" }}>
               <For each={jikanCharactersData().data.data}>{({voice_actors, ...rest}) => (
                 <MalCharacterCard
                   voiceActor={voice_actors?.find(actor => (actor.language === language()))}

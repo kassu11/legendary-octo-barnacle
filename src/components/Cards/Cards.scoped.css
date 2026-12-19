@@ -1,11 +1,18 @@
 @layer layout {
   .cp-media-card {
     position: relative;
+    container-type: inline-size;
     margin-bottom: 4.5rem;
     transition: .3s scale, .18s opacity, .3s filter;
     @starting-style {
       scale: .92;
       opacity: 0;
+    }
+
+    .link {
+      display: block;
+      color: inherit;
+      text-decoration: none;
     }
 
     .wrapper {
@@ -20,7 +27,10 @@
         opacity: 0;
       }
 
-      .absolute-inset {
+      .cover {
+        position: absolute;
+        width: 100%;
+        height: 100%;
         border-radius: 8px;
         object-fit: cover;
         transition: .2s scale, backdrop-filter .2s;
@@ -134,15 +144,19 @@
     word-break: break-word;
     background-color: var(--bg);
 
-    /* eslint-disable-next-line local-css/no-unscoped-selector */
-    _.grid-column-auto-fill:has(> &) {
-      --grid-column-width: 25rem;
-      &.manga {
-        --grid-column-width: 20rem;
+    .character-section {
+      display: flex;
+      gap: 8px;
+      color: inherit;
+      text-decoration: none;
+
+      &.rtl {
+        direction: rtl;
       }
     }
 
-    .grid {
+    .details {
+      display: grid;
       padding-block: 8px;
       gap: 4px;
       align-content: space-between;

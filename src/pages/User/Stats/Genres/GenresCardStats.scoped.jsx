@@ -7,7 +7,7 @@ export function GenresCardStats(props) {
   const params = useParams();
 
   return (
-    <ol class="flex-space-between">
+    <ol class="stats">
       <li>
         <p class="value">{numberCommas(props.genre.count || 0)}</p>
         <p class="title">Count</p>

@@ -1,11 +1,14 @@
 @layer layout {
   .user-profile-stats-genres {
-    .grid-column-auto-fill {
-      --grid-column-width: 22rem;
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
       gap: 2rem;
+      padding: 0;
+      list-style: none;
 
       &.staff {
-      --grid-column-width: 34rem;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 34rem), 1fr));
       }
 
       .header {
@@ -13,6 +16,22 @@
         gap: .5rem;
         padding: 1rem;
       }
+    }
+
+    .section-header, .staff-name-wrapper, .item-header, .stats, .list-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: .5rem;
+    }
+
+    .stats {
+      padding: 0;
+      list-style: none;
+    }
+
+    .main-container, .reel-container {
+      container-type: inline-size;
     }
 
     .staff-name-wrapper {
@@ -113,7 +132,7 @@
         padding-block: 1rem;
       }
 
-      > .flex-space-between {
+      > .list-header {
         padding-inline: 1rem;
         padding-block: .25rem;
       }

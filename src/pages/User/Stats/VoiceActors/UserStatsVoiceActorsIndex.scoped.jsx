@@ -123,7 +123,7 @@ function StatsVoiceActors(props) {
 
   return (
     <section class="user-profile-stats-genres">
-      <div class="flex-space-between">
+      <div class="section-header">
         <h2>Voice actors</h2>
         <ButtonGroup label="View">
           <Button choice aria-pressed={pageType() === "media"} onClick={() => setPageType("media")}>Anime</Button>
@@ -142,10 +142,10 @@ function StatsVoiceActors(props) {
           <Button choice aria-pressed={state() === "meanScore"} onClick={() => setState("meanScore")}>Mean Score</Button>
         </ButtonGroup>
       </div>
-      <ol class="grid-column-auto-fill staff">
+      <ol class="stats-grid staff">
         <For each={props.genres.sort((a, b) => b[state()] - a[state()] || a.voiceActor.name.userPreferred.localeCompare(b.voiceActor.name.userPreferred))}>{(genre, i) => (
           <li class="item">
-            <div class="flex-space-between staff-name-wrapper">
+            <div class="staff-name-wrapper">
               <h2>
                 <Link href={"/ani/staff/" + genre.voiceActor.id + "/" + formatTitleToUrl(genre.voiceActor.name.userPreferred)}>
                   {genre.voiceActor.name.userPreferred}
@@ -153,10 +153,10 @@ function StatsVoiceActors(props) {
               </h2>
               <p class="ranking">#{i() + 1}</p>
             </div>
-            <div class="inline-container">
+            <div class="main-container">
               <div class="main-content">
                 <img class="staff-cover" src={genre.voiceActor.image.large} alt="Staff profile cover" />
-                <ol class="flex-space-between stats">
+                <ol class="stats">
                   <li>
                     <p class="value">{numberCommas(genre.count || 0)}</p>
                     <p class="title">Count</p>
@@ -273,7 +273,7 @@ function Cards(props) {
   });
 
   return (
-    <div class="inline-container">
+    <div class="reel-container">
       <GridReelAutoFill scoped class="grid-reel-auto-fill" ref={elem => gridReel = elem} onScroll={() => {
         if (!fetchNewCards) {
           return;

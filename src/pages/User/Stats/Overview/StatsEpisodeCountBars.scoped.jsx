@@ -15,7 +15,7 @@ export function StatsEpisodeCountBarsScoped(props) {
 
   return (
     <section>
-      <div class="flex-space-between">
+      <div class="section-header">
         <h2>Episode count</h2>
         <SortHeaderButtons state={state()} setState={setState} />
       </div>
@@ -23,7 +23,7 @@ export function StatsEpisodeCountBarsScoped(props) {
         <ol>
           <For each={props.data}>{stat => (
             <li>
-              <p class="no-wrap">{stat.length || "Unknown"}</p>
+              <p class="length">{stat.length || "Unknown"}</p>
               <div style={{height: `${stat[state()] / max() * 85}%`}}></div>
               <p>
                 <Show when={state() === "minutesWatched"} fallback={numberCommas(stat[state()])}>

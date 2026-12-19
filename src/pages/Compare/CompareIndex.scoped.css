@@ -13,9 +13,12 @@
   }
 
   .pg-compare-content {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 32rem), 1fr));
     width: 100%;
     gap: 1rem;
-    --grid-column-width: 32rem;
+    padding: 0;
+    list-style: none;
 
     &:not(.loading) {
       .loader-circle {
@@ -47,6 +50,7 @@
   }
 
   .pg-compare-media-card {
+    container-type: inline-size;
     transition: opacity .2s;
     &:has(.cover-link:hover) {
       .bg {
@@ -108,7 +112,7 @@
           grid-row: 4;
         }
 
-        .flex-bullet-separator {
+        .facts {
           grid-row: 2;
           grid-column: 2;
         }
@@ -137,7 +141,7 @@
       text-decoration: none;
       color: inherit;
 
-      .flex-space-between {
+      .header, .footer {
         width: 100%;
         align-items: flex-end;
       }
@@ -145,6 +149,13 @@
 
     .cover-link {
       border-radius: inherit;
+    }
+
+    .header, .footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: .5rem;
     }
 
     .header {
@@ -180,6 +191,8 @@
     .cover {
       width: 100%;
       height: 100%;
+      aspect-ratio: 5.5/8;
+      object-fit: cover;
       border-radius: inherit;
       background: var(--shadow-light);
       box-shadow: 0 0 5px -2px var(--shadow-light);
@@ -216,7 +229,7 @@
     align-items: baseline;
     overflow: hidden;
 
-    .flex-bullet-separator {
+    .facts {
       font-weight: 600;
       font-size: var(--fs-500);
       color: var(--text-muted);

@@ -7,6 +7,7 @@ import { createJsonGetFetcher, sendFetcher } from "@/api/fetcherUtils.js";
 import { createTimer } from "@/hooks/createTimer.js";
 import { formatMSToString } from "@/utils/timeUtils.js";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
+import "./MediaJikanStaffIndex.scoped.css";
 
 export function MediaInfoStaffJikan() {
   const params = useParams();
@@ -38,7 +39,7 @@ export function MediaInfoStaffJikan() {
         <Show when={jikanStaffData()}>
           <div>
             <p>{formatMSToString(staffTime())}</p>
-            <ol class="grid-column-auto-fill">
+            <ol class="cards">
               <For each={jikanStaffData().data.data}>{({ person, positions }) => (
                 <MalStaffCard staff={person} positions={positions} />
               )}</For>

@@ -2,6 +2,13 @@
   section {
     background-color: var(--bg);
 
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: .5rem;
+    }
+
     ol {
       display: flex;
       list-style: none;

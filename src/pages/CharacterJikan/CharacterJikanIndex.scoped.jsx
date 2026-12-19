@@ -9,6 +9,7 @@ import { createJsonGetFetcher, sendFetcher } from "@/api/fetcherUtils.js";
 import { createTimer } from "@/hooks/createTimer.js";
 import { formatMSToString } from "@/utils/timeUtils.js";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
+import "./CharacterJikanIndex.scoped.css";
 
 export function CharacterJikanScoped() {
   const params = useParams();
@@ -43,7 +44,7 @@ export function CharacterJikanScoped() {
   return (
     <ErrorBoundary fallback="Jikan character error">
       <Show when={characterData()}>
-        <div class="page-normal pg-jikan-character">
+        <div class="pg-jikan-character">
           <JikanEntityHeader
             image={characterData().data.data.images.webp.image_url}
             alt="Character profile."
@@ -55,21 +56,21 @@ export function CharacterJikanScoped() {
             <Markdown text={characterData().data.data.about} />
           </JikanEntityHeader>
           <SummarySection title="Anime">
-            <ol class="grid-column-auto-fill card">
+            <ol class="media-cards">
               <For each={characterData().data.data.anime}>{entry => (
                 <JikanMediaCard type="anime" media={entry.anime}></JikanMediaCard>
               )}</For>
             </ol>
           </SummarySection>
           <SummarySection title="Manga">
-            <ol class="grid-column-auto-fill card">
+            <ol class="media-cards">
               <For each={characterData().data.data.manga}>{entry => (
                 <JikanMediaCard type="manga" media={entry.manga}></JikanMediaCard>
               )}</For>
             </ol>
           </SummarySection>
           <SummarySection title="Voice actors">
-            <ol class="grid-column-auto-fill">
+            <ol class="staff-cards">
               <For each={characterData().data.data.voices}>{entry => (
                 <MalStaffCard staff={entry.person} positions={[entry.language]} />
               )}</For>

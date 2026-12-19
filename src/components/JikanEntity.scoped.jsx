@@ -5,7 +5,7 @@ export function JikanEntityHeader(props) {
   return (
     <div class="header">
       <img src={props.image} alt={props.alt} />
-      <div class="grid">
+      <div class="info">
         <div>
           <p>{props.time}</p>
           <h1>{props.name}</h1>

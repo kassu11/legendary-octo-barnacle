@@ -1,4 +1,13 @@
 @layer layout {
+  .stats {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .5rem;
+    padding: 0;
+    list-style: none;
+  }
+
   .value {
     font-size: var(--fs-500);
     font-weight: 500;

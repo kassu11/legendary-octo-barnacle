@@ -4,6 +4,7 @@ import { batch, createEffect, createMemo, createSignal, For, mapArray, Match, on
 import { createStore } from "solid-js/store";
 import { CompareMediaListContext, useCompareMediaList } from "@/state/providers.js";
 import { LoaderCircle } from "@/components/LoaderCircle.scoped.jsx";
+import { BulletList } from "@/components/ui/BulletList.scoped.jsx";
 import { Tooltip } from "@/components/Tooltip.scoped";
 import { setCachedUserInfos } from "@/state/globalState.js";
 import CompareMediaListWorker from "@/workers/compare-media-list.js?worker";
@@ -221,7 +222,7 @@ function CompareMediaListContent(props) {
   return (
     <>
       <h1>Total {params.type} {compareMediaList().length}</h1>
-      <ol class="pg-compare-content grid-column-auto-fill" classList={{loading: loading()}}>
+      <ol class="pg-compare-content" classList={{loading: loading()}}>
         <LoaderCircle scoped class="loader-circle" />
         <Show when={compareMediaList()} keyed>
           <ContentPage />
@@ -265,14 +266,14 @@ function ContentPage() {
 
   return (
     <For each={compareMediaList()}>{(media, i) => (
-      <li ref={observe} attr:data-index={i()} class="pg-compare-media-card inline-container" style={{"--color": media.coverImage.color}}>
+      <li ref={observe} attr:data-index={i()} class="pg-compare-media-card" style={{"--color": media.coverImage.color}}>
         <div class="wrapper">
           <Show when={cardsVisibility[i()] && media.id !== -1}>
             <Show when={media.bannerImage}>
               <img src={media.bannerImage} loading="lazy" class="bg" inert alt="Background banner" />
             </Show>
             <div class="cover-wrapper" href={mediaUrl(media)}>
-              <div class="header flex-space-between">
+              <div class="header">
                 <Show when={media.repeat}>
                   <div class="cp-card-repeat">
                     <Tooltip placements={["right", "left", "bottom"]}>Compined {params.type === "anime" ? "rewatches" : "rereads"} {media.repeat}</Tooltip>
@@ -289,7 +290,7 @@ function ContentPage() {
                 <img class="cover" loading="lazy" src={media.coverImage.large} alt="Media cover" />
               </A>
               <Show when={media.episodes || media.chapters || media.volumes || media.score}>
-                <div class="footer flex-space-between">
+                <div class="footer">
                   <span>
                     <Switch>
                       <Match when={params.type === "anime"}>
@@ -332,7 +333,7 @@ function ContentPage() {
                   </li>
                 )}</For>
               </ol>
-              <ul class="flex-bullet-separator">
+              <BulletList scoped class="facts">
                 <Show when={translateToInternalSearchParams.format[media.format]}>{formatApiValue => (
                   <li>
                     <Switch>
@@ -349,32 +350,34 @@ function ContentPage() {
                     </Switch>
                   </li>
                 )}</Show>
-                <Switch>
-                  <Match when={params.type === "manga"}>
-                    <Switch>
-                      <Match when={media.startDate?.year}>
-                        <Link href={"/ani/search/manga?year=" + media.startDate.year}>{media.startDate.year}</Link>
-                      </Match>
-                      <Match when={media.startDate?.year == null}>
-                        <Link href="/ani/search/manga/tba">TBA</Link>
-                      </Match>
-                    </Switch>
-                  </Match>
-                  <Match when={params.type === "anime"}>
-                    <Switch>
-                      <Match when={media.seasonYear && media.season}>
-                        <Link href={"/ani/search/anime/" + media.season.toLowerCase() + "-" + media.seasonYear}>{capitalize(media.season)} {media.seasonYear}</Link>
-                      </Match>
-                      <Match when={media.startDate?.year}>
-                        <Link href={"/ani/search/anime?year=" + media.startDate.year}>{media.startDate.year}</Link>
-                      </Match>
-                      <Match when={media.startDate?.year == null}>
-                        <Link href="/ani/search/anime/tba">TBA</Link>
-                      </Match>
-                    </Switch>
-                  </Match>
-                </Switch>
-              </ul>
+                <li>
+                  <Switch>
+                    <Match when={params.type === "manga"}>
+                      <Switch>
+                        <Match when={media.startDate?.year}>
+                          <Link href={"/ani/search/manga?year=" + media.startDate.year}>{media.startDate.year}</Link>
+                        </Match>
+                        <Match when={media.startDate?.year == null}>
+                          <Link href="/ani/search/manga/tba">TBA</Link>
+                        </Match>
+                      </Switch>
+                    </Match>
+                    <Match when={params.type === "anime"}>
+                      <Switch>
+                        <Match when={media.seasonYear && media.season}>
+                          <Link href={"/ani/search/anime/" + media.season.toLowerCase() + "-" + media.seasonYear}>{capitalize(media.season)} {media.seasonYear}</Link>
+                        </Match>
+                        <Match when={media.startDate?.year}>
+                          <Link href={"/ani/search/anime?year=" + media.startDate.year}>{media.startDate.year}</Link>
+                        </Match>
+                        <Match when={media.startDate?.year == null}>
+                          <Link href="/ani/search/anime/tba">TBA</Link>
+                        </Match>
+                      </Switch>
+                    </Match>
+                  </Switch>
+                </li>
+              </BulletList>
             </div>
           </Show>
         </div>

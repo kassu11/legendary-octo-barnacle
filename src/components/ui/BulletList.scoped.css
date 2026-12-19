@@ -1,0 +1,33 @@
+@layer component {
+  [data-scope-root] {
+    --scoped-gap: 2rem;
+    --scoped-bullet-size: .4rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--scoped-gap);
+    padding: 0;
+    list-style: none;
+    overflow: clip;
+
+    /* The items come from the caller, so they don't have this file's scope */
+    /* eslint-disable-next-line local-css/no-unscoped-selector */
+    > _* {
+      position: relative;
+
+      &:empty {
+        display: none;
+      }
+
+      &:nth-child(n + 2)::before {
+        content: "";
+        position: absolute;
+        top: calc(50% + .1em);
+        width: var(--scoped-bullet-size);
+        height: var(--scoped-bullet-size);
+        border-radius: 100%;
+        background-color: var(--text-muted);
+        transform: translateY(-50%) translateX(calc(var(--scoped-gap) / -2 - 50%));
+      }
+    }
+  }
+}

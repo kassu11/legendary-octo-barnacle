@@ -50,11 +50,11 @@
     display: grid;
     gap: 8px;
 
-    .flex-bullet-separator {
+    .facts {
       overflow-clip-margin: 6px;
     }
 
-    ul:not(.flex-bullet-separator) {
+    ul:not(.facts) {
       list-style: none;
       padding: 0;
       display: flex;
@@ -66,6 +66,14 @@
   }
 
   .relations {
+    .relations-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+      gap: 8px;
+      padding: 0;
+      list-style: none;
+    }
+
     li {
       background-color: var(--bg);
       padding: .5rem 1rem;
@@ -95,4 +103,12 @@
 .time {
   position: absolute;
   transform: translateY(-50%);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 25rem), 1fr));
+  gap: 8px;
+  padding: 0;
+  list-style: none;
 }

@@ -12,12 +12,12 @@ export function GenreItems(props) {
   const {user} = useUser();
 
   return (
-    <ol class="grid-column-auto-fill">
+    <ol class="stats-grid">
       <For
         each={props.genres.sort((a, b) => b[props.state()] - a[props.state()] || a.genre.localeCompare(b.genre))}>{(genre, i) => (
         <li class="item">
           <div class="header">
-            <div class="flex-space-between">
+            <div class="item-header">
               <h2>
                 <Link href={"/ani/search/" + params.type + "?onList=false&genre=" + encodeURIComponent(genre.genre)}>
                   {genre.genre}
@@ -28,7 +28,7 @@ export function GenreItems(props) {
             <GenresCardStats genre={genre}/>
           </div>
           <div class="wrapper">
-            <div className="flex-space-between">
+            <div class="list-header">
               <p>User {params.type}</p>
               <Link noScroll href={"/user/" + user().name + "/" + params.type + "/list?genre=" + encodeURIComponent(genre.genre) + "&list=" + COMBINED_LIST + "&userStatus=-PLANNING"}>Show all</Link>
             </div>

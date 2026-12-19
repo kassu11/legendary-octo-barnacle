@@ -10,6 +10,7 @@ import { createTimer } from "@/hooks/createTimer.js";
 import { formatAnilistDate } from "@/utils/formatUtils.js";
 import { formatMSToString } from "@/utils/timeUtils.js";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
+import "./StaffJikanIndex.scoped.css";
 
 // Birthday is always at UTC midnight, so parsing it to a local Date could show the wrong day
 function formatBirthday(birthday) {
@@ -52,7 +53,7 @@ export function StaffJikan() {
   return (
     <ErrorBoundary fallback="Jikan staff error">
       <Show when={staff()}>
-        <div class="page-normal">
+        <div class="pg-jikan-staff">
           <JikanEntityHeader
             image={staff().images.jpg.image_url}
             alt="Staff profile."
@@ -79,7 +80,7 @@ export function StaffJikan() {
           </JikanEntityHeader>
           <Show when={staff().voices.length}>
             <SummarySection title="Voice roles">
-              <ol class="grid-column-auto-fill">
+              <ol class="cards">
                 <For each={staff().voices}>{entry => (
                   <MalVoiceRoleCard character={entry.character} anime={entry.anime} role={entry.role} />
                 )}</For>
@@ -88,7 +89,7 @@ export function StaffJikan() {
           </Show>
           <Show when={staff().anime.length}>
             <SummarySection title="Anime staff roles">
-              <ol class="grid-column-auto-fill">
+              <ol class="cards">
                 <For each={staff().anime}>{entry => (
                   <MalStaffMediaCard type="anime" media={entry.anime} position={entry.position} />
                 )}</For>
@@ -97,7 +98,7 @@ export function StaffJikan() {
           </Show>
           <Show when={staff().manga.length}>
             <SummarySection title="Manga staff roles">
-              <ol class="grid-column-auto-fill">
+              <ol class="cards">
                 <For each={staff().manga}>{entry => (
                   <MalStaffMediaCard type="manga" media={entry.manga} position={entry.position} />
                 )}</For>

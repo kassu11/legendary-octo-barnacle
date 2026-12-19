@@ -40,7 +40,7 @@ export function GenreMediaCardsScoped(props) {
   }));
 
   return (
-    <div class="inline-container">
+    <div class="reel-container">
       <GridReelAutoFill scoped class="grid-reel-auto-fill" onScroll={() => {
         if (!fetchNewCards) {
           return;

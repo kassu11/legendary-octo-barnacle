@@ -1,0 +1,14 @@
+@layer layout {
+  .pg-jikan-staff {
+    width: min(1360px, 100% - 16px);
+    margin-inline: auto;
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 25rem), 1fr));
+      gap: 8px;
+      padding: 0;
+      list-style: none;
+    }
+  }
+}

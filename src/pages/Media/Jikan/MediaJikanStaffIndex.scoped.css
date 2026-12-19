@@ -1,0 +1,9 @@
+@layer layout {
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 25rem), 1fr));
+    gap: 8px;
+    padding: 0;
+    list-style: none;
+  }
+}

@@ -1,4 +1,8 @@
 @layer layout {
+  .reel-container {
+    container-type: inline-size;
+  }
+
   .grid-reel-auto-fill {
     --max-column-count: 5.3;
     --column-width: 5.25rem;

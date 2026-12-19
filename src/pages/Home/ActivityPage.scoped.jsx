@@ -156,7 +156,7 @@ export function HomePageActivityReelContent(props) {
         </LoaderCircle>
       </Show>
       <Show when={props.isDebug()}><small>{formatMSToString(time())}</small></Show>
-      <ol class="flex-space-between activity" classList={{loading: loading() && page() === 1}}>
+      <ol class="activity" classList={{loading: loading() && page() === 1}}>
         <For each={props.cache}>{activity => {
           let ref;
           onMount(() => intersectionObserver.observe(ref))

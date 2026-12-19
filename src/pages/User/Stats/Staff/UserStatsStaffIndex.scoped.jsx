@@ -95,14 +95,14 @@ function StatsStaff(props) {
 
   return (
     <section class="user-profile-stats-genres">
-      <div class="flex-space-between">
+      <div class="section-header">
         <h2>Staff</h2>
         <SortHeaderButtons state={state()} setState={setState} />
       </div>
-      <ol class="grid-column-auto-fill staff">
+      <ol class="stats-grid staff">
         <For each={props.genres.sort((a, b) => b[state()] - a[state()] || a.staff.name.userPreferred.localeCompare(b.staff.name.userPreferred))}>{(genre, i) => (
           <li class="item">
-            <div class="flex-space-between staff-name-wrapper">
+            <div class="staff-name-wrapper">
               <h2>
                 <Link href={"/ani/staff/" + genre.staff.id + "/" + formatTitleToUrl(genre.staff.name.userPreferred)}>
                   {genre.staff.name.userPreferred}
@@ -110,10 +110,10 @@ function StatsStaff(props) {
               </h2>
               <p class="ranking">#{i() + 1}</p>
             </div>
-            <div class="inline-container">
+            <div class="main-container">
               <div class="main-content">
                 <img class="staff-cover" src={genre.staff.image.large} alt="Staff profile cover" />
-                <ol class="flex-space-between stats">
+                <ol class="stats">
                   <li>
                     <p class="value">{numberCommas(genre.count || 0)}</p>
                     <p class="title">Count</p>
@@ -184,7 +184,7 @@ function Cards(props) {
   }));
 
   return (
-    <div class="inline-container">
+    <div class="reel-container">
       <GridReelAutoFill scoped class="grid-reel-auto-fill" onScroll={() => {
         if (!fetchNewCards) {
           return;

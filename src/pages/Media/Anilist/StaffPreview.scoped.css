@@ -1,8 +1,18 @@
 @layer layout {
   ol {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    grid-template-rows: repeat(2, auto);
+    grid-auto-rows: 0;
+    gap: 0 .5rem;
     margin-top: 12px;
-    --grid-column-width: 16rem;
-    --grid-max-rows: 2;
+    padding: 0;
+    list-style: none;
+    overflow: hidden;
+
+    li {
+      margin-bottom: .5rem;
+    }
 
     li a {
       display: grid;

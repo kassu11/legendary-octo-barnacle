@@ -52,7 +52,7 @@ export function StatsYearLineChartsScoped(props) {
   return (
     <Show when={props.data.length}>
       <section class="no-motion" ref={elem => container = elem}>
-        <div class="flex-space-between">
+        <div class="section-header">
           <h2>{props.heading}</h2>
           <SortHeaderButtons state={state()} setState={setState} />
         </div>

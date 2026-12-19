@@ -3,6 +3,7 @@ import { capitalize, formatAnilistDate, formatAnilistDateDelta, formatMediaDurat
 import { EpisodeTime2 } from "@/components/media/EpisodeTime";
 import "./MediaHoverCard.scoped.css";
 import { ImageLoader } from "./ImageLoader.scoped";
+import { BulletList } from "@/components/ui/BulletList.scoped.jsx";
 
 export function MediaHoverCard(props) {
   return (
@@ -43,9 +44,9 @@ export function MediaHoverCard(props) {
         </Show>
       </div>
       <div class="type-and-season">
-        <div class="flex-bullet-separator">
-          <Show when={props.media?.format} fallback="Format TBA">
-            <span>
+        <BulletList scoped class="format">
+          <Show when={props.media?.format} fallback={<li>Format TBA</li>}>
+            <li>
               <Switch>
                 <Match when={!props.media?.countryOfOrigin || props.media.countryOfOrigin === "JP"}>
                   {formatMediaFormat(props.media?.format)}
@@ -54,9 +55,9 @@ export function MediaHoverCard(props) {
                   {formatMediaFormat(props.media?.format)} ({languageFromCountry(props.media?.countryOfOrigin)})
                 </Match>
               </Switch>
-            </span>
+            </li>
           </Show>
-          <span>
+          <li>
             <Switch>
               <Match when={props.media?.type === "MANGA"}>
                 <Switch>
@@ -82,8 +83,8 @@ export function MediaHoverCard(props) {
                 </Switch>
               </Match>
             </Switch>
-          </span>
-        </div>
+          </li>
+        </BulletList>
         <span class="season">
           <Switch>
             <Match when={props.media?.type === "MANGA"}>
@@ -113,17 +114,17 @@ export function MediaHoverCard(props) {
         </span>
       </div>
       <Show when={props.showDates && (formatAnilistDate(props.entry?.startedAt) || formatAnilistDate(props.entry?.completedAt))}>
-        <div class="dates flex-bullet-separator">
+        <BulletList scoped class="dates">
           <Show when={formatAnilistDate(props.entry?.startedAt)}>{date => (
-            <span>{date()}</span>
+            <li>{date()}</li>
           )}</Show>
           <Show when={formatAnilistDate(props.entry?.completedAt)}>{date => (
-            <span>{date()}</span>
+            <li>{date()}</li>
           )}</Show>
           <Show when={formatAnilistDateDelta(props.entry?.startedAt, props.entry?.completedAt)}>{delta => (
-            <span>{delta()}</span>
+            <li>{delta()}</li>
           )}</Show>
-        </div>
+        </BulletList>
       </Show>
     </div>
   );

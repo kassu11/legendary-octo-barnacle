@@ -28,7 +28,7 @@ function Characters(props) {
       <Show when={merged.characters.length}>
         <div class="character-container">
           <SectionHeader noScroll href="characters" title="Characters" />
-          <ol class="grid-column-auto-fill">
+          <ol class="characters">
             <For each={merged.characters}>{char => (
               <li class="character">
                 <A scoped href={"/ani/character/" + char.node.id + "/" + formatTitleToUrl(char.node.name.userPreferred) + ageQuery()} class="character-left">
