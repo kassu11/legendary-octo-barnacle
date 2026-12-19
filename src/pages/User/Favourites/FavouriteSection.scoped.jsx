@@ -193,7 +193,15 @@ export function FavouriteSectionScoped(props) {
       <Show when={!hasFavourites()}>
         <p class="empty">No {props.title.toLowerCase()}</p>
       </Show>
-      <ol ref={el => ol = el} classList={{ reorder: reorder(), studios: props.type === "studios" }} onMouseDown={handleMouseDown} onContextMenu={e => reorder() && e.preventDefault()}>
+      {/* Cards with hover cards already stop these on long press, but studio cards don't have one */}
+      <ol
+        ref={el => ol = el}
+        classList={{ reorder: reorder(), studios: props.type === "studios" }}
+        onMouseDown={handleMouseDown}
+        onContextMenu={e => reorder() && e.preventDefault()}
+        onSelectStart={e => reorder() && e.preventDefault()}
+        onDragStart={e => reorder() && e.preventDefault()}
+      >
         <FavouritesContext.Provider value={{ type: props.type, setAllEdges, allEdges, reorder }}>
           <Show when={user().id} keyed>
             <FavouritesPageScoped page={1} setHasFavourites={setHasFavourites} />
