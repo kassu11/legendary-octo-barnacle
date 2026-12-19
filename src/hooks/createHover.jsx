@@ -80,7 +80,8 @@ const touchTargetListeners = [
 // Holding a finger still on a trigger starts drag hovering.
 // While dragging, the page doesn't scroll and the hovers follow the element under the finger,
 // so multiple hovers can be checked in one press. The last one stays open after lifting the finger.
-// Moving the finger far enough up or down from where the drag started scrolls the page and closes the hovers until the scrolling stops.
+// Moving the finger far enough up or down from where the drag started scrolls the page.
+// While it scrolls, only the open hovers under the finger stay open, and no new hovers open until the scrolling stops.
 // Lifting the finger while the page scrolls keeps it scrolling until the next tap.
 function handleTouchStart(e) {
   stopDragScroll();
@@ -118,9 +119,7 @@ function handleTouchMove(e) {
     }
     dragScroll.x = point.clientX;
     dragScroll.y = point.clientY;
-    // While the page scrolls, the hovers stay closed, so the finger doesn't open every card it passes.
-    // Floating elements in #hovers have pointer-events: none, so they are skipped
-    setDragTarget(dragScrollSpeed(dragScroll) ? undefined : document.elementFromPoint(point.clientX, point.clientY));
+    updateDragTarget();
   } else if (Math.hypot(point.clientX - touch.x, point.clientY - touch.y) > TOUCH_MOVE_TOLERANCE) {
     // Scrolling closes the touch hovers
     cancelTouch();
@@ -138,11 +137,11 @@ function handleTouchEnd(e) {
     if (e.cancelable) {
       e.preventDefault();
     }
-    releaseButton?.click();
-    // Lifting the finger inside a scroll zone keeps the page scrolling
-    if (!dragScrollSpeed(dragScroll)) {
+    // Lifting the finger inside a scroll zone keeps the page scrolling, unless it chose a button
+    if (releaseButton || !dragScrollSpeed(dragScroll)) {
       stopDragScroll();
     }
+    releaseButton?.click();
   } else {
     // A tap moves the hover like :hover does
     touchTarget = touch.target;
@@ -150,9 +149,32 @@ function handleTouchEnd(e) {
   cancelTouch();
 }
 
-function setDragTarget(elem) {
+function updateDragTarget() {
+  // Floating elements in #hovers have pointer-events: none, so they are skipped
+  const elem = document.elementFromPoint(dragScroll.x, dragScroll.y);
+  if (!dragScrollSpeed(dragScroll)) {
+    setDragTarget(elem, elem);
+    return;
+  }
+
+  // While the page scrolls, the finger doesn't open every card it passes, but a hover that is already open stays open under it
+  const openTrigger = findOpenTrigger(elem);
+  setDragTarget(openTrigger, openTrigger && elem);
+}
+
+function findOpenTrigger(elem) {
+  for (; elem; elem = elem.parentElement) {
+    for (const entry of entriesByTrigger.get(elem) ?? []) {
+      if (openEntries.has(entry)) {
+        return elem;
+      }
+    }
+  }
+}
+
+function setDragTarget(elem, pointedElem) {
   touchTarget = elem;
-  const button = findReleaseButton(elem);
+  const button = findReleaseButton(pointedElem);
   if (button !== releaseButton) {
     releaseButton?.removeAttribute("data-release-target");
     button?.setAttribute("data-release-target", "");
@@ -210,6 +232,10 @@ function updateDragScroll(time) {
     if (amount) {
       dragScroll.remainder -= amount;
       window.scrollBy({ top: amount, behavior: "instant" });
+      // The page moves under a still finger, so the element under it changes without a touchmove
+      if (touch?.dragging) {
+        updateDragTarget();
+      }
     }
   } else {
     dragScroll.remainder = 0;
