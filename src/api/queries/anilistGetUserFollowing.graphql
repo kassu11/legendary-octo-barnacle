@@ -1,10 +1,8 @@
-query ($id: Int!, $page: Int) {
-  Page(page: $page) {
+query ($id: Int!, $page: Int, $perPage: Int) {
+  Page(page: $page, perPage: $perPage) {
     pageInfo {
-      total
       perPage
       currentPage
-      lastPage
       hasNextPage
     }
     following(userId: $id, sort: USERNAME) {
@@ -13,7 +11,27 @@ query ($id: Int!, $page: Int) {
       avatar {
         large
       }
+      bannerImage
+      createdAt
+      donatorTier
+      donatorBadge
+      isFollowing
+      isFollower
+      options {
+        profileColor
+      }
+      statistics {
+        anime {
+          count
+          meanScore
+          minutesWatched
+        }
+        manga {
+          count
+          meanScore
+          chaptersRead
+        }
+      }
     }
   }
 }
-

@@ -1,17 +1,77 @@
-.user-profile-socials-page {
-  display: flex;
-  align-items: start;
-  flex-wrap: wrap;
-  gap: 1rem;
-}
+@layer layout {
+  .user-profile-socials {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
 
-.user-profile-social-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
-  gap: .5rem;
-  list-style: none;
-  width: min(100%, 30rem);
-  flex-grow: 1;
-  padding: 0;
-  position: relative;
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 8px 16px;
+
+      .social-types {
+        flex: 1;
+        min-width: 0;
+
+        ul {
+          --scoped-bleed: calc((100vw - 100%) / 2);
+          display: flex;
+          gap: 6px;
+          margin-inline: calc(var(--scoped-bleed) * -1);
+          padding: 0 var(--scoped-bleed);
+          scroll-padding-inline: var(--scoped-bleed);
+          list-style: none;
+          overflow-x: auto;
+          scrollbar-width: none;
+
+          li {
+            flex: none;
+
+            .type-link {
+              display: block;
+              padding: 5px 14px;
+              border: 1px solid color-mix(in oklab, var(--text) 16%, transparent);
+              border-radius: 999px;
+              color: var(--text-muted);
+              font-size: var(--fs-300);
+              font-weight: 600;
+              text-decoration: none;
+              transition: .2s background-color, .2s color, .2s border-color;
+
+              &:hover, &:focus-visible {
+                background-color: var(--bg);
+                color: var(--text);
+              }
+
+              &.selected {
+                border-color: transparent;
+                background-color: var(--bg-light);
+                color: var(--text);
+              }
+            }
+          }
+        }
+      }
+
+      .debug-toggle {
+        position: relative;
+        flex: none;
+        padding: 6px 12px;
+        border: none;
+        border-radius: 8px;
+        background-color: var(--bg);
+        color: var(--text-muted);
+        transition: .2s background-color, .2s color;
+
+        &:hover {
+          background-color: var(--bg-light);
+          color: var(--text);
+        }
+
+        &.off {
+          color: var(--red-400);
+        }
+      }
+    }
+  }
 }

@@ -1,39 +1,55 @@
-import { Button, ButtonGroup } from "@/components/ui/Button.scoped.jsx";
-import { createEffect, createSignal, on, Show, Switch, Match } from "solid-js";
+import { A, useParams } from "@solidjs/router";
+import { createEffect, For, on, Show } from "solid-js";
 import { useUser } from "@/state/providers.js";
-import { Following } from "./Following.scoped.jsx";
-import { Followers } from "./Followers.scoped.jsx";
+import { signals } from "@/utils/utils.js";
+import { modes } from "@/constants/constants.js";
+import { SocialUserList } from "./SocialUserList.scoped.jsx";
 import "./UserSocialsIndex.scoped.css";
 
+const SOCIAL_TYPES = [
+  { type: "following", label: "Following" },
+  { type: "followers", label: "Followers" },
+];
+
 export function Socials() {
+  const params = useParams();
   const { user } = useUser();
-  const [tab, setTab] = createSignal("following");
+  const [isDebug, setIsDebug] = signals.debug();
   createEffect(on(user, u => {
     document.title = `${u.name} socials - LOB`;
   }));
 
+  const selected = () => SOCIAL_TYPES.find(social => social.type === params.socialType) || SOCIAL_TYPES[0];
+
   return (
-    <div class="user-profile-socials-page">
-      <ButtonGroup label="Connections">
-        <Button choice aria-pressed={tab() === "following"} onClick={() => setTab("following")}>Following</Button>
-        <Button choice aria-pressed={tab() === "followers"} onClick={() => setTab("followers")}>Followers</Button>
-      </ButtonGroup>
-      <Switch>
-        <Match when={tab() === "following"}>
-          <ol class="user-profile-social-grid">
-            <Show when={user().id} keyed>
-              <Following page={1} />
-            </Show>
-          </ol>
-        </Match>
-        <Match when={tab() === "followers"}>
-          <ol class="user-profile-social-grid">
-            <Show when={user().id} keyed>
-              <Followers page={1} />
-            </Show>
-          </ol>
-        </Match>
-      </Switch>
+    <div class="user-profile-socials">
+      <div class="header">
+        <nav class="social-types" aria-label="Social types">
+          <ul>
+            <For each={SOCIAL_TYPES}>{social => (
+              <li>
+                <A
+                  scoped
+                  class="type-link"
+                  noScroll
+                  classList={{ selected: selected().type === social.type }}
+                  href={"/user/" + user().name + "/socials/" + social.type}
+                >
+                  {social.label}
+                </A>
+              </li>
+            )}</For>
+          </ul>
+        </nav>
+        <Show when={modes.debug}>
+          <button class="debug-toggle" classList={{ off: isDebug() }} aria-pressed={!isDebug()} onClick={() => setIsDebug(s => !s)}>
+            Page fetches: {isDebug() ? "off" : "on"}
+          </button>
+        </Show>
+      </div>
+      <Show when={selected().type + user().id} keyed>
+        <SocialUserList type={selected().type} userId={user().id} fetchesDisabled={isDebug()} />
+      </Show>
     </div>
   );
 }

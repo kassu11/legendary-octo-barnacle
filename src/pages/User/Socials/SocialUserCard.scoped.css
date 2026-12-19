@@ -1,0 +1,88 @@
+@layer component {
+  [data-scope-root] {
+    --scoped-readable-color: oklch(from var(--user-profile-color, var(--text-muted)) max(l, .6) c h);
+    position: relative;
+    transition: .2s opacity;
+
+    &.unfollowing {
+      opacity: .5;
+    }
+
+    .user-link {
+      position: relative;
+      display: block;
+      aspect-ratio: 1;
+      border-radius: 8px;
+      overflow: clip;
+      background-color: var(--bg);
+      box-shadow: 0 3px 8px #0000009e;
+      color: var(--text);
+      text-decoration: none;
+      outline-offset: 2px;
+      transition: .2s translate, .2s box-shadow;
+
+      .avatar {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: .3s scale;
+      }
+
+      .name {
+        position: absolute;
+        inset: auto 0 0;
+        padding: 2rem 8px 8px;
+        background: linear-gradient(transparent, #000000d0);
+        font-size: var(--fs-300);
+        font-weight: 700;
+        line-height: 1.2;
+        text-align: center;
+        text-shadow: 0 0 4px black;
+        overflow-wrap: anywhere;
+      }
+
+      &:is(:hover, :focus-visible) {
+        translate: 0 -3px;
+        box-shadow: 0 0 0 2px var(--scoped-readable-color), 0 8px 16px #000000b0;
+
+        .avatar {
+          scale: 1.06;
+        }
+      }
+    }
+
+    .unfollow {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      padding: 6px;
+      border: 1px solid color-mix(in oklab, var(--text) 16%, transparent);
+      border-radius: 6px;
+      background-color: var(--bg-dark);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: .2s opacity, .2s scale, .2s background-color, .2s color, .2s border-color;
+
+      &:is(:hover, :focus-visible) {
+        border-color: var(--red-400);
+        background-color: var(--red-400);
+        color: var(--text);
+      }
+
+      svg {
+        width: 1rem;
+        height: 1rem;
+      }
+    }
+
+    &:not(_:hover, :has(_:focus-visible)) .unfollow {
+      opacity: 0;
+      scale: .6;
+      pointer-events: none;
+    }
+  }
+}

@@ -17,7 +17,7 @@ import { authUserData, logoutUser } from "@/state/globalState.js";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
 import { addApplicationNotification } from "@/state/notifications.js";
 
-const profileColors = {
+export const profileColors = {
   blue: "oklch(0.72 0.14 235)",
   purple: "oklch(0.7 0.19 305)",
   pink: "oklch(0.78 0.14 350)",

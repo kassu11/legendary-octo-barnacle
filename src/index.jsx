@@ -150,7 +150,7 @@ render(
 
             </Route>
             <Route path="/favourites/:favouriteType?" component={IndexFavouriteScoped} />
-            <Route path="/socials" component={Socials} />
+            <Route path="/socials/:socialType?" component={Socials} />
 
           </Route>
           <Route path="*404" component={() => <div>Not fould 404</div>} />
