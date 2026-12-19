@@ -10,6 +10,14 @@
       gap: 1.5rem;
     }
 
+    &:has(> .user-info-container > .summary:empty + .favourites:empty) {
+      grid-template-columns: minmax(0, 1fr);
+
+      .user-info-container {
+        display: none;
+      }
+    }
+
     .user-info-container {
       display: grid;
       gap: 1.5rem;
@@ -17,6 +25,16 @@
 
       @media (width < 65em) {
         display: contents;
+      }
+
+      .summary {
+        display: grid;
+        gap: 1.5rem;
+        min-width: 0;
+
+        &:empty {
+          display: none;
+        }
       }
 
       .favourites {
@@ -47,6 +65,10 @@
         display: grid;
         gap: 1rem;
 
+        &:empty {
+          display: none;
+        }
+
         @media (width < 50em) {
           gap: .75rem;
         }
@@ -56,6 +78,10 @@
         display: flex;
         flex-wrap: wrap;
         gap: 1rem;
+
+        &:empty {
+          display: none;
+        }
       }
 
       .activity-feed {

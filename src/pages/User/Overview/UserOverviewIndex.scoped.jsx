@@ -18,10 +18,12 @@ export function Overview() {
   return (
     <div class="user-profile-overview-body">
       <div class="user-info-container">
-        <ActivityHistoryScoped history={user().stats?.activityHistory || []} />
-        <Show when={user().about}>
-          <UserAbout text={user().about} />
-        </Show>
+        <div class="summary">
+          <ActivityHistoryScoped history={user().stats?.activityHistory || []} />
+          <Show when={user().about}>
+            <UserAbout text={user().about} />
+          </Show>
+        </div>
         <div class="favourites">
           <Show when={user().favourites.anime.edges.length}>
             <FavouriteMediaReel title="Favourite anime" href={favouritesUrl() + "/anime"} edges={user().favourites.anime.edges} />
@@ -50,10 +52,10 @@ export function Overview() {
           </Show>
         </div>
         <div class="user-profile-genres">
-          <Show when={user().statistics.anime.count}>
+          <Show when={user().statistics.anime.genrePreview.length}>
             <GenreOverview title="Anime genres" type="anime" userName={user().name} genres={user().statistics.anime.genrePreview} total={user().statistics.anime.count} />
           </Show>
-          <Show when={user().statistics.manga.count}>
+          <Show when={user().statistics.manga.genrePreview.length}>
             <GenreOverview title="Manga genres" type="manga" userName={user().name} genres={user().statistics.manga.genrePreview} total={user().statistics.manga.count} />
           </Show>
         </div>

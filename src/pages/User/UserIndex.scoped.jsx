@@ -5,6 +5,7 @@ import { createEffect, createRenderEffect, createSignal, Match, Show, Switch } f
 import { formatTimeToDate } from "@/utils/formatUtils.js";
 import { UserContext, useUser } from "@/state/providers.js";
 import { UserNavigation } from "./UserNavigation.scoped.jsx";
+import { UserUnavailable } from "./UserUnavailable.scoped.jsx";
 import { Tooltip } from "@/components/Tooltip.scoped.jsx";
 import "./UserIndex.scoped.css";
 import { queries } from "@/api/api.js";
@@ -12,8 +13,9 @@ import { createAnilistFetcher, fetcherToFetch, sendAnilistFetcher } from "@/api/
 import { createTimer } from "@/hooks/createTimer.js";
 import { formatMSToString } from "@/utils/timeUtils.js";
 import { setFetcherValueToStorage } from "@/utils/storageUtils.js";
-import { authUserData } from "@/state/globalState.js";
+import { authUserData, logoutUser } from "@/state/globalState.js";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
+import { addApplicationNotification } from "@/state/notifications.js";
 
 const profileColors = {
   blue: "oklch(0.72 0.14 235)",
@@ -31,10 +33,12 @@ export function User(props) {
   const [userTime, startUserTimer, stopUserTimer] = createTimer();
   const [loading, setLoading] = createSignal(false);
   const [userData, setUserData] = createSignal(undefined, { equals: false });
+  const [userError, setUserError] = createSignal();
   const userController = createCleanUpAbortController();
   let userFetcher;
   createRenderEffect(() => {
     const signal = userController.abortAndRenew();
+    setUserError(undefined);
 
     userFetcher = createAnilistFetcher(queries.getUserByName, { name: params.name }, signal);
 
@@ -42,6 +46,19 @@ export function User(props) {
       name: "Anilist user info",
       alwaysUseQuickCache: true,
       onFetch: () => userController.disable(),
+      onError: async (res, { fetcher: f }) => {
+        if (!res || Error.isError(res) || f.cacheKey !== userFetcher.cacheKey) return;
+        const { errors } = await res.json().catch(() => ({}));
+        const error = errors?.[0];
+        if (error?.message === "Invalid token") {
+          addApplicationNotification({ type: "info", message: "Anilist authentication token has expired. Sign in again", duration: 10_000 });
+          logoutUser();
+        } else if (error?.status === 404 || res.status === 404) {
+          setUserError({ reason: "not-found" });
+        } else {
+          setUserError({ reason: "error", message: `Status code ${error?.status || res.status}. ${error?.message || ""}` });
+        }
+      },
       onStart: time => {
         startUserTimer(time);
         setLoading(true);
@@ -70,13 +87,13 @@ export function User(props) {
   return (
     <UserContext.Provider value={{ user: () => userData().data.data.User, following }}>
       <Switch>
+        <Match when={userError()}>
+          <UserUnavailable reason={userError().reason} message={userError().message} userName={params.name} />
+        </Match>
         <Match when={userData() && (!loading() || userData().data.data.User.name === params.name)}>
           <Content time={userTime}>
             {props.children}
           </Content>
-        </Match>
-        <Match when={userData()?.error}>
-          <div>Error user not found</div>
         </Match>
       </Switch>
     </UserContext.Provider>

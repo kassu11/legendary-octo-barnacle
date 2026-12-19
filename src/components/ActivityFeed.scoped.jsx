@@ -252,6 +252,9 @@ export function ActivityFeed(props) {
           <Tooltip placements={["bottom", "top"]}>Fetching fresh activities</Tooltip>
         </LoaderCircle>
       </Show>
+      <Show when={!pagelessCacheLoading() && !hasNextPage() && !activities().length}>
+        <p class="empty">No activities yet</p>
+      </Show>
       <ActivityVirtualList cacheKey={listCacheKey()} each={activities()}>{(activity, index) => (
         <Show when={activity !== LOADER} fallback={
           <div class="activity-loader" data-fetch-index={freshCount()}>
