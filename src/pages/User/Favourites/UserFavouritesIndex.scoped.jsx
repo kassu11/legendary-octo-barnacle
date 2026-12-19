@@ -1,6 +1,7 @@
 import { A, useParams } from "@solidjs/router";
 import { createEffect, For, on, Show } from "solid-js";
 import { useUser } from "@/state/providers.js";
+import { setUserFavouritesType, userFavouritesType } from "@/state/globalState.js";
 import { FavouriteSectionScoped } from "./FavouriteSection.scoped.jsx";
 import "./UserFavouritesIndex.scoped.css"
 
@@ -22,8 +23,19 @@ export function IndexFavouriteScoped() {
   const hasFavourites = type => user().favourites[type]?.edges.length > 0;
   const selected = () => {
     const fromUrl = FAVOURITE_TYPES.find(favourite => favourite.type === params.favouriteType);
-    return fromUrl || FAVOURITE_TYPES.find(favourite => hasFavourites(favourite.type)) || FAVOURITE_TYPES[0];
+    if (fromUrl) return fromUrl;
+
+    const saved = FAVOURITE_TYPES.find(favourite => favourite.type === userFavouritesType());
+    if (saved && hasFavourites(saved.type)) return saved;
+
+    return FAVOURITE_TYPES.find(favourite => hasFavourites(favourite.type)) || FAVOURITE_TYPES[0];
   };
+
+  createEffect(() => {
+    if (FAVOURITE_TYPES.some(favourite => favourite.type === params.favouriteType)) {
+      setUserFavouritesType(params.favouriteType);
+    }
+  });
 
   return (
     <div class="user-profile-favourites">

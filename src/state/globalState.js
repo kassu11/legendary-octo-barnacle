@@ -72,6 +72,8 @@ export const [searchPageGroupTBABy, setSearchPageGroupTBABy] = createLocalStorag
 export const [searchPageCardStyle, setSearchPageCardStyle] = createLocalStorageSignal("LOB-search-card-style", "cards");
 export const [userMediaListCardStyle, setUserMediaListCardStyle] = createLocalStorageSignal("LOB-user-media-list-card-style", "cards");
 export const [currentMediaListCardStyle, setCurrentMediaListCardStyle] = createLocalStorageSignal("LOB-current-media-list-card-style", "cards");
+// Favourites tab that opens when the favourites url has no type. The last opened tab is saved here
+export const [userFavouritesType, setUserFavouritesType] = createLocalStorageSignal("LOB-user-favourites-type", "anime");
 export const [userMediaListAutoSave, setUserMediaListAutoSave] = createLocalStorageBooleanSignal("LOB-user-media-list-auto-save", false);
 export const [voiceActorLanguages, setVoiceActorLanguages] = createLocalStorageJsonSignal("LOB-voice-actor-languages", ["Japanese"]);
 export const [cachedUserInfos, setCachedUserInfos] = createLocalStorageJsonSignal("LOB-media-search-user-cache", {}, { equals: false });

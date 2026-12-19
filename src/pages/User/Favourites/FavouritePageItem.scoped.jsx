@@ -1,16 +1,17 @@
-import { Link } from "@/components/ui/Link.scoped.jsx";
 import { A } from "@solidjs/router";
 import { createSignal, Match, Switch } from "solid-js";
-import { formatTitleToUrl, mediaUrl } from "@/utils/formatUtils.js";
+import { formatTitleToUrl } from "@/utils/formatUtils.js";
 import { PersonHoverCard } from "@/components/media/PersonHoverCard.scoped";
+import { MediaCard } from "@/components/media/MediaCard.scoped.jsx";
+import { StudioCard } from "@/components/StudioCard.scoped.jsx";
 import { useFavourites } from "@/state/providers.js";
 import { DeleteFavourite } from "./DeleteFavourite.scoped.jsx";
-import "./FavouritePageItem.scoped.css"
+import "./FavouritePageItem.scoped.css";
 
 export function FavouritePageItemScoped(props) {
   const [hidden, setHidden] = createSignal(false);
   const { setAllEdges, type, reorder } = useFavourites();
-  const removeEdgeId = (id) => setAllEdges(edges => edges.filter(edge => edge.node.id !== id));
+  const removeEdge = () => setAllEdges(edges => edges.filter(edge => edge.node.id !== props.edge.node.id));
   const mostPopularStaffMedia = node => {
     const staffMedia = node.staffMedia.nodes[0];
     const characterMedia = node.characterMedia.nodes[0];
@@ -19,37 +20,34 @@ export function FavouritePageItemScoped(props) {
   };
 
   return (
-    <li class="favourite-item" classList={{hidden: hidden(), reorder: reorder(), studio: type === "studios"}} attr:data-id={props.edge.node.id}>
+    <li class="favourite-item" classList={{ hidden: hidden(), reorder: reorder() }} attr:data-id={props.edge.node.id}>
+      <DeleteFavourite
+        scoped
+        class="delete-favourite"
+        type={type}
+        id={props.edge.node.id}
+        onClick={() => setHidden(true)}
+        onFail={() => setHidden(false)}
+        mutate={removeEdge}
+      />
       <Switch>
-        <Match when={type === "anime"}>
-          <A scoped href={mediaUrl(props.edge.node)}>
-            <DeleteFavourite scoped class="delete-favourite" animeId={props.edge.node.id} onClick={() => setHidden(true)} mutate={() => removeEdgeId(props.edge.node.id)} />
-            <img src={props.edge.node.coverImage.large} alt="Cover" />
-          </A>
-        </Match>
-        <Match when={type === "manga"}>
-          <A scoped href={mediaUrl(props.edge.node)}>
-            <DeleteFavourite scoped class="delete-favourite" mangaId={props.edge.node.id} onClick={() => setHidden(true)} mutate={() => removeEdgeId(props.edge.node.id)} />
-            <img src={props.edge.node.coverImage.large} alt="Cover" />
-          </A>
+        <Match when={type === "anime" || type === "manga"}>
+          <MediaCard media={props.edge.node} coverFadeIn showHaltedStatus showAdult hideTitle hoverCard />
         </Match>
         <Match when={type === "characters"}>
-          <A scoped href={"/ani/character/" + props.edge.node.id + "/" + formatTitleToUrl(props.edge.node.name.userPreferred)}>
-            <DeleteFavourite scoped class="delete-favourite" characterId={props.edge.node.id} onClick={() => setHidden(true)} mutate={() => removeEdgeId(props.edge.node.id)} />
-            <img src={props.edge.node.image.large} alt="Cover" />
+          <A scoped class="person" href={"/ani/character/" + props.edge.node.id + "/" + formatTitleToUrl(props.edge.node.name.userPreferred)}>
+            <img src={props.edge.node.image.large} alt={props.edge.node.name.userPreferred} />
             <PersonHoverCard name={props.edge.node.name.userPreferred} image={props.edge.node.image.large} kind="Character" media={props.edge.node.media.nodes[0]} />
           </A>
         </Match>
         <Match when={type === "staff"}>
-          <A scoped href={"/ani/staff/" + props.edge.node.id + "/" + formatTitleToUrl(props.edge.node.name.userPreferred)}>
-            <DeleteFavourite scoped class="delete-favourite" staffId={props.edge.node.id} onClick={() => setHidden(true)} mutate={() => removeEdgeId(props.edge.node.id)} />
-            <img src={props.edge.node.image.large} alt="Cover" />
+          <A scoped class="person" href={"/ani/staff/" + props.edge.node.id + "/" + formatTitleToUrl(props.edge.node.name.userPreferred)}>
+            <img src={props.edge.node.image.large} alt={props.edge.node.name.userPreferred} />
             <PersonHoverCard name={props.edge.node.name.userPreferred} image={props.edge.node.image.large} kind="Staff" media={mostPopularStaffMedia(props.edge.node)} />
           </A>
         </Match>
         <Match when={type === "studios"}>
-          <DeleteFavourite scoped class="delete-favourite" studioId={props.edge.node.id} onClick={() => setHidden(true)} mutate={() => removeEdgeId(props.edge.node.id)} />
-          <Link href={"/ani/studio/" + props.edge.node.id + "/" + formatTitleToUrl(props.edge.node.name)}>{props.edge.node.name}</Link>
+          <StudioCard studio={props.edge.node} />
         </Match>
       </Switch>
     </li>

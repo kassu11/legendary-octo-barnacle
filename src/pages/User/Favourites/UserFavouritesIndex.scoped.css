@@ -1,12 +1,16 @@
 @layer layout {
   .user-profile-favourites {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
 
     .favourite-types ul {
+      --scoped-bleed: calc((100vw - 100%) / 2);
       display: flex;
       gap: 6px;
-      padding: 0;
+      margin-inline: calc(var(--scoped-bleed) * -1);
+      padding: 0 var(--scoped-bleed);
+      scroll-padding-inline: var(--scoped-bleed);
       list-style: none;
       overflow-x: auto;
       scrollbar-width: none;

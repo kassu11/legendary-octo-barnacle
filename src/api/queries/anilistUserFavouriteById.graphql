@@ -20,18 +20,55 @@ query (
           node {
             id
             type
-            status(version: 2)
-            format
-            isAdult
-            bannerImage
             title {
               userPreferred
             }
             coverImage {
+              extraLarge
               large
+              color
             }
             startDate {
               year
+              month
+              day
+            }
+            endDate {
+              year
+              month
+              day
+            }
+            bannerImage
+            season
+            seasonYear
+            format
+            status(version: 2)
+            episodes
+            countryOfOrigin
+            duration
+            chapters
+            volumes
+            genres
+            isAdult
+            averageScore
+            popularity
+            nextAiringEpisode {
+              airingAt
+              timeUntilAiring
+              episode
+            }
+            mediaListEntry {
+              id
+              status
+            }
+            studios(isMain: true) {
+              edges {
+                isMain
+                node {
+                  id
+                  name
+                }
+              }
             }
           }
         }
@@ -49,18 +86,55 @@ query (
           node {
             id
             type
-            status(version: 2)
-            format
-            isAdult
-            bannerImage
             title {
               userPreferred
             }
             coverImage {
+              extraLarge
               large
+              color
             }
             startDate {
               year
+              month
+              day
+            }
+            endDate {
+              year
+              month
+              day
+            }
+            bannerImage
+            season
+            seasonYear
+            format
+            status(version: 2)
+            episodes
+            countryOfOrigin
+            duration
+            chapters
+            volumes
+            genres
+            isAdult
+            averageScore
+            popularity
+            nextAiringEpisode {
+              airingAt
+              timeUntilAiring
+              episode
+            }
+            mediaListEntry {
+              id
+              status
+            }
+            studios(isMain: true) {
+              edges {
+                isMain
+                node {
+                  id
+                  name
+                }
+              }
             }
           }
         }
@@ -150,6 +224,17 @@ query (
           node {
             id
             name
+            isAnimationStudio
+            favourites
+            media(sort: POPULARITY_DESC, isMain: true, perPage: 3) {
+              nodes {
+                id
+                coverImage {
+                  large
+                  color
+                }
+              }
+            }
           }
         }
       }

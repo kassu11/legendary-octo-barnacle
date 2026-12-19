@@ -20,37 +20,28 @@
     }
 
     ol {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
       list-style: none;
       padding: 0;
       gap: 16px;
+
+      @media (width < 55em) {
+        grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+      }
 
       @media (width < 35em) {
         gap: 8px;
       }
 
       &.reorder {
-        touch-action: none;
-
         &.dragging {
           cursor: grabbing;
         }
       }
 
-      /* Everything but studio favourites will use grid */
-      &.grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
-
-        @media (width < 55em) {
-          grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
-        }
-      }
-
-      /* Studio favourites will use flex */
-      &.flex {
-        display: flex;
-        flex-wrap: wrap;
-        font-size: 16px;
+      &.studios {
+        grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
       }
     }
   }

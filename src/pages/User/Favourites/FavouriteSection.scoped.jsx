@@ -1,13 +1,18 @@
 import { Button } from "@/components/ui/Button.scoped.jsx";
-import { Show, Switch, Match, createSignal } from "solid-js";
+import { Show, Switch, Match, createSignal, onCleanup, onMount } from "solid-js";
 import { useAuthentication, useUser } from "@/state/providers.js";
 import { FavouritesContext } from "@/state/providers.js";
 import { FavouritesPageScoped } from "./FavouritesPage.scoped.jsx";
 import { queries } from "@/api/api.js";
 import { asserts } from "@/utils/utils.js";
-import "./FavouriteSection.scoped.css"
+import "./FavouriteSection.scoped.css";
 import { createAnilistFetcher, fetcherToFetch } from "@/api/fetcherUtils.js";
 import { addApplicationNotification } from "@/state/notifications";
+
+// How long a finger has to stay still on an item before it can be dragged
+const LONG_PRESS_DELAY = 300;
+// How far the finger can move before the touch counts as scrolling
+const TOUCH_MOVE_TOLERANCE = 10;
 
 export function FavouriteSectionScoped(props) {
   asserts.assertTruthy(props.title, "title missing");
@@ -18,7 +23,14 @@ export function FavouriteSectionScoped(props) {
   const { authUserData } = useAuthentication();
   const { user } = useUser();
 
-  let ol, dragging, offsetX,offsetY;
+  let ol, dragging, offsetX, offsetY, translateX, translateY, longPress;
+
+  // Moving an element in the DOM restarts its CSS animations, so the cover fade in of media cards plays again and flashes
+  const finishAnimations = elem => {
+    for (const animation of elem.getAnimations({ subtree: true })) {
+      if (animation.effect.getComputedTiming().endTime !== Infinity) animation.finish();
+    }
+  };
 
   const resetOrder = () => {
     setReorder(false);
@@ -28,80 +40,116 @@ export function FavouriteSectionScoped(props) {
         ol.append(elem);
       }
     });
-  }
+    finishAnimations(ol);
+  };
 
-  const dragStart = e => {
-    if (!reorder()) {
-      return;
-    }
-    const dragged = e.target.closest("li");
-    if (!dragged) {
-      return
-    }
-
-    dragged.classList.add("dragging");
+  const startDrag = (item, x, y) => {
+    const rect = item.getBoundingClientRect();
+    offsetX = x - rect.x;
+    offsetY = y - rect.y;
+    translateX = 0;
+    translateY = 0;
+    dragging = item;
+    dragging.classList.add("dragging");
     ol.classList.add("dragging");
-    const rect = dragged.getBoundingClientRect();
-    if (e.type === "touchstart") {
-      const touch = e.touches[0];
-      offsetX = touch.clientX - rect.x;
-      offsetY = touch.clientY - rect.y;
-    } else {
-      offsetX = e.clientX - rect.x;
-      offsetY = e.clientY - rect.y;
-    }
-    dragging = dragged;
-  }
+  };
 
-  const dragMove = e => {
-    if (!reorder() || !dragging) {
-      return;
+  const moveDrag = (x, y) => {
+    // The dragged item has pointer-events: none, so this finds the item under it
+    const target = document.elementFromPoint(x, y)?.closest("li");
+    if (target && target !== dragging && ol.contains(target)) {
+      if (dragging.nextElementSibling === target) target.after(dragging);
+      else target.before(dragging);
+      finishAnimations(dragging);
     }
 
-    if (e.type === "touchmove") {
-      const touch = e.touches[0];
-      const target = document.elementFromPoint(touch.clientX, touch.clientY)?.closest("li");
-      if (target) { 
-        if (dragging.nextElementSibling === target) { target.after(dragging); } 
-        else { target.before(dragging); } 
-      }
-      translateMove();
-    }
-    else if (e.buttons === 1 && e.target?.tagName === "LI") {
-      if (dragging.nextElementSibling === e.target) { e.target.after(dragging); } 
-      else { e.target.before(dragging); } 
-    } else if(e.buttons !== 1) {
-      dragEnd();
-    }
+    const rect = dragging.getBoundingClientRect();
+    translateX += x - (rect.x + offsetX);
+    translateY += y - (rect.y + offsetY);
+    dragging.style.transform = `translate(${translateX}px, ${translateY}px)`;
+  };
 
-    if (e.buttons === 1) {
-      translateMove();
-    }
-
-    function translateMove() {
-      const rect = dragging.getBoundingClientRect();
-      let curX = 0, curY = 0, x = e.clientX, y = e.clientY;
-      if (e.type === "touchmove") {
-        const touch = e.touches[0];
-        x = touch.clientX;
-        y = touch.clientY;
-      }
-      if (dragging.style.transform) {
-        const numbers = dragging.style.transform.match(/-?[\d.]+(?=px)/g).map(Number);
-        [curX, curY] = numbers;
-      }
-      dragging.style.transform = `translate(${curX + (x - (rect.x + offsetX))}px, ${curY + (y - (rect.y + offsetY))}px)`;
-    }
-  }
-
-  const dragEnd = () => {
+  const endDrag = () => {
     if (dragging) {
       dragging.style.transform = null;
       dragging.classList.remove("dragging");
       ol.classList.remove("dragging");
     }
     dragging = null;
-  }
+  };
+
+  const handleMouseMove = e => moveDrag(e.clientX, e.clientY);
+  const handleMouseUp = () => {
+    endDrag();
+    window.removeEventListener("mousemove", handleMouseMove);
+    window.removeEventListener("mouseup", handleMouseUp);
+  };
+  const handleMouseDown = e => {
+    const item = e.target.closest("li");
+    if (!reorder() || e.button !== 0 || !item) {
+      return;
+    }
+
+    e.preventDefault();
+    startDrag(item, e.clientX, e.clientY);
+    window.addEventListener("mousemove", handleMouseMove);
+    window.addEventListener("mouseup", handleMouseUp);
+  };
+
+  // Touch drags start after a long press, so a normal swipe still scrolls the page
+  const cancelLongPress = () => {
+    clearTimeout(longPress?.timer);
+    longPress = undefined;
+  };
+  const handleTouchStart = e => {
+    cancelLongPress();
+    const item = e.target.closest("li");
+    if (!reorder() || e.touches.length !== 1 || !item) {
+      return;
+    }
+
+    const { clientX, clientY } = e.touches[0];
+    longPress = {
+      x: clientX,
+      y: clientY,
+      timer: setTimeout(() => {
+        longPress = undefined;
+        startDrag(item, clientX, clientY);
+        navigator.vibrate?.(10);
+      }, LONG_PRESS_DELAY),
+    };
+  };
+  const handleTouchMove = e => {
+    const { clientX, clientY } = e.touches[0];
+    if (dragging) {
+      if (e.cancelable) e.preventDefault();
+      moveDrag(clientX, clientY);
+    } else if (longPress && Math.hypot(clientX - longPress.x, clientY - longPress.y) > TOUCH_MOVE_TOLERANCE) {
+      cancelLongPress();
+    }
+  };
+  const handleTouchEnd = e => {
+    cancelLongPress();
+    if (dragging) {
+      // Stops the emulated mouse events, so lifting the finger doesn't start a mouse drag
+      if (e.cancelable) e.preventDefault();
+      endDrag();
+    }
+  };
+
+  onMount(() => {
+    // Listeners added in JSX are delegated to the document, where touchmove is passive and can't stop the scroll
+    ol.addEventListener("touchstart", handleTouchStart, { passive: true });
+    ol.addEventListener("touchmove", handleTouchMove, { passive: false });
+    ol.addEventListener("touchend", handleTouchEnd, { passive: false });
+    ol.addEventListener("touchcancel", handleTouchEnd);
+  });
+
+  onCleanup(() => {
+    cancelLongPress();
+    window.removeEventListener("mousemove", handleMouseMove);
+    window.removeEventListener("mouseup", handleMouseUp);
+  });
 
   return (
     <section class="favourite-section">
@@ -145,7 +193,7 @@ export function FavouriteSectionScoped(props) {
       <Show when={!hasFavourites()}>
         <p class="empty">No {props.title.toLowerCase()}</p>
       </Show>
-      <ol ref={el => ol = el} classList={{reorder: reorder(), grid: props.type !== "studios", flex: props.type === "studios"}} onMouseMove={dragMove} onTouchMove={dragMove} onTouchEnd={dragEnd} onMouseDown={dragStart} onTouchStart={dragStart} >
+      <ol ref={el => ol = el} classList={{ reorder: reorder(), studios: props.type === "studios" }} onMouseDown={handleMouseDown} onContextMenu={e => reorder() && e.preventDefault()}>
         <FavouritesContext.Provider value={{ type: props.type, setAllEdges, allEdges, reorder }}>
           <Show when={user().id} keyed>
             <FavouritesPageScoped page={1} setHasFavourites={setHasFavourites} />

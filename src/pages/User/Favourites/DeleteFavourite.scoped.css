@@ -1,9 +1,24 @@
 @layer component {
   [data-scope-root] {
-    position: absolute;
-    right: 0px;
-    top: 0px;
-    transform: translate(20%, -50%);
-    z-index: 1;
+    display: grid;
+    place-items: center;
+    padding: 10px;
+    border: 1px solid color-mix(in oklab, var(--text) 16%, transparent);
+    border-radius: 6px;
+    background-color: var(--bg-dark);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: .2s background-color, .2s color, .2s border-color;
+
+    &:is(:hover, :focus-visible) {
+      border-color: var(--red-400);
+      background-color: var(--red-400);
+      color: var(--text);
+    }
+
+    svg {
+      width: 1rem;
+      height: 1rem;
+    }
   }
 }

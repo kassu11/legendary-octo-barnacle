@@ -246,6 +246,17 @@ query ($id: Int, $name: String) {
           node {
             id
             name
+            isAnimationStudio
+            favourites
+            media(sort: POPULARITY_DESC, isMain: true, perPage: 3) {
+              nodes {
+                id
+                coverImage {
+                  large
+                  color
+                }
+              }
+            }
           }
         }
       }

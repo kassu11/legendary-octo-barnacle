@@ -1,0 +1,100 @@
+@layer component {
+  [data-scope-root] {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 100%;
+    padding: 10px 14px 10px 10px;
+    border: 1px solid color-mix(in oklab, var(--scoped-color) 25%, transparent);
+    border-radius: 8px;
+    background: linear-gradient(to right, color-mix(in oklab, var(--scoped-color) 18%, var(--bg-light)), var(--bg-light) 70%);
+    color: var(--text);
+    text-decoration: none;
+    transition: .2s border-color;
+
+    &:hover, &:focus-visible {
+      border-color: color-mix(in oklab, var(--scoped-color) 75%, transparent);
+
+      .covers img {
+        &:nth-child(2) {
+          translate: 4px 0;
+        }
+
+        &:nth-child(3) {
+          translate: 8px 0;
+        }
+      }
+    }
+
+    .covers {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+      width: 5rem;
+      height: 4rem;
+
+      img {
+        height: 100%;
+        aspect-ratio: 5.5/8;
+        object-fit: cover;
+        border-radius: 4px;
+        background-color: var(--bg);
+        box-shadow: 0 2px 6px #0000009e;
+        transition: .2s translate;
+
+        &:nth-child(1) {
+          z-index: 3;
+        }
+
+        &:nth-child(2) {
+          z-index: 2;
+          margin-left: -1.75rem;
+          scale: .9;
+        }
+
+        &:nth-child(3) {
+          z-index: 1;
+          margin-left: -1.75rem;
+          scale: .8;
+        }
+      }
+
+      .placeholder {
+        width: 1.75rem;
+        height: 1.75rem;
+        color: var(--scoped-color);
+      }
+    }
+
+    .details {
+      display: grid;
+      gap: 4px;
+      min-width: 0;
+
+      .name {
+        --line-clamp: 2;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+      }
+
+      .info {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: var(--fs-300);
+        color: var(--text-muted);
+
+        svg {
+          flex-shrink: 0;
+          width: 1em;
+          height: 1em;
+        }
+
+        .heart {
+          color: var(--crimson-400);
+        }
+      }
+    }
+  }
+}
