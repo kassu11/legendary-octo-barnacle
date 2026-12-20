@@ -194,6 +194,7 @@
         position: absolute;
         bottom: 100%;
         left: 50%;
+        z-index: 1;
         translate: -50% 0;
         padding: 2px 8px;
         border-radius: 999px;
