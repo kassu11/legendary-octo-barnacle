@@ -41,6 +41,7 @@ import { CheckIcon } from "@/assets/icons.jsx";
  * @param {Function} [props.afterDelete] Called after the list entry has been deleted through the quick actions
  * @param {boolean} [props.showEpisodesBehind] Red segment for each aired episode of an airing anime the user hasn't watched yet at the bottom of the cover, and the count in the hover card
  * @param {boolean} [props.hoverCard] Media info popup when hovering the card
+ * @param {Function} [props.onHoverOpen] Called when the hover card or the quick actions open, e.g. to fetch the full media for them
  * @param {boolean} [props.showDates] Users start and completion dates at the bottom of the hover card
  * @param {boolean} [props.showAdult] 18+ badge for adult media
  * @param {boolean} [props.showRepeats] Users rewatch / reread count badge
@@ -58,7 +59,7 @@ import { CheckIcon } from "@/assets/icons.jsx";
  * @param {boolean} [props.selected] Use with selectable
  */
 export function MediaCard(props) {
-  const [badges, local, scoping] = splitProps(props, ["showAdult", "showRepeats", "showNotes", "showHaltedStatus"], ["media", "mediaListEntry", "coverFadeIn", "loading", "cardZoomIn", "rank", "showScore", "showScoreDelta", "showStatus", "showFooter", "hideFooterScore", "scoreFormat", "progressIncrement", "showAdvancedScores", "afterProgressMutation", "showEpisodesBehind", "quickActions", "otherUsersEntry", "afterMutation", "afterDelete", "hoverCard", "showDates", "characterRole", "voiceActorLanguages", "staffRole", "recommendation", "recommendationMediaId", "afterRecommendationRating", "relationType", "hideTitle", "selectable", "selected", "children", "class"]);
+  const [badges, local, scoping] = splitProps(props, ["showAdult", "showRepeats", "showNotes", "showHaltedStatus"], ["media", "mediaListEntry", "coverFadeIn", "loading", "cardZoomIn", "rank", "showScore", "showScoreDelta", "showStatus", "showFooter", "hideFooterScore", "scoreFormat", "progressIncrement", "showAdvancedScores", "afterProgressMutation", "showEpisodesBehind", "quickActions", "otherUsersEntry", "afterMutation", "afterDelete", "hoverCard", "onHoverOpen", "showDates", "characterRole", "voiceActorLanguages", "staffRole", "recommendation", "recommendationMediaId", "afterRecommendationRating", "relationType", "hideTitle", "selectable", "selected", "children", "class"]);
 
   // We don't want these to be reactive, because if they switch between animation, the animation will stop
   const { cardZoomIn } = local;
@@ -122,6 +123,7 @@ export function MediaCard(props) {
 
   // Hover tracking polls every frame, so only create it when something uses it
   const hover = (local.hoverCard || local.quickActions) && createHover({ placements: ["right-start", "right-end", "left-start", "left-end", "bottom", "top"], offset: 25, alignOffset: 25, keepOpenOnClick: true });
+  if (hover) createEffect(on(hover.isOpen, open => open && local.onHoverOpen?.()));
 
   return (
     <div {...scoping} data-scope-root ref={hover?.triggerRef} classList={{ "media-card": !local.class, [local.class]: !!local.class, "zoom-in": cardZoomIn, "loading": local.loading, "hide-title": local.hideTitle, "selectable": local.selectable, "selected": local.selected }} style={{ "--media-background-color": local.media?.coverImage?.color }}>

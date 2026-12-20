@@ -16,13 +16,15 @@ import { MediaRowCard } from "@/components/media/MediaRowCard.scoped.jsx";
 import { VirtualGrid } from "@/components/VirtualGrid.scoped.jsx";
 import { VirtualList } from "@/components/VirtualList.scoped.jsx";
 import { CardStyleToggle } from "@/components/search/CardStyleToggle.scoped.jsx";
-import { historyNavigation, scrollToSubNavigation, setUserMediaListCardStyle, tabTime, userMediaListCardStyle } from "@/state/globalState";
+import { historyNavigation, scrollToSubNavigation, setUserMediaListCardStyle, userMediaListCardStyle } from "@/state/globalState";
 import { arrayUtils } from "@/utils/utils.js";
 import { scrollYBelowNavigation } from "@/utils/scrollUtils.js";
 import { ALL_RELATIONS, ANY_STATUS, PREQUEL_STATUS_DEFAULT, relationListOptions, SEQUEL_STATUS_DEFAULT, SequelSearchControls } from "./SequelSearchControls.scoped.jsx";
 
-const mediaIds = new Set();
+const requestedMediaIds = new Set();
 const [store, setStore] = createStore({});
+// One Anilist page
+const MEDIA_FETCH_SIZE = 50;
 
 // Number of results in each list by the filters, so going back in history renders as many skeleton cards and keeps the scroll position
 const sequelPageSizes = {}
@@ -33,7 +35,6 @@ export function UserSequels() {
   const [searchParams, _setSearchParams] = useSearchParams();
   const [previousHistoryCounts, setPreviousHistoryCounts] = createSignal();
 
-  const [userSequelsLoading, setUserSequelsLoading] = createSignal(false);
   const [userSequelsData, setUserSequelsData] = createSignal(undefined, { equals: false });
   const [listData, setListData] = createStore({});
   const setListDataDebounced = debounce(setListData, 100);
@@ -53,8 +54,6 @@ export function UserSequels() {
       name: "Anilist user sequels",
       // debug: false,
       onFetch: () => userSequelsController.disable(),
-      onStart: () => setUserSequelsLoading(true),
-      onStop: () => setUserSequelsLoading(false),
       setValue: (res, { fetcher: f }) => {
         if (f.cacheKey !== userSequelsFetcher.cacheKey) return;
         setUserSequelsData(res);
@@ -63,53 +62,41 @@ export function UserSequels() {
     });
   });
 
-  const [mediaIdLoading, setMediaIdLoading] = createSignal(false);
-  const mediaIdController = createCleanUpAbortController();
-  let mediaIdFetcher;
-  createEffect(() => {
-    // Allow retriggering of the fetcher, untill all ids are fetched
-    if (mediaIdLoading()) {
-      return;
-    }
-    const signal = mediaIdController.abortAndRenew();
+  // The relations have the data for the cards, the full media is only needed by the hover card and the quick actions.
+  // It is fetched for the media closest to the hovered card, so one request fills a full page
+  const mediaController = createCleanUpAbortController();
+  const fetchMediaAround = (list, mediaId) => {
+    if (requestedMediaIds.has(mediaId)) return;
+    const index = list.findIndex(media => media.id === mediaId);
+    if (index === -1) return;
 
-    const data = listData.data?.[ALL_RELATIONS];
-    if (!data?.length) return;
-
-    const newIds = new Set();
-    for (const entry of data) {
-      if (mediaIds.has(entry.id)) continue;
-      // Limit how many ids we send at one time to api
-      if (newIds.size == 500) {
-        break;
+    const ids = [];
+    for (let distance = 0; ids.length < MEDIA_FETCH_SIZE && distance < list.length; distance++) {
+      for (const id of [list[index + distance]?.id, distance ? list[index - distance]?.id : undefined]) {
+        if (id === undefined || requestedMediaIds.has(id) || ids.length === MEDIA_FETCH_SIZE) continue;
+        requestedMediaIds.add(id);
+        ids.push(id);
       }
-      mediaIds.add(entry.id);
-      newIds.add(entry.id);
     }
 
-    if (newIds.size == 0) return;
-
-    mediaIdFetcher = createAnilistFetcher(queries.anilistGetMediasWithIds(newIds.size), { id_in: [...newIds] }, signal);
-
-    sendAnilistFetcher(mediaIdFetcher, {
+    const fetcher = createAnilistFetcher(queries.anilistGetMediasWithIds(ids.length), { id_in: ids }, mediaController.signal);
+    sendAnilistFetcher(fetcher, {
       name: "Anilist mediaId",
-      // debug: false,
-      onStart: () => setMediaIdLoading(true),
-      onStop: () => setMediaIdLoading(false),
-      onFetch: () => mediaIdController.disable(),
-      setValue: (res, { settings }) => {
-        const ids = {};
-        for (const entries of Object.values(res.data.data)) {
-          for (const entry of entries.media) {
-            ids[entry.id] = entry;
-            entry.loaded = settings.debug ? true : res.modified >= tabTime;
-          }
+      setValue: res => {
+        const media = {};
+        for (const page of Object.values(res.data.data)) {
+          for (const entry of page.media) media[entry.id] = entry;
         }
-
-        setStore(ids);
-      }
+        setStore(media);
+      },
+      onStop: () => {
+        // Failed and aborted requests are sent again on the next hover
+        for (const id of ids) {
+          if (!store[id]) requestedMediaIds.delete(id);
+        }
+      },
     });
-  });
+  };
 
   const setSearchParams = options => {
     _setSearchParams(options, { replace: true });
@@ -166,7 +153,7 @@ export function UserSequels() {
     worker.postMessage(postObject);
     worker.onmessage = ({ data: { lists, formats } }) => {
       sequelPageSizes[key] = Object.fromEntries(Object.entries(lists).map(([id, media]) => [id, media.length]));
-      const dataDiff = reconcile({ data: lists, formats, loading: userSequelsLoading() });
+      const dataDiff = reconcile({ data: lists, formats });
       listData.data ? setListDataDebounced(dataDiff) : setListData(dataDiff)
     };
   }
@@ -193,7 +180,6 @@ export function UserSequels() {
   // Sequels are shown above prequels, no matter the order they were selected in
   const shownLists = createMemo(() => relationListOptions.filter(option => list().includes(option.id)));
   const skeletons = id => Array(previousHistoryCounts()?.[id] ?? 0).fill(null);
-  const loading = media => listData.loading || !store[media.id]?.loaded;
 
   return (
     <div ref={setSequelsBody} class="sequels">
@@ -232,11 +218,11 @@ export function UserSequels() {
             }>
               <Show when={userMediaListCardStyle() === "rows"} fallback={
                 <VirtualGrid each={listData.data[relationList.id]}>{media => (
-                  <MediaCard showScore showStatus quickActions hoverCard loading={loading(media)} media={store[media.id] ?? media} />
+                  <MediaCard showScore showStatus quickActions hoverCard media={store[media.id] ?? media} onHoverOpen={() => fetchMediaAround(listData.data[relationList.id], media.id)} />
                 )}</VirtualGrid>
               }>
                 <VirtualList cacheKey={`sequels-${name()}-${params.type}-${relationList.id}`} each={listData.data[relationList.id]}>{media => (
-                  <MediaRowCard type={params.type} showStatus loading={loading(media)} media={store[media.id]} />
+                  <MediaRowCard type={params.type} showStatus media={store[media.id] ?? media} onHoverOpen={() => fetchMediaAround(listData.data[relationList.id], media.id)} />
                 )}</VirtualList>
               </Show>
             </Show>

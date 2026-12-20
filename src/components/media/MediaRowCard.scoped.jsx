@@ -1,5 +1,5 @@
 import { A } from "@solidjs/router";
-import { createMemo, For, Match, Show, splitProps, Switch } from "solid-js";
+import { createEffect, createMemo, For, Match, on, Show, splitProps, Switch } from "solid-js";
 import { capitalize, formatMediaDuration, formatMediaFormat, formatMediaStatus, mediaUrl, numberCommas } from "@/utils/formatUtils.js";
 import { CheckIcon, StarIcon } from "@/assets/icons.jsx";
 import EmojiByScore from "@/components/EmojiByScore.scoped.jsx";
@@ -29,6 +29,7 @@ import "./MediaRowCard.scoped.css";
  * @param {string[]} [props.voiceActorLanguages] Languages of the voice actors shown with the character role
  * @param {Object} [props.staffRole] Roles of a staff member in the media, shows the voiced characters and staff roles under the genres
  * @param {boolean} [props.showDates] Users start and completion dates at the bottom of the hover card
+ * @param {Function} [props.onHoverOpen] Called when the hover card and the quick actions open, e.g. to fetch the full media for them
  * @param {boolean} [props.showProgress] Users list progress in place of the episode, chapter and volume counts
  * @param {boolean} [props.showType] Media type (format) above the episode, chapter and volume counts
  * @param {boolean} [props.showUserScore] Users list score in place of the media type, takes its place when both are set
@@ -37,12 +38,12 @@ import "./MediaRowCard.scoped.css";
  * @param {boolean} [props.selected] Use with selectable
  */
 export function MediaRowCard(props) {
-  const [local, scoping] = splitProps(props, ["media", "mediaListEntry", "showStatus", "otherUsersEntry", "afterMutation", "afterDelete", "rank", "type", "loading", "subgrid", "class", "characterRole", "voiceActorLanguages", "staffRole", "showDates", "showProgress", "showType", "showUserScore", "scoreFormat", "selectable", "selected"]);
+  const [local, scoping] = splitProps(props, ["media", "mediaListEntry", "showStatus", "otherUsersEntry", "afterMutation", "afterDelete", "rank", "type", "loading", "subgrid", "class", "characterRole", "voiceActorLanguages", "staffRole", "showDates", "onHoverOpen", "showProgress", "showType", "showUserScore", "scoreFormat", "selectable", "selected"]);
 
   return (
     <div {...scoping} data-scope-root classList={{ "media-row-card": !local.class, [local.class]: !!local.class, "subgrid": local.subgrid, "loading": local.loading, "selectable": local.selectable, "selected": local.selected }}>
       <Show when={local.media}>
-        <MediaRowCardContent media={local.media} mediaListEntry={local.mediaListEntry} showStatus={local.showStatus} otherUsersEntry={local.otherUsersEntry} afterMutation={local.afterMutation} afterDelete={local.afterDelete} rank={local.rank} type={local.type} loading={local.loading} characterRole={local.characterRole} voiceActorLanguages={local.voiceActorLanguages} staffRole={local.staffRole} showDates={local.showDates} showProgress={local.showProgress} showType={local.showType} showUserScore={local.showUserScore} scoreFormat={local.scoreFormat} selectable={local.selectable} />
+        <MediaRowCardContent media={local.media} mediaListEntry={local.mediaListEntry} showStatus={local.showStatus} otherUsersEntry={local.otherUsersEntry} afterMutation={local.afterMutation} afterDelete={local.afterDelete} rank={local.rank} type={local.type} loading={local.loading} characterRole={local.characterRole} voiceActorLanguages={local.voiceActorLanguages} staffRole={local.staffRole} showDates={local.showDates} onHoverOpen={local.onHoverOpen} showProgress={local.showProgress} showType={local.showType} showUserScore={local.showUserScore} scoreFormat={local.scoreFormat} selectable={local.selectable} />
       </Show>
     </div>
   );
@@ -50,6 +51,7 @@ export function MediaRowCard(props) {
 
 function MediaRowCardContent(props) {
   const hover = createHover({ placements: ["left-center", "bottom", "top"], offset: 25, alignOffset: 25, keepOpenOnClick: true });
+  createEffect(on(hover.isOpen, open => open && props.onHoverOpen?.()));
   // A given entry can belong to another user, so session edits only override it when they are for the same entry
   const mediaListEntry = createMemo(() => {
     const entry = globalEditedMedia[props.media.id];

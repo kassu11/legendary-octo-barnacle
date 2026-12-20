@@ -37,7 +37,18 @@ fragment mediaListEntry on MediaList {
           }
           status(version: 2)
           coverImage {
+            large
             extraLarge
+            color
+          }
+          episodes
+          chapters
+          volumes
+          duration
+          season
+          seasonYear
+          endDate {
+            year
           }
           title {
             romaji

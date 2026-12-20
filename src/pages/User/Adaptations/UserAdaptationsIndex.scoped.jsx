@@ -15,14 +15,16 @@ import { MediaRowCard } from "@/components/media/MediaRowCard.scoped.jsx";
 import { VirtualGrid } from "@/components/VirtualGrid.scoped.jsx";
 import { VirtualList } from "@/components/VirtualList.scoped.jsx";
 import { CardStyleToggle } from "@/components/search/CardStyleToggle.scoped.jsx";
-import { historyNavigation, scrollToSubNavigation, setUserMediaListCardStyle, tabTime, userMediaListCardStyle } from "@/state/globalState";
+import { historyNavigation, scrollToSubNavigation, setUserMediaListCardStyle, userMediaListCardStyle } from "@/state/globalState";
 import { arrayUtils } from "@/utils/utils.js";
 import { scrollYBelowNavigation } from "@/utils/scrollUtils.js";
 import { AdaptationSearchControls, ANY_LIST_STATUS, LIST_STATUS_DEFAULT, relationTexts } from "./AdaptationSearchControls.scoped.jsx";
 import "./UserAdaptationsIndex.scoped.css";
 
-const mediaIds = new Set();
+const requestedMediaIds = new Set();
 const [store, setStore] = createStore({});
+// One Anilist page
+const MEDIA_FETCH_SIZE = 50;
 
 // Number of results by the filters, so going back in history renders as many skeleton cards and keeps the scroll position
 const adaptationPageSizes = {};
@@ -40,7 +42,6 @@ export function UserAdaptations(props) {
   const [previousHistoryCount, setPreviousHistoryCount] = createSignal();
   const texts = () => relationTexts[props.relationType];
 
-  const [userRelationsLoading, setUserRelationsLoading] = createSignal(false);
   const [userRelationsData, setUserRelationsData] = createSignal(undefined, { equals: false });
   const userRelationsController = createCleanUpAbortController();
   let userRelationsFetcher;
@@ -59,8 +60,6 @@ export function UserAdaptations(props) {
       name: "Anilist user relations",
       sessionCache: false,
       onFetch: () => userRelationsController.disable(),
-      onStart: () => setUserRelationsLoading(true),
-      onStop: () => setUserRelationsLoading(false),
       setValue: (res, { fetcher: f }) => {
         if (f.cacheKey !== userRelationsFetcher.cacheKey) return;
         setUserRelationsData(res);
@@ -70,7 +69,6 @@ export function UserAdaptations(props) {
   });
 
   // Adaptations and sources are usually of the other media type, so both lists are needed to hide the media the user already has
-  const [userMediaIdsLoading, setUserMediaIdsLoading] = createSignal(false);
   const [userMediaIdsData, setUserMediaIdsData] = createSignal(undefined, { equals: false });
   const userMediaIdsController = createCleanUpAbortController();
   let userMediaIdsFetcher;
@@ -86,8 +84,6 @@ export function UserAdaptations(props) {
       name: "Anilist user media ids",
       sessionCache: false,
       onFetch: () => userMediaIdsController.disable(),
-      onStart: () => setUserMediaIdsLoading(true),
-      onStop: () => setUserMediaIdsLoading(false),
       setValue: (res, { fetcher: f }) => {
         if (f.cacheKey !== userMediaIdsFetcher.cacheKey) return;
         setUserMediaIdsData(res);
@@ -98,48 +94,42 @@ export function UserAdaptations(props) {
   const [listData, setListData] = createStore({});
   const setListDataDebounced = debounce(setListData, 100);
 
-  const [mediaIdLoading, setMediaIdLoading] = createSignal(false);
-  const mediaIdController = createCleanUpAbortController();
-  let mediaIdFetcher;
-  createEffect(() => {
-    // Retriggers the fetcher until all ids are fetched
-    if (mediaIdLoading()) return;
-    const signal = mediaIdController.abortAndRenew();
+  // The relations have the data for the cards, the full media is only needed by the hover card and the quick actions.
+  // It is fetched for the media closest to the hovered card, so one request fills a full page
+  const mediaController = createCleanUpAbortController();
+  const fetchMediaAround = mediaId => {
+    if (requestedMediaIds.has(mediaId)) return;
+    const list = listData.data.ALL;
+    const index = list.findIndex(media => media.id === mediaId);
+    if (index === -1) return;
 
-    const data = listData.data?.ALL;
-    if (!data?.length) return;
-
-    const newIds = new Set();
-    for (const entry of data) {
-      if (mediaIds.has(entry.id)) continue;
-      // Limits how many ids are sent to the api at one time
-      if (newIds.size == 500) break;
-      mediaIds.add(entry.id);
-      newIds.add(entry.id);
+    const ids = [];
+    for (let distance = 0; ids.length < MEDIA_FETCH_SIZE && distance < list.length; distance++) {
+      for (const id of [list[index + distance]?.id, distance ? list[index - distance]?.id : undefined]) {
+        if (id === undefined || requestedMediaIds.has(id) || ids.length === MEDIA_FETCH_SIZE) continue;
+        requestedMediaIds.add(id);
+        ids.push(id);
+      }
     }
 
-    if (newIds.size == 0) return;
-
-    mediaIdFetcher = createAnilistFetcher(queries.anilistGetMediasWithIds(newIds.size), { id_in: [...newIds] }, signal);
-
-    sendAnilistFetcher(mediaIdFetcher, {
+    const fetcher = createAnilistFetcher(queries.anilistGetMediasWithIds(ids.length), { id_in: ids }, mediaController.signal);
+    sendAnilistFetcher(fetcher, {
       name: "Anilist mediaId",
-      onStart: () => setMediaIdLoading(true),
-      onStop: () => setMediaIdLoading(false),
-      onFetch: () => mediaIdController.disable(),
-      setValue: (res, { settings }) => {
-        const ids = {};
-        for (const entries of Object.values(res.data.data)) {
-          for (const entry of entries.media) {
-            ids[entry.id] = entry;
-            entry.loaded = settings.debug ? true : res.modified >= tabTime;
-          }
+      setValue: res => {
+        const media = {};
+        for (const page of Object.values(res.data.data)) {
+          for (const entry of page.media) media[entry.id] = entry;
         }
-
-        setStore(ids);
-      }
+        setStore(media);
+      },
+      onStop: () => {
+        // Failed and aborted requests are sent again on the next hover
+        for (const id of ids) {
+          if (!store[id]) requestedMediaIds.delete(id);
+        }
+      },
     });
-  });
+  };
 
   const setSearchParams = options => {
     _setSearchParams(options, { replace: true });
@@ -196,7 +186,7 @@ export function UserAdaptations(props) {
     worker.postMessage(postObject);
     worker.onmessage = ({ data: { lists, formats } }) => {
       adaptationPageSizes[key] = lists.ALL.length;
-      const dataDiff = reconcile({ data: lists, formats, loading: userRelationsLoading() || userMediaIdsLoading() });
+      const dataDiff = reconcile({ data: lists, formats });
       listData.data ? setListDataDebounced(dataDiff) : setListData(dataDiff);
     };
   };
@@ -222,7 +212,6 @@ export function UserAdaptations(props) {
   });
 
   const skeletons = () => Array(previousHistoryCount() ?? 0).fill(null);
-  const loading = media => listData.loading || !store[media.id]?.loaded;
 
   return (
     <div ref={setAdaptationsBody} class="adaptations">
@@ -254,11 +243,11 @@ export function UserAdaptations(props) {
         }>
           <Show when={userMediaListCardStyle() === "rows"} fallback={
             <VirtualGrid each={listData.data.ALL}>{media => (
-              <MediaCard showScore showStatus quickActions hoverCard loading={loading(media)} media={store[media.id] ?? media} />
+              <MediaCard showScore showStatus quickActions hoverCard media={store[media.id] ?? media} onHoverOpen={() => fetchMediaAround(media.id)} />
             )}</VirtualGrid>
           }>
             <VirtualList cacheKey={`adaptations-${name()}-${params.type}-${props.relationType}`} each={listData.data.ALL}>{media => (
-              <MediaRowCard showStatus loading={loading(media)} media={store[media.id]} />
+              <MediaRowCard showStatus media={store[media.id] ?? media} onHoverOpen={() => fetchMediaAround(media.id)} />
             )}</VirtualList>
           </Show>
         </Show>
