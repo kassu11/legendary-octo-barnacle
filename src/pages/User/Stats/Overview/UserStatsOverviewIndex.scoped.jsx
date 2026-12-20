@@ -131,8 +131,8 @@ function StatsOverview(props) {
       <StatsScoreDistributionBarsScoped data={props.stats.scores.sort((a, b) => a.score - b.score)}/>
       <StatsEpisodeCountBarsScoped heading={params.type === localizations.manga ? "Chapter Count" : "Episode Count"} data={props.stats.lengths.sort((a, b) => (parseInt(a.length) || Infinity) - (parseInt(b.length) || Infinity))}/>
       <StatsDistributionListsScoped formats={props.stats.formats} statuses={props.stats.statuses} countries={props.stats.countries} novelVolumesRead={novelVolumesReadData()} />
-      <StatsYearLineChartsScoped heading="Release Year" data={props.stats.releaseYears.sort((a, b) => a.releaseYear - b.releaseYear)}/>
-      <StatsYearLineChartsScoped heading={params.type === localizations.manga ? "Read Year" : "Watch Year"} data={props.stats.startYears.sort((a, b) => a.startYear - b.startYear)}/>
+      <StatsYearLineChartsScoped heading="Release Year" listParam="year" data={props.stats.releaseYears.sort((a, b) => a.releaseYear - b.releaseYear)}/>
+      <StatsYearLineChartsScoped heading={params.type === localizations.manga ? "Read Year" : "Watch Year"} listParam="startedYear" data={props.stats.startYears.sort((a, b) => a.startYear - b.startYear)}/>
     </div>
   );
 }

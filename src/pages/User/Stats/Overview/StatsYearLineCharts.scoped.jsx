@@ -1,4 +1,7 @@
 import { createEffect, createMemo, createSignal, For, on, Show } from "solid-js";
+import { useHref, useParams, useResolvedPath } from "@solidjs/router";
+import { useUser } from "@/state/providers.js";
+import { COMBINED_LIST } from "@/constants/mediaLists.js";
 import { useWidth } from "./useWidth.jsx";
 import { DraggableScrollContainerScoped } from "./DraggableScrollContainer.scoped.jsx";
 import { numberCommas } from "@/utils/formatUtils.js";
@@ -11,6 +14,8 @@ export function StatsYearLineChartsScoped(props) {
   const [max, setMax] = createSignal(0);
   const containerWidth = useWidth(() => container);
   const [state, setState] = createSignal("count");
+  const params = useParams();
+  const { user } = useUser();
 
   const inlinePadding = 32;
   const topPadding = 64;
@@ -64,21 +69,28 @@ export function StatsYearLineChartsScoped(props) {
             <rect x="0" y={getY(0)} width="100%" height={bottomPadding} fill="none" stroke="none"
                   pointer-events="all"/>
             <path d={path()} stroke="black" stroke-width="5" fill="transparent"/>
-            <For each={props.data}>{(year, i) => (
-              <g class="item">
-                <rect x={getX(i()) - width() / 2} y="0" width={width()} height="100%" fill="none" stroke="none"
-                      pointer-events="all"/>
-                <circle cx={getX(i())} cy={getY(year[state()])} r="6" pointer-events="none"/>
-                <text fill="currentColor" class="text" x={getX(i())} y="0"
-                      style={{translate: `0 ${getY(year[state()]) - 10}px`}} text-anchor="middle">
-                  <Show when={state() === "minutesWatched"} fallback={numberCommas(year[state()])}>
-                    {numberCommas(Math.ceil(year[state()] / 60))}
-                  </Show>
-                </text>
-                <text fill="currentColor" class="year" x={getX(i())} y={getY(0) + 29}
-                      text-anchor="middle">{year.releaseYear || year.startYear}</text>
-              </g>
-            )}</For>
+            <For each={props.data}>{(year, i) => {
+              const yearValue = year.releaseYear || year.startYear;
+              const href = useHref(useResolvedPath(() => "/user/" + user().name + "/" + params.type + "/list?" + props.listParam + "=" + yearValue + "&list=" + COMBINED_LIST + "&userStatus=-PLANNING"));
+
+              return (
+                <g class="item">
+                  <a href={href()} noscroll>
+                    <rect x={getX(i()) - width() / 2} y="0" width={width()} height="100%" fill="none" stroke="none"
+                          pointer-events="all"/>
+                    <circle cx={getX(i())} cy={getY(year[state()])} r="6" pointer-events="none"/>
+                    <text fill="currentColor" class="text" x={getX(i())} y="0"
+                          style={{translate: `0 ${getY(year[state()]) - 10}px`}} text-anchor="middle">
+                      <Show when={state() === "minutesWatched"} fallback={numberCommas(year[state()])}>
+                        {numberCommas(Math.ceil(year[state()] / 60))}
+                      </Show>
+                    </text>
+                    <text fill="currentColor" class="year" x={getX(i())} y={getY(0) + 29}
+                          text-anchor="middle">{yearValue}</text>
+                  </a>
+                </g>
+              );
+            }}</For>
           </svg>
         </DraggableScrollContainerScoped>
       </section>
