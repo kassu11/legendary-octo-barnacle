@@ -30,7 +30,7 @@ export function GenreItems(props) {
           <div class="wrapper">
             <div class="list-header">
               <p>User {params.type}</p>
-              <Link noScroll href={"/user/" + user().name + "/" + params.type + "/list?genre=" + encodeURIComponent(genre.genre) + "&list=" + COMBINED_LIST + "&userStatus=-PLANNING"}>Show all</Link>
+              <Link noScroll href={"/user/" + user().name + "/" + params.type + "/list?genre=" + encodeURIComponent(genre.genre) + "&list=" + COMBINED_LIST + "&userStatus=-PLANNING"}>Show All</Link>
             </div>
             <GenreMediaCardsScoped store={props.store} setStore={props.setStore} mediaIds={genre.mediaIds} allMediaIds={props.mediaIds()} />
           </div>

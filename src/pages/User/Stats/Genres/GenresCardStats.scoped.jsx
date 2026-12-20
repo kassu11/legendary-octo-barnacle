@@ -14,7 +14,7 @@ export function GenresCardStats(props) {
       </li>
       <li>
         <p class="value">{(props.genre.meanScore || 0)}</p>
-        <p class="title">Mean score</p>
+        <p class="title">Mean Score</p>
       </li>
       <li>
         <Switch>
@@ -27,11 +27,11 @@ export function GenresCardStats(props) {
               <Show
                 when={props.genre.minutesWatched < 60}>{props.genre.minutesWatched} minute{plural(props.genre.minutesWatched)}</Show>
             </p>
-            <p class="title">Time watched</p>
+            <p class="title">Time Watched</p>
           </Match>
           <Match when={params.type === "manga"}>
             <p class="value">{numberCommas(props.genre.chaptersRead)}</p>
-            <p class="title">Chapters read</p>
+            <p class="title">Chapters Read</p>
           </Match>
         </Switch>
       </li>

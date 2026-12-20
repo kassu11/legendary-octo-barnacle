@@ -120,7 +120,7 @@ function StatsTags(props) {
                 </li>
                 <li>
                   <p class="value">{(genre.meanScore || 0)}</p>
-                  <p class="title">Mean score</p>
+                  <p class="title">Mean Score</p>
                 </li>
                 <li>
                   <Switch>
@@ -130,11 +130,11 @@ function StatsTags(props) {
                         <Show when={Math.floor(genre.minutesWatched / 60 % 24)}>{hours => <>{numberCommas(hours())} hour{plural(hours())} </>}</Show>
                         <Show when={genre.minutesWatched < 60}>{genre.minutesWatched} minute{plural(genre.minutesWatched)}</Show>
                       </p>
-                      <p class="title">Time watched</p>
+                      <p class="title">Time Watched</p>
                     </Match>
                     <Match when={params.type === "manga"}>
                       <p class="value">{numberCommas(genre.chaptersRead)}</p>
-                      <p class="title">Chapters read</p>
+                      <p class="title">Chapters Read</p>
                     </Match>
                   </Switch>
                 </li>
@@ -143,7 +143,7 @@ function StatsTags(props) {
             <div class="wrapper tags">
               <div class="list-header">
                 <p>User {params.type}</p>
-                <Link noScroll href={"/user/" + user().name + "/" + params.type + "/list?tag=" + encodeURIComponent(genre.tag.name)}>Show all</Link>
+                <Link noScroll href={"/user/" + user().name + "/" + params.type + "/list?tag=" + encodeURIComponent(genre.tag.name)}>Show All</Link>
               </div>
               <Cards store={store} setStore={setStore} mediaIds={genre.mediaIds} allMediaIds={mediaIds()} />
             </div>

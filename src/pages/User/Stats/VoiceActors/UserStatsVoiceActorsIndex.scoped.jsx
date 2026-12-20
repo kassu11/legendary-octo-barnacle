@@ -124,7 +124,7 @@ function StatsVoiceActors(props) {
   return (
     <section class="user-profile-stats-genres">
       <div class="section-header">
-        <h2>Voice actors</h2>
+        <h2>Voice Actors</h2>
         <ButtonGroup label="View">
           <Button choice aria-pressed={pageType() === "media"} onClick={() => setPageType("media")}>Anime</Button>
           <Button choice aria-pressed={pageType() === "characters"} onClick={() => setPageType("characters")}>Characters</Button>
@@ -163,7 +163,7 @@ function StatsVoiceActors(props) {
                   </li>
                   <li>
                     <p class="value">{(genre.meanScore || 0)}</p>
-                    <p class="title">Mean score</p>
+                    <p class="title">Mean Score</p>
                   </li>
                   <li>
                     <Switch>
@@ -173,11 +173,11 @@ function StatsVoiceActors(props) {
                           <Show when={Math.floor(genre.minutesWatched / 60 % 24)}>{hours => <>{numberCommas(hours())} hour{plural(hours())} </>}</Show>
                           <Show when={genre.minutesWatched < 60}>{genre.minutesWatched} minute{plural(genre.minutesWatched)}</Show>
                         </p>
-                        <p class="title">Time watched</p>
+                        <p class="title">Time Watched</p>
                       </Match>
                       <Match when={params.type === "manga"}>
                         <p class="value">{numberCommas(genre.chaptersRead)}</p>
-                        <p class="title">Chapters read</p>
+                        <p class="title">Chapters Read</p>
                       </Match>
                     </Switch>
                   </li>

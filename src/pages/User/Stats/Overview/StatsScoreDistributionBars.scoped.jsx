@@ -19,13 +19,13 @@ export function StatsScoreDistributionBarsScoped(props) {
     <Show when={props.data.length}>
       <section>
         <div class="section-header">
-          <h2>Score distributions</h2>
+          <h2>Score Distributions</h2>
           <div class="settings">
             <ButtonGroup scrollable label="Metric">
               <Button choice aria-pressed={state() === "count"} onClick={() => setState("count")}>
                 <Switch>
                   <Match when={params.type === "anime"}>Titles Watched</Match>
-                  <Match when={params.type === "manga"}>Titles read</Match>
+                  <Match when={params.type === "manga"}>Titles Read</Match>
                 </Switch>
               </Button>
               <Switch>

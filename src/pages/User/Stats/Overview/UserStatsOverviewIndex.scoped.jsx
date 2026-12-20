@@ -1,5 +1,5 @@
 import { useParams } from "@solidjs/router";
-import { numberCommas } from "@/utils/formatUtils.js";
+import { capitalize, numberCommas } from "@/utils/formatUtils.js";
 import { createEffect, createSignal, Match, Show, Switch } from "solid-js";
 import { useUser } from "@/state/providers.js";
 import "./UserStatsOverviewIndex.scoped.css";
@@ -46,21 +46,51 @@ function StatsOverview(props) {
   const userStats = () => user().statistics[params.type];
   const planning = () => props.stats.statuses.find(list => list.status === "PLANNING");
 
+  const [novelVolumesReadData, setNovelVolumesReadData] = createSignal();
+  const mangaListController = createCleanUpAbortController();
+  let mangaListFetcher;
+  createEffect(() => {
+    const signal = mangaListController.abortAndRenew();
+    const hasNovels = props.stats.formats.some(format => format.format === "NOVEL");
+    setNovelVolumesReadData(undefined);
+    if (params.type !== localizations.manga || !hasNovels) return;
+
+    mangaListFetcher = createAnilistFetcher(queries.anilistUserMediaList, { userName: user().name, type: "MANGA" }, signal);
+    sendAnilistFetcher(mangaListFetcher, {
+      name: "Anilist user media page",
+      sessionCache: false,
+      onFetch: () => mangaListController.disable(),
+      setValue: (res, { fetcher: f }) => {
+        if (f.cacheKey !== mangaListFetcher.cacheKey) return;
+        let volumesRead = 0;
+        const countedMediaIds = new Set();
+        for (const list of res.data.data.MediaListCollection.lists) {
+          for (const entry of list.entries) {
+            if (entry.media.format !== "NOVEL" || countedMediaIds.has(entry.media.id)) continue;
+            countedMediaIds.add(entry.media.id);
+            volumesRead += (entry.progressVolumes || 0) + (entry.repeat || 0) * (entry.media.volumes || entry.progressVolumes || 0);
+          }
+        }
+        setNovelVolumesReadData(volumesRead);
+      }
+    });
+  });
+
   return (
     <div class="overview">
       <dl class="stats">
         <div class="stat">
-          <dt>Total {params.type}</dt>
+          <dt>Total {capitalize(params.type)}</dt>
           <dd class="value">{numberCommas(userStats().count || 0)}</dd>
         </div>
         <div class="stat">
           <Switch>
             <Match when={params.type === "anime"}>
-              <dt>Episodes watched</dt>
+              <dt>Episodes Watched</dt>
               <dd class="value">{numberCommas(userStats().episodesWatched || 0)}</dd>
             </Match>
             <Match when={params.type === "manga"}>
-              <dt>Chapters read</dt>
+              <dt>Chapters Read</dt>
               <dd class="value">{numberCommas(userStats().chaptersRead || 0)}</dd>
             </Match>
           </Switch>
@@ -68,11 +98,11 @@ function StatsOverview(props) {
         <div class="stat">
           <Switch>
             <Match when={params.type === "anime"}>
-              <dt>Days watched</dt>
+              <dt>Days Watched</dt>
               <dd class="value">{((userStats().minutesWatched || 0) / 60 / 24).toFixed(1)}</dd>
             </Match>
             <Match when={params.type === "manga"}>
-              <dt>Volumes read</dt>
+              <dt>Volumes Read</dt>
               <dd class="value">{numberCommas(userStats().volumesRead || 0)}</dd>
             </Match>
           </Switch>
@@ -80,29 +110,29 @@ function StatsOverview(props) {
         <div class="stat">
           <Switch>
             <Match when={params.type === "anime"}>
-              <dt>Days planned</dt>
+              <dt>Days Planned</dt>
               <dd class="value">{((planning()?.minutesWatched || 0) / 60 / 24).toFixed(1)}</dd>
             </Match>
             <Match when={params.type === "manga"}>
-              <dt>Chapters planned</dt>
+              <dt>Chapters Planned</dt>
               <dd class="value">{numberCommas(planning()?.chaptersRead || 0)}</dd>
             </Match>
           </Switch>
         </div>
         <div class="stat">
-          <dt>Mean score</dt>
+          <dt>Mean Score</dt>
           <dd class="value">{(userStats().meanScore || 0).toFixed(2)}</dd>
         </div>
         <div class="stat">
-          <dt>Std. deviation</dt>
+          <dt>Std. Deviation</dt>
           <dd class="value">{(userStats().standardDeviation || 0).toFixed(1)}</dd>
         </div>
       </dl>
       <StatsScoreDistributionBarsScoped data={props.stats.scores.sort((a, b) => a.score - b.score)}/>
-      <StatsEpisodeCountBarsScoped data={props.stats.lengths.sort((a, b) => (parseInt(a.length) || Infinity) - (parseInt(b.length) || Infinity))}/>
-      <StatsDistributionListsScoped formats={props.stats.formats} statuses={props.stats.statuses} countries={props.stats.countries} />
-      <StatsYearLineChartsScoped heading="Release year" data={props.stats.releaseYears.sort((a, b) => a.releaseYear - b.releaseYear)}/>
-      <StatsYearLineChartsScoped heading="Watch year" data={props.stats.startYears.sort((a, b) => a.startYear - b.startYear)}/>
+      <StatsEpisodeCountBarsScoped heading={params.type === localizations.manga ? "Chapter Count" : "Episode Count"} data={props.stats.lengths.sort((a, b) => (parseInt(a.length) || Infinity) - (parseInt(b.length) || Infinity))}/>
+      <StatsDistributionListsScoped formats={props.stats.formats} statuses={props.stats.statuses} countries={props.stats.countries} novelVolumesRead={novelVolumesReadData()} />
+      <StatsYearLineChartsScoped heading="Release Year" data={props.stats.releaseYears.sort((a, b) => a.releaseYear - b.releaseYear)}/>
+      <StatsYearLineChartsScoped heading={params.type === localizations.manga ? "Read Year" : "Watch Year"} data={props.stats.startYears.sort((a, b) => a.startYear - b.startYear)}/>
     </div>
   );
 }

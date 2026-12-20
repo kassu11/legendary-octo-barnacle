@@ -24,6 +24,6 @@ export const STATS_PAGES = [
   { id: "genres", description: "Genres" },
   { id: "tags", description: "Tags" },
   { id: "staff", description: "Staff" },
-  { id: "voice-actors", description: "Voice actors", animeOnly: true },
+  { id: "voice-actors", description: "Voice Actors", animeOnly: true },
   { id: "studios", description: "Studios", animeOnly: true },
 ];

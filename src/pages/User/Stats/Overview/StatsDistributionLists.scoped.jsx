@@ -21,7 +21,7 @@ export function StatsDistributionListsScoped(props) {
       <section class="user-profile-stats-formats">
         <Show when={props.formats.length}>
           <div class="group">
-            <h2>Format distribution</h2>
+            <h2>Format Distribution</h2>
             <ol>
               <For each={props.formats}>{format => (
                 <li>
@@ -31,7 +31,7 @@ export function StatsDistributionListsScoped(props) {
                          href={"/user/" + user().name + "/" + params.type + "/list?format=" + encodeURIComponent(format.format) + "&list=" + COMBINED_LIST + "&userStatus=-PLANNING"}>{formatMediaFormat(format.format)}</Link>
                       <p class="score">{format.meanScore || ""}</p>
                     </div>
-                    <DistributionFooterScoped stats={format}/>
+                    <DistributionFooterScoped stats={format} volumesRead={format.format === "NOVEL" ? props.novelVolumesRead : undefined}/>
                   </div>
                   <div class="right">
                     <p class="percent">{(format.count / formats() * 100).toFixed(2)}%</p>
@@ -44,7 +44,7 @@ export function StatsDistributionListsScoped(props) {
         </Show>
         <Show when={props.statuses.length}>
           <div class="group">
-            <h2>Status distribution</h2>
+            <h2>Status Distribution</h2>
             <ol>
               <For each={props.statuses}>{status => (
                 <li>
@@ -81,7 +81,7 @@ export function StatsDistributionListsScoped(props) {
         </Show>
         <Show when={props.countries.length}>
           <div class="group">
-            <h2>Country distribution</h2>
+            <h2>Country Distribution</h2>
             <ol>
               <For each={props.countries}>{country => (
                 <li>

@@ -17,7 +17,7 @@ export function StatsEpisodeCountBarsScoped(props) {
     <Show when={props.data.length}>
       <section>
         <div class="section-header">
-          <h2>Episode count</h2>
+          <h2>{props.heading}</h2>
           <div class="settings">
             <SortHeaderButtons state={state()} setState={setState} />
           </div>

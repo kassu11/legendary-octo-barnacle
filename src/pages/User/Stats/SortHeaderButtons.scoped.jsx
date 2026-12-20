@@ -9,7 +9,7 @@ export function SortHeaderButtons(props) {
       <Button choice aria-pressed={props.state === "count"} onClick={() => props.setState("count")}>
         <Switch>
           <Match when={params.type === "anime"}>Titles Watched</Match>
-          <Match when={params.type === "manga"}>Titles read</Match>
+          <Match when={params.type === "manga"}>Titles Read</Match>
         </Switch>
       </Button>
       <Switch>
