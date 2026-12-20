@@ -3,6 +3,7 @@ import { createEffect, createSignal, For, Match, Show, Switch } from "solid-js";
 import { useParams } from "@solidjs/router";
 import { useUser } from "@/state/providers.js";
 import { capitalize, countryNameFromCountryCode, formatMediaFormat, numberCommas } from "@/utils/formatUtils.js";
+import { COMBINED_LIST } from "@/constants/mediaLists.js";
 import { DistributionFooterScoped } from "./DistributionFooter.scoped.jsx";
 import "./StatsDistributionLists.scoped.css";
 
@@ -27,7 +28,7 @@ export function StatsDistributionListsScoped(props) {
                   <div>
                     <div class="container">
                       <Link scoped class="title" noScroll
-                         href={"/user/" + user().name + "/" + params.type + "/list?format=" + format.format}>{formatMediaFormat(format.format)}</Link>
+                         href={"/user/" + user().name + "/" + params.type + "/list?format=" + encodeURIComponent(format.format) + "&list=" + COMBINED_LIST + "&userStatus=-PLANNING"}>{formatMediaFormat(format.format)}</Link>
                       <p class="score">{format.meanScore || ""}</p>
                     </div>
                     <DistributionFooterScoped stats={format}/>
@@ -49,7 +50,7 @@ export function StatsDistributionListsScoped(props) {
                 <li>
                   <div>
                     <div class="container">
-                      <Link scoped class="title" noScroll href={"/user/" + user().name + "/" + params.type + "/list?userStatus=" + status.status}>
+                      <Link scoped class="title" noScroll href={"/user/" + user().name + "/" + params.type + "/list?userStatus=" + encodeURIComponent(status.status) + "&list=" + COMBINED_LIST}>
                         <Switch fallback={capitalize(status.status)}>
                           <Match when={status.status === "CURRENT"}>
                             <Switch>
@@ -87,7 +88,7 @@ export function StatsDistributionListsScoped(props) {
                   <div>
                     <div class="container">
                       <Link scoped class="title" noScroll
-                         href={"/user/" + user().name + "/" + params.type + "/list?countryOfOrigin=" + country.country}>{countryNameFromCountryCode(country.country)}</Link>
+                         href={"/user/" + user().name + "/" + params.type + "/list?countryOfOrigin=" + encodeURIComponent(country.country) + "&list=" + COMBINED_LIST + "&userStatus=-PLANNING"}>{countryNameFromCountryCode(country.country)}</Link>
                       <p class="score">{country.meanScore || ""}</p>
                     </div>
                     <DistributionFooterScoped stats={country}/>
