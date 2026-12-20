@@ -4,6 +4,7 @@ import { Dynamic } from "solid-js/web";
 import { BookOutlineIcon, ChartIcon, GitBranchOutlineIcon, HeartOutlineIcon, InfoOutlineIcon, SproutIcon, TvOutlineIcon, UsersIcon, WandIcon } from "@/assets/icons.jsx";
 import { Tooltip } from "@/components/Tooltip.scoped.jsx";
 import useMediaQuery from "@/hooks/useMediaQuery.js";
+import { userStatsType } from "@/state/globalState.js";
 import "./UserNavigation.scoped.css";
 
 /**
@@ -27,7 +28,7 @@ export function UserNavigation(props) {
     { href: userUrl() + "/manga/adaptations", label: "Adaptations", icon: WandIcon, selected: () => !!adaptationsMatch() },
     { href: userUrl() + "/anime/sources", label: "Sources", icon: SproutIcon, selected: () => !!sourcesMatch() },
     { href: userUrl() + "/favourites", label: "Favourites", icon: HeartOutlineIcon },
-    { href: userUrl() + "/anime/stats", label: "Stats", icon: ChartIcon, selected: () => !!statsMatch() },
+    { href: userUrl() + "/" + userStatsType() + "/stats", label: "Stats", icon: ChartIcon, selected: () => !!statsMatch() },
     { href: userUrl() + "/socials", label: "Socials", icon: UsersIcon },
   ];
 

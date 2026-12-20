@@ -1,9 +1,9 @@
-import { createSignal, For, onMount, Show } from "solid-js";
+import { batch, createSignal, For, onMount, Show } from "solid-js";
 import { A } from "@solidjs/router";
 import { Button } from "@/components/ui/Button.scoped.jsx";
 import { FilterSelect } from "@/components/filters/FilterSelect.scoped.jsx";
 import { ToggleButton } from "@/components/filters/TwoStateToggle.scoped.jsx";
-import { ExternalLinkIcon, GitBranchIcon, HeartOutlineIcon, GroupIcon, LanguageIcon, LayoutGridIcon, PlayerMediumIcon, SeasonIcon, StartDateIcon, EditIcon } from "@/assets/icons.jsx";
+import { ChartIcon, ExternalLinkIcon, GitBranchIcon, HeartOutlineIcon, GroupIcon, LanguageIcon, LayoutGridIcon, PlayerMediumIcon, SeasonIcon, StartDateIcon, EditIcon, TvOutlineIcon } from "@/assets/icons.jsx";
 import { useAuthentication } from "@/state/providers";
 import { addApplicationNotification } from "@/state/notifications";
 import { clearIndexedDBStore } from "@/utils/indexedDBUtils";
@@ -25,14 +25,19 @@ import {
   setUserFavouritesType,
   setUserMediaListAutoSave,
   setUserMediaListCardStyle,
+  setUserStatsPage,
+  setUserStatsType,
   setVoiceActorLanguages,
   settingsShowDevBranch,
   themePlayerSize,
   userFavouritesType,
   userMediaListAutoSave,
   userMediaListCardStyle,
+  userStatsPage,
+  userStatsType,
   voiceActorLanguages,
 } from "@/state/globalState";
+import { FAVOURITE_TYPES, MEDIA_TYPES, STATS_PAGES } from "@/constants/pageTypes.js";
 import "./SettingsIndex.scoped.css";
 
 const CARD_STYLE_OPTIONS = [
@@ -50,14 +55,6 @@ const THEME_PLAYER_SIZE_OPTIONS = [
   { id: "small", description: "Small" },
   { id: "medium", description: "Medium" },
   { id: "full", description: "Full screen" },
-];
-
-const FAVOURITES_TYPE_OPTIONS = [
-  { id: "anime", description: "Anime" },
-  { id: "manga", description: "Manga" },
-  { id: "characters", description: "Characters" },
-  { id: "staff", description: "Staff" },
-  { id: "studios", description: "Studios" },
 ];
 
 const VOICE_ACTOR_LANGUAGES = ["Japanese", "English", "Korean", "Chinese", "Spanish", "Portuguese", "French", "German", "Italian", "Hebrew", "Hungarian"];
@@ -85,6 +82,20 @@ export function SettingsPage() {
   const voiceActorLanguageOptions = () => {
     const languages = new Set([...VOICE_ACTOR_LANGUAGES, ...(voiceActorLanguages() || [])]);
     return [...languages].map(language => ({ id: language, description: language }));
+  };
+
+  const pickStatsType = type => {
+    batch(() => {
+      setUserStatsType(type);
+      if (type !== "anime" && STATS_PAGES.find(page => page.id === userStatsPage())?.animeOnly) setUserStatsPage("overview");
+    });
+  };
+
+  const pickStatsPage = page => {
+    batch(() => {
+      setUserStatsPage(page);
+      if (STATS_PAGES.find(option => option.id === page)?.animeOnly) setUserStatsType("anime");
+    });
   };
 
   const clearCache = async () => {
@@ -155,7 +166,9 @@ export function SettingsPage() {
           <ToggleButton checked={userMediaListAutoSave()} icon={<EditIcon />} label="Auto save" tooltip="Save the changes in the media list edit mode right away" onChange={() => setUserMediaListAutoSave(!userMediaListAutoSave())} />
           <FilterSelect radio autoClose localValue param="language" noEscapeCancel tooltip="Language of the voice actors shown on the character cards. Hold Ctrl to add a language to the selection" each={voiceActorLanguageOptions()} value={voiceActorLanguages() || []} setSearchParams={({ language }) => setVoiceActorLanguages(language)} icon={<LanguageIcon />} button="Voice Actors" />
           <FilterSelect radio autoClose param="themePlayerSize" noEscapeCancel tooltip="Size of the player for anime openings and endings" each={THEME_PLAYER_SIZE_OPTIONS} value={[themePlayerSize()]} onPick={setThemePlayerSize} icon={<PlayerMediumIcon />} button="Theme Player" />
-          <FilterSelect radio autoClose param="favouritesType" noEscapeCancel tooltip="Tab that opens on the favourites page of a user. Opening a favourites tab changes it" each={FAVOURITES_TYPE_OPTIONS} value={[userFavouritesType()]} onPick={setUserFavouritesType} icon={<HeartOutlineIcon />} button="Favourites" />
+          <FilterSelect radio autoClose param="favouritesType" noEscapeCancel tooltip="Tab that opens on the favourites page of a user. Opening a favourites tab changes it" each={FAVOURITE_TYPES} value={[userFavouritesType()]} onPick={setUserFavouritesType} icon={<HeartOutlineIcon />} button="Favourites" />
+          <FilterSelect radio autoClose param="statsType" noEscapeCancel tooltip="Media type that opens on the stats page of a user. Opening a stats page changes it" each={MEDIA_TYPES} value={[userStatsType()]} onPick={pickStatsType} icon={<TvOutlineIcon />} button="Stats Type" />
+          <FilterSelect radio autoClose param="statsPage" noEscapeCancel tooltip="Page that opens on the stats page of a user. Voice actors and studios change the type to anime. Opening a stats page changes it" each={STATS_PAGES} value={[userStatsPage()]} onPick={pickStatsPage} icon={<ChartIcon />} button="Stats Page" />
         </div>
       </section>
 

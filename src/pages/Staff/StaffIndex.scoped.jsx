@@ -18,14 +18,13 @@ import { MediaSearchResults } from "@/components/search/MediaSearchResults.scope
 import { createAnilistMediaQueryVariables } from "@/components/search/mediaSearchVariables";
 import { createParsedSearchParams } from "@/components/search/parsedSearchParams";
 import { MediaStatusProgress } from "@/components/media/MediaStatusProgress.scoped";
+import { MEDIA_TYPES } from "@/constants/pageTypes.js";
 
 // Character fields make the voice acting pages heavier, so fewer pages fit under the AniList query complexity limit
 const VOICE_ACTING_PAGES_PER_FETCH = 8;
 const STAFF_MEDIA_PAGES_PER_FETCH = 8;
 const MEDIA_PAGE_SIZE = 25;
 const VOICE_ACTING_ROLE = "Voice Acting";
-const MEDIA_TYPES = ["anime", "manga"];
-
 const sameValues = (a, b) => a?.length === b?.length && !!a?.every((value, i) => value === b[i]);
 
 export function Staff() {
@@ -33,7 +32,7 @@ export function Staff() {
   const [searchParams] = useSearchParams();
   const mediaType = createMemo(() => {
     const type = wrapToArray(searchParams.type).at(-1);
-    return MEDIA_TYPES.includes(type) ? type : "media";
+    return MEDIA_TYPES.some(mediaType => mediaType.id === type) ? type : "media";
   });
   const parsedSearchParams = createParsedSearchParams({ type: mediaType, defaultSort: "start_date_desc" });
   const { isMobilLarge } = useResponsive();

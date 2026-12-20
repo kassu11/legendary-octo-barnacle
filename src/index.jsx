@@ -30,7 +30,7 @@ import { StaffJikan } from "./pages/StaffJikan/StaffJikanIndex.scoped.jsx";
 import { Overview } from "./pages/User/Overview/UserOverviewIndex.scoped.jsx";
 import { UserMediaList } from "./pages/User/MediaList/UserMediaListIndex.scoped.jsx";
 import { IndexFavouriteScoped } from "./pages/User/Favourites/UserFavouritesIndex.scoped.jsx";
-import { Stats } from "./pages/User/Stats/UserStatsIndex.scoped.jsx";
+import { Stats, StatsDefaultPage } from "./pages/User/Stats/UserStatsIndex.scoped.jsx";
 import { MediaInfoContent, MediaInfoHome, MediaPageRedirect } from "./pages/Media/Anilist/MediaAnilistIndex.scoped.jsx";
 import { MediaInfoRecommendations } from "./pages/Media/Anilist/Recommendations.scoped.jsx";
 import { MediaInfoRelations } from "./pages/Media/Anilist/Relations.scoped.jsx";
@@ -134,8 +134,8 @@ render(
 
               {/* User stats page */}
               <Route path="/stats" component={Stats}>
-                {/* Default to stats overview page */}
-                <Route path="/" component={() => <Navigate href="overview" />} />
+                {/* Default to the last opened stats page */}
+                <Route path="/" component={StatsDefaultPage} />
 
                 <Route path="/overview" component={StatsMediaOverview} />
                 <Route path="/genres" component={StatsMediaGenres} />

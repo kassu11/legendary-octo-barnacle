@@ -74,6 +74,9 @@ export const [userMediaListCardStyle, setUserMediaListCardStyle] = createLocalSt
 export const [currentMediaListCardStyle, setCurrentMediaListCardStyle] = createLocalStorageSignal("LOB-current-media-list-card-style", "cards");
 // Favourites tab that opens when the favourites url has no type. The last opened tab is saved here
 export const [userFavouritesType, setUserFavouritesType] = createLocalStorageSignal("LOB-user-favourites-type", "anime");
+// Stats page that opens from the profile navigation. The last opened media type and stats page are saved here
+export const [userStatsType, setUserStatsType] = createLocalStorageSignal("LOB-user-stats-type", "anime");
+export const [userStatsPage, setUserStatsPage] = createLocalStorageSignal("LOB-user-stats-page", "overview");
 export const [userMediaListAutoSave, setUserMediaListAutoSave] = createLocalStorageBooleanSignal("LOB-user-media-list-auto-save", false);
 export const [voiceActorLanguages, setVoiceActorLanguages] = createLocalStorageJsonSignal("LOB-voice-actor-languages", ["Japanese"]);
 export const [cachedUserInfos, setCachedUserInfos] = createLocalStorageJsonSignal("LOB-media-search-user-cache", {}, { equals: false });

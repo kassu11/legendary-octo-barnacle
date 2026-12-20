@@ -3,16 +3,9 @@ import { createEffect, createSignal, For, on, Show, untrack } from "solid-js";
 import { useUser } from "@/state/providers.js";
 import { historyNavigation, scrollToSubNavigation, setUserFavouritesType, userFavouritesType } from "@/state/globalState.js";
 import { scrollYBelowNavigation } from "@/utils/scrollUtils.js";
+import { FAVOURITE_TYPES } from "@/constants/pageTypes.js";
 import { FavouriteSectionScoped } from "./FavouriteSection.scoped.jsx";
 import "./UserFavouritesIndex.scoped.css"
-
-const FAVOURITE_TYPES = [
-  { type: "anime", label: "Anime", title: "Favourite anime" },
-  { type: "manga", label: "Manga", title: "Favourite manga" },
-  { type: "characters", label: "Characters", title: "Favourite characters" },
-  { type: "staff", label: "Staff", title: "Favourite staff" },
-  { type: "studios", label: "Studios", title: "Favourite studios" },
-];
 
 export function IndexFavouriteScoped() {
   const params = useParams();
@@ -23,17 +16,17 @@ export function IndexFavouriteScoped() {
 
   const hasFavourites = type => user().favourites[type]?.edges.length > 0;
   const selected = () => {
-    const fromUrl = FAVOURITE_TYPES.find(favourite => favourite.type === params.favouriteType);
+    const fromUrl = FAVOURITE_TYPES.find(favourite => favourite.id === params.favouriteType);
     if (fromUrl) return fromUrl;
 
-    const saved = FAVOURITE_TYPES.find(favourite => favourite.type === userFavouritesType());
-    if (saved && hasFavourites(saved.type)) return saved;
+    const saved = FAVOURITE_TYPES.find(favourite => favourite.id === userFavouritesType());
+    if (saved && hasFavourites(saved.id)) return saved;
 
-    return FAVOURITE_TYPES.find(favourite => hasFavourites(favourite.type)) || FAVOURITE_TYPES[0];
+    return FAVOURITE_TYPES.find(favourite => hasFavourites(favourite.id)) || FAVOURITE_TYPES[0];
   };
 
   createEffect(() => {
-    if (FAVOURITE_TYPES.some(favourite => favourite.type === params.favouriteType)) {
+    if (FAVOURITE_TYPES.some(favourite => favourite.id === params.favouriteType)) {
       setUserFavouritesType(params.favouriteType);
     }
   });
@@ -57,16 +50,16 @@ export function IndexFavouriteScoped() {
       <nav class="favourite-types" aria-label="Favourite types">
         <ul>
           <For each={FAVOURITE_TYPES}>{favourite => (
-            <Show when={hasFavourites(favourite.type) || selected().type === favourite.type}>
+            <Show when={hasFavourites(favourite.id) || selected().id === favourite.id}>
               <li>
                 <A
                   scoped
                   class="type-link"
                   noScroll
-                  classList={{ selected: selected().type === favourite.type }}
-                  href={"/user/" + user().name + "/favourites/" + favourite.type}
+                  classList={{ selected: selected().id === favourite.id }}
+                  href={"/user/" + user().name + "/favourites/" + favourite.id}
                 >
-                  {favourite.label}
+                  {favourite.description}
                 </A>
               </li>
             </Show>
@@ -74,7 +67,7 @@ export function IndexFavouriteScoped() {
         </ul>
       </nav>
       <Show when={selected()} keyed>{favourite => (
-        <FavouriteSectionScoped title={favourite.title} type={favourite.type} />
+        <FavouriteSectionScoped title={favourite.title} type={favourite.id} />
       )}</Show>
     </div>
   );

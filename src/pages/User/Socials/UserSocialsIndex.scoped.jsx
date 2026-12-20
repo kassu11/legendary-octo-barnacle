@@ -6,12 +6,8 @@ import { modes } from "@/constants/constants.js";
 import { historyNavigation, scrollToSubNavigation } from "@/state/globalState.js";
 import { scrollYBelowNavigation } from "@/utils/scrollUtils.js";
 import { SocialUserList } from "./SocialUserList.scoped.jsx";
+import { SOCIAL_TYPES } from "@/constants/pageTypes.js";
 import "./UserSocialsIndex.scoped.css";
-
-const SOCIAL_TYPES = [
-  { type: "following", label: "Following" },
-  { type: "followers", label: "Followers" },
-];
 
 export function Socials() {
   const params = useParams();
@@ -21,7 +17,7 @@ export function Socials() {
     document.title = `${u.name} socials - LOB`;
   }));
 
-  const selected = () => SOCIAL_TYPES.find(social => social.type === params.socialType) || SOCIAL_TYPES[0];
+  const selected = () => SOCIAL_TYPES.find(social => social.id === params.socialType) || SOCIAL_TYPES[0];
 
   const [pageElement, setPageElement] = createSignal();
 
@@ -48,10 +44,10 @@ export function Socials() {
                   scoped
                   class="type-link"
                   noScroll
-                  classList={{ selected: selected().type === social.type }}
-                  href={"/user/" + user().name + "/socials/" + social.type}
+                  classList={{ selected: selected().id === social.id }}
+                  href={"/user/" + user().name + "/socials/" + social.id}
                 >
-                  {social.label}
+                  {social.description}
                 </A>
               </li>
             )}</For>
@@ -63,8 +59,8 @@ export function Socials() {
           </button>
         </Show>
       </div>
-      <Show when={selected().type + user().id} keyed>
-        <SocialUserList type={selected().type} userId={user().id} fetchesDisabled={isDebug()} />
+      <Show when={selected().id + user().id} keyed>
+        <SocialUserList type={selected().id} userId={user().id} fetchesDisabled={isDebug()} />
       </Show>
     </div>
   );
