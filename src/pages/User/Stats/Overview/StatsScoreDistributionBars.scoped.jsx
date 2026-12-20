@@ -1,12 +1,10 @@
 import { Button, ButtonGroup } from "@/components/ui/Button.scoped.jsx";
-import { useParams } from "@solidjs/router";
 import { createEffect, createSignal, For, Match, Show, Switch } from "solid-js";
 import { DraggableScrollContainerScoped2 } from "./DraggableScrollContainer.scoped.jsx";
 import { numberCommas } from "@/utils/formatUtils.js";
 import "./StatsScoreDistributionBars.scoped.css";
 
 export function StatsScoreDistributionBarsScoped(props) {
-  const params = useParams();
   const [state, setState] = createSignal("count");
   const [max, setMax] = createSignal(0);
 
@@ -24,15 +22,15 @@ export function StatsScoreDistributionBarsScoped(props) {
             <ButtonGroup scrollable label="Metric">
               <Button choice aria-pressed={state() === "count"} onClick={() => setState("count")}>
                 <Switch>
-                  <Match when={params.type === "anime"}>Titles Watched</Match>
-                  <Match when={params.type === "manga"}>Titles Read</Match>
+                  <Match when={props.type === "anime"}>Titles Watched</Match>
+                  <Match when={props.type === "manga"}>Titles Read</Match>
                 </Switch>
               </Button>
               <Switch>
-                <Match when={params.type === "anime"}>
+                <Match when={props.type === "anime"}>
                   <Button choice aria-pressed={state() === "minutesWatched"} onClick={() => setState("minutesWatched")}>Hours Watched</Button>
                 </Match>
-                <Match when={params.type === "manga"}>
+                <Match when={props.type === "manga"}>
                   <Button choice aria-pressed={state() === "chaptersRead"} onClick={() => setState("chaptersRead")}>Chapters Read</Button>
                 </Match>
               </Switch>

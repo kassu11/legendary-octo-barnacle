@@ -1,5 +1,5 @@
 import { createEffect, createMemo, createSignal, For, on, Show } from "solid-js";
-import { useHref, useParams, useResolvedPath } from "@solidjs/router";
+import { useHref, useResolvedPath } from "@solidjs/router";
 import { useUser } from "@/state/providers.js";
 import { COMBINED_LIST } from "@/constants/mediaLists.js";
 import { useWidth } from "./useWidth.jsx";
@@ -14,7 +14,6 @@ export function StatsYearLineChartsScoped(props) {
   const [max, setMax] = createSignal(0);
   const containerWidth = useWidth(() => container);
   const [state, setState] = createSignal("count");
-  const params = useParams();
   const { user } = useUser();
 
   const inlinePadding = 32;
@@ -71,7 +70,7 @@ export function StatsYearLineChartsScoped(props) {
             <path d={path()} stroke="black" stroke-width="5" fill="transparent"/>
             <For each={props.data}>{(year, i) => {
               const yearValue = year.releaseYear || year.startYear;
-              const href = useHref(useResolvedPath(() => "/user/" + user().name + "/" + params.type + "/list?" + props.listParam + "=" + yearValue + "&list=" + COMBINED_LIST + "&userStatus=-PLANNING"));
+              const href = useHref(useResolvedPath(() => "/user/" + user().name + "/" + props.type + "/list?" + props.listParam + "=" + yearValue + "&list=" + COMBINED_LIST + "&userStatus=-PLANNING"));
 
               return (
                 <g class="item">

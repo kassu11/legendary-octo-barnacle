@@ -12,6 +12,7 @@ import { queries } from "@/api/api.js";
 import UserMediaStatsWorker from "@/workers/user-media-stats.js?worker";
 import { localizations } from "@/constants/constants.js";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
+import { LoaderCircle } from "@/components/LoaderCircle.scoped.jsx";
 
 export function StatsMediaOverview() {
   const params = useParams();
@@ -24,15 +25,16 @@ export function StatsMediaOverview() {
   const userListController = createCleanUpAbortController();
   let userListFetcher;
   worker.onmessage = ({ data }) => {
-    if (data.cacheKey === userListFetcher?.cacheKey) setUserStatsData(data.stats);
+    if (data.cacheKey === userListFetcher?.cacheKey) setUserStatsData(data);
   };
 
+  let previousUserName;
   createEffect(() => {
     const signal = userListController.abortAndRenew();
     const type = params.type;
-    const previousCacheKey = userListFetcher?.cacheKey;
+    if (previousUserName !== user().name) setUserStatsData(undefined);
+    previousUserName = user().name;
     userListFetcher = createAnilistFetcher(queries.anilistUserMediaList, { userName: user().name, type: type.toUpperCase() }, signal);
-    if (previousCacheKey !== userListFetcher.cacheKey) setUserStatsData(undefined);
 
     sendAnilistFetcher(userListFetcher, {
       name: "Anilist user media page",
@@ -46,30 +48,32 @@ export function StatsMediaOverview() {
   });
 
   return (
-    <Show when={userStatsData()}>
-      <StatsOverview stats={userStatsData()} />
-    </Show>
-  )
+    <div class="overview-container" classList={{ loading: userStatsData()?.type !== params.type }}>
+      <LoaderCircle scoped class="loader-circle" />
+      <Show when={userStatsData()}>
+        <StatsOverview type={userStatsData().type} stats={userStatsData().stats} />
+      </Show>
+    </div>
+  );
 }
 
 function StatsOverview(props) {
-  const params = useParams();
   const planning = () => props.stats.statuses.find(list => list.status === "PLANNING");
 
   return (
     <div class="overview">
       <dl class="stats">
         <div class="stat">
-          <dt>Total {capitalize(params.type)}</dt>
+          <dt>Total {capitalize(props.type)}</dt>
           <dd class="value">{numberCommas(props.stats.count || 0)}</dd>
         </div>
         <div class="stat">
           <Switch>
-            <Match when={params.type === "anime"}>
+            <Match when={props.type === "anime"}>
               <dt>Episodes Watched</dt>
               <dd class="value">{numberCommas(props.stats.episodesWatched || 0)}</dd>
             </Match>
-            <Match when={params.type === "manga"}>
+            <Match when={props.type === "manga"}>
               <dt>Chapters Read</dt>
               <dd class="value">{numberCommas(props.stats.chaptersRead || 0)}</dd>
             </Match>
@@ -77,11 +81,11 @@ function StatsOverview(props) {
         </div>
         <div class="stat">
           <Switch>
-            <Match when={params.type === "anime"}>
+            <Match when={props.type === "anime"}>
               <dt>Days Watched</dt>
               <dd class="value">{((props.stats.minutesWatched || 0) / 60 / 24).toFixed(1)}</dd>
             </Match>
-            <Match when={params.type === "manga"}>
+            <Match when={props.type === "manga"}>
               <dt>Volumes Read</dt>
               <dd class="value">{numberCommas(props.stats.volumesRead || 0)}</dd>
             </Match>
@@ -89,11 +93,11 @@ function StatsOverview(props) {
         </div>
         <div class="stat">
           <Switch>
-            <Match when={params.type === "anime"}>
+            <Match when={props.type === "anime"}>
               <dt>Days Planned</dt>
               <dd class="value">{((planning()?.minutesWatched || 0) / 60 / 24).toFixed(1)}</dd>
             </Match>
-            <Match when={params.type === "manga"}>
+            <Match when={props.type === "manga"}>
               <dt>Chapters Planned</dt>
               <dd class="value">{numberCommas(planning()?.chaptersRead || 0)}</dd>
             </Match>
@@ -108,11 +112,11 @@ function StatsOverview(props) {
           <dd class="value">{(props.stats.standardDeviation || 0).toFixed(1)}</dd>
         </div>
       </dl>
-      <StatsScoreDistributionBarsScoped data={props.stats.scores}/>
-      <StatsEpisodeCountBarsScoped heading={params.type === localizations.manga ? "Chapter Count" : "Episode Count"} data={props.stats.lengths}/>
-      <StatsDistributionListsScoped formats={props.stats.formats} statuses={props.stats.statuses} countries={props.stats.countries} />
-      <StatsYearLineChartsScoped heading="Release Year" listParam="year" data={props.stats.releaseYears}/>
-      <StatsYearLineChartsScoped heading={params.type === localizations.manga ? "Read Year" : "Watch Year"} listParam="startedYear" data={props.stats.startYears}/>
+      <StatsScoreDistributionBarsScoped type={props.type} data={props.stats.scores}/>
+      <StatsEpisodeCountBarsScoped heading={props.type === localizations.manga ? "Chapter Count" : "Episode Count"} data={props.stats.lengths}/>
+      <StatsDistributionListsScoped type={props.type} formats={props.stats.formats} statuses={props.stats.statuses} countries={props.stats.countries} />
+      <StatsYearLineChartsScoped type={props.type} heading="Release Year" listParam="year" data={props.stats.releaseYears}/>
+      <StatsYearLineChartsScoped type={props.type} heading={props.type === localizations.manga ? "Read Year" : "Watch Year"} listParam="startedYear" data={props.stats.startYears}/>
     </div>
   );
 }

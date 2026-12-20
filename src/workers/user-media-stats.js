@@ -1,5 +1,5 @@
 onmessage = ({ data: { data, type, cacheKey } }) => {
-  postMessage({ cacheKey, stats: calculateStats(data, type) });
+  postMessage({ cacheKey, type, stats: calculateStats(data, type) });
 }
 
 const scoreBuckets = {
