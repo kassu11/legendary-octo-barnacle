@@ -22,9 +22,9 @@
         width: 100%;
         text-align: center;
 
-        .length {
+        p {
           white-space: nowrap;
-          text-wrap: nowrap;
+          overflow-wrap: normal;
         }
 
         div {

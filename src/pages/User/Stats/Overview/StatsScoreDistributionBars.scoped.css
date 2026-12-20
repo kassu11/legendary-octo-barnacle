@@ -22,6 +22,11 @@
         width: 100%;
         text-align: center;
 
+        p {
+          white-space: nowrap;
+          overflow-wrap: normal;
+        }
+
         div {
           background-color: var(--user-color);
           max-width: 3rem;
