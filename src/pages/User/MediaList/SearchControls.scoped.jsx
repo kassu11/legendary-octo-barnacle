@@ -10,7 +10,7 @@ import { addClearAllActiveQuery, createActiveQuery, createToggleActiveQueries, c
 import { FilterSelect, SORT_REVERSE_SUFFIX } from "@/components/filters/FilterSelect.scoped.jsx";
 import { arrayUtils } from "@/utils/utils.js";
 import { scrollYBelowNavigation } from "@/utils/scrollUtils.js";
-import { AgeIcon, BehindIcon, CountryIcon, EndDateIcon, FormatIcon, GenreIcon, ListIcon, NotesIcon, OnListIcon, PrivateIcon, ProgressIcon as TagIcon, RepeatOutlineIcon, ScoreIcon, SearchIcon, SortIcon, StartDateIcon, StatusIcon, StudioIcon, TagsIcon, UnfinishedIcon, YearIcon } from "@/assets/icons.jsx";
+import { AgeIcon, BehindIcon, CountryIcon, EndDateIcon, FormatIcon, GenreIcon, ListIcon, NotesIcon, OnListIcon, PrivateIcon, ProgressIcon as TagIcon, RepeatOutlineIcon, ScoreIcon, SearchIcon, SeasonIcon, SortIcon, StartDateIcon, StatusIcon, StudioIcon, TagsIcon, UnfinishedIcon, YearIcon } from "@/assets/icons.jsx";
 import "./SearchControls.scoped.css";
 
 const animeFormatOptions = [
@@ -34,6 +34,13 @@ const statusOptions = [
   { description: "Finished",         id: "FINISHED"         },
   { description: "Not Yet Released", id: "NOT_YET_RELEASED" },
   { description: "Cancelled",        id: "CANCELLED"        },
+];
+
+const seasonOptions = [
+  { description: "Winter",           id: "WINTER" },
+  { description: "Spring",           id: "SPRING" },
+  { description: "Summer",           id: "SUMMER" },
+  { description: "Fall",             id: "FALL"   },
 ];
 
 const genreOptions = [
@@ -131,6 +138,7 @@ export function SearchControlsScoped(props) {
     queries.push(...createValueActiveQueries ("status",          props.status(),             excludableValueActiveQuery("Status",      StatusIcon,  optionDescription(statusOptions)),       setSearchParams));
     queries.push(...createValueActiveQueries ("countryOfOrigin", props.countryOfOrigin(),    excludableValueActiveQuery("Country",     CountryIcon, optionDescription(countryOptions)),      setSearchParams));
     queries.push(...createValueActiveQueries ("year",            props.year(),               excludableValueActiveQuery("Year",        YearIcon),                                            setSearchParams));
+    queries.push(...createValueActiveQueries ("season",          props.season(),             excludableValueActiveQuery("Season",      SeasonIcon,  optionDescription(seasonOptions)),       setSearchParams));
     queries.push(...createValueActiveQueries ("studio",          props.studio(),             excludableValueActiveQuery("Studio",      StudioIcon),                                          setSearchParams));
     queries.push(...createValueActiveQueries ("genre",           props.genre(),              excludableValueActiveQuery("Genre",       GenreIcon),                                           setSearchParams));
     queries.push(...createValueActiveQueries ("tag",             props.tag(),                excludableValueActiveQuery("Tag",         TagsIcon),                                            setSearchParams));
@@ -193,6 +201,7 @@ export function SearchControlsScoped(props) {
             <FilterSelect   param="countryOfOrigin" excludable each={ countryOptions      } value={ props.countryOfOrigin() } icon={ <CountryIcon /> } button="Country"     tooltip="Country of origin. Click once to include, twice to exclude"                                                                 setSearchParams={ setSearchParams } />
             <FilterSelect   param="year"            excludable each={ yearOptions         } value={ props.year()            } icon={ <YearIcon />    } button="Year"        tooltip="Year the media started releasing. Click once to include, twice to exclude"                                                  setSearchParams={ setSearchParams } />
             <Show when={params.type === "anime"}>
+              <FilterSelect param="season"          excludable each={ seasonOptions       } value={ props.season()          } icon={ <SeasonIcon />  } button="Season"      tooltip="Season the anime started airing. Click once to include, twice to exclude"                                                   setSearchParams={ setSearchParams } />
               <FilterSelect param="studio"          excludable each={ studioOptions()     } value={ props.studio()          } icon={ <StudioIcon />  } button="Studio"      tooltip="Main studio of the media. Click once to include, twice to exclude"                                                          setSearchParams={ setSearchParams } />
             </Show>
           </FilterGroup>

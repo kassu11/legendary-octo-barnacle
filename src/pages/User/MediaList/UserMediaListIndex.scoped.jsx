@@ -96,6 +96,7 @@ export function UserMediaList() {
   const countryOfOrigin = multiParam("countryOfOrigin");
   const isAdult = () => searchParams.isAdult;
   const year = multiParam("year");
+  const season = multiParam("season");
   const startedYear = multiParam("startedYear");
   const completedYear = multiParam("completedYear");
   const privateFilter = () => searchParams.private;
@@ -178,6 +179,7 @@ export function UserMediaList() {
         score: scoreFilter(),
         isAdult: isAdult(),
         year: year(),
+        season: season(),
         startedYear: startedYear(),
         completedYear: completedYear(),
         private: privateFilter(),
@@ -379,6 +381,7 @@ export function UserMediaList() {
           countryOfOrigin={countryOfOrigin}
           isAdult={isAdult}
           year={year}
+          season={season}
           startedYear={startedYear}
           completedYear={completedYear}
           privateFilter={privateFilter}

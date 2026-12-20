@@ -12,7 +12,7 @@ onmessage = ({ data: { data, type, ...filtering } }) => {
   postMessage({ prepared, ...result }, result.lists.map(list => list.entryIds.buffer));
 }
 
-const tokenFilters = ["format", "status", "countryOfOrigin", "year", "startedYear", "completedYear", "genre", "userStatus", "studio", "tag"];
+const tokenFilters = ["format", "status", "countryOfOrigin", "year", "season", "startedYear", "completedYear", "genre", "userStatus", "studio", "tag"];
 
 // Excluded values have a "-" prefix
 function parseTokens(tokens) {
@@ -188,6 +188,9 @@ function filter(entry, filterObject) {
     return false;
   }
   if (!matchesAny(filterObject.year, year => year === String(entry.media.startDate?.year))) {
+    return false;
+  }
+  if (!matchesAny(filterObject.season, season => season === entry.media.season)) {
     return false;
   }
   if (!matchesToggle(filterObject.isAdult, !!entry.media.isAdult)) {
