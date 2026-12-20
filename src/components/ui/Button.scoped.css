@@ -7,6 +7,14 @@
     padding: 4px;
     border-radius: 8px;
     background-color: var(--bg);
+
+    &.scrollable {
+      flex-wrap: nowrap;
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+      white-space: nowrap;
+    }
   }
 
   [data-scope-root] {

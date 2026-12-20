@@ -12,7 +12,7 @@ export function Button(props) {
 
 export function ButtonGroup(props) {
   return (
-    <div class="button-group" role="group" aria-label={props.label}>
+    <div classList={{ "button-group": true, scrollable: props.scrollable }} role="group" aria-label={props.label}>
       {props.children}
     </div>
   );

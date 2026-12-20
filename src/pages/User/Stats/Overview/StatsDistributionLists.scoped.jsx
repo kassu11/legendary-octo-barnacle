@@ -1,5 +1,5 @@
 import { Link } from "@/components/ui/Link.scoped.jsx";
-import { createEffect, createSignal, For, Match, Switch } from "solid-js";
+import { createEffect, createSignal, For, Match, Show, Switch } from "solid-js";
 import { useParams } from "@solidjs/router";
 import { useUser } from "@/state/providers.js";
 import { capitalize, countryNameFromCountryCode, formatMediaFormat, numberCommas } from "@/utils/formatUtils.js";
@@ -16,87 +16,92 @@ export function StatsDistributionListsScoped(props) {
   });
 
   return (
-    <section class="user-profile-stats-formats">
-      <div>
-        <h2>Format distribution</h2>
-        <ol>
-          <For each={props.formats}>{format => (
-            <li>
-              <div>
-                <div class="container">
-                  <Link scoped class="title" noScroll
-                     href={"/user/" + user().name + "/" + params.type + "/list?format=" + format.format}>{formatMediaFormat(format.format)}</Link>
-                  <p>{format.meanScore || ""}</p>
-                </div>
-                <DistributionFooterScoped stats={format}/>
-              </div>
-              <div class="right">
-                <p>{(format.count / formats() * 100).toFixed(2)}%</p>
-                <p>{numberCommas(format.count)}/{formats()}</p>
-              </div>
-            </li>
-          )}</For>
-        </ol>
-        <div class="filler"></div>
-      </div>
-      <div>
-        <h2>Status distribution</h2>
-        <ol>
-          <For each={props.statuses}>{status => (
-            <li>
-              <div>
-                <div class="container">
-                  <Link scoped class="title" noScroll href={"/user/" + user().name + "/" + params.type + "/list?userStatus=" + status.status}>
-                    <Switch fallback={capitalize(status.status)}>
-                      <Match when={status.status === "CURRENT"}>
-                        <Switch>
-                          <Match when={params.type === "anime"}>Watching</Match>
-                          <Match when={params.type === "manga"}>Reading</Match>
+    <Show when={props.formats.length || props.statuses.length || props.countries.length}>
+      <section class="user-profile-stats-formats">
+        <Show when={props.formats.length}>
+          <div class="group">
+            <h2>Format distribution</h2>
+            <ol>
+              <For each={props.formats}>{format => (
+                <li>
+                  <div>
+                    <div class="container">
+                      <Link scoped class="title" noScroll
+                         href={"/user/" + user().name + "/" + params.type + "/list?format=" + format.format}>{formatMediaFormat(format.format)}</Link>
+                      <p class="score">{format.meanScore || ""}</p>
+                    </div>
+                    <DistributionFooterScoped stats={format}/>
+                  </div>
+                  <div class="right">
+                    <p class="percent">{(format.count / formats() * 100).toFixed(2)}%</p>
+                    <p class="count">{numberCommas(format.count)}/{formats()}</p>
+                  </div>
+                </li>
+              )}</For>
+            </ol>
+          </div>
+        </Show>
+        <Show when={props.statuses.length}>
+          <div class="group">
+            <h2>Status distribution</h2>
+            <ol>
+              <For each={props.statuses}>{status => (
+                <li>
+                  <div>
+                    <div class="container">
+                      <Link scoped class="title" noScroll href={"/user/" + user().name + "/" + params.type + "/list?userStatus=" + status.status}>
+                        <Switch fallback={capitalize(status.status)}>
+                          <Match when={status.status === "CURRENT"}>
+                            <Switch>
+                              <Match when={params.type === "anime"}>Watching</Match>
+                              <Match when={params.type === "manga"}>Reading</Match>
+                            </Switch>
+                          </Match>
+                          <Match when={status.status === "REPEATING"}>
+                            <Switch>
+                              <Match when={params.type === "anime"}>Rewatching</Match>
+                              <Match when={params.type === "manga"}>Rereading</Match>
+                            </Switch>
+                          </Match>
                         </Switch>
-                      </Match>
-                      <Match when={status.status === "REPEATING"}>
-                        <Switch>
-                          <Match when={params.type === "anime"}>Rewatching</Match>
-                          <Match when={params.type === "manga"}>Rereading</Match>
-                        </Switch>
-                      </Match>
-                    </Switch>
-                  </Link>
-                  <p>{status.meanScore || ""}</p>
-                </div>
-                <DistributionFooterScoped stats={status}/>
-              </div>
-              <div class="right">
-                <p>{(status.count / formats() * 100).toFixed(2)}%</p>
-                <p>{numberCommas(status.count)}/{formats()}</p>
-              </div>
-            </li>
-          )}</For>
-        </ol>
-        <div class="filler"></div>
-      </div>
-      <div>
-        <h2>Country distribution</h2>
-        <ol>
-          <For each={props.countries}>{country => (
-            <li>
-              <div>
-                <div class="container">
-                  <Link scoped class="title" noScroll
-                     href={"/user/" + user().name + "/" + params.type + "/list?countryOfOrigin=" + country.country}>{countryNameFromCountryCode(country.country)}</Link>
-                  <p>{country.meanScore || ""}</p>
-                </div>
-                <DistributionFooterScoped stats={country}/>
-              </div>
-              <div class="right">
-                <p>{(country.count / formats() * 100).toFixed(2)}%</p>
-                <p>{numberCommas(country.count)}/{formats()}</p>
-              </div>
-            </li>
-          )}</For>
-        </ol>
-        <div class="filler"></div>
-      </div>
-    </section>
+                      </Link>
+                      <p class="score">{status.meanScore || ""}</p>
+                    </div>
+                    <DistributionFooterScoped stats={status}/>
+                  </div>
+                  <div class="right">
+                    <p class="percent">{(status.count / formats() * 100).toFixed(2)}%</p>
+                    <p class="count">{numberCommas(status.count)}/{formats()}</p>
+                  </div>
+                </li>
+              )}</For>
+            </ol>
+          </div>
+        </Show>
+        <Show when={props.countries.length}>
+          <div class="group">
+            <h2>Country distribution</h2>
+            <ol>
+              <For each={props.countries}>{country => (
+                <li>
+                  <div>
+                    <div class="container">
+                      <Link scoped class="title" noScroll
+                         href={"/user/" + user().name + "/" + params.type + "/list?countryOfOrigin=" + country.country}>{countryNameFromCountryCode(country.country)}</Link>
+                      <p class="score">{country.meanScore || ""}</p>
+                    </div>
+                    <DistributionFooterScoped stats={country}/>
+                  </div>
+                  <div class="right">
+                    <p class="percent">{(country.count / formats() * 100).toFixed(2)}%</p>
+                    <p class="count">{numberCommas(country.count)}/{formats()}</p>
+                  </div>
+                </li>
+              )}</For>
+            </ol>
+          </div>
+        </Show>
+      </section>
+    </Show>
   );
 }

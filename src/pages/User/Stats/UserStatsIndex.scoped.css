@@ -97,10 +97,16 @@
     }
 
     .content {
+      --scoped-bleed: calc((100vw - 100%) / 2);
       overflow: auto;
       display: flex;
       flex-direction: column;
       gap: 1rem;
+
+      @media (width < 40em) {
+        margin-inline: calc(var(--scoped-bleed) * -1);
+        padding-inline: var(--scoped-bleed);
+      }
     }
   }
 }

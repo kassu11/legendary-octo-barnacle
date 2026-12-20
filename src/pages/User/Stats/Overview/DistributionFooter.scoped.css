@@ -1,5 +1,6 @@
 @layer layout {
   .time {
-    opacity: .75;
+    color: var(--text-muted);
+    font-size: var(--fs-300);
   }
 }

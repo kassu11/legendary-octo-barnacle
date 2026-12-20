@@ -1,60 +1,75 @@
 @layer layout {
   .user-profile-stats-formats {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .5rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 1rem;
+    align-items: start;
 
-    > div {
-      flex-grow: 1;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      --height: 3.5rem;
-      --gap: .25rem;
+    .group {
+      display: grid;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 8px;
+      background-color: var(--bg);
+
+      @media (width < 50em) {
+        padding: 0;
+        background: none;
+      }
+
+      h2 {
+        font-size: var(--fs-600);
+      }
 
       ol {
         display: grid;
-        grid-template-columns: auto auto;
-        gap: var(--gap);
+        gap: 4px;
         padding: 0;
         list-style: none;
-        justify-content: space-between;
 
         li {
           display: grid;
-          grid-template-columns: subgrid;
-          grid-column: 1/-1;
-          background-color: var(--bg);
-          padding: .25rem;
-          min-height: var(--height);
+          grid-template-columns: minmax(0, 1fr) auto;
           align-items: center;
+          gap: 8px;
+          padding: 6px 10px;
+          border-radius: 6px;
+          background-color: color-mix(in oklab, var(--bg-dark), var(--bg) 50%);
+          font-variant-numeric: tabular-nums;
+
+          @media (width < 50em) {
+            background-color: var(--bg);
+          }
 
           .container {
             display: flex;
-            gap: 1rem;
             flex-wrap: wrap;
-            align-items: flex-end;
+            align-items: baseline;
+            gap: 4px 8px;
 
             .title {
               font-weight: 700;
-              font-size: 1.1rem;
+            }
+
+            .score {
+              color: var(--text-muted);
+              font-size: var(--fs-300);
             }
           }
 
           .right {
             text-align: right;
+
+            .percent {
+              font-weight: 700;
+            }
+
+            .count {
+              color: var(--text-muted);
+              font-size: var(--fs-300);
+            }
           }
         }
-      }
-
-      .filler {
-        height: 100%;
-        background: repeating-linear-gradient(
-          var(--bg-light) var(--gap),
-          var(--bg-light) calc(var(--height) + var(--gap)),
-          transparent calc(var(--height) + var(--gap)),
-          transparent calc(var(--height) + var(--gap) * 2)
-          );
       }
     }
   }

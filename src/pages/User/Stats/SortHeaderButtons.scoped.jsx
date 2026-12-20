@@ -5,7 +5,7 @@ import { Match, Switch } from "solid-js";
 export function SortHeaderButtons(props) {
   const params = useParams();
   return (
-    <ButtonGroup label="Metric">
+    <ButtonGroup scrollable label="Metric">
       <Button choice aria-pressed={props.state === "count"} onClick={() => props.setState("count")}>
         <Switch>
           <Match when={params.type === "anime"}>Titles Watched</Match>

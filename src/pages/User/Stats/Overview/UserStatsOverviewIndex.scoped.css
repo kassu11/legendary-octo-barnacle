@@ -1,47 +1,72 @@
 @layer layout {
-  .user-profile-stats-header-section {
-    container-type: inline-size;
-    container-name: user-profile-stats-header;
+  .overview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
 
-    .user-profile-stats-general-header {
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+
+    @media (width < 70em) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    @media (width < 50em) {
+      gap: 12px 0;
+      padding-block: 4px;
+    }
+
+    .stat {
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      justify-content: space-between;
-      padding: 0;
-      gap: 1rem;
+      gap: 2px;
+      align-content: start;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background-color: var(--bg);
+      font-variant-numeric: tabular-nums;
 
-      li {
-        display: grid;
-        grid-template-columns: 3rem 1fr;
-        align-items: center;
-        gap: .5rem;
-        background-color: var(--bg);
-        border-radius: .25rem;
+      @media (width < 50em) {
+        justify-items: center;
+        padding: 0 4px;
+        border-radius: 0;
+        background: none;
+        text-align: center;
+      }
 
-        .svg-container {
-          border-radius: 100%;
-          aspect-ratio: 1/1;
-          width: 100%;
-          padding: .85rem;
-
-          svg {
-            width: 100%;
-            height: 100%;
-          }
-        }
-
-        .value {
-          font-size: 1.35rem;
-          font-weight: 700;
+      &:not(:nth-child(3n + 1)) {
+        @media (width < 50em) {
+          border-left: 1px solid color-mix(in oklab, var(--text) 12%, transparent);
         }
       }
 
-      @container user-profile-stats-header (max-width: 73em) {
-        grid-template-columns: repeat(3, 1fr);
+      dt {
+        color: var(--text-muted);
+        font-size: var(--fs-300);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: .05em;
+        text-wrap: balance;
+
+        @media (width < 50em) {
+          order: 1;
+          letter-spacing: .02em;
+          font-size: var(--fs-200);
+        }
       }
 
-      @container user-profile-stats-header (max-width: 50em) {
-        grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+      .value {
+        margin: 0;
+        font-size: var(--fs-700);
+        font-weight: 700;
+        line-height: 1.2;
+        white-space: nowrap;
+
+        @media (width < 50em) {
+          font-size: var(--fs-500);
+        }
       }
     }
   }

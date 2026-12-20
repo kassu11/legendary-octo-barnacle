@@ -14,26 +14,30 @@ export function StatsEpisodeCountBarsScoped(props) {
   });
 
   return (
-    <section>
-      <div class="section-header">
-        <h2>Episode count</h2>
-        <SortHeaderButtons state={state()} setState={setState} />
-      </div>
-      <DraggableScrollContainerScoped2>
-        <ol>
-          <For each={props.data}>{stat => (
-            <li>
-              <p class="length">{stat.length || "Unknown"}</p>
-              <div style={{height: `${stat[state()] / max() * 85}%`}}></div>
-              <p>
-                <Show when={state() === "minutesWatched"} fallback={numberCommas(stat[state()])}>
-                  {numberCommas(Math.ceil(stat[state()] / 60))}
-                </Show>
-              </p>
-            </li>
-          )}</For>
-        </ol>
-      </DraggableScrollContainerScoped2>
-    </section>
+    <Show when={props.data.length}>
+      <section>
+        <div class="section-header">
+          <h2>Episode count</h2>
+          <div class="settings">
+            <SortHeaderButtons state={state()} setState={setState} />
+          </div>
+        </div>
+        <DraggableScrollContainerScoped2>
+          <ol>
+            <For each={props.data}>{stat => (
+              <li>
+                <p class="length">{stat.length || "Unknown"}</p>
+                <div style={{height: `${stat[state()] / max() * 85}%`}}></div>
+                <p>
+                  <Show when={state() === "minutesWatched"} fallback={numberCommas(stat[state()])}>
+                    {numberCommas(Math.ceil(stat[state()] / 60))}
+                  </Show>
+                </p>
+              </li>
+            )}</For>
+          </ol>
+        </DraggableScrollContainerScoped2>
+      </section>
+    </Show>
   );
 }

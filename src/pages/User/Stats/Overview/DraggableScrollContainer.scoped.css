@@ -1,14 +1,33 @@
 @layer layout {
-  .scroll-line-chart {
+  .scroll-line-chart, .scroll-bar-chart {
+    --scoped-footer: color-mix(in oklab, var(--bg-dark), black 5%);
+    --scoped-bleed: calc((100vw - 100%) / 2);
     overflow: auto;
+    border-radius: 8px;
+    background: linear-gradient(to top, var(--scoped-footer) 48px, var(--bg) 48px) local;
+    scrollbar-width: thin;
+    scrollbar-color: transparent var(--scoped-footer);
+
+    @media (width < 40em) {
+      margin-inline: calc(var(--scoped-bleed) * -1);
+      border-radius: 0;
+    }
+
+    &:hover {
+      scrollbar-color: var(--bg-light) var(--scoped-footer);
+    }
+  }
+
+  .scroll-line-chart {
     direction: rtl;
     cursor: grab;
-    background-color: var(--bg);
-    box-shadow: inset 0 -60px var(--bg-dark);
   }
 
   .scroll-bar-chart {
-    overflow: auto;
-    margin-inline: 1rem;
+    padding: 12px 12px 0;
+
+    @media (width < 40em) {
+      padding-inline: var(--scoped-bleed);
+    }
   }
 }

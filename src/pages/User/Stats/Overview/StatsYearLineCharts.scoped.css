@@ -1,15 +1,44 @@
 @layer layout {
   section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+
     .section-header {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
-      gap: .5rem;
+      gap: 8px;
+
+      @media (width < 40em) {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      h2 {
+        font-size: var(--fs-600);
+      }
+
+      .settings {
+        min-width: 0;
+
+        @media (width < 40em) {
+          --scoped-bleed: calc((100vw - 100%) / 2);
+          display: grid;
+          grid-template-columns: max-content;
+          margin-inline: calc(var(--scoped-bleed) * -1);
+          padding-inline: var(--scoped-bleed);
+          overflow-x: auto;
+          scrollbar-width: none;
+        }
+      }
     }
 
     svg {
       max-width: unset;
       margin-inline: auto;
+      font-variant-numeric: tabular-nums;
 
       circle {
         fill: var(--user-color);
@@ -24,9 +53,13 @@
       }
 
       .text {
+        font-size: var(--fs-300);
         font-weight: 600;
       }
+
       .year {
+        fill: var(--text-muted);
+        font-size: var(--fs-300);
         font-weight: 600;
       }
     }

@@ -14,7 +14,7 @@ export function StatsYearLineChartsScoped(props) {
 
   const inlinePadding = 32;
   const topPadding = 64;
-  const bottomPadding = 60;
+  const bottomPadding = 48;
   const width = () => Math.max(50, containerWidth() / props.data.length);
   const getX = (x) => inlinePadding + x * width();
   const getY = (stat) => Math.ceil((1 - stat / max()) * 200 + topPadding);
@@ -46,7 +46,7 @@ export function StatsYearLineChartsScoped(props) {
   });
 
   const pathFill = createMemo(() => {
-    return path() + "L" + getX(props.data.length - 1) + " " + getY(0) + bottomPadding + "L" + inlinePadding + " " + getY(0) + bottomPadding;
+    return path() + "L" + getX(props.data.length - 1) + " " + getY(0) + "L" + inlinePadding + " " + getY(0);
   });
 
   return (
@@ -54,12 +54,14 @@ export function StatsYearLineChartsScoped(props) {
       <section class="no-motion" ref={elem => container = elem}>
         <div class="section-header">
           <h2>{props.heading}</h2>
-          <SortHeaderButtons state={state()} setState={setState} />
+          <div class="settings">
+            <SortHeaderButtons state={state()} setState={setState} />
+          </div>
         </div>
         <DraggableScrollContainerScoped>
           <svg width={getX(props.data.length - 1) + inlinePadding} height={getY(0) + bottomPadding}>
-            <path d={pathFill()} stroke="none" stroke-width="0" fill="color-mix(in oklab, var(--bg-dark), var(--bg) 50%)"/>
-            <rect x="0" y={getY(0)} width="100%" height="60" fill="var(--bg-dark)" stroke="none"
+            <path d={pathFill()} stroke="none" stroke-width="0" fill="color-mix(in oklab, var(--user-color), transparent 85%)"/>
+            <rect x="0" y={getY(0)} width="100%" height={bottomPadding} fill="none" stroke="none"
                   pointer-events="all"/>
             <path d={path()} stroke="black" stroke-width="5" fill="transparent"/>
             <For each={props.data}>{(year, i) => (
@@ -73,7 +75,7 @@ export function StatsYearLineChartsScoped(props) {
                     {numberCommas(Math.ceil(year[state()] / 60))}
                   </Show>
                 </text>
-                <text fill="currentColor" class="year" x={getX(i())} y="304"
+                <text fill="currentColor" class="year" x={getX(i())} y={getY(0) + 29}
                       text-anchor="middle">{year.releaseYear || year.startYear}</text>
               </g>
             )}</For>
