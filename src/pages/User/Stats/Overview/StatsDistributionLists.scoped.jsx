@@ -31,7 +31,7 @@ export function StatsDistributionListsScoped(props) {
                          href={"/user/" + user().name + "/" + params.type + "/list?format=" + encodeURIComponent(format.format) + "&list=" + COMBINED_LIST + "&userStatus=-PLANNING"}>{formatMediaFormat(format.format)}</Link>
                       <p class="score">{format.meanScore || ""}</p>
                     </div>
-                    <DistributionFooterScoped stats={format} volumesRead={format.format === "NOVEL" ? props.novelVolumesRead : undefined}/>
+                    <DistributionFooterScoped stats={format} volumesRead={format.format === "NOVEL" ? format.volumesRead : undefined}/>
                   </div>
                   <div class="right">
                     <p class="percent">{(format.count / formats() * 100).toFixed(2)}%</p>

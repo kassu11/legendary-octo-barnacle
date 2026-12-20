@@ -10,8 +10,6 @@ export { default as anilistRateRecommendations } from "./queries/anilistRateReco
 export { default as anilistActivityRepliedById } from "./queries/anilistActivityRepliedById.graphql";
 export { default as anilistActivityById } from "./queries/anilistActivityById.graphql";
 export { default as anilistUserNotifications } from "./queries/anilistUserNotifications.graphql";
-export { default as anilistGetUserAnimeStats } from "./queries/anilistGetUserAnimeStats.graphql";
-export { default as anilistGetUserMangaStats } from "./queries/anilistGetUserMangaStats.graphql";
 export { default as anilistGetUserMangaGenres } from "./queries/anilistGetUserMangaGenres.graphql";
 export { default as anilistGetUserAnimeGenres } from "./queries/anilistGetUserAnimeGenres.graphql";
 export { default as anilistGetUserMangaTags } from "./queries/anilistGetUserMangaTags.graphql";
