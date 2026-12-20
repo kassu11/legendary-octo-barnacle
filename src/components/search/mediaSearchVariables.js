@@ -2,7 +2,7 @@ import { translateInternalApiParams } from "@/api/apiTranslations";
 import { concatMergeObjects } from "@/utils/objectUtils";
 import { isTypeArray } from "@/utils/arrayUtils";
 import { anilistGenresAndTagsData } from "./inputs/MediaGenresAndTagsSelect.scoped";
-import { usersData } from "./inputs/MediaUsersSelect.scoped";
+import { usersMediaIds } from "@/state/globalState";
 import { mediaGroupSort } from "./mediaGroups";
 
 /**
@@ -62,7 +62,7 @@ export function createAnilistMediaQueryVariables(searchParams, { idIn: restricte
   mergeVariables(api, "lengthGreater", obj, rest);
   mergeVariables(api, "length", obj, rest);
 
-  const userMediaIds = (users?.length || excludedUsers?.length) && usersData();
+  const userMediaIds = (users?.length || excludedUsers?.length) && usersMediaIds();
   let idNotIn = new Set();
   for (let name of excludedUsers) {
     name = name.toLowerCase();

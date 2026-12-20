@@ -15,7 +15,7 @@ import { MediaYearSelect } from "./inputs/MediaYearSelect.scoped";
 import { MediaProgressSelect } from "./inputs/MediaProgressSelect.scoped";
 import { MediaLengthSelect } from "./inputs/MediaLengthSelect.scoped";
 import { MediaTagRankSlider } from "./inputs/MediaTagRankSlider.scoped";
-import { MediaUsersSelect, setUsersData, usersData } from "./inputs/MediaUsersSelect.scoped";
+import { MediaUsersSelect } from "./inputs/MediaUsersSelect.scoped";
 import { MediaTypeSelect } from "./inputs/MediaTypeSelect.scoped";
 import { MediaGroupBySelect } from "./inputs/MediaGroupBySelect";
 import { CharacterRoleSelect } from "./inputs/CharacterRoleSelect";
@@ -24,14 +24,12 @@ import { StaffRoleSelect } from "./inputs/StaffRoleSelect";
 import { LicensedIcon, OnListIcon } from "@/assets/icons.jsx";
 import { DesktopFilters, FilterGroup, FilterGroups, FilterSearchInput, MobileFilters } from "@/components/filters/FilterLayout.scoped.jsx";
 import { ScrollToListStartButton } from "@/components/filters/ScrollToListStartButton.scoped.jsx";
-import { batch, createEffect, createMemo, createSignal, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, Show } from "solid-js";
 import { useParams, useSearchParams } from "@solidjs/router";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
 import { createAnilistFetcher, sendAnilistFetcher } from "@/api/fetcherUtils.js";
 import { queries } from "@/api/api.js";
-import { setCachedUserInfos } from "@/state/globalState.js";
-import { setFetcherValueToStorage } from "@/utils/storageUtils.js";
-import { addApplicationNotification } from "@/state/notifications";
+import { createUsersMediaIdsFetch } from "@/hooks/createUsersMediaIdsFetch.js";
 import { arrayUtils } from "@/utils/utils.js";
 
 // Anilist doesn't provide descriptions for genres, only for tags
@@ -104,95 +102,10 @@ export function SearchBar(props) {
   });
 
   const [searchParams, setSearchParams] = useSearchParams();
-  const [searchUser, setSearchUser] = createSignal(undefined);
-  const anilistUserSearchController = createCleanUpAbortController();
-
-  createEffect(() => {
-    const userName = searchUser();
-    if (userName) return;
-
-    const { users, excludedUsers } = parsedSearchParams();
-    const data = usersData();
-
-    for (let name of users) {
-      name = name.toLowerCase();
-      if (name && !data[name]) return setSearchUser(name);
-    }
-
-    for (let name of excludedUsers) {
-      name = name.toLowerCase();
-      if (name && !data[name]) return setSearchUser(name);
-    }
-  });
-
-  createEffect(() => {
-    const signal = anilistUserSearchController.abortAndRenew();
-    const userName = searchUser();
-    if (!userName) return;
-
-    const fetcher = createAnilistFetcher(queries.anilistAllUserMediaIds, { userName, statusNotIn: ["PLANNING"] }, signal);
-
-    sendAnilistFetcher(fetcher, {
-      name: "Anilist All User Media IDs",
-      sessionCache: false,
-      onFetch: () => anilistUserSearchController.disable(),
-      // TODO: Change erros better
-      onError: async res => {
-        if (!res) return;
-        if (Error.isError(res)) {
-          console.error(res);
-          return;
-        }
-        try {
-          const { errors } = await res.json();
-          for (const { message, status } of errors) {
-            // Token has expired so lets log out the user
-            if (status === 404 && message === "User not found") {
-              addApplicationNotification({ type: "info", message: `Anilist did not find a valid user with a name: "${userName}".`, duration: 10_000 });
-              setSearchParams({ user: arrayUtils.wrapToArray(searchParams.user).filter(name => name.toLowerCase() !== "in-" + userName && name.toLowerCase() !== "ex-" + userName) }, { replace: true });
-              return;
-            }
-          }
-        } catch (err) {
-          console.error(err);
-          addApplicationNotification({ type: "error", message: `Anilist errored with a status code: ${res.status || "404"}.`, duration: 10_000 });
-        }
-      },
-      setValue: res => {
-        anilistUserSearchController.disable();
-
-        const entries = res.data.data;
-        const name = entries.anime.user.name || entries.manga.user.name;
-        const avatar = entries.anime.user.avatar.medium|| entries.manga.user.avatar.medium;
-        const id = entries.anime.user.id || entries.manga.user.id;
-        const result = {
-          name, avatar, id,
-          anime: new Set(entries.anime.lists.flatMap(list => list.entries.map(entry => entry.mediaId))),
-          manga: new Set(entries.manga.lists.flatMap(list => list.entries.map(entry => entry.mediaId))),
-        }
-
-        if (name !== userName) {
-          const alternativeCacheKey = createAnilistFetcher(queries.anilistAllUserMediaIds, { userName: name, statusNotIn: ["PLANNING"] }, signal).cacheKey;
-          setFetcherValueToStorage({ ...res, cacheKey: alternativeCacheKey }, { sessionCache: false });
-        }
-
-        batch(() => {
-          setUsersData(obj => {
-            obj[userName] = result;
-            return obj;
-          });
-
-          setCachedUserInfos(obj => {
-            obj[id] = { name, avatar }
-            return obj;
-          });
-
-          setSearchUser(undefined);
-        });
-      }
-    });
-  });
-
+  createUsersMediaIdsFetch(
+    () => [...parsedSearchParams().users, ...parsedSearchParams().excludedUsers],
+    userName => setSearchParams({ user: arrayUtils.wrapToArray(searchParams.user).filter(name => name.toLowerCase() !== "in-" + userName && name.toLowerCase() !== "ex-" + userName) }, { replace: true }),
+  );
 
   return (
     <Show when={isMobilLarge()} fallback={
@@ -215,6 +128,7 @@ export function SearchBar(props) {
 
 function SearchFilters(props) {
   const parsedSearchParams = useParsedSearchParams();
+  const [, setSearchParams] = useSearchParams();
 
   return (
     <FilterGroups>
@@ -250,7 +164,11 @@ function SearchFilters(props) {
       </FilterGroup>
       <FilterGroup title="Availability & Lists">
         <MediaExternalSourcesSelect />
-        <MediaUsersSelect />
+        <MediaUsersSelect
+          users={parsedSearchParams().users}
+          excludedUsers={parsedSearchParams().excludedUsers}
+          onChange={(users, excludedUsers) => setSearchParams({ user: [...users.map(name => "in-" + name), ...excludedUsers.map(name => "ex-" + name)] }, { replace: true })}
+        />
         <TwoStateToggle name="onList" label="On My List" icon={<OnListIcon />} tooltip="Click once to show only media on your list, twice to hide media on your list" />
         <TwoStateToggle name="licensed" label="Licensed" icon={<LicensedIcon />} tooltip="Click once to show only officially licensed media, twice to show only unlicensed media" />
       </FilterGroup>

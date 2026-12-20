@@ -16,7 +16,8 @@ import { formatMSToString } from "@/utils/timeUtils.js";
 import { isTypeFunction } from "@/utils/functionUtils.js";
 import { asserts, arrayUtils } from "@/utils/utils.js";
 import { setFetcherValueToStorage } from "@/utils/storageUtils.js";
-import { authUserData, globalEditedMedia, historyNavigation, scrollToSubNavigation, setUserMediaListAutoSave, storeGlobalEditedMedia, userMediaListAutoSave } from "@/state/globalState";
+import { authUserData, globalEditedMedia, historyNavigation, scrollToSubNavigation, setUserMediaListAutoSave, storeGlobalEditedMedia, userMediaListAutoSave, usersMediaIds } from "@/state/globalState";
+import { createUsersMediaIdsFetch } from "@/hooks/createUsersMediaIdsFetch.js";
 import { createCleanUpAbortController } from "@/utils/abortUtils";
 import { COMBINED_LIST } from "@/constants/mediaLists.js";
 import { scrollYBelowNavigation } from "@/utils/scrollUtils.js";
@@ -113,6 +114,14 @@ export function UserMediaList() {
   const userStatus = multiParam("userStatus");
   const studio = multiParam("studio");
   const tag = multiParam("tag");
+  const listUser = multiParam("listUser");
+  const listUsers = () => listUser().filter(token => token[0] !== "-");
+  const excludedListUsers = () => listUser().filter(token => token[0] === "-").map(token => token.slice(1));
+
+  createUsersMediaIdsFetch(
+    () => [...listUsers(), ...excludedListUsers()],
+    userName => setSearchParams({ listUser: listUser().filter(token => (token[0] === "-" ? token.slice(1) : token).toLowerCase() !== userName) }),
+  );
 
   // The worker keeps the list data, so it is sent only when it changes. The results are indexes to the entries that the worker sent with the data.
   // Reusing the same entry objects lets the cards of the entries that are still in the results stay rendered
@@ -167,6 +176,20 @@ export function UserMediaList() {
 
   const updateListInfo = () => {
     if (window.Worker && userMediaData()) {
+      // The list waits for the ids of every user in the user filter
+      const mediaIds = usersMediaIds();
+      let mediaIdIn, mediaIdNotIn;
+      for (const name of listUsers()) {
+        const ids = mediaIds[name.toLowerCase()]?.[params.type];
+        if (!ids) return;
+        mediaIdIn = mediaIdIn ? mediaIdIn.union(ids) : ids;
+      }
+      for (const name of excludedListUsers()) {
+        const ids = mediaIds[name.toLowerCase()]?.[params.type];
+        if (!ids) return;
+        mediaIdNotIn = mediaIdNotIn ? mediaIdNotIn.union(ids) : ids;
+      }
+
       const postObject = {
         collection: userMediaData()?.data.data.MediaListCollection,
         search: search(),
@@ -192,6 +215,8 @@ export function UserMediaList() {
         type: params.type,
         userStatus: userStatus(),
         tag: tag(),
+        mediaIdIn,
+        mediaIdNotIn,
       };
 
       postToWorker(postObject);
@@ -396,6 +421,8 @@ export function UserMediaList() {
           userStatus={userStatus}
           studio={studio}
           tag={tag}
+          listUsers={listUsers}
+          excludedListUsers={excludedListUsers}
           editMode={editMode}
           setEditMode={changeEditMode}
         />

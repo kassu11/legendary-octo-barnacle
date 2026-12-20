@@ -206,6 +206,12 @@ function filter(entry, filterObject) {
   if (!matchesAny(filterObject.userStatus, status => status === entry.status)) {
     return false;
   }
+  if (filterObject.mediaIdIn && !filterObject.mediaIdIn.has(entry.media.id)) {
+    return false;
+  }
+  if (filterObject.mediaIdNotIn?.has(entry.media.id)) {
+    return false;
+  }
   if (!matchesAny(filterObject.startedYear, year => year === String(entry.startedAt?.year || entry.completedAt?.year))) {
     return false;
   }

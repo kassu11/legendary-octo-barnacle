@@ -1,26 +1,25 @@
-import { useSearchParams } from "@solidjs/router";
 import { createMemo, createSignal, Match, Show, Switch } from "solid-js";
-import { useParsedSearchParams } from "@/state/providers.js";
 import { FilterSelect } from "@/components/filters/FilterSelect.scoped.jsx";
 import { UserSearchIcon, UsersIcon } from "@/assets/icons.jsx";
 import "./MediaUsersSelect.scoped.css"
 import { LoaderCircle } from "@/components/LoaderCircle.scoped.jsx";
 import { cachedUserInfos } from "@/state/globalState.js";
 
-export const [usersData, setUsersData] = createSignal({}, { equals: false });
-
-export function MediaUsersSelect() {
-  const parsedSearchParams = useParsedSearchParams();
-  const [, setSearchParams] = useSearchParams();
+/**
+ * @param {Object} props
+ * @param {string[]} props.users Included user names
+ * @param {string[]} props.excludedUsers Excluded user names
+ * @param {(users: string[], excludedUsers: string[]) => void} props.onChange
+ */
+export function MediaUsersSelect(props) {
   const [input, setInput] = createSignal("");
 
   const usersOptions = createMemo(() => {
 
-    const { users, excludedUsers } = parsedSearchParams();
     const cachedUser = cachedUserInfos();
     const optionsMap = new Map();
-    users                    .forEach(name => optionsMap.set(name.toLowerCase(),      { description: name                           }));
-    excludedUsers            .forEach(name => optionsMap.set(name.toLowerCase(),      { description: name                           }));
+    props.users              .forEach(name => optionsMap.set(name.toLowerCase(),      { description: name                           }));
+    props.excludedUsers      .forEach(name => optionsMap.set(name.toLowerCase(),      { description: name                           }));
     Object.values(cachedUser).forEach(user => optionsMap.set(user.name.toLowerCase(), { description: user.name, avatar: user.avatar }));
 
     const options = [];
@@ -37,14 +36,17 @@ export function MediaUsersSelect() {
 
   });
 
-  const usersValues = createMemo(() => {
-    const { users, excludedUsers } = parsedSearchParams();
-    return [...users.map(name => name.toLowerCase()), ...excludedUsers.map(name => "-" + name.toLowerCase())];
-  });
+  const usersValues = createMemo(() => [...props.users.map(name => name.toLowerCase()), ...props.excludedUsers.map(name => "-" + name.toLowerCase())]);
 
   const handleUsersChange = ({ user }) => {
     const nameOf = id => usersOptions().find(option => option.id === id)?.description ?? id;
-    setSearchParams({ user: user.map(token => token[0] === "-" ? "ex-" + nameOf(token.slice(1)) : "in-" + nameOf(token)) }, { replace: true });
+    const users = [];
+    const excludedUsers = [];
+    for (const token of user) {
+      if (token[0] === "-") excludedUsers.push(nameOf(token.slice(1)));
+      else users.push(nameOf(token));
+    }
+    props.onChange(users, excludedUsers);
   };
 
   return (

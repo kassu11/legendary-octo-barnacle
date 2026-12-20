@@ -80,6 +80,8 @@ export const [userStatsPage, setUserStatsPage] = createLocalStorageSignal("LOB-u
 export const [userMediaListAutoSave, setUserMediaListAutoSave] = createLocalStorageBooleanSignal("LOB-user-media-list-auto-save", false);
 export const [voiceActorLanguages, setVoiceActorLanguages] = createLocalStorageJsonSignal("LOB-voice-actor-languages", ["Japanese"]);
 export const [cachedUserInfos, setCachedUserInfos] = createLocalStorageJsonSignal("LOB-media-search-user-cache", {}, { equals: false });
+// Anime and manga id sets of the users that the media filters use, by lowercase user name
+export const [usersMediaIds, setUsersMediaIds] = createSignal({}, { equals: false });
 export const [settingsShowDevBranch, setSettingsShowDevBranch] = createLocalStorageBooleanSignal("LOB-settings-debug-branch");
 // { theme, video, queue, href }: queue is the theme list that plays in sequence, href opens the themes page
 export const [themePlayerTrack, setThemePlayerTrack] = createSignal();

@@ -10,7 +10,9 @@ import { addClearAllActiveQuery, createActiveQuery, createToggleActiveQueries, c
 import { FilterSelect, SORT_REVERSE_SUFFIX } from "@/components/filters/FilterSelect.scoped.jsx";
 import { arrayUtils } from "@/utils/utils.js";
 import { scrollYBelowNavigation } from "@/utils/scrollUtils.js";
-import { AgeIcon, BehindIcon, CountryIcon, EndDateIcon, FormatIcon, GenreIcon, ListIcon, NotesIcon, OnListIcon, PrivateIcon, ProgressIcon as TagIcon, RepeatOutlineIcon, ScoreIcon, SearchIcon, SeasonIcon, SortIcon, StartDateIcon, StatusIcon, StudioIcon, TagsIcon, UnfinishedIcon, YearIcon } from "@/assets/icons.jsx";
+import { AgeIcon, BehindIcon, CountryIcon, EndDateIcon, FormatIcon, GenreIcon, ListIcon, NotesIcon, OnListIcon, PrivateIcon, ProgressIcon as TagIcon, RepeatOutlineIcon, ScoreIcon, SearchIcon, SeasonIcon, SortIcon, StartDateIcon, StatusIcon, StudioIcon, TagsIcon, UnfinishedIcon, UsersIcon, YearIcon } from "@/assets/icons.jsx";
+import { MediaUsersSelect } from "@/components/search/inputs/MediaUsersSelect.scoped.jsx";
+import { usersMediaIds } from "@/state/globalState.js";
 import "./SearchControls.scoped.css";
 
 const animeFormatOptions = [
@@ -146,6 +148,11 @@ export function SearchControlsScoped(props) {
     queries.push(...createValueActiveQueries ("userStatus",      props.userStatus(),         excludableValueActiveQuery("User Status", OnListIcon,  optionDescription(userStatusOptions())), setSearchParams));
     queries.push(...createValueActiveQueries ("startedYear",     props.startedYear(),        excludableValueActiveQuery("Start Year",  YearIcon),                                            setSearchParams));
     queries.push(...createValueActiveQueries ("completedYear",   props.completedYear(),      excludableValueActiveQuery("End Year",    YearIcon),                                            setSearchParams));
+    queries.push(...createValueActiveQueries("listUser", arrayUtils.wrapToArray(searchParams.listUser).filter(Boolean), value => {
+      const excluded = value[0] === "-";
+      const name = excluded ? value.slice(1) : value;
+      return { description: (excluded ? "Exclude " : "") + "User List: " + name, icon: UsersIcon, image: usersMediaIds()[name.toLowerCase()]?.avatar };
+    }, setSearchParams));
     queries.push(...createToggleActiveQueries("score",           props.scoreFilter(),        { included: "Has score",          excluded: "Missing score",                  icon: ScoreIcon         }, setSearchParams));
     queries.push(...createToggleActiveQueries("startDate",       props.startDateFilter(),    { included: "Has start date",     excluded: "Missing start date",             icon: StartDateIcon     }, setSearchParams));
     queries.push(...createToggleActiveQueries("endDate",         props.endDateFilter(),      { included: "Has end date",       excluded: "Missing end date",               icon: EndDateIcon       }, setSearchParams));
@@ -214,6 +221,7 @@ export function SearchControlsScoped(props) {
             <FilterSelect   param="userStatus"      excludable each={ userStatusOptions()    } value={ props.userStatus()    } icon={ <OnListIcon /> } button="User Status" tooltip="Status of the entry on this user's list. Click once to include, twice to exclude"                                          setSearchParams={ setSearchParams } />
             <FilterSelect   param="startedYear"     excludable each={ startedYearOptions()   } value={ props.startedYear()   } icon={ <YearIcon />   } button="Start Year"  tooltip="Year the user started the entry. Click once to include, twice to exclude"                                                  setSearchParams={ setSearchParams } />
             <FilterSelect   param="completedYear"   excludable each={ completedYearOptions() } value={ props.completedYear() } icon={ <YearIcon />   } button="End Year"    tooltip="Year the user completed the entry. Click once to include, twice to exclude"                                                setSearchParams={ setSearchParams } />
+            <MediaUsersSelect users={props.listUsers()} excludedUsers={props.excludedListUsers()} onChange={(users, excludedUsers) => setSearchParams({ listUser: [...users, ...excludedUsers.map(name => "-" + name)] })} />
           </FilterGroup>
           <FilterGroup title="Entry details">
             <ListToggle param="score"     value={ props.scoreFilter() }     icon={ <ScoreIcon />         } label="Score"                                            tooltip="Click once to show only entries with a score, twice to show only entries without a score" />

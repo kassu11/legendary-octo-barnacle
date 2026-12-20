@@ -10,10 +10,9 @@ import { localizeInternalSearchParams } from "@/api/apiTranslations";
 import { AgeIcon, AvailableIcon, CountryIcon, FormatIcon, GenreIcon, LengthIcon, LicensedIcon, OnListIcon, ProgressIcon, SearchIcon, SeasonIcon, SortIcon, SourceIcon, StatusIcon, TagRankIcon, TagsIcon, TypeIcon, UserIcon, UsersIcon, YearIcon } from "@/assets/icons.jsx";
 import { ActiveQueries } from "@/components/filters/ActiveQueries.scoped.jsx";
 import { externalSourcesData } from "./inputs/MediaExternalSourcesSelect.scoped";
-import { usersData } from "./inputs/MediaUsersSelect.scoped";
 import { ROLE_OPTIONS } from "./inputs/CharacterRoleSelect";
 import { CardStyleToggle } from "./CardStyleToggle.scoped";
-import { searchPageCardStyle, setSearchPageCardStyle } from "@/state/globalState";
+import { searchPageCardStyle, setSearchPageCardStyle, usersMediaIds } from "@/state/globalState";
 
 const invalidateHeader = [
   { header: "finished",                          params: ["status"] },
@@ -105,8 +104,8 @@ export function useActiveSearchQueries() {
 
     activeQueries.push(...createValueActiveQueries("user", arrayUtils.wrapToArray(searchParams.user), v => {
       const name = v.substring(3);
-      if (v.startsWith("in-")) return { description: "Include User: " + name, icon: UsersIcon, image: usersData()[name.toLowerCase()]?.avatar };
-      if (v.startsWith("ex-")) return { description: "Exclude User: " + name, icon: UsersIcon, image: usersData()[name.toLowerCase()]?.avatar };
+      if (v.startsWith("in-")) return { description: "Include User: " + name, icon: UsersIcon, image: usersMediaIds()[name.toLowerCase()]?.avatar };
+      if (v.startsWith("ex-")) return { description: "Exclude User: " + name, icon: UsersIcon, image: usersMediaIds()[name.toLowerCase()]?.avatar };
     }, remove));
 
     activeQueries.push(...createToggleActiveQueries("onList",   onList,   { included: "On My List", excluded: "Not in My List", icon: OnListIcon   }, remove));
