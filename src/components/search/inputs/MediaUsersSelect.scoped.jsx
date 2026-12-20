@@ -1,113 +1,18 @@
 import { useSearchParams } from "@solidjs/router";
-import { batch, createEffect, createMemo, createSignal, Match, Show, Switch } from "solid-js";
+import { createMemo, createSignal, Match, Show, Switch } from "solid-js";
 import { useParsedSearchParams } from "@/state/providers.js";
 import { FilterSelect } from "@/components/filters/FilterSelect.scoped.jsx";
 import { UserSearchIcon, UsersIcon } from "@/assets/icons.jsx";
 import "./MediaUsersSelect.scoped.css"
-import { createCleanUpAbortController } from "@/utils/abortUtils.js";
-import { createAnilistFetcher, sendAnilistFetcher } from "@/api/fetcherUtils.js";
-import { queries } from "@/api/api.js";
 import { LoaderCircle } from "@/components/LoaderCircle.scoped.jsx";
-import { cachedUserInfos, setCachedUserInfos } from "@/state/globalState.js";
-import { setFetcherValueToStorage } from "@/utils/storageUtils.js";
-import { addApplicationNotification } from "@/state/notifications";
-import { arrayUtils } from "@/utils/utils.js";
+import { cachedUserInfos } from "@/state/globalState.js";
 
 export const [usersData, setUsersData] = createSignal({}, { equals: false });
 
 export function MediaUsersSelect() {
   const parsedSearchParams = useParsedSearchParams();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const [searchUser, setSearchUser] = createSignal(undefined);
+  const [, setSearchParams] = useSearchParams();
   const [input, setInput] = createSignal("");
-
-  const anilistUserSearchController = createCleanUpAbortController();
-
-  createEffect(() => {
-    const userName = searchUser();
-    if (userName) return;
-
-    const { users, excludedUsers } = parsedSearchParams();
-    const data = usersData();
-
-    for (let name of users) {
-      name = name.toLowerCase();
-      if (name && !data[name]) return setSearchUser(name);
-    }
-
-    for (let name of excludedUsers) {
-      name = name.toLowerCase();
-      if (name && !data[name]) return setSearchUser(name);
-    }
-  });
-
-  createEffect(() => {
-    const signal = anilistUserSearchController.abortAndRenew();
-    const userName = searchUser();
-    if (!userName) return;
-
-    const fetcher = createAnilistFetcher(queries.anilistAllUserMediaIds, { userName, statusNotIn: ["PLANNING"] }, signal);
-
-    sendAnilistFetcher(fetcher, {
-      name: "Anilist All User Media IDs",
-      sessionCache: false,
-      onFetch: () => anilistUserSearchController.disable(),
-      // TODO: Change erros better
-      onError: async res => {
-        if (!res) return;
-        if (Error.isError(res)) {
-          console.error(res);
-          return;
-        }
-        try {
-          const { errors } = await res.json();
-          for (const { message, status } of errors) {
-            // Token has expired so lets log out the user
-            if (status === 404 && message === "User not found") {
-              addApplicationNotification({ type: "info", message: `Anilist did not find a valid user with a name: "${userName}".`, duration: 10_000 });
-              setSearchParams({ user: arrayUtils.wrapToArray(searchParams.user).filter(name => name.toLowerCase() !== "in-" + userName && name.toLowerCase() !== "ex-" + userName) }, { replace: true });
-              return;
-            }
-          }
-        } catch (err) {
-          console.error(err);
-          addApplicationNotification({ type: "error", message: `Anilist errored with a status code: ${res.status || "404"}.`, duration: 10_000 });
-        }
-      },
-      setValue: res => {
-        anilistUserSearchController.disable();
-
-        const entries = res.data.data;
-        const name = entries.anime.user.name || entries.manga.user.name;
-        const avatar = entries.anime.user.avatar.medium|| entries.manga.user.avatar.medium;
-        const id = entries.anime.user.id || entries.manga.user.id;
-        const result = {
-          name, avatar, id,
-          anime: new Set(entries.anime.lists.flatMap(list => list.entries.map(entry => entry.mediaId))),
-          manga: new Set(entries.manga.lists.flatMap(list => list.entries.map(entry => entry.mediaId))),
-        }
-
-        if (name !== userName) {
-          const alternativeCacheKey = createAnilistFetcher(queries.anilistAllUserMediaIds, { userName: name, statusNotIn: ["PLANNING"] }, signal).cacheKey;
-          setFetcherValueToStorage({ ...res, cacheKey: alternativeCacheKey }, { sessionCache: false });
-        }
-
-        batch(() => {
-          setUsersData(obj => {
-            obj[userName] = result;
-            return obj;
-          });
-
-          setCachedUserInfos(obj => {
-            obj[id] = { name, avatar }
-            return obj;
-          });
-
-          setSearchUser(undefined);
-        });
-      }
-    });
-  });
 
   const usersOptions = createMemo(() => {
 
