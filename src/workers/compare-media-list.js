@@ -53,8 +53,10 @@ function compareMediaLists(includedLists, excludedLists, usersNeeded, options) {
     for (const list of listData.lists) {
       for (const entry of list.entries) {
         if (!entry.media) continue;
-        if (entry.startedAt?.year) startedYears.add(entry.startedAt.year);
-        if (entry.completedAt?.year) completedYears.add(entry.completedAt.year);
+        const startedYear = entry.startedAt?.year || entry.completedAt?.year;
+        const completedYear = entry.completedAt?.year || entry.startedAt?.year;
+        if (startedYear) startedYears.add(startedYear);
+        if (completedYear) completedYears.add(completedYear);
         for (const studio of entry.media.studios.edges) {
           if (!studio.isMain) break;
           studiosSet.add(studio.node.name);
@@ -193,10 +195,10 @@ function filter(entry, filterObject) {
   if (!matchesAny(filterObject.userStatus, status => status === entry.status)) {
     return false;
   }
-  if (!matchesAny(filterObject.startedYear, year => year === String(entry.startedAt?.year))) {
+  if (!matchesAny(filterObject.startedYear, year => year === String(entry.startedAt?.year || entry.completedAt?.year))) {
     return false;
   }
-  if (!matchesAny(filterObject.completedYear, year => year === String(entry.completedAt?.year))) {
+  if (!matchesAny(filterObject.completedYear, year => year === String(entry.completedAt?.year || entry.startedAt?.year))) {
     return false;
   }
   if (!matchesToggle(filterObject.private, !!entry.private)) {
