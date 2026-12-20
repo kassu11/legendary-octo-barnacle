@@ -1,40 +1,41 @@
-import { useParams } from "@solidjs/router";
-import { numberCommas, plural } from "@/utils/formatUtils.js";
+import { numberCommas } from "@/utils/formatUtils.js";
 import { Match, Show, Switch } from "solid-js";
 import "./GenresCardStats.scoped.css";
 
 export function GenresCardStats(props) {
-  const params = useParams();
-
   return (
-    <ol class="stats">
-      <li>
-        <p class="value">{numberCommas(props.genre.count || 0)}</p>
-        <p class="title">Count</p>
-      </li>
-      <li>
-        <p class="value">{(props.genre.meanScore || 0)}</p>
-        <p class="title">Mean Score</p>
-      </li>
-      <li>
+    <dl data-scope-root class="stats">
+      <div class="stat">
+        <dt>
+          <Switch>
+            <Match when={props.planned}>Titles Planned</Match>
+            <Match when={props.type === "anime"}>Titles Watched</Match>
+            <Match when={props.type === "manga"}>Titles Read</Match>
+          </Switch>
+        </dt>
+        <dd class="value">
+          {numberCommas(props.genre.count)}
+          <span class="total">/{numberCommas(props.totalCount)}</span>
+        </dd>
+      </div>
+      <Show when={!props.planned}>
+        <div class="stat">
+          <dt>Mean Score</dt>
+          <dd class="value">{props.genre.meanScore ? props.genre.meanScore.toFixed(2) : "-"}</dd>
+        </div>
+      </Show>
+      <div class="stat">
         <Switch>
-          <Match when={params.type === "anime"}>
-            <p class="value">
-              <Show
-                when={Math.floor(props.genre.minutesWatched / 60 / 24)}>{days => <>{numberCommas(days())} day{plural(days())} </>}</Show>
-              <Show
-                when={Math.floor(props.genre.minutesWatched / 60 % 24)}>{hours => <>{numberCommas(hours())} hour{plural(hours())} </>}</Show>
-              <Show
-                when={props.genre.minutesWatched < 60}>{props.genre.minutesWatched} minute{plural(props.genre.minutesWatched)}</Show>
-            </p>
-            <p class="title">Time Watched</p>
+          <Match when={props.type === "anime"}>
+            <dt>{props.planned ? "Days Planned" : "Days Watched"}</dt>
+            <dd class="value">{(props.genre.minutesWatched / 60 / 24).toFixed(1)}</dd>
           </Match>
-          <Match when={params.type === "manga"}>
-            <p class="value">{numberCommas(props.genre.chaptersRead)}</p>
-            <p class="title">Chapters Read</p>
+          <Match when={props.type === "manga"}>
+            <dt>{props.planned ? "Chapters Planned" : "Chapters Read"}</dt>
+            <dd class="value">{numberCommas(props.genre.chaptersRead)}</dd>
           </Match>
         </Switch>
-      </li>
-    </ol>
+      </div>
+    </dl>
   );
 }

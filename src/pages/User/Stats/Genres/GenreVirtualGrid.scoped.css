@@ -1,0 +1,15 @@
+@layer component {
+  [data-scope-root] {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    /* The list keeps the scroll position itself, browser scroll anchoring would move it a second time */
+    overflow-anchor: none;
+
+    .row {
+      display: grid;
+      align-items: start;
+      gap: 1rem;
+    }
+  }
+}
