@@ -5,7 +5,7 @@ let groupNames = [];
 
 onmessage = ({ data: { entries, maxScore, type, group, requestId, search } }) => {
   if (!entries) return postMessage({ requestId, matches: searchGroups(search) });
-  const result = calculateGroups(entries, group, type);
+  const result = calculateGroups(entries, type);
   groupNames = [...new Set([...result.started.groups, ...result.planned.groups].map(group => group.name))];
   postMessage({ requestId, type, group, maxScore, ...result, matches: searchGroups(search) });
 };
@@ -26,9 +26,10 @@ function createGroupSet() {
   return { totals: { count: 0, minutesWatched: 0, chaptersRead: 0 }, groups: {} };
 }
 
-function createGroup(name) {
+function createGroup({ name, id }) {
   return {
     name,
+    id,
     count: 0,
     meanScore: 0,
     minutesWatched: 0,
@@ -40,8 +41,8 @@ function createGroup(name) {
   };
 }
 
-// The entries have only the fields used here and the group names of the media, the media objects stay in the main thread
-function calculateGroups(entries, groupType, type) {
+// The entries have only the fields used here and the groups of the media, the media objects stay in the main thread
+function calculateGroups(entries, type) {
   const started = createGroupSet();
   const planned = createGroupSet();
   const entryById = new Map();
@@ -59,8 +60,8 @@ function calculateGroups(entries, groupType, type) {
     set.totals.minutesWatched += minutesWatched;
     set.totals.chaptersRead += chaptersRead;
 
-    for (const name of groupType === "tag" ? entry.tags : entry.genres) {
-      const group = set.groups[name] ??= createGroup(name);
+    for (const groupInfo of entry.groups) {
+      const group = set.groups[groupInfo.name] ??= createGroup(groupInfo);
       group.count++;
       group.minutesWatched += minutesWatched;
       group.chaptersRead += chaptersRead;

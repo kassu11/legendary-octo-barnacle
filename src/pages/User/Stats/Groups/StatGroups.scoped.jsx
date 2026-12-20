@@ -73,10 +73,16 @@ export function StatGroups(props) {
             const { media } = entry;
             if (mediaById[media.id]) continue;
             mediaById[media.id] = media;
-            const tags = [];
-            if (group === "tag") {
+            const groups = [];
+            if (group === "genre") {
+              for (const genre of media.genres) groups.push({ name: genre });
+            } else if (group === "tag") {
               for (const tag of media.tags) {
-                if (tag.rank > MIN_TAG_RANK) tags.push(tag.name);
+                if (tag.rank > MIN_TAG_RANK) groups.push({ name: tag.name });
+              }
+            } else if (group === "studio") {
+              for (const studio of media.studios.edges) {
+                if (studio.isMain) groups.push({ name: studio.node.name, id: studio.node.id });
               }
             }
             entries.push({
@@ -89,8 +95,7 @@ export function StatGroups(props) {
               duration: media.duration || 0,
               chapters: media.chapters || 0,
               popularity: media.popularity || 0,
-              genres: group === "genre" ? media.genres : [],
-              tags,
+              groups,
             });
           }
         }

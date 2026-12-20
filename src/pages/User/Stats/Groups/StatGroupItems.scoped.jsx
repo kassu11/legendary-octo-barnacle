@@ -3,6 +3,7 @@ import { Show } from "solid-js";
 import { ArrowRightIcon, SearchIcon } from "@/assets/icons.jsx";
 import { Tooltip } from "@/components/Tooltip.scoped.jsx";
 import { COMBINED_LIST } from "@/constants/mediaLists.js";
+import { formatTitleToUrl } from "@/utils/formatUtils.js";
 import { StatGroupCardStats } from "./StatGroupCardStats.scoped.jsx";
 import { StatGroupMediaCards } from "./StatGroupMediaCards.scoped.jsx";
 import { StatGroupVirtualGrid } from "./StatGroupVirtualGrid.scoped.jsx";
@@ -10,7 +11,10 @@ import "./StatGroupItems.scoped.css";
 
 export function StatGroupItems(props) {
   const listUrl = group => "/user/" + props.userName + "/" + props.type + "/list?" + props.group + "=" + encodeURIComponent(group.name) + "&list=" + COMBINED_LIST + "&userStatus=" + (props.planned ? "PLANNING" : "-PLANNING");
-  const searchUrl = group => "/ani/search/" + props.type + "?onList=false&" + props.group + "=" + encodeURIComponent(group.name);
+  const searchUrl = group => {
+    if (props.group === "studio") return "/ani/studio/" + group.id + "/" + formatTitleToUrl(group.name) + "?onList=false";
+    return "/ani/search/" + props.type + "?onList=false&" + props.group + "=" + encodeURIComponent(group.name);
+  };
   const share = group => {
     if (props.metric === "meanScore") return group.meanScore / (props.maxScore || 1) * 100;
     return group[props.metric] / (props.totals[props.metric] || 1) * 100;
