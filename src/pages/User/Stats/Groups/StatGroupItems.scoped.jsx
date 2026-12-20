@@ -22,10 +22,10 @@ export function StatGroupItems(props) {
   };
 
   return (
-    <StatGroupVirtualGrid each={props.groups}>{(group, i) => (
+    <StatGroupVirtualGrid each={props.groups}>{group => (
       <div class="item">
         <div class="header" style={{ "--group-percentage": share(group) + "%" }}>
-          <p class="ranking">#{i() + 1}</p>
+          <p class="ranking">#{group.ranks[props.metric]}</p>
           <h3>{group.name}</h3>
           <Show when={props.metric !== "meanScore"}>
             <p class="percentage">

@@ -1,4 +1,4 @@
-import { createEffect, createMemo, createSignal, For, onCleanup, onMount } from "solid-js";
+import { createEffect, createMemo, createSignal, For, onCleanup, onMount, untrack } from "solid-js";
 import "./StatGroupVirtualGrid.scoped.css";
 
 const COLUMN_MIN_WIDTH_REM = 22;
@@ -63,19 +63,30 @@ export function StatGroupVirtualGrid(props) {
     if (firstRow() === endRow()) return Math.max(tops()[rowCount()] - gap(), 0);
     return tops()[rowCount()] - tops()[endRow()];
   };
-  const visibleKeys = createMemo(() => rows().keys.slice(firstRow(), endRow()));
+  const visibleGroups = createMemo(() => props.each.slice(firstRow() * columns(), endRow() * columns()));
 
-  const keyByElement = new Map();
-  const rowObserver = new ResizeObserver(entries => {
-    let changed = false;
-    // This observer can run before the list observer sets the new width
+  // The groups are rendered as one list, so a group keeps its card when the groups move to other rows, for example while searching.
+  // A row is as high as its highest card. Moved cards don't resize, so the rows are measured from the saved card heights after every change
+  const heightByElement = new Map();
+  const elementByName = new Map();
+  const measureRows = () => {
+    // This can run before the list observer sets the new width
     const listWidth = ref.getBoundingClientRect().width;
-    for (const entry of entries) {
-      const rowKey = keyByElement.get(entry.target);
-      const height = entry.borderBoxSize[0].blockSize;
-      // Hidden rows have no height
-      if (rowKey === undefined || !height) continue;
-      const key = heightKey(listWidth, rowKey);
+    const { keys } = rows();
+    let changed = false;
+    for (let row = firstRow(); row < endRow(); row++) {
+      let height = 0;
+      for (let i = row * columns(); i < Math.min((row + 1) * columns(), props.each.length); i++) {
+        const cardHeight = heightByElement.get(elementByName.get(props.each[i].name));
+        // Cards that aren't measured yet and hidden cards have no height
+        if (!cardHeight) {
+          height = 0;
+          break;
+        }
+        height = Math.max(height, cardHeight);
+      }
+      if (!height) continue;
+      const key = heightKey(listWidth, keys[row]);
       if (height === heightCache.get(key)) continue;
 
       if (heightCache.has(key)) estimate.total -= heightCache.get(key);
@@ -85,15 +96,21 @@ export function StatGroupVirtualGrid(props) {
       changed = true;
     }
     if (changed) setMeasured();
-  });
-  onCleanup(() => rowObserver.disconnect());
+  };
 
-  const observeRow = (element, key) => {
-    keyByElement.set(element, key);
-    rowObserver.observe(element);
+  const cardObserver = new ResizeObserver(entries => {
+    for (const entry of entries) heightByElement.set(entry.target, entry.borderBoxSize[0].blockSize);
+    measureRows();
+  });
+  onCleanup(() => cardObserver.disconnect());
+
+  const observeCard = (element, name) => {
+    elementByName.set(name, element);
+    cardObserver.observe(element);
     onCleanup(() => {
-      rowObserver.unobserve(element);
-      keyByElement.delete(element);
+      cardObserver.unobserve(element);
+      heightByElement.delete(element);
+      if (elementByName.get(name) === element) elementByName.delete(name);
     });
   };
 
@@ -106,6 +123,11 @@ export function StatGroupVirtualGrid(props) {
     if (row === rowCount()) return null;
     return { key: rows().keys[row], offset: listTop + tops()[row] };
   };
+
+  createEffect(() => {
+    visibleGroups();
+    untrack(measureRows);
+  });
 
   createEffect(() => {
     tops();
@@ -154,16 +176,12 @@ export function StatGroupVirtualGrid(props) {
   });
 
   return (
-    <div data-scope-root class="stat-group-virtual-grid" ref={elem => ref = elem} style={{ "padding-top": `${paddingTop()}px`, "padding-bottom": `${paddingBottom()}px` }}>
-      <For each={visibleKeys()}>{key => {
-        const start = () => rows().rowByKey.get(key) * columns();
-        const groups = () => props.each.slice(start(), start() + columns());
-        return (
-          <div class="row" style={{ "grid-template-columns": `repeat(${columns()}, minmax(0, 1fr))` }} ref={element => observeRow(element, key)}>
-            <For each={groups()}>{(group, i) => props.children(group, () => start() + i())}</For>
-          </div>
-        );
-      }}</For>
+    <div data-scope-root class="stat-group-virtual-grid" ref={elem => ref = elem} style={{ "padding-top": `${paddingTop()}px`, "padding-bottom": `${paddingBottom()}px`, "grid-template-columns": `repeat(${columns()}, minmax(0, 1fr))` }}>
+      <For each={visibleGroups()}>{(group, i) => (
+        <div class="card" ref={element => observeCard(element, group.name)}>
+          {props.children(group, () => firstRow() * columns() + i())}
+        </div>
+      )}</For>
     </div>
   );
 }

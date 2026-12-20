@@ -6,6 +6,7 @@ import { useSearchParams } from "@solidjs/router";
 import { scrollYBelowNavigation } from "@/utils/scrollUtils.js";
 import { arrayUtils } from "@/utils/utils.js";
 import { Tooltip } from "@/components/Tooltip.scoped.jsx";
+import { ScrollToListStartButton } from "./ScrollToListStartButton.scoped.jsx";
 import "./FilterLayout.scoped.css";
 
 export function FilterGroups(props) {
@@ -147,6 +148,22 @@ export function DesktopFilters(props) {
       <Show when={filtersOpen()}>
         {props.children}
       </Show>
+    </div>
+  );
+}
+
+/**
+ * Search bar fixed to the bottom of the screen, for pages without filters. A button above it scrolls back to the list start
+ *
+ * @param {Object} props
+ * @param {HTMLElement} [props.scrollTarget] Passed to the search input and the scroll button
+ * @param {boolean} [props.focusShortcut] Ctrl + F focuses the search input
+ */
+export function MobileSearchBar(props) {
+  return (
+    <div class="bottom-bar">
+      <ScrollToListStartButton scrollTarget={props.scrollTarget} />
+      <FilterSearchInput scrollTarget={props.scrollTarget} focusShortcut={props.focusShortcut} />
     </div>
   );
 }

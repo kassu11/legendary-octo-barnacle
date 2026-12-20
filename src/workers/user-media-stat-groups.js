@@ -16,6 +16,7 @@ function createGroup(name) {
     minutesWatched: 0,
     chaptersRead: 0,
     mediaIds: [],
+    ranks: {},
     scoreSum: 0,
     scoreCount: 0,
   };
@@ -69,6 +70,7 @@ function calculateGroups(entries, groupType, type) {
     const sorted = {};
     for (const metric of ["count", "meanScore", type === "anime" ? "minutesWatched" : "chaptersRead"]) {
       sorted[metric] = groups.toSorted((a, b) => b[metric] - a[metric] || a.name.localeCompare(b.name));
+      sorted[metric].forEach((group, i) => group.ranks[metric] = i + 1);
     }
     return { totals: set.totals, groups, sorted };
   };

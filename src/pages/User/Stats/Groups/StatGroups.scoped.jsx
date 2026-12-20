@@ -1,12 +1,15 @@
-import { useParams } from "@solidjs/router";
-import { createEffect, createSignal, onCleanup, Show } from "solid-js";
+import { useParams, useSearchParams } from "@solidjs/router";
+import { createEffect, createMemo, createSignal, onCleanup, Show } from "solid-js";
 import { queries } from "@/api/api.js";
-import { useUser } from "@/state/providers.js";
+import { useResponsive, useUser } from "@/state/providers.js";
 import { StatGroupItems } from "./StatGroupItems.scoped.jsx";
 import { SortHeaderButtons } from "@/pages/User/Stats/SortHeaderButtons.scoped.jsx";
 import { createAnilistFetcher, sendAnilistFetcher } from "@/api/fetcherUtils.js";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
 import { LoaderCircle } from "@/components/LoaderCircle.scoped.jsx";
+import { FilterSearchInput, MobileSearchBar } from "@/components/filters/FilterLayout.scoped.jsx";
+import { arrayUtils } from "@/utils/utils.js";
+import { fuse } from "@/utils/stringUtils.js";
 import UserMediaStatGroupsWorker from "@/workers/user-media-stat-groups.js?worker";
 import "./StatGroups.scoped.css";
 
@@ -103,6 +106,9 @@ export function StatGroups(props) {
 }
 
 function StatGroupList(props) {
+  const { isMobilLarge } = useResponsive();
+  const [searchParams] = useSearchParams();
+  const [section, setSection] = createSignal();
   const [state, setState] = createSignal("count");
   const planned = () => state() === "planned";
   const metric = () => {
@@ -111,16 +117,36 @@ function StatGroupList(props) {
     return "count";
   };
   const groupSet = () => planned() ? props.planned : props.started;
+  const search = () => decodeURIComponent(arrayUtils.wrapToArray(searchParams.q).at(-1) || "").trim();
+  // The shown groups are the same objects as the sorted groups, so the virtual grid keeps their cards rendered while searching
+  const shownGroups = createMemo(() => {
+    const groups = groupSet().sorted[metric()];
+    const searchRegex = fuse(search());
+    return searchRegex ? groups.filter(group => searchRegex.test(group.name)) : groups;
+  });
 
   return (
-    <section class="groups">
+    <section class="groups" ref={setSection}>
       <div class="section-header">
         <h2>{props.title}</h2>
         <div class="settings">
           <SortHeaderButtons type={props.type} planned state={planned() ? "planned" : metric()} setState={setState} />
         </div>
       </div>
-      <StatGroupItems group={props.group} type={props.type} userName={props.userName} groups={groupSet().sorted[metric()]} totals={groupSet().totals} metric={metric()} maxScore={props.maxScore} planned={planned()} />
+      <Show when={isMobilLarge()} fallback={
+        <div class="search">
+          <FilterSearchInput scrollTarget={section()} focusShortcut />
+        </div>
+      }>
+        <MobileSearchBar scrollTarget={section()} focusShortcut />
+      </Show>
+      <Show when={shownGroups().length} fallback={
+        <p class="empty">
+          <Show when={search()} fallback={"No " + props.title.toLowerCase() + "."}>No {props.title.toLowerCase()} match the search.</Show>
+        </p>
+      }>
+        <StatGroupItems group={props.group} type={props.type} userName={props.userName} groups={shownGroups()} totals={groupSet().totals} metric={metric()} maxScore={props.maxScore} planned={planned()} />
+      </Show>
     </section>
   );
 }

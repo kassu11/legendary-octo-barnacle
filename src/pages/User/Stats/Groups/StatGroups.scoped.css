@@ -65,6 +65,16 @@
           }
         }
       }
+
+      .search {
+        width: min(100%, 26rem);
+        justify-self: center;
+      }
+
+      .empty {
+        color: var(--text-muted);
+        text-align: center;
+      }
     }
   }
 }
