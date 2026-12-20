@@ -591,6 +591,14 @@ export const UserIcon = props => (
   <OutlineSvg {...props}><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></OutlineSvg>
 );
 
+export const UserPlusIcon = props => (
+  <OutlineSvg {...props}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M19 8v6M22 11h-6" /><circle cx="9" cy="7" r="4" /></OutlineSvg>
+);
+
+export const UserCheckIcon = props => (
+  <OutlineSvg {...props}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m14-10 2 2 4-4" /><circle cx="9" cy="7" r="4" /></OutlineSvg>
+);
+
 export const LogInIcon = props => (
   <OutlineSvg {...props}><path d="m10 17 5-5-5-5M15 12H3M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" /></OutlineSvg>
 );

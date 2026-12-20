@@ -1,7 +1,6 @@
 import { Link } from "@/components/ui/Link.scoped.jsx";
-import { Button } from "@/components/ui/Button.scoped.jsx";
 import { useParams } from "@solidjs/router";
-import { createEffect, createRenderEffect, createSignal, Match, Show, Switch } from "solid-js";
+import { createEffect, createRenderEffect, createSignal, Match, on, Show, Switch } from "solid-js";
 import { formatTimeToDate } from "@/utils/formatUtils.js";
 import { UserContext, useUser } from "@/state/providers.js";
 import { UserNavigation } from "./UserNavigation.scoped.jsx";
@@ -10,14 +9,13 @@ import { Tooltip } from "@/components/Tooltip.scoped.jsx";
 import "./UserIndex.scoped.css";
 import { queries } from "@/api/api.js";
 import { createAnilistFetcher, fetcherToFetch, sendAnilistFetcher } from "@/api/fetcherUtils.js";
-import { createTimer } from "@/hooks/createTimer.js";
-import { formatMSToString } from "@/utils/timeUtils.js";
 import { setFetcherValueToStorage } from "@/utils/storageUtils.js";
 import { authUserData, logoutUser } from "@/state/globalState.js";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
 import { addApplicationNotification } from "@/state/notifications.js";
 import { profileColors } from "@/constants/profileColors.js";
 import { createQuickSwitch } from "@/hooks/createQuickSwitch.js";
+import { UserCheckIcon, UserPlusIcon } from "@/assets/icons.jsx";
 
 // Translate moves fixed elements with their ancestor, so these and their ancestors don't slide
 const fixedElementsSelector = ".bottom-bar, dialog, .edit-mode-bar";
@@ -25,7 +23,6 @@ const fixedElementsSelector = ".bottom-bar, dialog, .edit-mode-bar";
 export function User(props) {
   const params = useParams();
 
-  const [userTime, startUserTimer, stopUserTimer] = createTimer();
   const [loading, setLoading] = createSignal(false);
   const [userData, setUserData] = createSignal(undefined, { equals: false });
   const [userError, setUserError] = createSignal();
@@ -54,14 +51,8 @@ export function User(props) {
           setUserError({ reason: "error", message: `Status code ${error?.status || res.status}. ${error?.message || ""}` });
         }
       },
-      onStart: time => {
-        startUserTimer(time);
-        setLoading(true);
-      },
-      onStop: time => {
-        stopUserTimer(time);
-        setLoading(false);
-      },
+      onStart: () => setLoading(true),
+      onStop: () => setLoading(false),
       setValue: (res, { fetcher: f }) => {
         if (f.cacheKey === userFetcher.cacheKey) {
           setUserData(res);
@@ -86,7 +77,7 @@ export function User(props) {
           <UserUnavailable reason={userError().reason} message={userError().message} userName={params.name} />
         </Match>
         <Match when={userData() && (!loading() || userData().data.data.User.name === params.name)}>
-          <Content time={userTime}>
+          <Content>
             {props.children}
           </Content>
         </Match>
@@ -98,10 +89,30 @@ export function User(props) {
 function Content(props) {
   const { user, following } = useUser();
   const [isFollowing, setIsFollowing] = createSignal(user().isFollowing);
+  const [followLoading, setFollowLoading] = createSignal(false);
+  const [followToggled, setFollowToggled] = createSignal(false);
 
   createEffect(() => {
     setIsFollowing(user().isFollowing);
   });
+
+  createEffect(on(() => user().id, () => setFollowToggled(false), { defer: true }));
+
+  const toggleFollow = async () => {
+    setFollowLoading(true);
+    setFollowToggled(true);
+    setIsFollowing(value => !value);
+    const fetcher = createAnilistFetcher(queries.anilistToggleFollow, { id: user().id }, AbortSignal.timeout(30_000));
+    const res = await fetcherToFetch(fetcher).catch(() => undefined);
+    if (res?.status === 200) {
+      const json = await res.json();
+      following(json.data.ToggleFollow.isFollowing);
+    } else {
+      setIsFollowing(user().isFollowing);
+      addApplicationNotification({ type: "error", message: `Failed to ${user().isFollowing ? "unfollow" : "follow"} ${user().name}`, duration: 10_000 });
+    }
+    setFollowLoading(false);
+  };
 
   let navigationElement;
   let viewElement;
@@ -153,7 +164,6 @@ function Content(props) {
             <Show when={user().createdAt}>
               <li>Joined {formatTimeToDate(user().createdAt * 1000)} ({Math.floor((new Date() - (user().createdAt * 1000)) / 1000 / 60 / 60 / 24)} days)</li>
             </Show>
-            <li class="load-time">{formatMSToString(props.time())}</li>
             <Show when={user().donatorTier > 0}>
               <li class="donator-badge" classList={{ "tier-2": user().donatorTier === 2, "tier-3": user().donatorTier >= 3 }}>
                 {user().donatorBadge || "Donator"}
@@ -163,21 +173,21 @@ function Content(props) {
           </ul>
         </div>
         <Show when={user().id !== authUserData()?.data.id}>
-          <div class="follow">
-            <Button aria-pressed={isFollowing()} onClick={async () => {
-              setIsFollowing(val => !val);
-              const fetcher = createAnilistFetcher(queries.anilistToggleFollow, { id: user().id }, AbortSignal.timeout(30_000));
-              const res = await fetcherToFetch(fetcher);
-              if (res.status === 200) {
-                const json = await res.json();
-                following(json.data.ToggleFollow.isFollowing);
-              } else {
-                setIsFollowing(user().isFollowing);
-              }
-            }}>
+          <button
+            class="follow"
+            classList={{ following: isFollowing(), toggled: followToggled() }}
+            aria-pressed={isFollowing()}
+            aria-busy={followLoading()}
+            disabled={followLoading()}
+            onClick={toggleFollow}
+          >
+            <Show when={isFollowing()} fallback={<UserPlusIcon scoped class="icon" />}>
+              <UserCheckIcon scoped class="icon" />
+            </Show>
+            <span class="label">
               <Show when={isFollowing()} fallback="Follow">Following</Show>
-            </Button>
-          </div>
+            </span>
+          </button>
         </Show>
       </div>
       <div class="navigation" ref={elem => navigationElement = elem}>
