@@ -1,0 +1,126 @@
+import { useParams } from "@solidjs/router";
+import { createEffect, createSignal, onCleanup, Show } from "solid-js";
+import { queries } from "@/api/api.js";
+import { useUser } from "@/state/providers.js";
+import { StatGroupItems } from "./StatGroupItems.scoped.jsx";
+import { SortHeaderButtons } from "@/pages/User/Stats/SortHeaderButtons.scoped.jsx";
+import { createAnilistFetcher, sendAnilistFetcher } from "@/api/fetcherUtils.js";
+import { createCleanUpAbortController } from "@/utils/abortUtils.js";
+import { LoaderCircle } from "@/components/LoaderCircle.scoped.jsx";
+import UserMediaStatGroupsWorker from "@/workers/user-media-stat-groups.js?worker";
+import "./StatGroups.scoped.css";
+
+// Same limit as the tag filter of the user media list
+const MIN_TAG_RANK = 50;
+
+const maxScores = {
+  POINT_100: 100,
+  POINT_10_DECIMAL: 10,
+  POINT_10: 10,
+  POINT_5: 5,
+  POINT_3: 3,
+};
+
+export function StatGroups(props) {
+  const params = useParams();
+  const { user } = useUser();
+
+  const [userGroupsData, setUserGroupsData] = createSignal();
+  const worker = new UserMediaStatGroupsWorker();
+  onCleanup(() => worker.terminate());
+
+  const userListController = createCleanUpAbortController();
+  let userListFetcher;
+  // Each post has its own media, so a late result of an older post can't take media from a newer list
+  let requestId = 0;
+  let mediaById = {};
+  worker.onmessage = ({ data }) => {
+    if (data.requestId !== requestId) return;
+    for (const set of [data.started, data.planned]) {
+      for (const group of set.groups) group.media = group.mediaIds.map(id => mediaById[id]);
+    }
+    setUserGroupsData(data);
+  };
+
+  let previousUserName;
+  createEffect(() => {
+    const signal = userListController.abortAndRenew();
+    const type = params.type;
+    const group = props.group;
+    if (previousUserName !== user().name) setUserGroupsData(undefined);
+    previousUserName = user().name;
+    userListFetcher = createAnilistFetcher(queries.anilistUserMediaList, { userName: user().name, type: type.toUpperCase() }, signal);
+
+    sendAnilistFetcher(userListFetcher, {
+      name: "Anilist user media page",
+      sessionCache: false,
+      onFetch: () => userListController.disable(),
+      setValue: (res, { fetcher: f }) => {
+        if (f.cacheKey !== userListFetcher.cacheKey) return;
+        const collection = res.data.data.MediaListCollection;
+        mediaById = {};
+        const entries = [];
+        // Custom lists repeat the entries of the status lists, and entries hidden from the status lists are only in the custom lists
+        for (const list of collection.lists) {
+          for (const entry of list.entries) {
+            const { media } = entry;
+            if (mediaById[media.id]) continue;
+            mediaById[media.id] = media;
+            const tags = [];
+            if (group === "tag") {
+              for (const tag of media.tags) {
+                if (tag.rank > MIN_TAG_RANK) tags.push(tag.name);
+              }
+            }
+            entries.push({
+              id: media.id,
+              status: entry.status,
+              score: entry.score || 0,
+              progress: entry.progress || 0,
+              repeat: entry.repeat || 0,
+              episodes: media.episodes || 0,
+              duration: media.duration || 0,
+              chapters: media.chapters || 0,
+              popularity: media.popularity || 0,
+              genres: group === "genre" ? media.genres : [],
+              tags,
+            });
+          }
+        }
+        worker.postMessage({ entries, maxScore: maxScores[collection.user.mediaListOptions.scoreFormat] ?? 10, type, group, requestId: ++requestId });
+      }
+    });
+  });
+
+  return (
+    <div class="groups-container" classList={{ loading: userGroupsData()?.type !== params.type }}>
+      <LoaderCircle scoped class="loader-circle" />
+      <Show when={userGroupsData()}>
+        <StatGroupList title={props.title} group={props.group} userName={user().name} type={userGroupsData().type} maxScore={userGroupsData().maxScore} started={userGroupsData().started} planned={userGroupsData().planned} />
+      </Show>
+    </div>
+  );
+}
+
+function StatGroupList(props) {
+  const [state, setState] = createSignal("count");
+  const planned = () => state() === "planned";
+  const metric = () => {
+    if (state() === "meanScore") return "meanScore";
+    if (state() === "minutesWatched" || state() === "chaptersRead") return props.type === "anime" ? "minutesWatched" : "chaptersRead";
+    return "count";
+  };
+  const groupSet = () => planned() ? props.planned : props.started;
+
+  return (
+    <section class="groups">
+      <div class="section-header">
+        <h2>{props.title}</h2>
+        <div class="settings">
+          <SortHeaderButtons type={props.type} planned state={planned() ? "planned" : metric()} setState={setState} />
+        </div>
+      </div>
+      <StatGroupItems group={props.group} type={props.type} userName={props.userName} groups={groupSet().sorted[metric()]} totals={groupSet().totals} metric={metric()} maxScore={props.maxScore} planned={planned()} />
+    </section>
+  );
+}

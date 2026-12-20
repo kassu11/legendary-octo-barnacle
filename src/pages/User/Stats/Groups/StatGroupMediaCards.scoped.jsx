@@ -1,14 +1,14 @@
 import { For } from "solid-js";
 import { MediaCard } from "@/components/media/MediaCard.scoped.jsx";
 import { GridReelAutoFill } from "@/components/ui/GridReelAutoFill.scoped.jsx";
-import "./GenreMediaCards.scoped.css";
+import "./StatGroupMediaCards.scoped.css";
 
-export function GenreMediaCards(props) {
+export function StatGroupMediaCards(props) {
   return (
-    <div data-scope-root class="genre-media-cards">
+    <div data-scope-root class="group-media-cards">
       <GridReelAutoFill scoped class="grid-reel-auto-fill">
         <For each={props.media}>{media => (
-          <MediaCard media={media} coverFadeIn showAdult showHaltedStatus hideTitle hoverCard />
+          <MediaCard media={media} showAdult showHaltedStatus hideTitle hoverCard />
         )}</For>
       </GridReelAutoFill>
     </div>

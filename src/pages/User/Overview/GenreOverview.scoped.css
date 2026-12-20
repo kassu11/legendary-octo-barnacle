@@ -85,11 +85,7 @@
           gap: 8px;
           padding: 6px 8px;
           border-radius: 6px;
-          background:
-            linear-gradient(to right,
-              color-mix(in oklab, var(--user-color, var(--light-blue-400)), transparent 72%) var(--genre-percentage),
-              transparent var(--genre-percentage)),
-            color-mix(in oklab, var(--bg-dark), var(--bg) 50%);
+          background: linear-gradient(to right, color-mix(in oklab, var(--user-color, var(--light-blue-400)), transparent 72%) var(--genre-percentage), color-mix(in oklab, var(--bg-dark), var(--bg) 50%) var(--genre-percentage));
           color: var(--text);
           text-decoration: none;
           transition: .2s background-color;

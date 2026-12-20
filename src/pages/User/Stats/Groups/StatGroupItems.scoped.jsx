@@ -1,0 +1,50 @@
+import { A } from "@solidjs/router";
+import { Show } from "solid-js";
+import { ArrowRightIcon, SearchIcon } from "@/assets/icons.jsx";
+import { Tooltip } from "@/components/Tooltip.scoped.jsx";
+import { COMBINED_LIST } from "@/constants/mediaLists.js";
+import { StatGroupCardStats } from "./StatGroupCardStats.scoped.jsx";
+import { StatGroupMediaCards } from "./StatGroupMediaCards.scoped.jsx";
+import { StatGroupVirtualGrid } from "./StatGroupVirtualGrid.scoped.jsx";
+import "./StatGroupItems.scoped.css";
+
+export function StatGroupItems(props) {
+  const listUrl = group => "/user/" + props.userName + "/" + props.type + "/list?" + props.group + "=" + encodeURIComponent(group.name) + "&list=" + COMBINED_LIST + "&userStatus=" + (props.planned ? "PLANNING" : "-PLANNING");
+  const searchUrl = group => "/ani/search/" + props.type + "?onList=false&" + props.group + "=" + encodeURIComponent(group.name);
+  const share = group => {
+    if (props.metric === "meanScore") return group.meanScore / (props.maxScore || 1) * 100;
+    return group[props.metric] / (props.totals[props.metric] || 1) * 100;
+  };
+  const shareLabel = () => {
+    if (props.metric === "count") return "Of all " + (props.planned ? "planned" : props.type === "anime" ? "watched" : "read") + " " + props.type;
+    if (props.type === "anime") return props.planned ? "Of all planned watch time" : "Of all watch time";
+    return props.planned ? "Of all planned chapters" : "Of all chapters read";
+  };
+
+  return (
+    <StatGroupVirtualGrid each={props.groups}>{(group, i) => (
+      <div class="item">
+        <div class="header" style={{ "--group-percentage": share(group) + "%" }}>
+          <p class="ranking">#{i() + 1}</p>
+          <h3>{group.name}</h3>
+          <Show when={props.metric !== "meanScore"}>
+            <p class="percentage">
+              {share(group).toFixed(2)}%
+              <Tooltip placements={["top", "bottom"]}>{shareLabel()}</Tooltip>
+            </p>
+          </Show>
+          <A scoped class="search-button" href={searchUrl(group)} aria-label={"Search " + group.name + " " + props.type + " not on the list"}>
+            <SearchIcon scoped class="search-icon" />
+            <Tooltip placements={["top", "bottom"]}>Search {props.type} not on the list</Tooltip>
+          </A>
+          <A scoped class="header-button" noScroll href={listUrl(group)} aria-label="View list">
+            <span class="label">View list</span>
+            <ArrowRightIcon scoped class="icon" />
+          </A>
+        </div>
+        <StatGroupCardStats type={props.type} group={group} totalCount={props.totals.count} planned={props.planned} />
+        <StatGroupMediaCards type={props.type} media={group.media} />
+      </div>
+    )}</StatGroupVirtualGrid>
+  );
+}

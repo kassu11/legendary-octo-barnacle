@@ -1,11 +1,11 @@
 import { createEffect, createMemo, createSignal, For, onCleanup, onMount } from "solid-js";
-import "./GenreVirtualGrid.scoped.css";
+import "./StatGroupVirtualGrid.scoped.css";
 
 const COLUMN_MIN_WIDTH_REM = 22;
 const DEFAULT_ROW_HEIGHT = 400;
 const OVERSCAN = 800;
 
-// Measured row heights by the list width and the genres in the row, so a page that is opened again gets the same layout
+// Measured row heights by the list width and the groups in the row, so a page that is opened again gets the same layout
 const heightCache = new Map();
 const heightKey = (width, rowKey) => Math.round(width) + ":" + rowKey;
 const estimate = { total: 0, count: 0 };
@@ -24,8 +24,8 @@ function findFirst(count, check) {
 
 // Only renders the rows near the viewport, the height of the other rows is padding. The rows can have different heights.
 // The list keeps the row at the top of the viewport in place when rows above it change their height.
-// Children get the genre and its index
-export function GenreVirtualGrid(props) {
+// Children get the group and its index
+export function StatGroupVirtualGrid(props) {
   let ref;
   const [width, setWidth] = createSignal(0);
   const [columns, setColumns] = createSignal(1);
@@ -37,7 +37,7 @@ export function GenreVirtualGrid(props) {
     const keys = [];
     const rowByKey = new Map();
     for (let i = 0; i < props.each.length; i += columns()) {
-      const key = props.each.slice(i, i + columns()).map(genre => genre.genre).join("+");
+      const key = props.each.slice(i, i + columns()).map(group => group.name).join("+");
       rowByKey.set(key, keys.length);
       keys.push(key);
     }
@@ -154,13 +154,13 @@ export function GenreVirtualGrid(props) {
   });
 
   return (
-    <div data-scope-root class="genre-virtual-grid" ref={elem => ref = elem} style={{ "padding-top": `${paddingTop()}px`, "padding-bottom": `${paddingBottom()}px` }}>
+    <div data-scope-root class="stat-group-virtual-grid" ref={elem => ref = elem} style={{ "padding-top": `${paddingTop()}px`, "padding-bottom": `${paddingBottom()}px` }}>
       <For each={visibleKeys()}>{key => {
         const start = () => rows().rowByKey.get(key) * columns();
-        const genres = () => props.each.slice(start(), start() + columns());
+        const groups = () => props.each.slice(start(), start() + columns());
         return (
           <div class="row" style={{ "grid-template-columns": `repeat(${columns()}, minmax(0, 1fr))` }} ref={element => observeRow(element, key)}>
-            <For each={genres()}>{(genre, i) => props.children(genre, () => start() + i())}</For>
+            <For each={groups()}>{(group, i) => props.children(group, () => start() + i())}</For>
           </div>
         );
       }}</For>
