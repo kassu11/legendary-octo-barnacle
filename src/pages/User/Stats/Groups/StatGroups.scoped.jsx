@@ -1,5 +1,5 @@
 import { useParams, useSearchParams } from "@solidjs/router";
-import { createEffect, createMemo, createSignal, onCleanup, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, on, onCleanup, Show, untrack } from "solid-js";
 import { queries } from "@/api/api.js";
 import { useResponsive, useUser } from "@/state/providers.js";
 import { StatGroupItems } from "./StatGroupItems.scoped.jsx";
@@ -9,7 +9,6 @@ import { createCleanUpAbortController } from "@/utils/abortUtils.js";
 import { LoaderCircle } from "@/components/LoaderCircle.scoped.jsx";
 import { FilterSearchInput, MobileSearchBar } from "@/components/filters/FilterLayout.scoped.jsx";
 import { arrayUtils } from "@/utils/utils.js";
-import { fuse } from "@/utils/stringUtils.js";
 import UserMediaStatGroupsWorker from "@/workers/user-media-stat-groups.js?worker";
 import "./StatGroups.scoped.css";
 
@@ -26,9 +25,12 @@ const maxScores = {
 
 export function StatGroups(props) {
   const params = useParams();
+  const [searchParams] = useSearchParams();
   const { user } = useUser();
 
   const [userGroupsData, setUserGroupsData] = createSignal();
+  const [searchMatches, setSearchMatches] = createSignal(null);
+  const search = () => decodeURIComponent(arrayUtils.wrapToArray(searchParams.q).at(-1) || "").trim();
   const worker = new UserMediaStatGroupsWorker();
   onCleanup(() => worker.terminate());
 
@@ -39,6 +41,8 @@ export function StatGroups(props) {
   let mediaById = {};
   worker.onmessage = ({ data }) => {
     if (data.requestId !== requestId) return;
+    setSearchMatches(data.matches);
+    if (!data.started) return;
     for (const set of [data.started, data.planned]) {
       for (const group of set.groups) group.media = group.mediaIds.map(id => mediaById[id]);
     }
@@ -90,16 +94,18 @@ export function StatGroups(props) {
             });
           }
         }
-        worker.postMessage({ entries, maxScore: maxScores[collection.user.mediaListOptions.scoreFormat] ?? 10, type, group, requestId: ++requestId });
+        worker.postMessage({ entries, maxScore: maxScores[collection.user.mediaListOptions.scoreFormat] ?? 10, type, group, search: untrack(search), requestId: ++requestId });
       }
     });
   });
+
+  createEffect(on(search, value => worker.postMessage({ search: value, requestId }), { defer: true }));
 
   return (
     <div class="groups-container" classList={{ loading: userGroupsData()?.type !== params.type }}>
       <LoaderCircle scoped class="loader-circle" />
       <Show when={userGroupsData()}>
-        <StatGroupList title={props.title} group={props.group} userName={user().name} type={userGroupsData().type} maxScore={userGroupsData().maxScore} started={userGroupsData().started} planned={userGroupsData().planned} />
+        <StatGroupList title={props.title} group={props.group} userName={user().name} type={userGroupsData().type} maxScore={userGroupsData().maxScore} searchMatches={searchMatches()} started={userGroupsData().started} planned={userGroupsData().planned} />
       </Show>
     </div>
   );
@@ -107,7 +113,6 @@ export function StatGroups(props) {
 
 function StatGroupList(props) {
   const { isMobilLarge } = useResponsive();
-  const [searchParams] = useSearchParams();
   const [section, setSection] = createSignal();
   const [state, setState] = createSignal("count");
   const planned = () => state() === "planned";
@@ -117,12 +122,10 @@ function StatGroupList(props) {
     return "count";
   };
   const groupSet = () => planned() ? props.planned : props.started;
-  const search = () => decodeURIComponent(arrayUtils.wrapToArray(searchParams.q).at(-1) || "").trim();
   // The shown groups are the same objects as the sorted groups, so the virtual grid keeps their cards rendered while searching
   const shownGroups = createMemo(() => {
     const groups = groupSet().sorted[metric()];
-    const searchRegex = fuse(search());
-    return searchRegex ? groups.filter(group => searchRegex.test(group.name)) : groups;
+    return props.searchMatches ? groups.filter(group => props.searchMatches.has(group.name)) : groups;
   });
 
   return (
@@ -142,7 +145,7 @@ function StatGroupList(props) {
       </Show>
       <Show when={shownGroups().length} fallback={
         <p class="empty">
-          <Show when={search()} fallback={"No " + props.title.toLowerCase() + "."}>No {props.title.toLowerCase()} match the search.</Show>
+          <Show when={props.searchMatches} fallback={"No " + props.title.toLowerCase() + "."}>No {props.title.toLowerCase()} match the search.</Show>
         </p>
       }>
         <StatGroupItems group={props.group} type={props.type} userName={props.userName} groups={shownGroups()} totals={groupSet().totals} metric={metric()} maxScore={props.maxScore} planned={planned()} />

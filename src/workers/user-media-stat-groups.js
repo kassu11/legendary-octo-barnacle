@@ -1,6 +1,24 @@
-onmessage = ({ data: { entries, maxScore, type, group, requestId } }) => {
-  postMessage({ requestId, type, group, maxScore, ...calculateGroups(entries, group, type) });
+import { fuse } from "@/utils/stringUtils.js";
+
+// The group names of the last list, so a search change sends only the search
+let groupNames = [];
+
+onmessage = ({ data: { entries, maxScore, type, group, requestId, search } }) => {
+  if (!entries) return postMessage({ requestId, matches: searchGroups(search) });
+  const result = calculateGroups(entries, group, type);
+  groupNames = [...new Set([...result.started.groups, ...result.planned.groups].map(group => group.name))];
+  postMessage({ requestId, type, group, maxScore, ...result, matches: searchGroups(search) });
 };
+
+function searchGroups(search) {
+  const searchRegex = fuse(search);
+  if (!searchRegex) return null;
+  const matches = new Set();
+  for (const name of groupNames) {
+    if (searchRegex.test(name)) matches.add(name);
+  }
+  return matches;
+}
 
 const MEDIA_PER_GROUP = 5;
 
