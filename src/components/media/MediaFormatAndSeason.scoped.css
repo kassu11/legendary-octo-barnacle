@@ -1,0 +1,8 @@
+@layer component {
+  [data-scope-root] {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    font-weight: 500;
+  }
+}

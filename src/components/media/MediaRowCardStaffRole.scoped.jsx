@@ -20,7 +20,7 @@ export function MediaRowCardStaffRole(props) {
               <li>
                 <A scoped class="character" href={"/ani/character/" + character.id + "/" + formatTitleToUrl(character.name.userPreferred)}>
                   <img src={character.image.large} alt="" />
-                  <PersonHoverCard name={character.name.userPreferred} image={character.image.large} note={capitalize(characterRole)} kind="Character" media={props.media} />
+                  <PersonHoverCard name={character.name.userPreferred} image={character.image.large} note={characterRole && capitalize(characterRole) + " character"} media={props.media} />
                   <span class="text">
                     <span class="name">{character.name.userPreferred}</span>
                     <Show when={characterRole}>

@@ -157,13 +157,39 @@ query (
             image {
               large
             }
+            favourites
             media(sort: POPULARITY_DESC, perPage: 1) {
-              nodes {
-                id
-                popularity
-                bannerImage
-                coverImage {
-                  color
+              edges {
+                characterRole
+                voiceActors(language: JAPANESE) {
+                  id
+                  name {
+                    userPreferred
+                  }
+                }
+                node {
+                  id
+                  type
+                  format
+                  status(version: 2)
+                  countryOfOrigin
+                  episodes
+                  duration
+                  chapters
+                  volumes
+                  season
+                  seasonYear
+                  bannerImage
+                  title {
+                    userPreferred
+                  }
+                  startDate {
+                    year
+                  }
+                  coverImage {
+                    large
+                    color
+                  }
                 }
               }
             }
@@ -188,23 +214,71 @@ query (
             image {
               large
             }
+            favourites
+            primaryOccupations
             staffMedia(sort: POPULARITY_DESC, perPage: 1) {
-              nodes {
-                id
-                popularity
-                bannerImage
-                coverImage {
-                  color
+              edges {
+                staffRole
+                node {
+                  id
+                  type
+                  format
+                  status(version: 2)
+                  countryOfOrigin
+                  episodes
+                  duration
+                  chapters
+                  volumes
+                  season
+                  seasonYear
+                  popularity
+                  bannerImage
+                  title {
+                    userPreferred
+                  }
+                  startDate {
+                    year
+                  }
+                  coverImage {
+                    large
+                    color
+                  }
                 }
               }
             }
             characterMedia(sort: POPULARITY_DESC, perPage: 1) {
-              nodes {
-                id
-                popularity
-                bannerImage
-                coverImage {
-                  color
+              edges {
+                characterRole
+                characters {
+                  id
+                  name {
+                    userPreferred
+                  }
+                }
+                node {
+                  id
+                  type
+                  format
+                  status(version: 2)
+                  countryOfOrigin
+                  episodes
+                  duration
+                  chapters
+                  volumes
+                  season
+                  seasonYear
+                  popularity
+                  bannerImage
+                  title {
+                    userPreferred
+                  }
+                  startDate {
+                    year
+                  }
+                  coverImage {
+                    large
+                    color
+                  }
                 }
               }
             }

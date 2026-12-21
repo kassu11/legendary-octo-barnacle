@@ -20,7 +20,7 @@ export function MediaCardStaffRole(props) {
           <Match when={props.role.characters.length === 1 && props.role.characters[0]}>{voiced => (
             <A scoped class="character" href={"/ani/character/" + voiced().character.id + "/" + formatTitleToUrl(voiced().character.name.userPreferred)}>
               <img src={voiced().character.image.large} alt="" />
-              <PersonHoverCard name={voiced().character.name.userPreferred} image={voiced().character.image.large} note={capitalize(voiced().characterRole)} kind="Character" media={props.media} />
+              <PersonHoverCard name={voiced().character.name.userPreferred} image={voiced().character.image.large} note={voiced().characterRole && capitalize(voiced().characterRole) + " character"} media={props.media} />
               <span class="text">
                 <span class="name line-clamp">{voiced().character.name.userPreferred}</span>
                 <Show when={voiced().characterRole}>
@@ -34,7 +34,7 @@ export function MediaCardStaffRole(props) {
               <For each={props.role.characters}>{({ character, characterRole }) => (
                 <A scoped class="character" href={"/ani/character/" + character.id + "/" + formatTitleToUrl(character.name.userPreferred)} aria-label={character.name.userPreferred}>
                   <img src={character.image.large} alt="" />
-                  <PersonHoverCard name={character.name.userPreferred} image={character.image.large} note={capitalize(characterRole)} kind="Character" media={props.media} />
+                  <PersonHoverCard name={character.name.userPreferred} image={character.image.large} note={characterRole && capitalize(characterRole) + " character"} media={props.media} />
                 </A>
               )}</For>
             </GridReelAutoFill>

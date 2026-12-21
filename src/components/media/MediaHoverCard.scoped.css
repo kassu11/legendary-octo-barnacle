@@ -80,16 +80,6 @@
       }
     }
 
-    .format, .season {
-      font-weight: 500;
-    }
-
-    .type-and-season {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-    }
-
     .dates {
       margin-top: -10px;
       font-size: var(--fs-300);

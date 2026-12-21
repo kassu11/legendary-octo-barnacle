@@ -2,11 +2,10 @@
   .person-hover-card {
     position: absolute;
     display: grid;
-    grid-template-columns: 8rem 1fr;
-    align-items: start;
+    grid-template-columns: 9rem 1fr;
     gap: 16px;
     padding: 16px;
-    width: min(100% - 8px, 25rem);
+    width: min(100% - 8px, 30rem);
     background-color: color-mix(in oklch, var(--bg), var(--media-background-color, var(--bg-light)) 20%);
     isolation: isolate;
     border-radius: 8px;
@@ -26,6 +25,7 @@
 
     .portrait {
       width: 100%;
+      align-self: start;
       aspect-ratio: 5.5/8;
       object-fit: cover;
       border-radius: 4px;
@@ -33,24 +33,81 @@
     }
 
     .details {
-      display: grid;
-      gap: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
       font-weight: 500;
       text-shadow: 0 0 3px black;
 
-      .name {
-        font-size: 1.15rem;
-        font-weight: 700;
-        line-height: 1.1;
+      .person {
+        display: grid;
+        gap: 6px;
+
+        .name {
+          font-size: 1.35rem;
+          font-weight: 700;
+          line-height: 1.1;
+        }
+
+        .kind {
+          font-size: var(--fs-300);
+          color: var(--text-muted);
+        }
+
+        .favourites {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          font-size: var(--fs-300);
+          color: var(--text-muted);
+
+          .icon {
+            width: 1em;
+            height: 1em;
+            color: var(--crimson-400);
+            overflow: visible;
+            translate: 0 .08em; /* The heart shape is top-heavy, so it looks too high when it is centered */
+          }
+        }
       }
 
-      .note, .kind {
-        color: var(--text-muted);
-      }
+      .media {
+        display: grid;
+        gap: 4px;
+        padding-top: 16px;
+        border-top: 1px solid rgb(255 255 255 / 15%);
 
-      .kind {
-        font-size: var(--fs-300);
+        .label {
+          font-size: var(--fs-300);
+          color: var(--text-muted);
+        }
+
+        .title {
+          --line-clamp: 2;
+          font-size: 1.05rem;
+          font-weight: 700;
+          line-height: 1.25;
+        }
+
+        .note {
+          --line-clamp: 2;
+          width: fit-content;
+          margin-top: 6px;
+          padding: 2px 10px;
+          border-radius: 12px;
+          background-color: color-mix(var(--media-background-color, orange), white 50%);
+          color: rgb(0 0 0 / 90%);
+          font-size: var(--fs-300);
+          font-weight: 600;
+          text-shadow: none;
+        }
       }
+    }
+
+    .footer {
+      grid-column: 1 / -1;
+      text-shadow: 0 0 3px black;
     }
   }
 }

@@ -2,7 +2,7 @@ import { A } from "@solidjs/router";
 import { createSignal, For, Match, onCleanup, onMount, Show, Switch } from "solid-js";
 import { ImageLoader } from "@/components/media/ImageLoader.scoped.jsx";
 import { MediaCard } from "@/components/media/MediaCard.scoped.jsx";
-import { PersonHoverCard } from "@/components/media/PersonHoverCard.scoped.jsx";
+import { CharacterHoverCard } from "@/components/media/CharacterHoverCard.jsx";
 import { GridReelAutoFill } from "@/components/ui/GridReelAutoFill.scoped.jsx";
 import { formatTitleToUrl } from "@/utils/formatUtils.js";
 import "./StatPersonCards.scoped.css";
@@ -38,7 +38,7 @@ export function StatPersonCards(props) {
                 <Show when={props.cards[id]?.data}>{character => (
                   <A scoped class="character-link" href={"/ani/character/" + id + "/" + formatTitleToUrl(character().name.userPreferred)} aria-label={character().name.userPreferred}>
                     <ImageLoader scoped class="cover" src={character().image.large} />
-                    <PersonHoverCard name={character().name.userPreferred} image={character().image.large} kind="Character" media={character().media.nodes[0]} />
+                    <CharacterHoverCard character={character()} />
                   </A>
                 )}</Show>
               </div>
