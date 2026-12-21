@@ -39,7 +39,7 @@ import { CheckIcon } from "@/assets/icons.jsx";
  * @param {Function} [props.afterProgressMutation] Called with the saved list entry after the progress has been increased through the footer
  * @param {Function} [props.afterMutation] Called with the saved list entry after the media has been edited through the quick actions
  * @param {Function} [props.afterDelete] Called after the list entry has been deleted through the quick actions
- * @param {boolean} [props.showEpisodesBehind] Red segment for each aired episode of an airing anime the user hasn't watched yet at the bottom of the cover, and the count in the hover card
+ * @param {boolean} [props.showEpisodesBehind] Red segment for each aired episode of an airing anime the user hasn't watched yet at the bottom of the cover (hidden above 18 episodes), and the count in the hover card
  * @param {boolean} [props.hoverCard] Media info popup when hovering the card
  * @param {Function} [props.onHoverOpen] Called when the hover card or the quick actions open, e.g. to fetch the full media for them
  * @param {boolean} [props.showDates] Users start and completion dates at the bottom of the hover card
@@ -142,7 +142,7 @@ export function MediaCard(props) {
         <div class="body">
           <ImageLoader scoped class="cover" fadeIn={local.coverFadeIn} src={local.media.coverImage?.extraLarge || local.media.coverImage?.large} />
         </div>
-        <Show when={episodesBehind()}>
+        <Show when={episodesBehind() && episodesBehind() <= 18}>
           <div class="episodes-behind" role="img" aria-label={`${episodesBehind()} episode${episodesBehind() === 1 ? "" : "s"} behind`} style={{ "--episodes-behind": episodesBehind() }} />
         </Show>
         <Show when={(local.showFooter && mediaListEntry()) || local.characterRole || local.staffRole || local.recommendation || local.relationType}>
