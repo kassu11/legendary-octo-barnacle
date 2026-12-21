@@ -1,0 +1,39 @@
+@layer layout {
+  [data-scope-root] {
+    container-type: inline-size;
+    margin-inline: -12px;
+
+    .grid-reel-auto-fill {
+      --column-width: 5.25rem;
+      --max-column-count: 4.3;
+      --spill-ratio: .3;
+      --padding-inline: 12px;
+      margin-block: -12px;
+      padding-block: 12px;
+      scrollbar-width: none;
+
+      .character {
+        position: relative;
+        aspect-ratio: 5.5/8;
+        border-radius: 8px;
+        background-color: var(--bg-light);
+        box-shadow: 0 3px 8px #0000009e;
+
+        .character-link {
+          position: absolute;
+          inset: 0;
+          border-radius: inherit;
+
+          .cover {
+            border-radius: inherit;
+            transition: scale .2s;
+          }
+
+          &:hover .cover, &:focus-visible .cover {
+            scale: 1.025;
+          }
+        }
+      }
+    }
+  }
+}

@@ -15,4 +15,13 @@ fragment characters on Character {
   image {
     large
   }
+  media(sort: POPULARITY_DESC, perPage: 1) {
+    nodes {
+      id
+      bannerImage
+      coverImage {
+        color
+      }
+    }
+  }
 }

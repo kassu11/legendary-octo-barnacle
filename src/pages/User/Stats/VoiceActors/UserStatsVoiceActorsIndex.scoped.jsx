@@ -1,326 +1,166 @@
-import { Link } from "@/components/ui/Link.scoped.jsx";
-import { Button, ButtonGroup } from "@/components/ui/Button.scoped.jsx";
-import { A, useParams } from "@solidjs/router";
-import { formatTitleToUrl, numberCommas, plural } from "@/utils/formatUtils.js";
-import { createEffect, createSignal, For, Match, on, Show, Switch } from "solid-js";
+import { useSearchParams } from "@solidjs/router";
+import { createEffect, createMemo, createSignal, Show } from "solid-js";
 import { createStore } from "solid-js/store";
 import { queries } from "@/api/api.js";
-import "./UserStatsVoiceActorsIndex.scoped.css";
 import { createAnilistFetcher, sendAnilistFetcher } from "@/api/fetcherUtils.js";
-import { createTimer } from "@/hooks/createTimer.js";
-import { formatMSToString } from "@/utils/timeUtils.js";
+import { FilterSearchInput, MobileSearchBar } from "@/components/filters/FilterLayout.scoped.jsx";
+import { LoaderCircle } from "@/components/LoaderCircle.scoped.jsx";
+import { Button, ButtonGroup } from "@/components/ui/Button.scoped.jsx";
+import { StatGroupVirtualGrid } from "@/pages/User/Stats/Groups/StatGroupVirtualGrid.scoped.jsx";
+import { SortHeaderButtons } from "@/pages/User/Stats/SortHeaderButtons.scoped.jsx";
+import { useResponsive, useUser } from "@/state/providers.js";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
-import { GridReelAutoFill } from "@/components/ui/GridReelAutoFill.scoped.jsx";
+import { fuse } from "@/utils/stringUtils.js";
+import { arrayUtils } from "@/utils/utils.js";
+import { VoiceActorItem } from "./VoiceActorItem.scoped.jsx";
+import "./UserStatsVoiceActorsIndex.scoped.css";
+
+const METRICS = ["count", "meanScore", "minutesWatched"];
+const PREVIEW_SIZE = 5;
+// One Anilist page
+const CARD_FETCH_SIZE = 50;
+
+const requestedIds = { media: new Set(), characters: new Set() };
+const [cardStore, setCardStore] = createStore({ media: {}, characters: {} });
 
 export function StatsAnimeVoiceActors() {
-  const params = useParams();
+  const { user } = useUser();
+  const [voiceActorsData, setVoiceActorsData] = createSignal();
 
-  const [userStatsTime, startUserStatsTimer, stopUserStatsTimer] = createTimer();
-  const [userStatsData, setUserStatsData] = createSignal(undefined, { equals: false });
-  const userStatsController = createCleanUpAbortController();
-  let userStatsFetcher;
-
+  const voiceActorsController = createCleanUpAbortController();
+  let voiceActorsFetcher;
+  let previousUserName;
   createEffect(() => {
-    const signal = userStatsController.abortAndRenew();
+    const signal = voiceActorsController.abortAndRenew();
+    const { name } = user();
+    if (previousUserName !== name) setVoiceActorsData(undefined);
+    previousUserName = name;
+    voiceActorsFetcher = createAnilistFetcher(queries.anilistGetUserAnimeVoiceActors, { name }, signal);
 
-    userStatsFetcher = createAnilistFetcher(queries.anilistGetUserAnimeVoiceActors, { name: params.name }, signal);
-
-    sendAnilistFetcher(userStatsFetcher, {
+    sendAnilistFetcher(voiceActorsFetcher, {
       name: "Anilist user voice actor stats",
-      onFetch: () => userStatsController.disable(),
-      onStart: startUserStatsTimer,
-      onStop: stopUserStatsTimer,
+      sessionCache: false,
+      onFetch: () => voiceActorsController.disable(),
       setValue: (res, { fetcher: f }) => {
-        if (f.cacheKey === userStatsFetcher.cacheKey) setUserStatsData(res.data.data.User.statistics.anime.voiceActors);
+        if (f.cacheKey !== voiceActorsFetcher.cacheKey) return;
+        const { count, minutesWatched, voiceActors } = res.data.data.User.statistics.anime;
+        const actors = voiceActors.map(({ voiceActor, ...stats }) => ({
+          ...stats,
+          key: "staff-" + voiceActor.id,
+          id: voiceActor.id,
+          name: voiceActor.name.userPreferred,
+          image: voiceActor.image.large,
+          ranks: {},
+        }));
+        // The sorted lists have the same actor objects, so the virtual grid keeps their cards when the order changes
+        const sorted = {};
+        for (const metric of METRICS) {
+          sorted[metric] = actors.toSorted((a, b) => b[metric] - a[metric] || a.name.localeCompare(b.name));
+          sorted[metric].forEach((actor, i) => actor.ranks[metric] = i + 1);
+        }
+        setVoiceActorsData({ totals: { count, minutesWatched }, sorted });
       }
     });
   });
 
   return (
-    <>
-      <p>{formatMSToString(userStatsTime())}</p>
-      <Show when={userStatsData()}>
-        <StatsVoiceActors genres={userStatsData()} />
+    <div class="voice-actors-container" classList={{ loading: !voiceActorsData() }}>
+      <LoaderCircle scoped class="loader-circle" />
+      <Show when={voiceActorsData()}>
+        <VoiceActorList totals={voiceActorsData().totals} sorted={voiceActorsData().sorted} />
       </Show>
-    </>
-  )
-}
-
-function StatsVoiceActors(props) {
-  const params = useParams();
-  const [mediaIds, setMediaIds] = createSignal(new Set());
-  const [characterIds, setCharacterIds] = createSignal(new Set());
-  const [state, setState] = createSignal("count");
-  const [pageType, setPageType] = createSignal("media");
-  const [mediaStore, setMediaStore] = createStore({});
-  const [characterStore, setCharacterStore] = createStore({});
-
-  const mediaController = createCleanUpAbortController();
-  let mediaFetcher;
-  createEffect(() => {
-    const pType = pageType();
-    const ids = [...mediaIds()];
-    if (pType != "media" || !ids.length) return;
-    const signal = mediaController.abortAndRenew();
-
-    mediaFetcher = createAnilistFetcher(queries.anilistGetMediasWithIds(ids.length), { id_in: ids }, signal);
-
-    sendAnilistFetcher(mediaFetcher, {
-      name: "Anilist media ids",
-      onFetch: () => mediaController.disable(),
-      setValue: (res, { fetcher: f }) => {
-        if (f.cacheKey !== mediaFetcher.cacheKey) return;
-        Object.values(res.data.data).forEach(page => {
-          page.media.forEach(m => {
-            setMediaStore(m.id, m);
-          });
-        });
-      }
-    });
-  });
-
-  const characterController = createCleanUpAbortController();
-  let characterFetcher;
-  createEffect(() => {
-    const pType = pageType();
-    const ids = [...characterIds()];
-    if (pType != "characters" || !ids.length) return;
-
-    const signal = characterController.abortAndRenew();
-
-    characterFetcher = createAnilistFetcher(queries.anilistGetCharacterIds(ids.length), { ids }, signal);
-
-    sendAnilistFetcher(characterFetcher, {
-      name: "Anilist character ids",
-      onFetch: () => characterController.disable(),
-      setValue: (res, { fetcher: f }) => {
-        if (f.cacheKey !== characterFetcher.cacheKey) return;
-        Object.values(res.data.data).forEach(page => {
-          page.characters.forEach(c => {
-            setCharacterStore(c.id, c);
-          });
-        });
-      }
-    });
-  });
-
-  createEffect(on(() => props.genres, genres => {
-    setMediaIds(current => {
-      const newSet = new Set(genres.map(genre => genre.mediaIds.slice(0, 6)).flat())
-      // This works basically as a store
-      // When props.genres update check if the new set has anything that the old set did not have
-      // If so update, otherwise don't
-      // This is a quick fix https://github.com/kassu11/legendary-octo-barnacle/issues/235
-      // Remake this whole component when you have time :P
-      if (newSet.difference(current).size) {
-        return newSet;
-      }
-
-      return current;
-    });
-    setCharacterIds(new Set(genres.map(genre => genre.characterIds.slice(0, 6)).flat()));
-  }));
-
-  return (
-    <section class="user-profile-stats-genres">
-      <div class="section-header">
-        <h2>Voice Actors</h2>
-        <ButtonGroup label="View">
-          <Button choice aria-pressed={pageType() === "media"} onClick={() => setPageType("media")}>Anime</Button>
-          <Button choice aria-pressed={pageType() === "characters"} onClick={() => setPageType("characters")}>Characters</Button>
-        </ButtonGroup>
-        <ButtonGroup label="Metric">
-          <Button choice aria-pressed={state() === "count"} onClick={() => setState("count")}>Count</Button>
-          <Switch>
-            <Match when={params.type === "anime"}>
-              <Button choice aria-pressed={state() === "minutesWatched"} onClick={() => setState("minutesWatched")}>Time Watched</Button>
-            </Match>
-            <Match when={params.type === "manga"}>
-              <Button choice aria-pressed={state() === "chaptersRead"} onClick={() => setState("chaptersRead")}>Chapters Read</Button>
-            </Match>
-          </Switch>
-          <Button choice aria-pressed={state() === "meanScore"} onClick={() => setState("meanScore")}>Mean Score</Button>
-        </ButtonGroup>
-      </div>
-      <ol class="stats-grid staff">
-        <For each={props.genres.sort((a, b) => b[state()] - a[state()] || a.voiceActor.name.userPreferred.localeCompare(b.voiceActor.name.userPreferred))}>{(genre, i) => (
-          <li class="item">
-            <div class="staff-name-wrapper">
-              <h2>
-                <Link href={"/ani/staff/" + genre.voiceActor.id + "/" + formatTitleToUrl(genre.voiceActor.name.userPreferred)}>
-                  {genre.voiceActor.name.userPreferred}
-                </Link>
-              </h2>
-              <p class="ranking">#{i() + 1}</p>
-            </div>
-            <div class="main-container">
-              <div class="main-content">
-                <img class="staff-cover" src={genre.voiceActor.image.large} alt="Staff profile cover" />
-                <ol class="stats">
-                  <li>
-                    <p class="value">{numberCommas(genre.count || 0)}</p>
-                    <p class="title">Count</p>
-                  </li>
-                  <li>
-                    <p class="value">{(genre.meanScore || 0)}</p>
-                    <p class="title">Mean Score</p>
-                  </li>
-                  <li>
-                    <Switch>
-                      <Match when={params.type === "anime"}>
-                        <p class="value">
-                          <Show when={Math.floor(genre.minutesWatched / 60 / 24)}>{days => <>{numberCommas(days())} day{plural(days())} </>}</Show>
-                          <Show when={Math.floor(genre.minutesWatched / 60 % 24)}>{hours => <>{numberCommas(hours())} hour{plural(hours())} </>}</Show>
-                          <Show when={genre.minutesWatched < 60}>{genre.minutesWatched} minute{plural(genre.minutesWatched)}</Show>
-                        </p>
-                        <p class="title">Time Watched</p>
-                      </Match>
-                      <Match when={params.type === "manga"}>
-                        <p class="value">{numberCommas(genre.chaptersRead)}</p>
-                        <p class="title">Chapters Read</p>
-                      </Match>
-                    </Switch>
-                  </li>
-                </ol>
-                <div class="wrapper">
-                  <Cards
-                    mediaStore={mediaStore}
-                    setMediaStore={setMediaStore}
-                    characterStore={characterStore}
-                    setCharacterStore={setCharacterStore}
-                    pageType={pageType()}
-                    mediaIds={genre.mediaIds}
-                    allMediaIds={mediaIds()}
-                    characterIds={genre.characterIds}
-                    allCharacterIds={characterIds()}
-                  />
-                </div>
-              </div>
-            </div>
-          </li>
-        )}</For>
-      </ol>
-    </section>
+    </div>
   );
 }
 
-function Cards(props) {
-  const params = useParams();
-  const [mediaIds, setMediaIds] = createSignal(new Set());
-  const [characterIds, setCharacterIds] = createSignal(new Set());
+function VoiceActorList(props) {
+  const { isMobilLarge } = useResponsive();
+  const [searchParams] = useSearchParams();
+  const [section, setSection] = createSignal();
+  const [metric, setMetric] = createSignal("count");
+  const [view, setView] = createSignal("media");
 
-  const mediaController = createCleanUpAbortController();
-  let mediaFetcher;
-  createEffect(() => {
-    const ids = [...mediaIds()];
+  const searchRegex = createMemo(() => fuse(decodeURIComponent(arrayUtils.wrapToArray(searchParams.q).at(-1) || "").trim()));
+  const shownActors = createMemo(() => {
+    const actors = props.sorted[metric()];
+    const regex = searchRegex();
+    return regex ? actors.filter(actor => regex.test(actor.name)) : actors;
+  });
+
+  const cardController = createCleanUpAbortController();
+  const fetchCards = (cardView, ids) => {
     if (!ids.length) return;
-    const signal = mediaController.abortAndRenew();
+    for (const id of ids) requestedIds[cardView].add(id);
 
-    mediaFetcher = createAnilistFetcher(queries.anilistGetMediasWithIds(ids.length), { id_in: ids }, signal);
-
-    sendAnilistFetcher(mediaFetcher, {
-      name: "Anilist media ids",
-      onFetch: () => mediaController.disable(),
-      setValue: (res, { fetcher: f }) => {
-        if (f.cacheKey !== mediaFetcher.cacheKey) return;
-        Object.values(res.data.data).forEach(page => {
-          page.media.forEach(m => {
-            props.setMediaStore(m.id, m);
-          });
-        });
-      }
+    const fetcher = cardView === "media"
+      ? createAnilistFetcher(queries.anilistGetMediasWithIds(ids.length), { id_in: ids }, cardController.signal)
+      : createAnilistFetcher(queries.anilistGetCharacterIds(ids.length), { ids }, cardController.signal);
+    sendAnilistFetcher(fetcher, {
+      name: "Anilist voice actor " + cardView,
+      setValue: res => {
+        const cards = {};
+        for (const page of Object.values(res.data.data)) {
+          for (const card of page[cardView]) cards[card.id] = { data: card, modified: res.modified };
+        }
+        setCardStore(cardView, cards);
+      },
+      onStop: () => {
+        // Failed and aborted requests are sent again the next time the actor is shown
+        for (const id of ids) {
+          if (!cardStore[cardView][id]) requestedIds[cardView].delete(id);
+        }
+      },
     });
-  });
+  };
 
-  const characterController = createCleanUpAbortController();
-  let characterFetcher;
-  createEffect(() => {
-    const ids = [...characterIds()];
-    if (!ids.length) return;
+  const cardIds = (actor, cardView) => cardView === "media" ? actor.mediaIds : actor.characterIds;
 
-    const signal = characterController.abortAndRenew();
+  // One request has a full page of cards, so the cards of the next actors are fetched with the cards of the shown actor
+  const fetchPreviewCards = (actor, cardView) => {
+    const actors = shownActors();
+    const isMissing = id => !requestedIds[cardView].has(id);
+    if (!cardIds(actor, cardView).slice(0, PREVIEW_SIZE).some(isMissing)) return;
 
-    characterFetcher = createAnilistFetcher(queries.anilistGetCharacterIds(ids.length), { ids }, signal);
-
-    sendAnilistFetcher(characterFetcher, {
-      name: "Anilist character ids",
-      onFetch: () => characterController.disable(),
-      setValue: (res, { fetcher: f }) => {
-        if (f.cacheKey !== characterFetcher.cacheKey) return;
-        Object.values(res.data.data).forEach(page => {
-          page.characters.forEach(c => {
-            props.setCharacterStore(c.id, c);
-          });
-        });
+    const ids = new Set();
+    for (let i = actors.indexOf(actor); i >= 0 && i < actors.length && ids.size < CARD_FETCH_SIZE; i++) {
+      for (const id of cardIds(actors[i], cardView).slice(0, PREVIEW_SIZE)) {
+        if (isMissing(id) && ids.size < CARD_FETCH_SIZE) ids.add(id);
       }
-    });
-  });
-
-  let gridReel;
-
-  let fetchNewCards = false;
-  createEffect(() => {
-    props.mediaIds;
-    props.characterIds;
-    fetchNewCards = true;
-  });
-  let preventScrolling = false;
-  createEffect(() => {
-    props.pageType;
-    preventScrolling = true;
-    fetchNewCards = true;
-    gridReel.scrollLeft = 0;
-  });
+    }
+    fetchCards(cardView, [...ids]);
+  };
+  const fetchAllCards = (actor, cardView) => {
+    fetchCards(cardView, cardIds(actor, cardView).filter(id => !requestedIds[cardView].has(id)));
+  };
 
   return (
-    <div class="reel-container">
-      <GridReelAutoFill scoped class="grid-reel-auto-fill" ref={elem => gridReel = elem} onScroll={() => {
-        if (!fetchNewCards) {
-          return;
-        }
-        if (preventScrolling) {
-          preventScrolling = false;
-          return;
-        }
-        fetchNewCards = false;
-
-        if (props.pageType === "media") {
-          const set = new Set(props.mediaIds);
-          const newFetchData = set.difference(props.allMediaIds);
-          newFetchData.forEach(id => props.allMediaIds.add(id));
-          setMediaIds(newFetchData);
-        } else {
-          const set = new Set(props.characterIds);
-          const newFetchData = set.difference(props.allCharacterIds);
-          newFetchData.forEach(id => props.allCharacterIds.add(id));
-          setCharacterIds(newFetchData);
-        }
-      }}>
-        <Switch>
-          <Match when={props.pageType === "media"}>
-            <For each={props.mediaIds}>{mediaId => (
-              <div>
-                <A href={"/ani/" + params.type + "/" + mediaId + "/" + formatTitleToUrl(props.mediaStore[mediaId]?.title.userPreferred || "")}>
-                  <Show when={props.mediaStore[mediaId]} fallback={<div class="cover-image"> </div>}>
-                    <img class="cover-image" src={props.mediaStore[mediaId].coverImage.large} alt="Media cover" />
-                  </Show>
-                </A>
-              </div>
-            )}</For>
-          </Match>
-          <Match when={props.pageType === "characters"}>
-            <For each={props.characterIds}>{characterId => (
-              <div>
-                <A href={"/ani/character/" + characterId + "/" + formatTitleToUrl(props.characterStore[characterId]?.name.userPreferred || "")}>
-                  <Show when={props.characterStore[characterId]} fallback={<div class="cover-image"> </div>}>
-                    <img class="cover-image" src={props.characterStore[characterId].image.large} alt="Character cover" />
-                  </Show>
-                </A>
-              </div>
-            )}</For>
-          </Match>
-        </Switch>
-      </GridReelAutoFill>
-    </div>
+    <section class="voice-actors" ref={setSection}>
+      <div class="section-header">
+        <h2>Voice Actors</h2>
+        <div class="settings">
+          <ButtonGroup scrollable label="View">
+            <Button choice aria-pressed={view() === "media"} onClick={() => setView("media")}>Anime</Button>
+            <Button choice aria-pressed={view() === "characters"} onClick={() => setView("characters")}>Characters</Button>
+          </ButtonGroup>
+          <SortHeaderButtons type="anime" state={metric()} setState={setMetric} />
+        </div>
+      </div>
+      <Show when={isMobilLarge()} fallback={
+        <div class="search">
+          <FilterSearchInput scrollTarget={section()} focusShortcut />
+        </div>
+      }>
+        <MobileSearchBar scrollTarget={section()} focusShortcut />
+      </Show>
+      <Show when={shownActors().length} fallback={
+        <p class="empty">
+          <Show when={searchRegex()} fallback="No voice actors.">No voice actors match the search.</Show>
+        </p>
+      }>
+        <StatGroupVirtualGrid each={shownActors()}>{actor => (
+          <VoiceActorItem actor={actor} metric={metric()} totals={props.totals} view={view()} previewSize={PREVIEW_SIZE} cardStore={cardStore} fetchPreviewCards={fetchPreviewCards} fetchAllCards={fetchAllCards} />
+        )}</StatGroupVirtualGrid>
+      </Show>
+    </section>
   );
 }

@@ -13,6 +13,7 @@ fragment media on Media {
   type
   bannerImage
   averageScore
+  isAdult
   title {
     userPreferred
   }

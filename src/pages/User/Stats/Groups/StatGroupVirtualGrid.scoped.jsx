@@ -8,6 +8,8 @@ const OVERSCAN = 800;
 // Measured row heights by the list width and the groups in the row, so a page that is opened again gets the same layout
 const heightCache = new Map();
 const heightKey = (width, rowKey) => Math.round(width) + ":" + rowKey;
+// Different voice actors can have the same name, so they have their own key
+const groupKey = group => group.key ?? group.name;
 const estimate = { total: 0, count: 0 };
 const estimatedHeight = () => estimate.count ? estimate.total / estimate.count : DEFAULT_ROW_HEIGHT;
 
@@ -37,7 +39,7 @@ export function StatGroupVirtualGrid(props) {
     const keys = [];
     const rowByKey = new Map();
     for (let i = 0; i < props.each.length; i += columns()) {
-      const key = props.each.slice(i, i + columns()).map(group => group.name).join("+");
+      const key = props.each.slice(i, i + columns()).map(groupKey).join("+");
       rowByKey.set(key, keys.length);
       keys.push(key);
     }
@@ -68,7 +70,7 @@ export function StatGroupVirtualGrid(props) {
   // The groups are rendered as one list, so a group keeps its card when the groups move to other rows, for example while searching.
   // A row is as high as its highest card. Moved cards don't resize, so the rows are measured from the saved card heights after every change
   const heightByElement = new Map();
-  const elementByName = new Map();
+  const elementByKey = new Map();
   const measureRows = () => {
     // This can run before the list observer sets the new width
     const listWidth = ref.getBoundingClientRect().width;
@@ -77,7 +79,7 @@ export function StatGroupVirtualGrid(props) {
     for (let row = firstRow(); row < endRow(); row++) {
       let height = 0;
       for (let i = row * columns(); i < Math.min((row + 1) * columns(), props.each.length); i++) {
-        const cardHeight = heightByElement.get(elementByName.get(props.each[i].name));
+        const cardHeight = heightByElement.get(elementByKey.get(groupKey(props.each[i])));
         // Cards that aren't measured yet and hidden cards have no height
         if (!cardHeight) {
           height = 0;
@@ -104,13 +106,13 @@ export function StatGroupVirtualGrid(props) {
   });
   onCleanup(() => cardObserver.disconnect());
 
-  const observeCard = (element, name) => {
-    elementByName.set(name, element);
+  const observeCard = (element, key) => {
+    elementByKey.set(key, element);
     cardObserver.observe(element);
     onCleanup(() => {
       cardObserver.unobserve(element);
       heightByElement.delete(element);
-      if (elementByName.get(name) === element) elementByName.delete(name);
+      if (elementByKey.get(key) === element) elementByKey.delete(key);
     });
   };
 
@@ -178,7 +180,7 @@ export function StatGroupVirtualGrid(props) {
   return (
     <div data-scope-root class="stat-group-virtual-grid" ref={elem => ref = elem} style={{ "padding-top": `${paddingTop()}px`, "padding-bottom": `${paddingBottom()}px`, "grid-template-columns": `repeat(${columns()}, minmax(0, 1fr))` }}>
       <For each={visibleGroups()}>{(group, i) => (
-        <div class="card" ref={element => observeCard(element, group.name)}>
+        <div class="card" ref={element => observeCard(element, groupKey(group))}>
           {props.children(group, () => firstRow() * columns() + i())}
         </div>
       )}</For>
