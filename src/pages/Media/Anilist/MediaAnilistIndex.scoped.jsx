@@ -1,8 +1,7 @@
 import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from "@solidjs/router";
 import { RelationsPreview } from "./RelationsPreview.scoped.jsx";
 import Characters from "@/pages/Media/Anilist/Characters.scoped.jsx";
-import { createEffect, createMemo, createRenderEffect, createSignal, ErrorBoundary, Match, on, onCleanup, onMount, Show, Switch } from "solid-js";
-import { Markdown } from "@/components/Markdown.scoped.jsx";
+import { createEffect, createMemo, createRenderEffect, createSignal, ErrorBoundary, on, onCleanup, onMount, Show } from "solid-js";
 import { StaffPreview } from "./StaffPreview.scoped.jsx";
 import { FriendsPreview } from "./Friends.scoped.jsx";
 import { WatchPreview } from "./Watch.scoped.jsx";
@@ -21,6 +20,7 @@ import { compactNumber, mediaUrl, numberCommas } from "@/utils/formatUtils.js";
 import { MediaNavigation } from "./MediaNavigation.scoped.jsx";
 import { MediaBanner } from "./Banner.scoped.jsx";
 import { FavouriteToggle } from "@/components/FavouriteToggle.scoped.jsx";
+import { ExpandableDescription } from "@/components/ExpandableDescription.scoped.jsx";
 import { Trailer } from "./Trailer.scoped.jsx";
 import { isTypeFunction } from "@/utils/functionUtils.js";
 import { createAnilistFetcher, createJsonGetFetcher, sendAnilistFetcher, sendFetcher } from "@/api/fetcherUtils.js";
@@ -29,7 +29,6 @@ import { MediaPageApiSwitcher } from "./MediaPageApiSwitcher.scoped.jsx";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
 import { authUserData, mediaEditNewerThan, mediaPageAnilistData, scrollToSubNavigation, setMediaPageAnilistData } from "@/state/globalState";
 import { ListEntryQuickEdit } from "./ListEntryQuickEdit.scoped.jsx";
-import { ChevronDownIcon } from "@/assets/icons.jsx";
 import useMediaQuery from "@/hooks/useMediaQuery.js";
 import { createQuickSwitch } from "@/hooks/createQuickSwitch.js";
 
@@ -357,7 +356,9 @@ export function MediaInfoContent(props) {
               onFavouriteChange={accessToken() ? setIsFavourite : undefined}
               mutateFavourite={mutateBothFavourite}
             />
-            <MediaDescription text={mediaPageAnilistData()?.data.data.Media?.description} loading={!mediaPageAnilistData()} />
+            <div class="description">
+              <ExpandableDescription text={mediaPageAnilistData()?.data.data.Media?.description} loading={!mediaPageAnilistData()} />
+            </div>
           </Show>
           <div class="view">
             {props.children}
@@ -412,53 +413,6 @@ function MediaStats(props) {
         <dd class="sub">Highest rated</dd>
       </div>
     </dl>
-  );
-}
-
-function MediaDescription(props) {
-  const [expanded, setExpanded] = createSignal(false);
-  const [overflowing, setOverflowing] = createSignal(false);
-  let box;
-  let content;
-
-  createRenderEffect(on(() => props.text, () => setExpanded(false)));
-
-  onMount(() => {
-    const observer = new ResizeObserver(() => {
-      if (!expanded()) setOverflowing(content.offsetHeight > box.clientHeight + 1);
-    });
-    observer.observe(content);
-    observer.observe(box);
-    onCleanup(() => observer.disconnect());
-  });
-
-  return (
-    <section class="description" classList={{ expanded: expanded(), overflowing: overflowing() }}>
-      <h2 class="visually-hidden">Description</h2>
-      <div class="text" ref={elem => box = elem} id="media-description-text">
-        <div ref={elem => content = elem}>
-          <Switch>
-            <Match when={props.text}>
-              <Markdown text={props.text} singleLineBreaks={false} />
-            </Match>
-            <Match when={props.loading}>
-              <p class="placeholder">Loading description</p>
-            </Match>
-            <Match when={!props.loading}>
-              <p class="placeholder">No description.</p>
-            </Match>
-          </Switch>
-        </div>
-      </div>
-      <Show when={overflowing()}>
-        <button class="toggle" aria-expanded={expanded()} aria-controls="media-description-text" onClick={() => setExpanded(state => !state)}>
-          <span class="visually-hidden">
-            <Show when={expanded()} fallback="Read more">Show less</Show>
-          </span>
-          <ChevronDownIcon scoped class="icon" />
-        </button>
-      </Show>
-    </section>
   );
 }
 

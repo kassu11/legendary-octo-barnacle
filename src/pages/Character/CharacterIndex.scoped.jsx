@@ -1,7 +1,7 @@
 import { useParams, useSearchParams } from "@solidjs/router";
 import { createEffect, createMemo, createSignal, ErrorBoundary, Show } from "solid-js";
 import "./CharacterIndex.scoped.css";
-import { Markdown } from "@/components/Markdown.scoped.jsx";
+import { ExpandableDescription } from "@/components/ExpandableDescription.scoped.jsx";
 import { FavouriteToggle } from "@/components/FavouriteToggle.scoped.jsx";
 import { queries } from "@/api/api.js";
 import { createAnilistFetcher, sendAnilistFetcher } from "@/api/fetcherUtils.js";
@@ -235,7 +235,7 @@ export function Character() {
                 </ul>
                 <Show when={character().description}>
                   <div class="description">
-                    <Markdown text={character().description} />
+                    <ExpandableDescription text={character().description} />
                   </div>
                 </Show>
               </div>

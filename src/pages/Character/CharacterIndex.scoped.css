@@ -83,7 +83,6 @@
 
         .description {
           max-width: 100ch;
-          color: var(--text-muted);
         }
       }
     }

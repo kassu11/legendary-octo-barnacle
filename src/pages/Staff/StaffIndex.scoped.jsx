@@ -1,7 +1,7 @@
 import { useParams, useSearchParams } from "@solidjs/router";
 import { createEffect, createMemo, createSignal, ErrorBoundary, Match, Show, Switch } from "solid-js";
 import "./StaffIndex.scoped.css";
-import { Markdown } from "@/components/Markdown.scoped.jsx";
+import { ExpandableDescription } from "@/components/ExpandableDescription.scoped.jsx";
 import { FavouriteToggle } from "@/components/FavouriteToggle.scoped.jsx";
 import { queries } from "@/api/api.js";
 import { createAnilistFetcher, sendAnilistFetcher } from "@/api/fetcherUtils.js";
@@ -277,7 +277,7 @@ export function Staff() {
                 </ul>
                 <Show when={staff().description}>
                   <div class="description">
-                    <Markdown text={staff().description} />
+                    <ExpandableDescription text={staff().description} />
                   </div>
                 </Show>
               </div>
