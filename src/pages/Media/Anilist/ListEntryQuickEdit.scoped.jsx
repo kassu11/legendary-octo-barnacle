@@ -79,9 +79,12 @@ function ProgressIncrement(props) {
   const [repeat, setRepeat] = createSignal(props.entry.repeat ?? 0);
   // "progress" or "repeat" for each increase made on this media, only these can be undone
   const [increases, setIncreases] = createSignal([]);
-  const mediaId = createMemo(() => props.media.id);
-  createEffect(on(mediaId, () => setIncreases([]), { defer: true }));
   const [change, setChange] = createSignal();
+  const mediaId = createMemo(() => props.media.id);
+  createEffect(on(mediaId, () => batch(() => {
+    setIncreases([]);
+    setChange(undefined);
+  }), { defer: true }));
   const [saved, setSaved] = createSignal(false);
   const max = () => props.media[props.maxProgressKey];
   const canIncrement = () => !max() || progress() < max();
@@ -165,7 +168,7 @@ function ProgressIncrement(props) {
 
   const changeBubble = () => (
     <Show when={change()} keyed>{currentChange => (
-      <span class="change" classList={{ negative: currentChange.amount < 0 }} aria-hidden="true">
+      <span class="change" classList={{ negative: currentChange.amount < 0 }} aria-hidden="true" onAnimationEnd={() => setChange(undefined)}>
         {currentChange.amount > 0 ? "+" : "−"}{Math.abs(currentChange.amount)}
       </span>
     )}</Show>
