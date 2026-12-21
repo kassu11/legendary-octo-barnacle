@@ -12,8 +12,8 @@ import { StatsMediaOverview } from "./pages/User/Stats/Overview/UserStatsOvervie
 import { StatsMediaGenres } from "./pages/User/Stats/Genres/UserStatsGenresIndex.jsx";
 import { StatsMediaTags } from "./pages/User/Stats/Tags/UserStatsTagsIndex.jsx";
 import { StatsAnimeStudios } from "./pages/User/Stats/Studios/UserStatsStudiosIndex.jsx";
-import { StatsAnimeVoiceActors } from "./pages/User/Stats/VoiceActors/UserStatsVoiceActorsIndex.scoped.jsx";
-import { StatsMediaStaff } from "./pages/User/Stats/Staff/UserStatsStaffIndex.scoped.jsx";
+import { StatsAnimeVoiceActors } from "./pages/User/Stats/VoiceActors/UserStatsVoiceActorsIndex.jsx";
+import { StatsMediaStaff } from "./pages/User/Stats/Staff/UserStatsStaffIndex.jsx";
 import Artist from "./pages/Artist/ArtistIndex.scoped.jsx";
 import Notifications from "./pages/Notifications/NotificationsIndex.scoped.jsx";
 import { MangaCharacters, AnimeCharacters, MangaStaff, AnimeStaff } from "./pages/Entities/EntitiesIndex.scoped.jsx";

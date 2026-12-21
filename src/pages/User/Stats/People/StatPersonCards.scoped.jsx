@@ -5,28 +5,28 @@ import { MediaCard } from "@/components/media/MediaCard.scoped.jsx";
 import { PersonHoverCard } from "@/components/media/PersonHoverCard.scoped.jsx";
 import { GridReelAutoFill } from "@/components/ui/GridReelAutoFill.scoped.jsx";
 import { formatTitleToUrl } from "@/utils/formatUtils.js";
-import "./VoiceActorCards.scoped.css";
+import "./StatPersonCards.scoped.css";
 
-// Actors that are only scrolled past don't use the rate limit
+// People that are only scrolled past don't use the rate limit
 const FETCH_DELAY = 150;
 
-export function VoiceActorCards(props) {
+export function StatPersonCards(props) {
   const [expanded, setExpanded] = createSignal(false);
   const shownIds = () => expanded() ? props.ids : props.ids.slice(0, props.previewSize);
 
   onMount(() => {
-    const timeout = setTimeout(() => props.fetchPreviewCards(props.actor, props.view), FETCH_DELAY);
+    const timeout = setTimeout(() => props.fetchPreviewCards(props.person, props.view), FETCH_DELAY);
     onCleanup(() => clearTimeout(timeout));
   });
 
   const showAll = e => {
     if (expanded() || e.currentTarget.scrollLeft <= 0) return;
     setExpanded(true);
-    props.fetchAllCards(props.actor, props.view);
+    props.fetchAllCards(props.person, props.view);
   };
 
   return (
-    <div data-scope-root class="voice-actor-cards">
+    <div data-scope-root class="stat-person-cards">
       <GridReelAutoFill scoped class="grid-reel-auto-fill" onScroll={showAll}>
         <For each={shownIds()}>{id => (
           <Switch>

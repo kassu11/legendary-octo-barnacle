@@ -1,5 +1,5 @@
 @layer layout {
-  .voice-actors-container {
+  .people-container {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
 
@@ -22,7 +22,7 @@
       transition-behavior: allow-discrete;
     }
 
-    .voice-actors {
+    .people {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       gap: 1rem;

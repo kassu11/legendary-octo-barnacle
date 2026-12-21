@@ -4,6 +4,9 @@ query ($name: String) {
     name
     statistics {
       manga {
+        count
+        minutesWatched
+        chaptersRead
         staff {
           staff {
             id
