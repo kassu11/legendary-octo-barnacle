@@ -39,7 +39,7 @@ export const fetchActivityLinkedMedia = activities => {
     name: "Anilist linked media",
     setValue: res => {
       for (const page of Object.values(res.data.data)) {
-        for (const media of page.media) storeAnilistMediaById(media.id, media);
+        for (const media of page.media) storeAnilistMediaById(media.id, { data: media, modified: res.modified });
       }
     },
   });
@@ -93,19 +93,26 @@ export const logoutUser = () => {
   batch(() => {
     setToken2(null);
     setAuthUserData(null);
-    setGlobalEditedMedia(reconcile({}));
+    setGlobalEdits(reconcile({ media: {} }));
   });
 };
 
 // Cached responses are not refetched after every reload, so edits have to outlive the page to keep hiding stale cache data.
-// Lists apply these edits on top of their cached data, so the edits replace the cached data without a refetch
-const [globalEditedMedia, setGlobalEditedMedia] = createStore(getSessionStorageJson("LOB-edited-entries", {}));
-export { globalEditedMedia };
-// The whole entry is replaced, so readers that track only the media id also see edits to nested fields like the dates. Deleted entries are stored as null
-export const storeGlobalEditedMedia = (mediaId, entry) => setGlobalEditedMedia({ [mediaId]: entry });
+// Lists apply these edits on top of their cached data, so the edits replace the cached data without a refetch.
+// Each edit is { data, modified } like a fetcher response. Deleted entries have null data
+const [globalEdits, setGlobalEdits] = createStore(getSessionStorageJson("LOB-global-edits", { media: {} }));
+export { globalEdits };
+// The whole edit is replaced, so readers that track only the media id also see edits to nested fields like the dates
+export const storeGlobalEditedMedia = (mediaId, entry) => setGlobalEdits("media", { [mediaId]: { data: entry, modified: Date.now() } });
 createRoot(() => {
-  createEffect(() => setSessionStorageJson("LOB-edited-entries", globalEditedMedia));
+  createEffect(() => setSessionStorageJson("LOB-global-edits", globalEdits));
 });
+// Edits from before the last reload are only newer than responses that were fetched before them.
+// Fresh responses can have newer edits from other devices that the old edit would hide. Responses without a time (preloaded data) always get the edit
+export const mediaEditNewerThan = (mediaId, modified) => {
+  const edit = globalEdits.media[mediaId];
+  if (edit && (edit.modified > tabTime || !(edit.modified <= modified))) return edit.data;
+};
 
 // Home activity feeds that are not currently open can still have these activities inside their cache
 const deletedActivityIds = new Set(getSessionStorageJson("LOB-deleted-activity-ids", []));

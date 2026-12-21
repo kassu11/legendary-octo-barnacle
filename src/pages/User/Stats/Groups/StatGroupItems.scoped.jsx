@@ -47,7 +47,7 @@ export function StatGroupItems(props) {
           </A>
         </div>
         <StatGroupCardStats type={props.type} group={group} totalCount={props.totals.count} planned={props.planned} />
-        <StatGroupMediaCards type={props.type} media={group.media} />
+        <StatGroupMediaCards type={props.type} media={group.media} modified={props.modified} />
       </div>
     )}</StatGroupVirtualGrid>
   );

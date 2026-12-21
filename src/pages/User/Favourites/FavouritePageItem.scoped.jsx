@@ -32,7 +32,7 @@ export function FavouritePageItemScoped(props) {
       />
       <Switch>
         <Match when={type === "anime" || type === "manga"}>
-          <MediaCard media={props.edge.node} coverFadeIn showHaltedStatus showAdult hideTitle hoverCard />
+          <MediaCard media={props.edge.node} modified={props.modified} coverFadeIn showHaltedStatus showAdult hideTitle hoverCard />
         </Match>
         <Match when={type === "characters"}>
           <A scoped class="person" href={"/ani/character/" + props.edge.node.id + "/" + formatTitleToUrl(props.edge.node.name.userPreferred)}>

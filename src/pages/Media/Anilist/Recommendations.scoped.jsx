@@ -95,6 +95,7 @@ export function MediaInfoRecommendations() {
   const sortValues = createMemo(() => searchParams.sort ? arrayUtils.wrapToArray(searchParams.sort) : [SORT_OPTIONS[0].id]);
 
   const [visibleRecommendations, setVisibleRecommendations] = createSignal([]);
+  const [recommendationModified, setRecommendationModified] = createSignal(new Map());
   const [formatCounts, setFormatCounts] = createSignal({});
   const [statusCounts, setStatusCounts] = createSignal({});
   const [totalCount, setTotalCount] = createSignal(0);
@@ -103,7 +104,10 @@ export function MediaInfoRecommendations() {
   createRenderEffect(() => {
     const responses = recommendationsData();
     const preview = previewRecommendations()?.nodes || [];
-    const pages = responses.length ? responses.map(res => res.data.data.Media.recommendations) : [{ nodes: preview }];
+    const pages = responses.length
+      ? responses.map(res => ({ recommendations: res.data.data.Media.recommendations, modified: res.modified }))
+      : [{ recommendations: { nodes: preview } }];
+    const previewModified = anilistData()?.modified;
     const previewNodes = {};
     for (const node of preview) previewNodes[node.id] = node;
 
@@ -114,10 +118,11 @@ export function MediaInfoRecommendations() {
     const statuses = {};
     const visible = [];
     const sortFields = new Map();
+    const modifiedTimes = new Map();
     let index = 0;
 
     for (const page of pages) {
-      for (const node of page.nodes) {
+      for (const node of page.recommendations.nodes) {
         const media = node.mediaRecommendation;
         if (!media) continue;
         index++;
@@ -130,6 +135,7 @@ export function MediaInfoRecommendations() {
         if (regex && !regex.test(media.title.userPreferred)) continue;
         const entry = previewNodes[node.id] ?? node;
         visible.push(entry);
+        modifiedTimes.set(entry, previewNodes[node.id] ? previewModified : page.modified);
         sortFields.set(entry, { index, title: media.title.userPreferred, score: media.averageScore || 0, popularity: media.popularity || 0 });
       }
     }
@@ -152,7 +158,8 @@ export function MediaInfoRecommendations() {
       setFormatCounts(formats);
       setStatusCounts(statuses);
       setTotalCount(index);
-      setHasNextPage(responses.length === 0 || pages.at(-1).pageInfo.hasNextPage);
+      setHasNextPage(responses.length === 0 || pages.at(-1).recommendations.pageInfo.hasNextPage);
+      setRecommendationModified(modifiedTimes);
       setVisibleRecommendations(visible);
     });
   });
@@ -214,6 +221,7 @@ export function MediaInfoRecommendations() {
           return (
             <MediaCard
               media={entry.mediaRecommendation}
+              modified={recommendationModified().get(entry)}
               coverFadeIn
               showScore
               showStatus

@@ -15,7 +15,7 @@ import { createTimer } from "@/hooks/createTimer.js";
 import { formatMSToString } from "@/utils/timeUtils.js";
 import { asserts, arrayUtils } from "@/utils/utils.js";
 import { unwrap } from "solid-js/store";
-import { authedUserId, authUserData, globalEditedMedia, historyNavigation, scrollToSubNavigation, setUserMediaListAutoSave, storeGlobalEditedMedia, userMediaListAutoSave, usersMediaIds } from "@/state/globalState";
+import { authedUserId, authUserData, globalEdits, historyNavigation, scrollToSubNavigation, mediaEditNewerThan, setUserMediaListAutoSave, storeGlobalEditedMedia, userMediaListAutoSave, usersMediaIds } from "@/state/globalState";
 import { createUsersMediaIdsFetch } from "@/hooks/createUsersMediaIdsFetch.js";
 import { createCleanUpAbortController } from "@/utils/abortUtils";
 import { COMBINED_LIST } from "@/constants/mediaLists.js";
@@ -82,6 +82,7 @@ export function UserMediaList() {
   let editedCollectionSource;
   const mediaListCollection = createMemo(previous => {
     const collection = userMediaData()?.data.data.MediaListCollection;
+    const modified = userMediaData()?.modified;
     if (listUpdatesPaused() && collection === editedCollectionSource) return previous;
     editedCollectionSource = collection;
     if (!collection || collection.user.id !== authedUserId()) return collection;
@@ -90,7 +91,7 @@ export function UserMediaList() {
     const editedEntries = new Map();
     collection.lists.forEach((list, listIndex) => {
       for (const entry of list.entries) {
-        const edit = globalEditedMedia[entry.media.id];
+        const edit = mediaEditNewerThan(entry.media.id, modified);
         if (edit === undefined) {
           lists[listIndex].entries.push(entry);
           continue;
@@ -107,8 +108,8 @@ export function UserMediaList() {
       if (!list.entries.includes(entry)) list.entries.push(entry);
     };
     const type = params.type.toUpperCase();
-    for (const mediaId in globalEditedMedia) {
-      const edit = globalEditedMedia[mediaId];
+    for (const mediaId in globalEdits.media) {
+      const edit = mediaEditNewerThan(mediaId, modified);
       const editedEntry = editedEntries.has(+mediaId) ? editedEntries.get(+mediaId) : edit?.media?.type === type && { ...unwrap(edit) };
       if (!editedEntry) continue;
       if (!editedEntry.hiddenFromStatusLists) addToList(editedEntry, converStatusToListName(editedEntry.status, params.type), false);
@@ -308,7 +309,10 @@ export function UserMediaList() {
     return sentCollection?.lists[listIndex]?.entries[entryIndex];
   };
   // Scores saved after the list was sent are only in the edits
-  const savedScore = mediaId => globalEditedMedia[mediaId] ? globalEditedMedia[mediaId].score : sentEntry(mediaId)?.score;
+  const savedScore = mediaId => {
+    const edit = mediaEditNewerThan(mediaId, sentUserMediaData?.modified);
+    return edit ? edit.score : sentEntry(mediaId)?.score;
+  };
 
   // Score shown in the score input, empty when the selected entries have different scores
   const selectedScore = createMemo(() => {
@@ -355,7 +359,7 @@ export function UserMediaList() {
           const savedEntries = Object.values(json.data ?? {}).filter(Boolean);
           setListUpdatesPaused(!resortList);
           // The saved entries don't have the media, the list merges them with its own entries. Entries that were added during this session keep their media
-          for (const entry of savedEntries) storeGlobalEditedMedia(entry.mediaId, { ...unwrap(globalEditedMedia)[entry.mediaId], ...entry });
+          for (const entry of savedEntries) storeGlobalEditedMedia(entry.mediaId, { ...unwrap(globalEdits.media[entry.mediaId]?.data), ...entry });
 
           if (!resortList) {
             setAutoSavedScores(current => {

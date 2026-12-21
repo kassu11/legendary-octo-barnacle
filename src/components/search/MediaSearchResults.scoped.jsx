@@ -164,6 +164,7 @@ export function MediaSearchResults(props) {
             aniRes.data.data.page1.media.forEach(media => {
               // we don't want the debug enviroment to always fetchs, so we pretend like the data is always fresh
               media.tabTime = settings.debug ? tabTime : aniRes.modified;
+              media.modified = aniRes.modified;
               // media.tabTime = res.modified;
             });
 
@@ -243,6 +244,7 @@ export function MediaSearchResults(props) {
         res.data.data.Page.media.forEach(media => {
           // we don't want the debug enviroment to always fetchs, so we pretend like the data is always fresh
           media.tabTime = settings.debug ? tabTime : res.modified;
+          media.modified = res.modified;
           // media.tabTime = res.modified;
         });
 
@@ -373,7 +375,7 @@ export function MediaSearchResults(props) {
                     preventZoomIn.add(media.id);
 
                     return (
-                      <MediaCard scoped class="media-card" showScore showStatus showHaltedStatus showAdult={showAdult()} quickActions hoverCard cardZoomIn={animate} coverFadeIn={animate} loading={media?.tabTime < tabTime} media={media} rank={mediaRanks()[index()]} characterRole={media && props.characterRoles?.get(media.id)} voiceActorLanguages={props.voiceActorLanguages} staffRole={media && props.staffRoles?.get(media.id)} data-fetch-index={media?.tabTime < tabTime || media === LOADER ? index() : undefined} />
+                      <MediaCard scoped class="media-card" showScore showStatus showHaltedStatus showAdult={showAdult()} quickActions hoverCard cardZoomIn={animate} coverFadeIn={animate} loading={media?.tabTime < tabTime} media={media} modified={media?.modified} rank={mediaRanks()[index()]} characterRole={media && props.characterRoles?.get(media.id)} voiceActorLanguages={props.voiceActorLanguages} staffRole={media && props.staffRoles?.get(media.id)} data-fetch-index={media?.tabTime < tabTime || media === LOADER ? index() : undefined} />
                     );
                   }}</VirtualGrid>
                 }>
@@ -381,7 +383,7 @@ export function MediaSearchResults(props) {
                     const index = () => mediaIndices()[i()];
 
                     return (
-                      <MediaRowCard scoped class="row-card" showStatus showType type={props.type} loading={media?.tabTime < tabTime} media={media} rank={mediaRanks()[index()]} characterRole={media && props.characterRoles?.get(media.id)} voiceActorLanguages={props.voiceActorLanguages} staffRole={media && props.staffRoles?.get(media.id)} data-fetch-index={media?.tabTime < tabTime || media === LOADER ? index() : undefined} />
+                      <MediaRowCard scoped class="row-card" showStatus showType type={props.type} loading={media?.tabTime < tabTime} media={media} modified={media?.modified} rank={mediaRanks()[index()]} characterRole={media && props.characterRoles?.get(media.id)} voiceActorLanguages={props.voiceActorLanguages} staffRole={media && props.staffRoles?.get(media.id)} data-fetch-index={media?.tabTime < tabTime || media === LOADER ? index() : undefined} />
                     );
                   }}</VirtualList>
                 </Show>

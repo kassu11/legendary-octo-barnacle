@@ -71,7 +71,7 @@ export function User(props) {
   }
 
   return (
-    <UserContext.Provider value={{ user: () => userData().data.data.User, following }}>
+    <UserContext.Provider value={{ user: () => userData().data.data.User, userModified: () => userData().modified, following }}>
       <Switch>
         <Match when={userError()}>
           <UserUnavailable reason={userError().reason} message={userError().message} userName={params.name} />

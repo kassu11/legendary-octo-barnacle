@@ -14,6 +14,7 @@ export function RecommendationsPreview(props) {
             <Show when={node.mediaRecommendation}>
               <MediaCard
                 media={node.mediaRecommendation}
+                modified={props.modified}
                 coverFadeIn
                 showScore
                 showStatus

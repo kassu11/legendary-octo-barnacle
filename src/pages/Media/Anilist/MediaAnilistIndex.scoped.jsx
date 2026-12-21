@@ -27,7 +27,7 @@ import { createAnilistFetcher, createJsonGetFetcher, sendAnilistFetcher, sendFet
 import { setFetcherValueToStorage } from "@/utils/storageUtils.js";
 import { MediaPageApiSwitcher } from "./MediaPageApiSwitcher.scoped.jsx";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
-import { authUserData, globalEditedMedia, mediaPageAnilistData, scrollToSubNavigation, setMediaPageAnilistData } from "@/state/globalState";
+import { authUserData, mediaEditNewerThan, mediaPageAnilistData, scrollToSubNavigation, setMediaPageAnilistData } from "@/state/globalState";
 import { ListEntryQuickEdit } from "./ListEntryQuickEdit.scoped.jsx";
 import { ChevronDownIcon } from "@/assets/icons.jsx";
 import useMediaQuery from "@/hooks/useMediaQuery.js";
@@ -83,7 +83,7 @@ export function MediaInfoContent(props) {
 
   const mediaListEntry = createMemo(() => {
     const media = mediaPageAnilistData()?.data.data.Media;
-    const editedEntry = globalEditedMedia[media?.id];
+    const editedEntry = mediaEditNewerThan(media?.id, mediaPageAnilistData()?.modified);
     return editedEntry === undefined ? media?.mediaListEntry : editedEntry;
   });
 
@@ -469,7 +469,7 @@ export function MediaInfoHome() {
   return (
     <ErrorBoundary fallback="Media page home content error">
       <Show when={anilistData()?.data.data.Media}>
-        <RelationsPreview relations={anilistData().data.data.Media.relations} href={mediaUrl(anilistData().data.data.Media) + "/relations"} />
+        <RelationsPreview relations={anilistData().data.data.Media.relations} modified={anilistData().modified} href={mediaUrl(anilistData().data.data.Media) + "/relations"} />
         <Characters characters={anilistData().data.data.Media.characterPreview?.edges} countryOfOrigin={anilistData().data.data.Media.countryOfOrigin} isAdult={anilistData().data.data.Media.isAdult} />
         <StaffPreview staff={anilistData().data.data.Media.staffPreview?.edges} isAdult={anilistData().data.data.Media.isAdult} />
         <Show when={accessToken()}>
@@ -483,6 +483,7 @@ export function MediaInfoHome() {
           mediaId={anilistData().data.data.Media.id}
           href={mediaUrl(anilistData().data.data.Media) + "/recommendations"}
           recommendations={anilistData().data.data.Media.recommendations}
+          modified={anilistData().modified}
           mutateCache={(i, node) => {
             mutateBothAnilistData(api => {
               api.data.data.Media.recommendations.nodes[i] = node;

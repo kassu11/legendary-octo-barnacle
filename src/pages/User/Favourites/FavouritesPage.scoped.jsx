@@ -58,7 +58,7 @@ export function FavouritesPageScoped(props) {
     <>
       <Intersection rootMargin="100px" onIntersection={() => setPage(props.page)}>
         <For each={favouritesData()?.data.data.User.favourites?.[type].edges}>{edge => (
-          <FavouritePageItemScoped edge={edge} />
+          <FavouritePageItemScoped edge={edge} modified={favouritesData().modified} />
         )}</For>
       </Intersection>
       <Show when={!loading() && favouritesData()?.data.data.User.favourites?.[type].pageInfo.hasNextPage}>

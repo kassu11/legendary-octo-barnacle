@@ -13,7 +13,7 @@ export function HorizontalCardRowScoped(props) {
       <SectionHeader scoped class="section-header" href={props.href} title={props.title} />
       <GridReelAutoFill scoped class="grid-reel-auto-fill">
         <For each={props.data || Array(7).fill(null)}>{media => (
-          <MediaCard scoped class="media-card" media={media} loading={props.loading} cardZoomIn coverFadeIn showScore showStatus showHaltedStatus quickActions hoverCard />
+          <MediaCard scoped class="media-card" media={media} modified={props.modified} loading={props.loading} cardZoomIn coverFadeIn showScore showStatus showHaltedStatus quickActions hoverCard />
         )}</For>
       </GridReelAutoFill>
     </section>

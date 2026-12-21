@@ -8,7 +8,7 @@ export function StatGroupMediaCards(props) {
     <div data-scope-root class="group-media-cards">
       <GridReelAutoFill scoped class="grid-reel-auto-fill">
         <For each={props.media}>{media => (
-          <MediaCard media={media} showAdult showHaltedStatus hideTitle hoverCard />
+          <MediaCard media={media} modified={props.modified} showAdult showHaltedStatus hideTitle hoverCard />
         )}</For>
       </GridReelAutoFill>
     </div>

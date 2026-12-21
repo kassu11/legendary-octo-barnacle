@@ -23,7 +23,7 @@ export function setSessionStorageJson(key, value, defaultValue) {
   set(key, safeStringifyJson(value, defaultValue));
 }
 
-const keysKeptOnClear = ["LOB-session-time", "LOB-edited-entries", "LOB-deleted-activity-ids"];
+const keysKeptOnClear = ["LOB-session-time", "LOB-global-edits", "LOB-deleted-activity-ids"];
 
 function set(key, value) {
   try {

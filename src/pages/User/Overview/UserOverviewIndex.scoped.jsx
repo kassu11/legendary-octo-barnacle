@@ -11,7 +11,7 @@ import { UserActivityReel } from "./UserActivityReel.scoped.jsx";
 import { UserAbout } from "./UserAbout.scoped.jsx";
 
 export function Overview() {
-  const { user } = useUser();
+  const { user, userModified } = useUser();
   const userId = createMemo(() => user().id);
   const favouritesUrl = () => "/user/" + user().name + "/favourites";
 
@@ -26,10 +26,10 @@ export function Overview() {
         </div>
         <div class="favourites">
           <Show when={user().favourites.anime.edges.length}>
-            <FavouriteMediaReel title="Favourite anime" href={favouritesUrl() + "/anime"} edges={user().favourites.anime.edges} />
+            <FavouriteMediaReel title="Favourite anime" href={favouritesUrl() + "/anime"} edges={user().favourites.anime.edges} modified={userModified()} />
           </Show>
           <Show when={user().favourites.manga.edges.length}>
-            <FavouriteMediaReel title="Favourite manga" href={favouritesUrl() + "/manga"} edges={user().favourites.manga.edges} />
+            <FavouriteMediaReel title="Favourite manga" href={favouritesUrl() + "/manga"} edges={user().favourites.manga.edges} modified={userModified()} />
           </Show>
           <Show when={user().favourites.characters.edges.length}>
             <FavouritesReel title="Favourite characters" href={favouritesUrl() + "/characters"} type="character" edges={user().favourites.characters.edges} />

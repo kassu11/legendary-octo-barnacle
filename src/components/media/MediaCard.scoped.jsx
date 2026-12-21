@@ -3,7 +3,7 @@ import { createEffect, createMemo, createSignal, on, Show, splitProps } from "so
 import { urlUtils } from "@/utils/utils";
 import "./MediaCard.scoped.css";
 import { ImageLoader } from "./ImageLoader.scoped";
-import { globalEditedMedia, setMediaPageAnilistData } from "@/state/globalState";
+import { globalEdits, mediaEditNewerThan, setMediaPageAnilistData } from "@/state/globalState";
 import { createHover, HoverPortal } from "@/hooks/createHover";
 import { MediaHoverCard } from "./MediaHoverCard.scoped";
 import { MediaQuickActions } from "./MediaQuickActions.scoped";
@@ -22,6 +22,7 @@ import { CheckIcon } from "@/assets/icons.jsx";
  * @param {Object} props
  * @param {Object} [props.media] Anilist media, card renders as an empty skeleton without it
  * @param {Object} [props.mediaListEntry] List entry to show, overrides the session edits and media.mediaListEntry
+ * @param {number} props.modified Time when the response with the media was received (fetcher res.modified). Session edits from before the last reload only apply when they are newer. Required with media, unless ignoreGlobalEdits is set
  * @param {boolean} [props.loading] Grays out the card while new data is being fetched
  * @param {number} [props.rank] Rank badge shown in the top left corner
  * @param {boolean} [props.cardZoomIn] Zoom in animation when the card is mounted (not reactive)
@@ -61,7 +62,7 @@ import { CheckIcon } from "@/assets/icons.jsx";
  * @param {boolean} [props.selected] Use with selectable
  */
 export function MediaCard(props) {
-  const [badges, local, scoping] = splitProps(props, ["showAdult", "showRepeats", "showNotes", "showHaltedStatus"], ["media", "mediaListEntry", "coverFadeIn", "loading", "cardZoomIn", "rank", "showScore", "showScoreDelta", "showStatus", "showFooter", "hideFooterScore", "scoreFormat", "progressIncrement", "showAdvancedScores", "afterProgressMutation", "onProgressIncrement", "ignoreGlobalEdits", "showEpisodesBehind", "quickActions", "otherUsersEntry", "afterMutation", "afterDelete", "hoverCard", "onHoverOpen", "showDates", "characterRole", "voiceActorLanguages", "staffRole", "recommendation", "recommendationMediaId", "afterRecommendationRating", "relationType", "hideTitle", "selectable", "selected", "children", "class"]);
+  const [badges, local, scoping] = splitProps(props, ["showAdult", "showRepeats", "showNotes", "showHaltedStatus"], ["media", "mediaListEntry", "modified", "coverFadeIn", "loading", "cardZoomIn", "rank", "showScore", "showScoreDelta", "showStatus", "showFooter", "hideFooterScore", "scoreFormat", "progressIncrement", "showAdvancedScores", "afterProgressMutation", "onProgressIncrement", "ignoreGlobalEdits", "showEpisodesBehind", "quickActions", "otherUsersEntry", "afterMutation", "afterDelete", "hoverCard", "onHoverOpen", "showDates", "characterRole", "voiceActorLanguages", "staffRole", "recommendation", "recommendationMediaId", "afterRecommendationRating", "relationType", "hideTitle", "selectable", "selected", "children", "class"]);
 
   // We don't want these to be reactive, because if they switch between animation, the animation will stop
   const { cardZoomIn } = local;
@@ -76,7 +77,7 @@ export function MediaCard(props) {
       return local.mediaListEntry;
     }
 
-    const entry = globalEditedMedia[local.media?.id];
+    const entry = mediaEditNewerThan(local.media?.id, local.modified);
     if (local.mediaListEntry !== undefined) {
       if (entry && entry.id === local.mediaListEntry?.id) {
         return { ...local.mediaListEntry, ...entry };
@@ -106,7 +107,7 @@ export function MediaCard(props) {
       return mediaListEntry();
     }
 
-    return globalEditedMedia[local.media?.id];
+    return globalEdits.media[local.media?.id]?.data;
   });
 
   // Plain accessors instead of inline ternaries, because the compiler wraps prop ternaries in a memo,

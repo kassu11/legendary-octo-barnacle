@@ -1,5 +1,5 @@
 import { Navigate, useLocation, useParams } from "@solidjs/router";
-import { createEffect, createMemo, createRenderEffect, createSignal, ErrorBoundary, For, Match, on, Show, Switch } from "solid-js";
+import { batch, createEffect, createMemo, createRenderEffect, createSignal, ErrorBoundary, For, Match, on, Show, Switch } from "solid-js";
 import { getSeasonInfo } from "@/utils/seasonUtils";
 import { queries } from "@/api/api";
 import { createAnilistFetcher, sendAnilistFetcher } from "@/api/fetcherUtils";
@@ -39,6 +39,7 @@ export function SearchPage() {
   const [error, setError] = createSignal();
   const [anilistBrowseLoading, setAnilistBrowseLoading] = createSignal(false);
   const [anilistBrowseData, setAnilistBrowseData] = createStore({});
+  const [anilistBrowseModified, setAnilistBrowseModified] = createSignal();
 
   const anilistBrowseController = createCleanUpAbortController();
   let anilistBrowseFetcher;
@@ -72,7 +73,11 @@ export function SearchPage() {
         }
       },
       setValue: (res, { fetcher: f }) => {
-        if (f.cacheKey === anilistBrowseFetcher.cacheKey) setAnilistBrowseData(reconcile(res.data.data));
+        if (f.cacheKey !== anilistBrowseFetcher.cacheKey) return;
+        batch(() => {
+          setAnilistBrowseData(reconcile(res.data.data));
+          setAnilistBrowseModified(res.modified);
+        });
       }
     });
   });
@@ -110,7 +115,7 @@ export function SearchPage() {
           <Show when={location.search || params.header}>
             <Navigate href={"/" + params.api + "/search/" + params.type + (params.header ? ("/" + params.header) : "") +  location.search} />
           </Show>
-          <BrowsePage cards={anilistBrowseData} loading={anilistBrowseLoading()} />
+          <BrowsePage cards={anilistBrowseData} modified={anilistBrowseModified()} loading={anilistBrowseLoading()} />
         </Match>
         <Match when={params.mode === "search"}>
           <div class="search-page" classList={{ sliding: seasonSwitch.sliding() }} ref={elem => pageElement = elem} onTouchStart={seasonSwitch.onTouchStart} onTouchEnd={seasonSwitch.onTouchEnd} onTouchCancel={seasonSwitch.onTouchCancel}>

@@ -39,10 +39,12 @@ export function StatGroups(props) {
   // Each post has its own media, so a late result of an older post can't take media from a newer list
   let requestId = 0;
   let mediaById = {};
+  let mediaModified;
   worker.onmessage = ({ data }) => {
     if (data.requestId !== requestId) return;
     setSearchMatches(data.matches);
     if (!data.started) return;
+    data.modified = mediaModified;
     for (const set of [data.started, data.planned]) {
       for (const group of set.groups) group.media = group.mediaIds.map(id => mediaById[id]);
     }
@@ -66,6 +68,7 @@ export function StatGroups(props) {
         if (f.cacheKey !== userListFetcher.cacheKey) return;
         const collection = res.data.data.MediaListCollection;
         mediaById = {};
+        mediaModified = res.modified;
         const entries = [];
         // Custom lists repeat the entries of the status lists, and entries hidden from the status lists are only in the custom lists
         for (const list of collection.lists) {
@@ -110,7 +113,7 @@ export function StatGroups(props) {
     <div class="groups-container" classList={{ loading: userGroupsData()?.type !== params.type }}>
       <LoaderCircle scoped class="loader-circle" />
       <Show when={userGroupsData()}>
-        <StatGroupList title={props.title} group={props.group} userName={user().name} type={userGroupsData().type} maxScore={userGroupsData().maxScore} searchMatches={searchMatches()} started={userGroupsData().started} planned={userGroupsData().planned} />
+        <StatGroupList title={props.title} group={props.group} userName={user().name} type={userGroupsData().type} maxScore={userGroupsData().maxScore} searchMatches={searchMatches()} started={userGroupsData().started} planned={userGroupsData().planned} modified={userGroupsData().modified} />
       </Show>
     </div>
   );
@@ -153,7 +156,7 @@ function StatGroupList(props) {
           <Show when={props.searchMatches} fallback={"No " + props.title.toLowerCase() + "."}>No {props.title.toLowerCase()} match the search.</Show>
         </p>
       }>
-        <StatGroupItems group={props.group} type={props.type} userName={props.userName} groups={shownGroups()} totals={groupSet().totals} metric={metric()} maxScore={props.maxScore} planned={planned()} />
+        <StatGroupItems group={props.group} type={props.type} userName={props.userName} groups={shownGroups()} totals={groupSet().totals} metric={metric()} maxScore={props.maxScore} planned={planned()} modified={props.modified} />
       </Show>
     </section>
   );

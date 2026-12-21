@@ -10,7 +10,7 @@ export function FavouriteMediaReel(props) {
       <SectionHeader noScroll href={props.href} title={props.title} />
       <GridReelAutoFill scoped class="grid-reel-auto-fill">
         <For each={props.edges}>{edge => (
-          <MediaCard media={edge.node} coverFadeIn showHaltedStatus showAdult hideTitle hoverCard />
+          <MediaCard media={edge.node} modified={props.modified} coverFadeIn showHaltedStatus showAdult hideTitle hoverCard />
         )}</For>
       </GridReelAutoFill>
     </div>

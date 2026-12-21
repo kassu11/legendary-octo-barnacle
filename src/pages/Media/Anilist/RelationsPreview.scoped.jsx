@@ -19,6 +19,7 @@ export function RelationsPreview(props) {
             <For each={edges()}>{edge => (
               <MediaCard
                 media={edge.node}
+                modified={props.modified}
                 relationType={edge.relationType}
                 coverFadeIn
                 showStatus

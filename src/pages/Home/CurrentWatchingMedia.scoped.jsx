@@ -3,7 +3,7 @@ import { unwrap } from "solid-js/store";
 import "./CurrentWatchingMedia.scoped.css";
 import { queries } from "@/api/api.js";
 import { createAnilistFetcher, sendAnilistFetcher } from "@/api/fetcherUtils.js";
-import { authedUserId, globalEditedMedia, token2 } from "@/state/globalState.js";
+import { authedUserId, globalEdits, mediaEditNewerThan, token2 } from "@/state/globalState.js";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
 import { skipAiredEpisodes } from "@/utils/timeUtils.js";
 import { MediaCard } from "@/components/media/MediaCard.scoped.jsx";
@@ -44,7 +44,7 @@ export function CurrentWatchingMediaScoped() {
           <SectionHeader scoped class="section-header" href={list().href} title={list().name} />
           <GridReelAutoFill scoped class="grid-reel-auto-fill">
             <For each={list().entries}>{entry => (
-              <MediaCard media={entry.media} mediaListEntry={entry} loading={currentMediaLoading()} coverFadeIn showScore hoverCard showDates showAdult showRepeats showNotes showHaltedStatus showFooter hideFooterScore showEpisodesBehind progressIncrement quickActions />
+              <MediaCard media={entry.media} mediaListEntry={entry} modified={currentMediaData().modified} loading={currentMediaLoading()} coverFadeIn showScore hoverCard showDates showAdult showRepeats showNotes showHaltedStatus showFooter hideFooterScore showEpisodesBehind progressIncrement quickActions />
             )}</For>
           </GridReelAutoFill>
         </section>
@@ -69,14 +69,14 @@ export function currentListsWithEdits(res) {
       name: list.name,
       entries: list.entries.filter(entry => {
         listedMediaIds.add(entry.media.id);
-        const edit = globalEditedMedia[entry.media.id];
+        const edit = mediaEditNewerThan(entry.media.id, res.modified);
         return edit === undefined || isCurrentEntry(edit);
       }),
     }));
   }
 
-  for (const mediaId in globalEditedMedia) {
-    const edit = globalEditedMedia[mediaId];
+  for (const mediaId in globalEdits.media) {
+    const edit = mediaEditNewerThan(mediaId, res.modified);
     if (!isCurrentEntry(edit) || !edit.media || listedMediaIds.has(+mediaId)) continue;
     const entry = unwrap(edit);
     const type = entry.media.type.toLowerCase();

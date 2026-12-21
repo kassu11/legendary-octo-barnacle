@@ -8,7 +8,7 @@ import { MediaCard } from "@/components/media/MediaCard.scoped.jsx";
 import { MediaQuickActions } from "@/components/media/MediaQuickActions.scoped.jsx";
 import { UserHoverCard } from "@/components/user/UserHoverCard.scoped.jsx";
 import { createHover } from "@/hooks/createHover";
-import { globalEditedMedia, setMediaPageAnilistData } from "@/state/globalState.js";
+import { mediaEditNewerThan, setMediaPageAnilistData } from "@/state/globalState.js";
 import "./NotificationCard.scoped.css";
 
 const userUrl = user => "/user/" + user.name;
@@ -70,7 +70,10 @@ export function NotificationCard(props) {
     if (target().media) setMediaPageAnilistData({ data: { data: { Media: target().media } } });
   };
 
-  const mediaListEntry = () => globalEditedMedia[target().media.id] ?? target().media.mediaListEntry;
+  const mediaListEntry = () => {
+    const edit = mediaEditNewerThan(target().media.id, props.notification.modified);
+    return edit === undefined ? target().media.mediaListEntry : edit;
+  };
   const hover = createHover({ keepOpenOnClick: true });
 
   return (
@@ -98,7 +101,7 @@ export function NotificationCard(props) {
       <div class="image-container" classList={{ avatar: target().avatar }}>
         <Switch fallback={<div class="image-placeholder" />}>
           <Match when={target().media}>
-            <MediaCard media={target().media} hideTitle hoverCard />
+            <MediaCard media={target().media} modified={props.notification.modified} hideTitle hoverCard />
           </Match>
           <Match when={target().avatar}>
             <A scoped class="image-link" href={userUrl(local.notification.user)} aria-label={local.notification.user.name}>

@@ -85,7 +85,7 @@ export function UserSequels() {
       setValue: res => {
         const media = {};
         for (const page of Object.values(res.data.data)) {
-          for (const entry of page.media) media[entry.id] = entry;
+          for (const entry of page.media) media[entry.id] = { data: entry, modified: res.modified };
         }
         setStore(media);
       },
@@ -218,11 +218,11 @@ export function UserSequels() {
             }>
               <Show when={userMediaListCardStyle() === "rows"} fallback={
                 <VirtualGrid each={listData.data[relationList.id]}>{media => (
-                  <MediaCard showScore showStatus quickActions hoverCard media={store[media.id] ?? media} onHoverOpen={() => fetchMediaAround(listData.data[relationList.id], media.id)} />
+                  <MediaCard showScore showStatus quickActions hoverCard media={store[media.id]?.data ?? media} modified={store[media.id]?.modified ?? userSequelsData()?.modified} onHoverOpen={() => fetchMediaAround(listData.data[relationList.id], media.id)} />
                 )}</VirtualGrid>
               }>
                 <VirtualList cacheKey={`sequels-${name()}-${params.type}-${relationList.id}`} each={listData.data[relationList.id]}>{media => (
-                  <MediaRowCard type={params.type} showStatus media={store[media.id] ?? media} onHoverOpen={() => fetchMediaAround(listData.data[relationList.id], media.id)} />
+                  <MediaRowCard type={params.type} showStatus media={store[media.id]?.data ?? media} modified={store[media.id]?.modified ?? userSequelsData()?.modified} onHoverOpen={() => fetchMediaAround(listData.data[relationList.id], media.id)} />
                 )}</VirtualList>
               </Show>
             </Show>

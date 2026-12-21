@@ -118,7 +118,7 @@ export function UserAdaptations(props) {
       setValue: res => {
         const media = {};
         for (const page of Object.values(res.data.data)) {
-          for (const entry of page.media) media[entry.id] = entry;
+          for (const entry of page.media) media[entry.id] = { data: entry, modified: res.modified };
         }
         setStore(media);
       },
@@ -243,11 +243,11 @@ export function UserAdaptations(props) {
         }>
           <Show when={userMediaListCardStyle() === "rows"} fallback={
             <VirtualGrid each={listData.data.ALL}>{media => (
-              <MediaCard showScore showStatus quickActions hoverCard media={store[media.id] ?? media} onHoverOpen={() => fetchMediaAround(media.id)} />
+              <MediaCard showScore showStatus quickActions hoverCard media={store[media.id]?.data ?? media} modified={store[media.id]?.modified ?? userRelationsData()?.modified} onHoverOpen={() => fetchMediaAround(media.id)} />
             )}</VirtualGrid>
           }>
             <VirtualList cacheKey={`adaptations-${name()}-${params.type}-${props.relationType}`} each={listData.data.ALL}>{media => (
-              <MediaRowCard showStatus media={store[media.id] ?? media} onHoverOpen={() => fetchMediaAround(media.id)} />
+              <MediaRowCard showStatus media={store[media.id]?.data ?? media} modified={store[media.id]?.modified ?? userRelationsData()?.modified} onHoverOpen={() => fetchMediaAround(media.id)} />
             )}</VirtualList>
           </Show>
         </Show>

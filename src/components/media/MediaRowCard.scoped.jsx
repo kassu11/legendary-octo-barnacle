@@ -9,7 +9,7 @@ import { MediaQuickActions } from "@/components/media/MediaQuickActions.scoped.j
 import { MediaStatusIcon } from "@/components/media/MediaStatusIcon.scoped.jsx";
 import { MediaRowCardCharacterRole } from "@/components/media/MediaRowCardCharacterRole.scoped.jsx";
 import { MediaRowCardStaffRole } from "@/components/media/MediaRowCardStaffRole.scoped.jsx";
-import { globalEditedMedia, setMediaPageAnilistData } from "@/state/globalState.js";
+import { globalEdits, mediaEditNewerThan, setMediaPageAnilistData } from "@/state/globalState.js";
 import "./MediaRowCard.scoped.css";
 
 /**
@@ -17,6 +17,7 @@ import "./MediaRowCard.scoped.css";
  * @param {Object} props
  * @param {Object} [props.media] Anilist media, card renders as an empty skeleton without it
  * @param {Object} [props.mediaListEntry] List entry to show, overrides the session edits and media.mediaListEntry
+ * @param {number} props.modified Time when the response with the media was received (fetcher res.modified). Session edits from before the last reload only apply when they are newer. Required with media, unless ignoreGlobalEdits is set
  * @param {boolean} [props.ignoreGlobalEdits] Shows mediaListEntry as given, without the session edits. For lists that already include the edits
  * @param {boolean} [props.showStatus] Users list status icon next to the title
  * @param {boolean} [props.otherUsersEntry] mediaListEntry belongs to another user, so the quick actions edit the viewers own entry instead
@@ -39,12 +40,12 @@ import "./MediaRowCard.scoped.css";
  * @param {boolean} [props.selected] Use with selectable
  */
 export function MediaRowCard(props) {
-  const [local, scoping] = splitProps(props, ["media", "mediaListEntry", "ignoreGlobalEdits", "showStatus", "otherUsersEntry", "afterMutation", "afterDelete", "rank", "type", "loading", "subgrid", "class", "characterRole", "voiceActorLanguages", "staffRole", "showDates", "onHoverOpen", "showProgress", "showType", "showUserScore", "scoreFormat", "selectable", "selected"]);
+  const [local, scoping] = splitProps(props, ["media", "mediaListEntry", "modified", "ignoreGlobalEdits", "showStatus", "otherUsersEntry", "afterMutation", "afterDelete", "rank", "type", "loading", "subgrid", "class", "characterRole", "voiceActorLanguages", "staffRole", "showDates", "onHoverOpen", "showProgress", "showType", "showUserScore", "scoreFormat", "selectable", "selected"]);
 
   return (
     <div {...scoping} data-scope-root classList={{ "media-row-card": !local.class, [local.class]: !!local.class, "subgrid": local.subgrid, "loading": local.loading, "selectable": local.selectable, "selected": local.selected }}>
       <Show when={local.media}>
-        <MediaRowCardContent media={local.media} mediaListEntry={local.mediaListEntry} ignoreGlobalEdits={local.ignoreGlobalEdits} showStatus={local.showStatus} otherUsersEntry={local.otherUsersEntry} afterMutation={local.afterMutation} afterDelete={local.afterDelete} rank={local.rank} type={local.type} loading={local.loading} characterRole={local.characterRole} voiceActorLanguages={local.voiceActorLanguages} staffRole={local.staffRole} showDates={local.showDates} onHoverOpen={local.onHoverOpen} showProgress={local.showProgress} showType={local.showType} showUserScore={local.showUserScore} scoreFormat={local.scoreFormat} selectable={local.selectable} />
+        <MediaRowCardContent media={local.media} mediaListEntry={local.mediaListEntry} modified={local.modified} ignoreGlobalEdits={local.ignoreGlobalEdits} showStatus={local.showStatus} otherUsersEntry={local.otherUsersEntry} afterMutation={local.afterMutation} afterDelete={local.afterDelete} rank={local.rank} type={local.type} loading={local.loading} characterRole={local.characterRole} voiceActorLanguages={local.voiceActorLanguages} staffRole={local.staffRole} showDates={local.showDates} onHoverOpen={local.onHoverOpen} showProgress={local.showProgress} showType={local.showType} showUserScore={local.showUserScore} scoreFormat={local.scoreFormat} selectable={local.selectable} />
       </Show>
     </div>
   );
@@ -59,7 +60,7 @@ function MediaRowCardContent(props) {
       return props.mediaListEntry;
     }
 
-    const entry = globalEditedMedia[props.media.id];
+    const entry = mediaEditNewerThan(props.media.id, props.modified);
     if (props.mediaListEntry !== undefined) {
       if (entry && entry.id === props.mediaListEntry?.id) {
         return { ...props.mediaListEntry, ...entry };
@@ -78,7 +79,7 @@ function MediaRowCardContent(props) {
   const status = createMemo(() => props.showStatus ? mediaListEntry()?.status : undefined);
 
   // Quick actions always edit the viewers own entry, which is only known when it has been edited during this session
-  const quickActionsEntry = createMemo(() => props.otherUsersEntry ? globalEditedMedia[props.media.id] : mediaListEntry());
+  const quickActionsEntry = createMemo(() => props.otherUsersEntry ? globalEdits.media[props.media.id]?.data : mediaListEntry());
 
   // Plain accessors instead of inline ternaries, because the compiler wraps prop ternaries in a memo,
   // which would be created without an owner when the callbacks are read inside event handlers

@@ -274,7 +274,7 @@ function appendInline(stack, text, singleLineBreaks) {
       i = embed.end;
     } else if (bareUrl) {
       const mediaId = anilistMediaId(bareUrl);
-      if (mediaId) append(<span class="media-card"><MediaCard scoped class="media-card" media={anilistMediaById[mediaId]} hoverCard /></span>);
+      if (mediaId) append(<span class="media-card"><MediaCard scoped class="media-card" media={anilistMediaById[mediaId]?.data} modified={anilistMediaById[mediaId]?.modified} hoverCard /></span>);
       else appendUrl(bareUrl);
       i += bareUrl.length;
     } else if (mention) {

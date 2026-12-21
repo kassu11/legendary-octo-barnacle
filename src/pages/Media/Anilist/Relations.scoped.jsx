@@ -154,6 +154,7 @@ export function MediaInfoRelations() {
               <li>
                 <MediaCard
                   media={edge.node}
+                  modified={anilistData()?.modified}
                   relationType={edge.relationType}
                   coverFadeIn
                   showScore
