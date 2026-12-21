@@ -305,6 +305,9 @@ const baseSettings = {
 //  Maybe this will cause raise condition if multiple tabs are opened
 // TODO: How to handle
 
+// TODO: Remove quickCache and the alwaysUseQuickCache setting when a proper architecture for scroll positions on history navigation is designed.
+//       This is a hack that makes nested requests (e.g. the user page) load fast enough to keep the scroll position.
+
 // Quick cache should only be used, when response body is small, and the request cache needs to respond immediately.
 // For example user page, has nested requests, so we want the top level user id request to be quick cached, so all the child requests that depend on the result, will load faster
 // Without this, its not possible to keep scroll position on user media list etc, when using history navigation.
@@ -367,6 +370,7 @@ export async function sendFetcher(fetcher, settings = {}) {
     if (settings.name) res.name = settings.name;
     settings.setValue({ ...res, cache: false }, { fetcher, settings });
     if (data) settings.cache?.set?.(res, { fetcher, settings });
+    if (data && settings.alwaysUseQuickCache) quickCache[fetcher.cacheKey] = res;
     settings.onStop?.(performance.now() - start);
     return;
   }
@@ -396,6 +400,7 @@ export async function sendFetcher(fetcher, settings = {}) {
 
         settings.setValue({ ...res, cache: false }, { fetcher, settings });
         if (data) settings.cache?.set?.(res, { fetcher, settings });
+        if (data && settings.alwaysUseQuickCache) quickCache[fetcher.cacheKey] = res;
       } catch (err) {
         if (modes.debug) console.error(err);
         settings.onError?.(err, { fetcher });
