@@ -2,8 +2,6 @@ import { useParams } from "@solidjs/router";
 import { useUser, useUserMediaList } from "@/state/providers.js";
 import { createEffect, createMemo, For, Index, onCleanup, Show } from "solid-js";
 import "./MediaListContainer.scoped.css";
-import { objectUtils } from "@/utils/utils.js";
-import { converStatusToListName } from "./UserMediaListIndex.scoped.jsx";
 import { MediaCard } from "@/components/media/MediaCard.scoped.jsx";
 import { listTitle } from "./SearchControls.scoped.jsx";
 import { COMBINED_LIST } from "@/constants/mediaLists.js";
@@ -17,55 +15,6 @@ export function MediaListContainerScoped(props) {
   const params = useParams();
   const {user} = useUser();
   const {isOwnProfile} = useUserMediaList();
-
-  // Moves the edited entry to the lists matching its new status and custom lists
-  // Without refreshing, the visible lists stay the same until the next refresh
-  function mutateEntry(entry, responseEntry, refreshList = true) {
-    responseEntry = objectUtils.mergeObjects(entry, responseEntry);
-    props.mutateMediaListCache(res => {
-      function pushEntryToList(name, isCustomList) {
-        const listIndex = res.data.data.MediaListCollection.lists.findIndex(list => list.name === name && list.isCustomList === isCustomList);
-        if (listIndex === -1) {
-          res.data.data.MediaListCollection.lists.push({
-            name,
-            isCustomList: false,
-            isCompletedList: false,
-            entries: []
-          });
-        }
-
-        const list = res.data.data.MediaListCollection.lists.at(listIndex);
-        list.entries.push(responseEntry);
-        props.listData().data.indecies[entry.media.id].push([listIndex === -1 ? res.data.data.MediaListCollection.lists.length - 1 : listIndex, list.entries.length - 1]);
-      }
-
-      props.listData().data.indecies[entry.media.id].forEach(([listIndex, entryIndex]) => {
-        res.data.data.MediaListCollection.lists[listIndex].entries.splice(entryIndex, 1);
-      });
-      props.listData().data.indecies[entry.media.id] = [];
-
-      if (!responseEntry.hiddenFromStatusLists) {
-        const name = converStatusToListName(responseEntry.status, params.type);
-        pushEntryToList(name, false);
-      }
-
-      for (const [listName, enabled] of Object.entries(responseEntry.customLists ?? {})) {
-        if (enabled) {
-          pushEntryToList(listName, true);
-        }
-      }
-      return res;
-    }, refreshList ? props.updateListInfo : undefined);
-  }
-
-  function deleteEntry(entry) {
-    props.mutateMediaListCache(res => {
-      props.listData().data.indecies[entry.media.id].forEach(([listIndex, entryIndex]) => {
-        res.data.data.MediaListCollection.lists[listIndex].entries.splice(entryIndex, 1);
-      });
-      return res;
-    }, props.updateListInfo);
-  }
 
   // Keep track of the entries sizes
   // This is used to keep the scroll position same when navigating back
@@ -226,11 +175,11 @@ export function MediaListContainerScoped(props) {
               </div>
               <Show when={userMediaListCardStyle() === "rows"} fallback={
                 <VirtualGrid each={list().entries}>{(entry, index) => (
-                  <MediaCard selectable={props.editMode} selected={props.editMode && props.selectedIds.has(entry.media.id)} data-list-index={listIndex} data-entry-index={index()} showScore showScoreDelta={props.showScoreDelta} showStatus={list().name === COMBINED_LIST} hoverCard showDates showAdult showRepeats showNotes showHaltedStatus showFooter showEpisodesBehind={entry.status === "CURRENT" || entry.status === "REPEATING"} showAdvancedScores scoreFormat={user().mediaListOptions.scoreFormat} progressIncrement={isOwnProfile()} quickActions otherUsersEntry={!isOwnProfile()} media={entry.media} mediaListEntry={entryWithShownScore(entry)} afterMutation={responseEntry => mutateEntry(entry, responseEntry)} afterProgressMutation={responseEntry => mutateEntry(entry, responseEntry, false)} afterDelete={() => deleteEntry(entry)} />
+                  <MediaCard selectable={props.editMode} selected={props.editMode && props.selectedIds.has(entry.media.id)} data-list-index={listIndex} data-entry-index={index()} showScore showScoreDelta={props.showScoreDelta} showStatus={list().name === COMBINED_LIST} hoverCard showDates showAdult showRepeats showNotes showHaltedStatus showFooter showEpisodesBehind={entry.status === "CURRENT" || entry.status === "REPEATING"} showAdvancedScores scoreFormat={user().mediaListOptions.scoreFormat} progressIncrement={isOwnProfile()} quickActions otherUsersEntry={!isOwnProfile()} media={entry.media} mediaListEntry={entryWithShownScore(entry)} ignoreGlobalEdits onProgressIncrement={props.pauseListUpdates} afterMutation={props.resumeListUpdates} afterDelete={props.resumeListUpdates} />
                 )}</VirtualGrid>
               }>
                 <VirtualList cacheKey={`${params.name}-${params.type}-${list().name}`} each={list().entries}>{(entry, index) => (
-                  <MediaRowCard selectable={props.editMode} selected={props.editMode && props.selectedIds.has(entry.media.id)} data-list-index={listIndex} data-entry-index={index()} type={params.type} showStatus={list().name === COMBINED_LIST} showDates showProgress showUserScore scoreFormat={user().mediaListOptions.scoreFormat} otherUsersEntry={!isOwnProfile()} media={entry.media} mediaListEntry={entryWithShownScore(entry)} afterMutation={responseEntry => mutateEntry(entry, responseEntry)} afterDelete={() => deleteEntry(entry)} />
+                  <MediaRowCard selectable={props.editMode} selected={props.editMode && props.selectedIds.has(entry.media.id)} data-list-index={listIndex} data-entry-index={index()} type={params.type} showStatus={list().name === COMBINED_LIST} showDates showProgress showUserScore scoreFormat={user().mediaListOptions.scoreFormat} otherUsersEntry={!isOwnProfile()} media={entry.media} mediaListEntry={entryWithShownScore(entry)} ignoreGlobalEdits afterMutation={props.resumeListUpdates} afterDelete={props.resumeListUpdates} />
                 )}</VirtualList>
               </Show>
             </section>

@@ -90,8 +90,8 @@ function ProgressIncrement(props) {
   onCleanup(() => clearTimeout(savedTimeout));
   const afterSave = entry => {
     batch(() => {
-      props.afterMutation?.(entry);
       storeGlobalEditedMedia(entry.mediaId, entry);
+      props.afterMutation?.(entry);
       setSaved(true);
     });
     clearTimeout(savedTimeout);
@@ -235,8 +235,8 @@ function QuickScore(props) {
       const entry = await saveEntry({ mediaId: props.media.id, score: newScore });
       if (!entry || newScore !== score()) return;
       batch(() => {
-        props.afterMutation?.(entry);
         storeGlobalEditedMedia(entry.mediaId, entry);
+        props.afterMutation?.(entry);
       });
     }, SCORE_SAVE_DELAY);
   };

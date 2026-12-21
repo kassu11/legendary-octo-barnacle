@@ -18,7 +18,7 @@ import { ActiveQueries } from "@/components/filters/ActiveQueries.scoped.jsx";
 import { CardStyleToggle } from "@/components/search/CardStyleToggle.scoped.jsx";
 import { ListIcon, StatusIcon } from "@/assets/icons.jsx";
 import { skipAiredEpisodes } from "@/utils/timeUtils.js";
-import { byNextAiring, updateCachedEntry } from "./CurrentWatchingMedia.scoped.jsx";
+import { byNextAiring, currentListsWithEdits } from "./CurrentWatchingMedia.scoped.jsx";
 
 export function CurrentMediaList() {
   const params = useParams();
@@ -61,7 +61,7 @@ export function CurrentMediaList() {
     const mediaIds = new Set();
     const airing = [];
     const others = [];
-    for (const list of res.data.data[params.type].lists) {
+    for (const list of currentListsWithEdits(res)[params.type]) {
       if (listParam().length && !listParam().includes(list.name)) continue;
       for (const entry of list.entries) {
         // Custom lists repeat the entries of the status lists
@@ -92,11 +92,6 @@ export function CurrentMediaList() {
     ...createValueActiveQueries("status", statusParam(), status => ({ description: "Status: " + formatMediaStatus(status), icon: StatusIcon }), setSearchParams),
   ]);
 
-  const updateEntry = (mediaId, savedEntry) => {
-    updateCachedEntry(currentMediaData(), mediaId, savedEntry);
-    setCurrentMediaData(currentMediaData());
-  };
-
   return (
     <div class="current-media-list">
       <div class="header">
@@ -111,11 +106,11 @@ export function CurrentMediaList() {
         <Show when={entries().length} fallback={<p class="empty">No entries found</p>}>
           <Show when={currentMediaListCardStyle() === "rows"} fallback={
             <VirtualGrid each={entries()}>{entry => (
-              <MediaCard media={entry.media} mediaListEntry={entry} loading={currentMediaLoading()} coverFadeIn showScore hoverCard showDates showAdult showRepeats showNotes showHaltedStatus showFooter showEpisodesBehind showAdvancedScores scoreFormat={authUserData()?.data.mediaListOptions.scoreFormat} progressIncrement quickActions afterMutation={savedEntry => updateEntry(entry.media.id, savedEntry)} afterProgressMutation={savedEntry => updateCachedEntry(currentMediaData(), entry.media.id, savedEntry)} afterDelete={() => updateEntry(entry.media.id)} />
+              <MediaCard media={entry.media} mediaListEntry={entry} loading={currentMediaLoading()} coverFadeIn showScore hoverCard showDates showAdult showRepeats showNotes showHaltedStatus showFooter showEpisodesBehind showAdvancedScores scoreFormat={authUserData()?.data.mediaListOptions.scoreFormat} progressIncrement quickActions />
             )}</VirtualGrid>
           }>
             <VirtualList each={entries()}>{entry => (
-              <MediaRowCard type={params.type} showDates showProgress showUserScore scoreFormat={authUserData()?.data.mediaListOptions.scoreFormat} media={entry.media} mediaListEntry={entry} afterMutation={savedEntry => updateEntry(entry.media.id, savedEntry)} afterDelete={() => updateEntry(entry.media.id)} />
+              <MediaRowCard type={params.type} showDates showProgress showUserScore scoreFormat={authUserData()?.data.mediaListOptions.scoreFormat} media={entry.media} mediaListEntry={entry} />
             )}</VirtualList>
           </Show>
         </Show>

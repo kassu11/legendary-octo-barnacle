@@ -225,8 +225,8 @@ export function EditMediaEntriesProvider(props) {
             }
           }
           batch(() => {
-            mutates()?.mutateMedia?.(entry);
             storeGlobalEditedMedia(entry.mediaId, entry);
+            mutates()?.mutateMedia?.(entry);
           });
         } else {
           addApplicationNotification({ type: "error", message: "Failed to save media updates", duration: 30_000 });
@@ -544,8 +544,8 @@ export function EditMediaEntriesProvider(props) {
                 const res = await fetcherToFetch(fetcher);
                 if (res.status === 200) {
                   batch(() => {
-                    mutates()?.deleteMedia?.();
                     storeGlobalEditedMedia(mediaId, null);
+                    mutates()?.deleteMedia?.();
                   });
                 } else {
                   addApplicationNotification({ type: "error", message: "Failed to delete media", duration: 30_000 });

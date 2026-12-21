@@ -13,10 +13,9 @@ import { createAnilistFetcher, fetcherToFetch, sendAnilistFetcher } from "@/api/
 import { addApplicationNotification } from "@/state/notifications.js";
 import { createTimer } from "@/hooks/createTimer.js";
 import { formatMSToString } from "@/utils/timeUtils.js";
-import { isTypeFunction } from "@/utils/functionUtils.js";
 import { asserts, arrayUtils } from "@/utils/utils.js";
-import { setFetcherValueToStorage } from "@/utils/storageUtils.js";
-import { authUserData, globalEditedMedia, historyNavigation, scrollToSubNavigation, setUserMediaListAutoSave, storeGlobalEditedMedia, userMediaListAutoSave, usersMediaIds } from "@/state/globalState";
+import { unwrap } from "solid-js/store";
+import { authedUserId, authUserData, globalEditedMedia, historyNavigation, scrollToSubNavigation, setUserMediaListAutoSave, storeGlobalEditedMedia, userMediaListAutoSave, usersMediaIds } from "@/state/globalState";
 import { createUsersMediaIdsFetch } from "@/hooks/createUsersMediaIdsFetch.js";
 import { createCleanUpAbortController } from "@/utils/abortUtils";
 import { COMBINED_LIST } from "@/constants/mediaLists.js";
@@ -25,6 +24,7 @@ import { scrollYBelowNavigation } from "@/utils/scrollUtils.js";
 // Every entry is its own aliased mutation, so big saves are split into many requests
 const SCORE_SAVE_BATCH_SIZE = 10;
 const AUTO_SAVE_DELAY = 15_000;
+const SAVED_ENTRY_FIELDS = "id mediaId status score advancedScores progress progressVolumes repeat priority private hiddenFromStatusLists customLists notes updatedAt startedAt{year month day} completedAt{year month day}";
 
 export function UserMediaList() {
   const { user } = useUser();
@@ -67,12 +67,58 @@ export function UserMediaList() {
     });
   });
 
-  const mutateMediaListCache = (mutate, afterCallBack) => {
-    if (isTypeFunction(mutate)) mutate = mutate(untrack(userMediaData));
-    collectionMutated = true;
-    setFetcherValueToStorage(mutate, { sessionCache: false });
-    afterCallBack?.();
-  }
+  const isInList = (entry, list) => list.isCustomList
+    ? !!entry.customLists?.[list.name]
+    : !entry.hiddenFromStatusLists && list.name === converStatusToListName(entry.status, params.type);
+
+  // Progress increases and auto saved scores pause the list updates, so the edited cards don't move under the pointer. Scrolling resumes them
+  const [listUpdatesPaused, setListUpdatesPaused] = createSignal(false);
+  const resumeListUpdates = () => setListUpdatesPaused(false);
+  window.addEventListener("scroll", resumeListUpdates, { passive: true });
+  onCleanup(() => window.removeEventListener("scroll", resumeListUpdates));
+
+  // The session edits of the viewer are applied on top of the cached list, so the list doesn't need a refetch after an edit.
+  // Edited entries stay in place in the lists they still belong to, so the indexes of the other entries don't change
+  let editedCollectionSource;
+  const mediaListCollection = createMemo(previous => {
+    const collection = userMediaData()?.data.data.MediaListCollection;
+    if (listUpdatesPaused() && collection === editedCollectionSource) return previous;
+    editedCollectionSource = collection;
+    if (!collection || collection.user.id !== authedUserId()) return collection;
+
+    const lists = collection.lists.map(list => ({ ...list, entries: [] }));
+    const editedEntries = new Map();
+    collection.lists.forEach((list, listIndex) => {
+      for (const entry of list.entries) {
+        const edit = globalEditedMedia[entry.media.id];
+        if (edit === undefined) {
+          lists[listIndex].entries.push(entry);
+          continue;
+        }
+        if (!editedEntries.has(entry.media.id)) editedEntries.set(entry.media.id, edit && { ...entry, ...unwrap(edit), media: entry.media });
+        const editedEntry = editedEntries.get(entry.media.id);
+        if (editedEntry && isInList(editedEntry, list)) lists[listIndex].entries.push(editedEntry);
+      }
+    });
+
+    const addToList = (entry, name, isCustomList) => {
+      let list = lists.find(list => list.name === name && list.isCustomList === isCustomList);
+      if (!list) lists.push(list = { name, isCustomList, isCompletedList: false, entries: [] });
+      if (!list.entries.includes(entry)) list.entries.push(entry);
+    };
+    const type = params.type.toUpperCase();
+    for (const mediaId in globalEditedMedia) {
+      const edit = globalEditedMedia[mediaId];
+      const editedEntry = editedEntries.has(+mediaId) ? editedEntries.get(+mediaId) : edit?.media?.type === type && { ...unwrap(edit) };
+      if (!editedEntry) continue;
+      if (!editedEntry.hiddenFromStatusLists) addToList(editedEntry, converStatusToListName(editedEntry.status, params.type), false);
+      for (const [name, enabled] of Object.entries(editedEntry.customLists ?? {})) {
+        if (enabled) addToList(editedEntry, name, true);
+      }
+    }
+
+    return { ...collection, lists };
+  });
 
   const [searchParams, _setSearchParams] = useSearchParams();
   let worker;
@@ -124,9 +170,9 @@ export function UserMediaList() {
   );
 
   // The worker keeps the list data, so it is sent only when it changes. The results are indexes to the entries that the worker sent with the data.
-  // Reusing the same entry objects lets the cards of the entries that are still in the results stay rendered
-  let sentCollection, sentType, preparedData;
-  let collectionMutated = false;
+  // Reusing the same entry objects lets the cards of the entries that are still in the results stay rendered.
+  // The indexes of the results point to the lists of the sent collection
+  let sentCollection, sentUserMediaData, sentType, preparedData;
   // Only one filtering runs at a time. Filters that change during it wait for it, and its outdated result isn't rendered
   let workerBusy = false;
   let queuedPostObject;
@@ -136,12 +182,12 @@ export function UserMediaList() {
       queuedPostObject = postObject;
       return;
     }
-    const { collection, ...message } = postObject;
-    if (collection !== sentCollection || message.type !== sentType || collectionMutated) {
+    const { collection, userMediaData, ...message } = postObject;
+    sentUserMediaData = userMediaData;
+    if (collection !== sentCollection || message.type !== sentType) {
       message.data = collection;
       sentCollection = collection;
       sentType = message.type;
-      collectionMutated = false;
     }
     worker = worker instanceof Worker ? worker : new UserMediaListWorker();
     worker.onmessage = receiveFromWorker;
@@ -158,7 +204,7 @@ export function UserMediaList() {
       postToWorker(postObject);
       return;
     }
-    if (sentCollection !== untrack(userMediaData)?.data.data.MediaListCollection) return;
+    if (sentUserMediaData !== untrack(userMediaData)) return;
 
     const { entries, indecies, studios, tags, startedYears, completedYears } = preparedData;
     setListData({
@@ -191,7 +237,8 @@ export function UserMediaList() {
       }
 
       const postObject = {
-        collection: userMediaData()?.data.data.MediaListCollection,
+        userMediaData: userMediaData(),
+        collection: mediaListCollection(),
         search: search(),
         format: format(),
         status: status(),
@@ -245,7 +292,7 @@ export function UserMediaList() {
   createEffect(on(listData, () => setAutoSavedScores(new Map()), { defer: true }));
 
   const changeEditMode = enabled => {
-    if (!enabled && autoSavedScores().size) updateListInfo();
+    if (!enabled) resumeListUpdates();
     setEditMode(enabled);
     setSelectedIds(new Set());
     setPendingScores(new Map());
@@ -256,10 +303,12 @@ export function UserMediaList() {
     setPendingScores(new Map());
   }, { defer: true }));
 
-  const savedScore = mediaId => {
+  const sentEntry = mediaId => {
     const [listIndex, entryIndex] = listData().data?.indecies[mediaId]?.[0] ?? [];
-    return userMediaData()?.data.data.MediaListCollection.lists[listIndex]?.entries[entryIndex]?.score;
+    return sentCollection?.lists[listIndex]?.entries[entryIndex];
   };
+  // Scores saved after the list was sent are only in the edits
+  const savedScore = mediaId => globalEditedMedia[mediaId] ? globalEditedMedia[mediaId].score : sentEntry(mediaId)?.score;
 
   // Score shown in the score input, empty when the selected entries have different scores
   const selectedScore = createMemo(() => {
@@ -291,7 +340,7 @@ export function UserMediaList() {
     try {
       for (let i = 0; i < changes.length; i += SCORE_SAVE_BATCH_SIZE) {
         const batchChanges = changes.slice(i, i + SCORE_SAVE_BATCH_SIZE);
-        const mutation = `mutation{${batchChanges.map(([mediaId, score]) => `m${mediaId}:SaveMediaListEntry(mediaId:${mediaId},score:${score}){mediaId score}`).join(" ")}}`;
+        const mutation = `mutation{${batchChanges.map(([mediaId, score]) => `m${mediaId}:SaveMediaListEntry(mediaId:${mediaId},score:${score}){${SAVED_ENTRY_FIELDS}}`).join(" ")}}`;
         const res = await fetcherToFetch(createAnilistFetcher(mutation, {}, AbortSignal.timeout(30_000)));
         if (res?.status !== 200) {
           addApplicationNotification({ type: "error", message: "Failed to save the scores", duration: 30_000 });
@@ -304,15 +353,9 @@ export function UserMediaList() {
 
         batch(() => {
           const savedEntries = Object.values(json.data ?? {}).filter(Boolean);
-          mutateMediaListCache(cache => {
-            for (const entry of savedEntries) {
-              for (const [listIndex, entryIndex] of listData().data.indecies[entry.mediaId] ?? []) {
-                cache.data.data.MediaListCollection.lists[listIndex].entries[entryIndex].score = entry.score;
-              }
-              if (globalEditedMedia[entry.mediaId]) storeGlobalEditedMedia(entry.mediaId, "score", entry.score);
-            }
-            return cache;
-          }, resortList ? updateListInfo : undefined);
+          setListUpdatesPaused(!resortList);
+          // The saved entries don't have the media, the list merges them with its own entries. Entries that were added during this session keep their media
+          for (const entry of savedEntries) storeGlobalEditedMedia(entry.mediaId, { ...unwrap(globalEditedMedia)[entry.mediaId], ...entry });
 
           if (!resortList) {
             setAutoSavedScores(current => {
@@ -429,8 +472,8 @@ export function UserMediaList() {
         <MediaListContainerScoped
           listData={listData}
           isListVisible={isListVisible}
-          mutateMediaListCache={mutateMediaListCache}
-          updateListInfo={updateListInfo}
+          pauseListUpdates={() => setListUpdatesPaused(true)}
+          resumeListUpdates={resumeListUpdates}
           timer={formatMSToString(userMediaTime())}
           editMode={editMode()}
           selectedIds={selectedIds()}

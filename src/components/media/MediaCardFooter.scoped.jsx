@@ -88,8 +88,8 @@ function ProgressInfo(props) {
     }
 
     batch(() => {
-      props.afterProgressMutation?.(entry);
       storeGlobalEditedMedia(entry.mediaId, entry);
+      props.afterProgressMutation?.(entry);
     });
   }, 250, 2);
 

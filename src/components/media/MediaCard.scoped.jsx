@@ -29,6 +29,7 @@ import { CheckIcon } from "@/assets/icons.jsx";
  * @param {boolean} [props.showScore] Global average score badge in the top right corner
  * @param {boolean} [props.showScoreDelta] Badge in the top right corner with the difference between the users score and the global average score
  * @param {boolean} [props.showStatus] Users list status icon next to the title
+ * @param {boolean} [props.ignoreGlobalEdits] Shows mediaListEntry as given, without the session edits. For lists that already include the edits
  * @param {boolean} [props.quickActions] Edit and list status buttons when hovering the card
  * @param {boolean} [props.otherUsersEntry] mediaListEntry belongs to another user, so the quick actions edit the viewers own entry instead
  * @param {boolean} [props.showFooter] Users list progress and score at the bottom of the cover
@@ -37,6 +38,7 @@ import { CheckIcon } from "@/assets/icons.jsx";
  * @param {boolean} [props.progressIncrement] Footer progress becomes a button that increases it by one
  * @param {boolean} [props.showAdvancedScores] Users advanced scores as a tooltip when hovering the footer score
  * @param {Function} [props.afterProgressMutation] Called with the saved list entry after the progress has been increased through the footer
+ * @param {Function} [props.onProgressIncrement] Called right when the progress is increased through the footer, before it is saved
  * @param {Function} [props.afterMutation] Called with the saved list entry after the media has been edited through the quick actions
  * @param {Function} [props.afterDelete] Called after the list entry has been deleted through the quick actions
  * @param {boolean} [props.showEpisodesBehind] Red segment for each aired episode of an airing anime the user hasn't watched yet at the bottom of the cover (hidden above 18 episodes), and the count in the hover card
@@ -59,7 +61,7 @@ import { CheckIcon } from "@/assets/icons.jsx";
  * @param {boolean} [props.selected] Use with selectable
  */
 export function MediaCard(props) {
-  const [badges, local, scoping] = splitProps(props, ["showAdult", "showRepeats", "showNotes", "showHaltedStatus"], ["media", "mediaListEntry", "coverFadeIn", "loading", "cardZoomIn", "rank", "showScore", "showScoreDelta", "showStatus", "showFooter", "hideFooterScore", "scoreFormat", "progressIncrement", "showAdvancedScores", "afterProgressMutation", "showEpisodesBehind", "quickActions", "otherUsersEntry", "afterMutation", "afterDelete", "hoverCard", "onHoverOpen", "showDates", "characterRole", "voiceActorLanguages", "staffRole", "recommendation", "recommendationMediaId", "afterRecommendationRating", "relationType", "hideTitle", "selectable", "selected", "children", "class"]);
+  const [badges, local, scoping] = splitProps(props, ["showAdult", "showRepeats", "showNotes", "showHaltedStatus"], ["media", "mediaListEntry", "coverFadeIn", "loading", "cardZoomIn", "rank", "showScore", "showScoreDelta", "showStatus", "showFooter", "hideFooterScore", "scoreFormat", "progressIncrement", "showAdvancedScores", "afterProgressMutation", "onProgressIncrement", "ignoreGlobalEdits", "showEpisodesBehind", "quickActions", "otherUsersEntry", "afterMutation", "afterDelete", "hoverCard", "onHoverOpen", "showDates", "characterRole", "voiceActorLanguages", "staffRole", "recommendation", "recommendationMediaId", "afterRecommendationRating", "relationType", "hideTitle", "selectable", "selected", "children", "class"]);
 
   // We don't want these to be reactive, because if they switch between animation, the animation will stop
   const { cardZoomIn } = local;
@@ -70,6 +72,10 @@ export function MediaCard(props) {
 
   // A given entry can belong to another user, so session edits only override it when they are for the same entry
   const mediaListEntry = createMemo(() => {
+    if (local.ignoreGlobalEdits) {
+      return local.mediaListEntry;
+    }
+
     const entry = globalEditedMedia[local.media?.id];
     if (local.mediaListEntry !== undefined) {
       if (entry && entry.id === local.mediaListEntry?.id) {
@@ -149,7 +155,10 @@ export function MediaCard(props) {
           <div class="footer">
             <ImageLoader scoped class="cover" fadeIn={local.coverFadeIn} src={local.media.coverImage?.extraLarge || local.media.coverImage?.large} />
             <Show when={local.showFooter && mediaListEntry()}>
-              <MediaCardFooter scoped class="media-card-footer" media={local.media} entry={mediaListEntry()} hideScore={local.hideFooterScore} scoreFormat={local.scoreFormat} progressIncrement={local.progressIncrement} showAdvancedScores={local.showAdvancedScores} afterProgressMutation={local.afterProgressMutation} onProgressChange={(key, value) => key === "progress" && setProgress(value)} />
+              <MediaCardFooter scoped class="media-card-footer" media={local.media} entry={mediaListEntry()} hideScore={local.hideFooterScore} scoreFormat={local.scoreFormat} progressIncrement={local.progressIncrement} showAdvancedScores={local.showAdvancedScores} afterProgressMutation={local.afterProgressMutation} onProgressChange={(key, value) => {
+                local.onProgressIncrement?.();
+                if (key === "progress") setProgress(value);
+              }} />
             </Show>
             <Show when={local.characterRole}>
               <MediaCardCharacterRole edge={local.characterRole} languages={local.voiceActorLanguages} media={local.media} />

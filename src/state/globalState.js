@@ -93,14 +93,18 @@ export const logoutUser = () => {
   batch(() => {
     setToken2(null);
     setAuthUserData(null);
-    storeGlobalEditedMedia(reconcile({}));
+    setGlobalEditedMedia(reconcile({}));
   });
 };
 
-// Cached responses are not refetched after every reload, so edits have to outlive the page to keep hiding stale cache data
-export const [globalEditedMedia, storeGlobalEditedMedia] = createStore(getSessionStorageJson("LOB-edited-media", {}));
+// Cached responses are not refetched after every reload, so edits have to outlive the page to keep hiding stale cache data.
+// Lists apply these edits on top of their cached data, so the edits replace the cached data without a refetch
+const [globalEditedMedia, setGlobalEditedMedia] = createStore(getSessionStorageJson("LOB-edited-entries", {}));
+export { globalEditedMedia };
+// The whole entry is replaced, so readers that track only the media id also see edits to nested fields like the dates. Deleted entries are stored as null
+export const storeGlobalEditedMedia = (mediaId, entry) => setGlobalEditedMedia({ [mediaId]: entry });
 createRoot(() => {
-  createEffect(() => setSessionStorageJson("LOB-edited-media", globalEditedMedia));
+  createEffect(() => setSessionStorageJson("LOB-edited-entries", globalEditedMedia));
 });
 
 // Home activity feeds that are not currently open can still have these activities inside their cache

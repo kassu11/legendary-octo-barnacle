@@ -39,8 +39,8 @@ export function MediaQuickActions(props) {
       const json = await res.json();
       const entry = json.data.SaveMediaListEntry;
       batch(() => {
-        local.afterMutation?.(entry);
         storeGlobalEditedMedia(entry.mediaId, entry);
+        local.afterMutation?.(entry);
       });
     } else {
       addApplicationNotification({ type: "error", message: "Failed to update media status", duration: 30_000 });

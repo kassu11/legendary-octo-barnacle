@@ -60,23 +60,61 @@ mutation (
     }
     media {
       id
+      idMal
+      synonyms
       title {
         userPreferred
+        romaji
+        english
+        native
       }
       coverImage {
+        extraLarge
         large
+        color
       }
       type
+      season
+      seasonYear
       format
       status(version: 2)
       episodes
       volumes
       chapters
       averageScore
+      duration
       popularity
       isAdult
+      countryOfOrigin
+      genres
+      bannerImage
+      tags {
+        name
+        rank
+        isMediaSpoiler
+        isGeneralSpoiler
+      }
+      studios(isMain: true) {
+        edges {
+          isMain
+          node {
+            id
+            name
+          }
+        }
+      }
       startDate {
         year
+        month
+        day
+      }
+      endDate {
+        year
+      }
+      nextAiringEpisode {
+        airingAt
+        timeUntilAiring
+        episode
       }
     }
   }
