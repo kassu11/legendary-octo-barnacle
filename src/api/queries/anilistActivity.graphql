@@ -76,6 +76,15 @@ query (
           format
           countryOfOrigin
           genres
+          studios(isMain: true) {
+            edges {
+              isMain
+              node {
+                id
+                name
+              }
+            }
+          }
           episodes
           chapters
           volumes

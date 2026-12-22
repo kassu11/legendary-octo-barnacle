@@ -36,6 +36,15 @@ query ($id: Int, $type: ActivityType, $page: Int, $createdAtLesser: Int) {
           format
           countryOfOrigin
           genres
+          studios(isMain: true) {
+            edges {
+              isMain
+              node {
+                id
+                name
+              }
+            }
+          }
           episodes
           chapters
           volumes
