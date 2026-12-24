@@ -1,9 +1,9 @@
 @layer component {
-  /* Floats above the mobile bottom bar, which is the containing block */
+  /* Floats above the mobile bottom bar, which is the containing block, and above the profile switcher */
   .scroll-to-list-start {
     position: absolute;
     right: 8px;
-    bottom: calc(100% + 8px);
+    bottom: calc(100% + 8px + var(--profile-switcher-height, 0px));
     display: grid;
     place-items: center;
     padding: 12px;

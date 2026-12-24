@@ -4,13 +4,14 @@ import { createEffect, createRenderEffect, createSignal, Match, on, Show, Switch
 import { formatTimeToDate } from "@/utils/formatUtils.js";
 import { UserContext, useUser } from "@/state/providers.js";
 import { UserNavigation } from "./UserNavigation.scoped.jsx";
+import { ProfileSwitcher } from "./ProfileSwitcher.scoped.jsx";
 import { UserUnavailable } from "./UserUnavailable.scoped.jsx";
 import { Tooltip } from "@/components/Tooltip.scoped.jsx";
 import "./UserIndex.scoped.css";
 import { queries } from "@/api/api.js";
 import { createAnilistFetcher, fetcherToFetch, sendAnilistFetcher } from "@/api/fetcherUtils.js";
 import { setFetcherValueToStorage } from "@/utils/storageUtils.js";
-import { authUserData, logoutUser } from "@/state/globalState.js";
+import { authUserData, logoutUser, setVisitedProfiles } from "@/state/globalState.js";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
 import { addApplicationNotification } from "@/state/notifications.js";
 import { profileColors } from "@/constants/profileColors.js";
@@ -56,6 +57,12 @@ export function User(props) {
       setValue: (res, { fetcher: f }) => {
         if (f.cacheKey === userFetcher.cacheKey) {
           setUserData(res);
+          const { id, name, avatar, options } = res.data.data.User;
+          const profile = { id, name, avatar: avatar.large, color: profileColors[options.profileColor] || options.profileColor };
+          setVisitedProfiles(profiles => {
+            const index = profiles.findIndex(visited => visited.id === id);
+            return index === -1 ? [...profiles, profile] : profiles.with(index, profile);
+          });
           document.title = `${res.data.data.User.name} profile - LOB`;
         }
       }
@@ -82,6 +89,7 @@ export function User(props) {
           </Content>
         </Match>
       </Switch>
+      <ProfileSwitcher userName={params.name} />
     </UserContext.Provider>
   )
 }

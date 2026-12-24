@@ -702,6 +702,14 @@ export const ChartIcon = props => (
   <OutlineSvg {...props}><path d="M3 3v16a2 2 0 0 0 2 2h16M18 17V9M13 17V5M8 17v-3" /></OutlineSvg>
 );
 
+export const GripVerticalIcon = props => (
+  <OutlineSvg {...props}><circle cx="9" cy="5" r="1" /><circle cx="9" cy="12" r="1" /><circle cx="9" cy="19" r="1" /><circle cx="15" cy="5" r="1" /><circle cx="15" cy="12" r="1" /><circle cx="15" cy="19" r="1" /></OutlineSvg>
+);
+
+export const PinIcon = props => (
+  <OutlineSvg {...props}><path d="M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" /></OutlineSvg>
+);
+
 export const UserHeartIcon = props => (
   <OutlineSvg {...props}>
     <path d="M2 21a8 8 0 0 1 10.4-7.6" />

@@ -2,8 +2,8 @@
   [data-scope-root] {
     position: fixed;
     right: 12px;
-    /* Stays above the mobile filter search bar and the media page list buttons, which are fixed to the bottom of the screen */
-    bottom: calc(12px + var(--filters-bottom-bar-height, 0px) + var(--media-actions-height, 0px));
+    /* Stays above the mobile filter search bar, the media page list buttons and the profile switcher, which are fixed to the bottom of the screen */
+    bottom: calc(12px + var(--filters-bottom-bar-height, 0px) + var(--media-actions-height, 0px) + var(--profile-switcher-height, 0px));
     transition: bottom .2s ease-out .1s;
     z-index: 4;
     display: grid;

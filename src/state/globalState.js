@@ -77,6 +77,19 @@ export const [userFavouritesType, setUserFavouritesType] = createLocalStorageSig
 // Stats page that opens from the profile navigation. The last opened media type and stats page are saved here
 export const [userStatsType, setUserStatsType] = createLocalStorageSignal("LOB-user-stats-type", "anime");
 export const [userStatsPage, setUserStatsPage] = createLocalStorageSignal("LOB-user-stats-page", "overview");
+// "count", "progress" (hours watched or chapters read), "meanScore" or "planned". The staff and voice actor pages don't have planned
+export const [userStatsSort, setUserStatsSort] = createLocalStorageSignal("LOB-user-stats-sort", "count");
+// "media" or "characters"
+export const [userStatsVoiceActorView, setUserStatsVoiceActorView] = createLocalStorageSignal("LOB-user-stats-voice-actor-view", "media");
+// Metrics of the stats overview charts: "count", "progress" or "meanScore". The score chart doesn't have meanScore
+export const [userStatsScoreMetric, setUserStatsScoreMetric] = createLocalStorageSignal("LOB-user-stats-score-metric", "count");
+export const [userStatsLengthMetric, setUserStatsLengthMetric] = createLocalStorageSignal("LOB-user-stats-length-metric", "count");
+export const [userStatsReleaseYearMetric, setUserStatsReleaseYearMetric] = createLocalStorageSignal("LOB-user-stats-release-year-metric", "count");
+export const [userStatsStartYearMetric, setUserStatsStartYearMetric] = createLocalStorageSignal("LOB-user-stats-start-year-metric", "count");
+// { id, name, avatar, color } of the profiles opened after the page load, in the order they are switched
+export const [visitedProfiles, setVisitedProfiles] = createSignal([]);
+// Scrolling down hides the profile switcher when it is not pinned
+export const [profileSwitcherPinned, setProfileSwitcherPinned] = createLocalStorageBooleanSignal("LOB-profile-switcher-pinned", false);
 export const [userMediaListAutoSave, setUserMediaListAutoSave] = createLocalStorageBooleanSignal("LOB-user-media-list-auto-save", false);
 export const [voiceActorLanguages, setVoiceActorLanguages] = createLocalStorageJsonSignal("LOB-voice-actor-languages", ["Japanese"]);
 export const [cachedUserInfos, setCachedUserInfos] = createLocalStorageJsonSignal("LOB-media-search-user-cache", {}, { equals: false });

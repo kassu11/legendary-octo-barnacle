@@ -1,0 +1,278 @@
+@layer layout {
+  /* Moves the other elements in the bottom right corner above the button */
+  /* eslint-disable-next-line local-css/no-unscoped-selector */
+  _body:has([data-scope-root]) {
+    --profile-switcher-height: calc(3rem + 12px);
+  }
+
+  [data-scope-root] {
+    --user-color: oklch(from var(--user-profile-color, var(--light-blue-400)) clamp(.6, l, .8) c h);
+    position: fixed;
+    right: 12px;
+    bottom: calc(12px + var(--filters-bottom-bar-height, 0px) + env(safe-area-inset-bottom, 0px));
+    z-index: 10;
+    transition: .2s translate, .2s visibility, .2s bottom;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+
+    &.hidden {
+      visibility: hidden;
+      translate: calc(100% + 12px) 0;
+    }
+
+    .switch-button {
+      position: relative;
+      display: block;
+      width: 3rem;
+      height: 3rem;
+      padding: 0;
+      border: 2px solid var(--user-color);
+      border-radius: 50%;
+      background-color: var(--bg);
+      box-shadow: 0 2px 8px var(--shadow);
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      transition: .15s border-color, .15s box-shadow, .15s scale;
+
+      &:hover, &:focus-visible, &[aria-expanded="true"] {
+        box-shadow: 0 2px 8px var(--shadow), 0 0 0 3px color-mix(in oklab, var(--user-color), transparent 60%);
+        outline: none;
+      }
+
+      &:active {
+        scale: .94;
+      }
+
+      img {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+        pointer-events: none;
+      }
+
+      .unknown {
+        width: 100%;
+        height: 100%;
+        padding: 8px;
+        color: var(--text-muted);
+      }
+
+      .badge {
+        position: absolute;
+        left: -6px;
+        bottom: -4px;
+        display: grid;
+        place-items: center;
+        width: 1.375rem;
+        height: 1.375rem;
+        border-radius: 50%;
+        background-color: var(--user-color);
+        color: var(--bg-dark);
+
+        svg {
+          width: .875rem;
+          height: .875rem;
+        }
+      }
+    }
+
+    .menu {
+      position: absolute;
+      right: 0;
+      bottom: calc(100% + 8px);
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      width: min(17rem, calc(100vw - 24px));
+      max-height: min(28rem, calc(100dvh - 12rem));
+      padding: 8px;
+      border: 1px solid color-mix(in oklab, var(--text) 10%, transparent);
+      border-radius: 12px;
+      background-color: var(--bg-dark);
+      box-shadow: 0 12px 32px -8px var(--shadow-dark);
+      opacity: 0;
+      translate: 0 8px;
+      transition: .15s opacity, .15s translate, display allow-discrete .15s;
+
+      &.open {
+        display: flex;
+        opacity: 1;
+        translate: 0 0;
+
+        @starting-style {
+          opacity: 0;
+          translate: 0 8px;
+        }
+      }
+
+      h2 {
+        padding: 4px 8px 0;
+        color: var(--text-muted);
+        font-size: var(--fs-300);
+      }
+
+      ul {
+        min-height: 0;
+        padding: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        list-style: none;
+
+        &.sorting {
+          cursor: grabbing;
+          user-select: none;
+          -webkit-user-select: none;
+
+          .move {
+            cursor: grabbing;
+          }
+
+          li:not(.dragging) {
+            transition: .15s translate;
+
+            @media (prefers-reduced-motion: reduce) {
+              transition: none;
+            }
+          }
+        }
+
+        li {
+          --user-color: oklch(from var(--user-profile-color, var(--light-blue-400)) clamp(.6, l, .8) c h);
+          display: flex;
+          align-items: center;
+          border-radius: 8px;
+
+          &.current {
+            background-color: color-mix(in oklab, var(--user-color), transparent 80%);
+          }
+
+          &.dragging {
+            position: relative;
+            z-index: 1;
+            background-color: color-mix(in oklab, var(--user-color), var(--bg-dark) 70%);
+            box-shadow: 0 4px 12px var(--shadow);
+          }
+
+          .move {
+            display: grid;
+            flex: none;
+            place-items: center;
+            width: 2rem;
+            height: 2.75rem;
+            padding: 0;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: grab;
+            touch-action: none;
+            -webkit-touch-callout: none;
+
+            &:hover, &:focus-visible {
+              color: var(--text);
+              outline: none;
+            }
+
+            &:focus-visible {
+              background-color: color-mix(in oklab, var(--text) 8%, transparent);
+            }
+
+            .icon {
+              width: 1.125rem;
+              height: 1.125rem;
+            }
+          }
+
+          .profile {
+            display: flex;
+            flex: 1;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            padding: 6px 8px;
+            border-radius: 8px;
+            color: var(--text);
+            text-decoration: none;
+
+            &:hover, &:focus-visible {
+              background-color: color-mix(in oklab, var(--text) 8%, transparent);
+              outline: none;
+            }
+
+            img {
+              flex: none;
+              width: 2rem;
+              height: 2rem;
+              border-radius: 50%;
+              object-fit: cover;
+            }
+
+            .name {
+              overflow: hidden;
+              text-overflow: ellipsis;
+              white-space: nowrap;
+              font-weight: 600;
+            }
+          }
+
+          .remove {
+            display: grid;
+            flex: none;
+            place-items: center;
+            width: 2.5rem;
+            height: 2.5rem;
+            padding: 0;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+
+            &:hover, &:focus-visible {
+              background-color: color-mix(in oklab, var(--text) 8%, transparent);
+              color: var(--red-400);
+              outline: none;
+            }
+          }
+        }
+      }
+
+      .pin {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: 10px;
+        padding: 8px;
+        border: none;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--text);
+        text-align: left;
+        cursor: pointer;
+
+        &:hover, &:focus-visible {
+          background-color: color-mix(in oklab, var(--text) 8%, transparent);
+          outline: none;
+        }
+
+        .icon {
+          flex: none;
+          width: 1.25rem;
+          height: 1.25rem;
+        }
+
+        .label {
+          flex: 1;
+          font-size: var(--fs-400);
+          font-weight: 600;
+        }
+      }
+    }
+  }
+}

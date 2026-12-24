@@ -8,6 +8,7 @@ import { LoaderCircle } from "@/components/LoaderCircle.scoped.jsx";
 import { Button, ButtonGroup } from "@/components/ui/Button.scoped.jsx";
 import { StatGroupVirtualGrid } from "@/pages/User/Stats/Groups/StatGroupVirtualGrid.scoped.jsx";
 import { SortHeaderButtons } from "@/pages/User/Stats/SortHeaderButtons.scoped.jsx";
+import { setUserStatsSort, setUserStatsVoiceActorView, userStatsSort, userStatsVoiceActorView } from "@/state/globalState.js";
 import { useResponsive, useUser } from "@/state/providers.js";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
 import { fuse } from "@/utils/stringUtils.js";
@@ -88,11 +89,11 @@ function StatPeopleList(props) {
   const { isMobilLarge } = useResponsive();
   const [searchParams] = useSearchParams();
   const [section, setSection] = createSignal();
-  const [state, setState] = createSignal("count");
-  const [view, setView] = createSignal("media");
+  const sort = () => userStatsSort() === "planned" ? "count" : userStatsSort();
+  const view = () => props.characters ? userStatsVoiceActorView() : "media";
   const metric = () => {
-    if (state() === "minutesWatched" || state() === "chaptersRead") return props.type === "anime" ? "minutesWatched" : "chaptersRead";
-    return state();
+    if (sort() === "progress") return props.type === "anime" ? "minutesWatched" : "chaptersRead";
+    return sort();
   };
 
   const searchRegex = createMemo(() => fuse(decodeURIComponent(arrayUtils.wrapToArray(searchParams.q).at(-1) || "").trim()));
@@ -155,11 +156,11 @@ function StatPeopleList(props) {
         <div class="settings">
           <Show when={props.characters}>
             <ButtonGroup scrollable label="View">
-              <Button choice aria-pressed={view() === "media"} onClick={() => setView("media")}>Anime</Button>
-              <Button choice aria-pressed={view() === "characters"} onClick={() => setView("characters")}>Characters</Button>
+              <Button choice aria-pressed={view() === "media"} onClick={() => setUserStatsVoiceActorView("media")}>Anime</Button>
+              <Button choice aria-pressed={view() === "characters"} onClick={() => setUserStatsVoiceActorView("characters")}>Characters</Button>
             </ButtonGroup>
           </Show>
-          <SortHeaderButtons type={props.type} state={metric()} setState={setState} />
+          <SortHeaderButtons type={props.type} state={sort()} setState={setUserStatsSort} />
         </div>
       </div>
       <Show when={isMobilLarge()} fallback={

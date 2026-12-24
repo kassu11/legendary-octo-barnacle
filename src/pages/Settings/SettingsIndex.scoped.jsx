@@ -3,19 +3,21 @@ import { A } from "@solidjs/router";
 import { Button } from "@/components/ui/Button.scoped.jsx";
 import { FilterSelect } from "@/components/filters/FilterSelect.scoped.jsx";
 import { ToggleButton } from "@/components/filters/TwoStateToggle.scoped.jsx";
-import { ChartIcon, ExternalLinkIcon, GitBranchIcon, HeartOutlineIcon, GroupIcon, LanguageIcon, LayoutGridIcon, PlayerMediumIcon, SeasonIcon, StartDateIcon, EditIcon, TvOutlineIcon } from "@/assets/icons.jsx";
+import { ChartIcon, ExternalLinkIcon, GitBranchIcon, HeartOutlineIcon, GroupIcon, LanguageIcon, LayoutGridIcon, PinIcon, PlayerMediumIcon, SeasonIcon, SortIcon, StartDateIcon, EditIcon, TvOutlineIcon } from "@/assets/icons.jsx";
 import { useAuthentication } from "@/state/providers";
 import { addApplicationNotification } from "@/state/notifications";
 import { clearIndexedDBStore } from "@/utils/indexedDBUtils";
 import {
   cachedUserInfos,
   currentMediaListCardStyle,
+  profileSwitcherPinned,
   searchPageCardStyle,
   searchPageGroupBy,
   searchPageGroupSeasonalBy,
   searchPageGroupTBABy,
   setCachedUserInfos,
   setCurrentMediaListCardStyle,
+  setProfileSwitcherPinned,
   setSearchPageCardStyle,
   setSearchPageGroupBy,
   setSearchPageGroupSeasonalBy,
@@ -26,6 +28,12 @@ import {
   setUserMediaListAutoSave,
   setUserMediaListCardStyle,
   setUserStatsPage,
+  setUserStatsLengthMetric,
+  setUserStatsReleaseYearMetric,
+  setUserStatsScoreMetric,
+  setUserStatsSort,
+  setUserStatsStartYearMetric,
+  setUserStatsVoiceActorView,
   setUserStatsType,
   setVoiceActorLanguages,
   settingsShowDevBranch,
@@ -34,6 +42,12 @@ import {
   userMediaListAutoSave,
   userMediaListCardStyle,
   userStatsPage,
+  userStatsLengthMetric,
+  userStatsReleaseYearMetric,
+  userStatsScoreMetric,
+  userStatsSort,
+  userStatsStartYearMetric,
+  userStatsVoiceActorView,
   userStatsType,
   voiceActorLanguages,
 } from "@/state/globalState";
@@ -55,6 +69,26 @@ const THEME_PLAYER_SIZE_OPTIONS = [
   { id: "small", description: "Small" },
   { id: "medium", description: "Medium" },
   { id: "full", description: "Full screen" },
+];
+
+const SCORE_METRIC_OPTIONS = [
+  { id: "count", description: "Titles" },
+  { id: "progress", description: "Hours or chapters" },
+];
+
+const CHART_METRIC_OPTIONS = [
+  ...SCORE_METRIC_OPTIONS,
+  { id: "meanScore", description: "Mean score" },
+];
+
+const STATS_SORT_OPTIONS = [
+  ...CHART_METRIC_OPTIONS,
+  { id: "planned", description: "Planned" },
+];
+
+const VOICE_ACTOR_VIEW_OPTIONS = [
+  { id: "media", description: "Anime" },
+  { id: "characters", description: "Characters" },
 ];
 
 const VOICE_ACTOR_LANGUAGES = ["Japanese", "English", "Korean", "Chinese", "Spanish", "Portuguese", "French", "German", "Italian", "Hebrew", "Hungarian"];
@@ -166,9 +200,28 @@ export function SettingsPage() {
           <ToggleButton checked={userMediaListAutoSave()} icon={<EditIcon />} label="Auto save" tooltip="Save the changes in the media list edit mode right away" onChange={() => setUserMediaListAutoSave(!userMediaListAutoSave())} />
           <FilterSelect radio autoClose localValue param="language" noEscapeCancel tooltip="Language of the voice actors shown on the character cards. Hold Ctrl to add a language to the selection" each={voiceActorLanguageOptions()} value={voiceActorLanguages() || []} setSearchParams={({ language }) => setVoiceActorLanguages(language)} icon={<LanguageIcon />} button="Voice Actors" />
           <FilterSelect radio autoClose param="themePlayerSize" noEscapeCancel tooltip="Size of the player for anime openings and endings" each={THEME_PLAYER_SIZE_OPTIONS} value={[themePlayerSize()]} onPick={setThemePlayerSize} icon={<PlayerMediumIcon />} button="Theme Player" />
+        </div>
+      </section>
+
+      <section>
+        <h2>User profiles</h2>
+        <div class="filters">
+          <ToggleButton checked={profileSwitcherPinned()} icon={<PinIcon />} label="Pin quick switch" tooltip="Keep the profile quick switch button visible while scrolling" onChange={() => setProfileSwitcherPinned(!profileSwitcherPinned())} />
           <FilterSelect radio autoClose param="favouritesType" noEscapeCancel tooltip="Tab that opens on the favourites page of a user. Opening a favourites tab changes it" each={FAVOURITE_TYPES} value={[userFavouritesType()]} onPick={setUserFavouritesType} icon={<HeartOutlineIcon />} button="Favourites" />
           <FilterSelect radio autoClose param="statsType" noEscapeCancel tooltip="Media type that opens on the stats page of a user. Opening a stats page changes it" each={MEDIA_TYPES} value={[userStatsType()]} onPick={pickStatsType} icon={<TvOutlineIcon />} button="Stats Type" />
           <FilterSelect radio autoClose param="statsPage" noEscapeCancel tooltip="Page that opens on the stats page of a user. Voice actors and studios change the type to anime. Opening a stats page changes it" each={STATS_PAGES} value={[userStatsPage()]} onPick={pickStatsPage} icon={<ChartIcon />} button="Stats Page" />
+        </div>
+      </section>
+
+      <section>
+        <h2>User stats</h2>
+        <div class="filters">
+          <FilterSelect radio autoClose param="statsSort" noEscapeCancel tooltip="Order of genres, tags, studios, staff and voice actors" each={STATS_SORT_OPTIONS} value={[userStatsSort()]} onPick={setUserStatsSort} icon={<SortIcon />} button="Sort" />
+          <FilterSelect radio autoClose param="voiceActorView" noEscapeCancel tooltip="Show characters or media under each voice actor" each={VOICE_ACTOR_VIEW_OPTIONS} value={[userStatsVoiceActorView()]} onPick={setUserStatsVoiceActorView} icon={<LayoutGridIcon />} button="Voice Actor Cards" />
+          <FilterSelect radio autoClose param="scoreMetric" noEscapeCancel tooltip="What the score chart counts" each={SCORE_METRIC_OPTIONS} value={[userStatsScoreMetric()]} onPick={setUserStatsScoreMetric} icon={<ChartIcon />} button="Score Chart" />
+          <FilterSelect radio autoClose param="lengthMetric" noEscapeCancel tooltip="What the episode and chapter count chart counts" each={CHART_METRIC_OPTIONS} value={[userStatsLengthMetric()]} onPick={setUserStatsLengthMetric} icon={<ChartIcon />} button="Length Chart" />
+          <FilterSelect radio autoClose param="releaseYearMetric" noEscapeCancel tooltip="What the release year chart counts" each={CHART_METRIC_OPTIONS} value={[userStatsReleaseYearMetric()]} onPick={setUserStatsReleaseYearMetric} icon={<ChartIcon />} button="Release Year Chart" />
+          <FilterSelect radio autoClose param="startYearMetric" noEscapeCancel tooltip="What the watch and read year chart counts" each={CHART_METRIC_OPTIONS} value={[userStatsStartYearMetric()]} onPick={setUserStatsStartYearMetric} icon={<ChartIcon />} button="Watch Year Chart" />
         </div>
       </section>
 

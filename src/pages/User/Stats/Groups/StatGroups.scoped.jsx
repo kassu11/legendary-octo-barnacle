@@ -1,6 +1,7 @@
 import { useParams, useSearchParams } from "@solidjs/router";
 import { createEffect, createMemo, createSignal, on, onCleanup, Show, untrack } from "solid-js";
 import { queries } from "@/api/api.js";
+import { setUserStatsSort, userStatsSort } from "@/state/globalState.js";
 import { useResponsive, useUser } from "@/state/providers.js";
 import { StatGroupItems } from "./StatGroupItems.scoped.jsx";
 import { SortHeaderButtons } from "@/pages/User/Stats/SortHeaderButtons.scoped.jsx";
@@ -122,12 +123,10 @@ export function StatGroups(props) {
 function StatGroupList(props) {
   const { isMobilLarge } = useResponsive();
   const [section, setSection] = createSignal();
-  const [state, setState] = createSignal("count");
-  const planned = () => state() === "planned";
+  const planned = () => userStatsSort() === "planned";
   const metric = () => {
-    if (state() === "meanScore") return "meanScore";
-    if (state() === "minutesWatched" || state() === "chaptersRead") return props.type === "anime" ? "minutesWatched" : "chaptersRead";
-    return "count";
+    if (userStatsSort() === "progress") return props.type === "anime" ? "minutesWatched" : "chaptersRead";
+    return planned() ? "count" : userStatsSort();
   };
   const groupSet = () => planned() ? props.planned : props.started;
   // The shown groups are the same objects as the sorted groups, so the virtual grid keeps their cards rendered while searching
@@ -141,7 +140,7 @@ function StatGroupList(props) {
       <div class="section-header">
         <h2>{props.title}</h2>
         <div class="settings">
-          <SortHeaderButtons type={props.type} planned state={planned() ? "planned" : metric()} setState={setState} />
+          <SortHeaderButtons type={props.type} planned state={userStatsSort()} setState={setUserStatsSort} />
         </div>
       </div>
       <Show when={isMobilLarge()} fallback={

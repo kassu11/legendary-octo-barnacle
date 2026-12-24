@@ -1,6 +1,7 @@
 import { useParams } from "@solidjs/router";
 import { capitalize, numberCommas } from "@/utils/formatUtils.js";
 import { createEffect, createSignal, Match, onCleanup, Show, Switch } from "solid-js";
+import { setUserStatsReleaseYearMetric, setUserStatsStartYearMetric, userStatsReleaseYearMetric, userStatsStartYearMetric } from "@/state/globalState.js";
 import { useUser } from "@/state/providers.js";
 import "./UserStatsOverviewIndex.scoped.css";
 import { StatsDistributionListsScoped } from "./StatsDistributionLists.scoped.jsx";
@@ -113,10 +114,10 @@ function StatsOverview(props) {
         </div>
       </dl>
       <StatsScoreDistributionBarsScoped type={props.type} data={props.stats.scores}/>
-      <StatsEpisodeCountBarsScoped heading={props.type === localizations.manga ? "Chapter Count" : "Episode Count"} data={props.stats.lengths}/>
+      <StatsEpisodeCountBarsScoped type={props.type} heading={props.type === localizations.manga ? "Chapter Count" : "Episode Count"} data={props.stats.lengths}/>
       <StatsDistributionListsScoped type={props.type} formats={props.stats.formats} statuses={props.stats.statuses} countries={props.stats.countries} />
-      <StatsYearLineChartsScoped type={props.type} heading="Release Year" listParam="year" data={props.stats.releaseYears}/>
-      <StatsYearLineChartsScoped type={props.type} heading={props.type === localizations.manga ? "Read Year" : "Watch Year"} listParam="startedYear" data={props.stats.startYears}/>
+      <StatsYearLineChartsScoped type={props.type} heading="Release Year" listParam="year" sort={userStatsReleaseYearMetric()} setSort={setUserStatsReleaseYearMetric} data={props.stats.releaseYears}/>
+      <StatsYearLineChartsScoped type={props.type} heading={props.type === localizations.manga ? "Read Year" : "Watch Year"} listParam="startedYear" sort={userStatsStartYearMetric()} setSort={setUserStatsStartYearMetric} data={props.stats.startYears}/>
     </div>
   );
 }

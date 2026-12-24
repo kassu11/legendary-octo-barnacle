@@ -13,7 +13,10 @@ export function StatsYearLineChartsScoped(props) {
   let container;
   const [max, setMax] = createSignal(0);
   const containerWidth = useWidth(() => container);
-  const [state, setState] = createSignal("count");
+  const metric = () => {
+    if (props.sort === "progress") return props.type === "anime" ? "minutesWatched" : "chaptersRead";
+    return props.sort;
+  };
   const { user } = useUser();
 
   const inlinePadding = 32;
@@ -24,7 +27,7 @@ export function StatsYearLineChartsScoped(props) {
   const getY = (stat) => Math.ceil((1 - stat / max()) * 200 + topPadding);
 
   createEffect(() => {
-    const maxValue = props.data.reduce((acc, v) => Math.max(acc, v[state()]), 0);
+    const maxValue = props.data.reduce((acc, v) => Math.max(acc, v[metric()]), 0);
     setMax(maxValue);
   });
 
@@ -40,12 +43,12 @@ export function StatsYearLineChartsScoped(props) {
     const rounding = .35;
     return props.data.map((year, i, arr) => {
       if (i === 0) {
-        return "M" + getX(i) + " " + getY(year[state()]);
+        return "M" + getX(i) + " " + getY(year[metric()]);
       }
       if (i < arr.length - 1) {
-        return "S" + numberUtils.lerp(getX(i), getX(i - 1), rounding) + " " + numberUtils.lerp(getY(year[state()]), getY(year[state()]) + (getY(arr[i - 1][state()]) - getY(arr[i + 1][state()])) / 2, rounding) + "," + getX(i) + " " + getY(year[state()]);
+        return "S" + numberUtils.lerp(getX(i), getX(i - 1), rounding) + " " + numberUtils.lerp(getY(year[metric()]), getY(year[metric()]) + (getY(arr[i - 1][metric()]) - getY(arr[i + 1][metric()])) / 2, rounding) + "," + getX(i) + " " + getY(year[metric()]);
       }
-      return "S" + numberUtils.lerp(getX(i), getX(i - 1), rounding) + " " + numberUtils.lerp(getY(year[state()]), getY(arr[i - 1][state()]), rounding) + "," + getX(i) + " " + getY(year[state()]);
+      return "S" + numberUtils.lerp(getX(i), getX(i - 1), rounding) + " " + numberUtils.lerp(getY(year[metric()]), getY(arr[i - 1][metric()]), rounding) + "," + getX(i) + " " + getY(year[metric()]);
     }).join("");
   });
 
@@ -59,7 +62,7 @@ export function StatsYearLineChartsScoped(props) {
         <div class="section-header">
           <h2>{props.heading}</h2>
           <div class="settings">
-            <SortHeaderButtons state={state()} setState={setState} />
+            <SortHeaderButtons type={props.type} state={props.sort} setState={props.setSort} />
           </div>
         </div>
         <DraggableScrollContainerScoped>
@@ -77,11 +80,11 @@ export function StatsYearLineChartsScoped(props) {
                   <a href={href()} noscroll>
                     <rect x={getX(i()) - width() / 2} y="0" width={width()} height="100%" fill="none" stroke="none"
                           pointer-events="all"/>
-                    <circle cx={getX(i())} cy={getY(year[state()])} r="6" pointer-events="none"/>
+                    <circle cx={getX(i())} cy={getY(year[metric()])} r="6" pointer-events="none"/>
                     <text fill="currentColor" class="text" x={getX(i())} y="0"
-                          style={{translate: `0 ${getY(year[state()]) - 10}px`}} text-anchor="middle">
-                      <Show when={state() === "minutesWatched"} fallback={numberCommas(year[state()])}>
-                        {numberCommas(Math.ceil(year[state()] / 60))}
+                          style={{translate: `0 ${getY(year[metric()]) - 10}px`}} text-anchor="middle">
+                      <Show when={metric() === "minutesWatched"} fallback={numberCommas(year[metric()])}>
+                        {numberCommas(Math.ceil(year[metric()] / 60))}
                       </Show>
                     </text>
                     <text fill="currentColor" class="year" x={getX(i())} y={getY(0) + 29}
