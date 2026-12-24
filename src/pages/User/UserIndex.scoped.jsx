@@ -4,6 +4,7 @@ import { createEffect, createRenderEffect, createSignal, Match, on, Show, Switch
 import { formatTimeToDate } from "@/utils/formatUtils.js";
 import { UserContext, useUser } from "@/state/providers.js";
 import { UserNavigation } from "./UserNavigation.scoped.jsx";
+import { PreviousNames } from "./PreviousNames.scoped.jsx";
 import { ProfileSwitcher } from "./ProfileSwitcher.scoped.jsx";
 import { UserUnavailable } from "./UserUnavailable.scoped.jsx";
 import { Tooltip } from "@/components/Tooltip.scoped.jsx";
@@ -162,9 +163,14 @@ function Content(props) {
       <div class="profile">
         <img src={user().avatar.large} class="avatar" alt="Avatar" />
         <div class="heading">
-          <h1>
-            <Link external href={"https://anilist.co/user/" + user().name}>{user().name}</Link>
-          </h1>
+          <div class="name">
+            <h1>
+              <Link external href={"https://anilist.co/user/" + user().name}>{user().name}</Link>
+            </h1>
+            <Show when={user().previousNames?.length}>
+              <PreviousNames names={user().previousNames} />
+            </Show>
+          </div>
           <ul class="meta">
             <Show when={user().isFollower}>
               <li class="following-badge">Follows you</li>

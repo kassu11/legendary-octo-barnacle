@@ -91,13 +91,20 @@
         min-width: 0;
         text-shadow: 0 1px 3px var(--shadow);
 
-        h1 {
-          font-size: var(--fs-800);
-          line-height: 1.1;
-          overflow-wrap: anywhere;
+        .name {
+          display: flex;
+          align-items: center;
+          gap: 4px;
 
-          @media (width < 50em) {
-            font-size: var(--fs-600);
+          h1 {
+            min-width: 0;
+            font-size: var(--fs-800);
+            line-height: 1.1;
+            overflow-wrap: anywhere;
+
+            @media (width < 50em) {
+              font-size: var(--fs-600);
+            }
           }
         }
 

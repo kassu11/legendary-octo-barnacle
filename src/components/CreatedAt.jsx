@@ -20,7 +20,7 @@ export function CreatedAt(props) {
       classList={{ "created-at": !local.class, [local.class]: !!local.class }}
       dateTime={(new Date(local.createdAt * 1000)).toISOString()}>
       <Switch>
-        <Match when={Math.floor(time() / 3600 / 24 / 365.25)} children={years => (<>{years} years{plural(years())} ago </>)} />
+        <Match when={Math.floor(time() / 3600 / 24 / 365.25)} children={years => (<>{years} year{plural(years())} ago </>)} />
         <Match when={Math.floor(time() / 3600 / 24 / 30)} children={months => (<>{months} month{plural(months())} ago </>)} />
         <Match when={Math.floor(time() / 3600 / 24 / 7)} children={weeks => (<>{weeks} week{plural(weeks())} ago </>)} />
         <Match when={Math.floor(time() / 3600 / 24)} children={days => (<>{days} day{plural(days())} ago </>)} />
