@@ -35,12 +35,15 @@ function findRelations(listData, hiddenIds, options) {
 
   // Media that is already on the lists, or is only a different version of media on the list
   const hiddenMedia = new Set(hiddenIds);
+  // Planned media is shown even when it is a different version of media on the list, unless the planning filter excludes it
+  const plannedMedia = new Set();
   // Relation types of the media by its id, the same media can be a sequel of one entry and a prequel of another
   const relationTypes = new Map();
   const relatedMedia = [];
   for (const list of listData.lists) {
     for (const entry of list.entries) {
-      hiddenMedia.add(entry.media.id);
+      if (entry.status === "PLANNING") plannedMedia.add(entry.media.id);
+      else hiddenMedia.add(entry.media.id);
 
       for (const edge of entry.media.relations.edges) {
         // Summaries and alternative versions retell the same story. For example:
@@ -70,7 +73,9 @@ function findRelations(listData, hiddenIds, options) {
   const formats = new Set();
   const all = [];
   for (const media of relatedMedia) {
-    if (hiddenMedia.has(media.id)) continue;
+    const isPlanned = plannedMedia.has(media.id);
+    if (!isPlanned && hiddenMedia.has(media.id)) continue;
+    if (!matchesToggle(options.planning, isPlanned)) continue;
     if (media.format) formats.add(media.format);
     if (filter(media, options)) all.push(media);
   }

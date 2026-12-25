@@ -118,6 +118,7 @@ export function UserSequels() {
   const sequelStatus = statusParam("sequelStatus", SEQUEL_STATUS_DEFAULT);
   const prequelStatus = statusParam("prequelStatus", PREQUEL_STATUS_DEFAULT);
   const matchFormat = () => searchParams.matchFormat;
+  const planning = () => searchParams.planning;
   const format = multiParam("format");
   const status = multiParam("status");
   const countryOfOrigin = multiParam("countryOfOrigin");
@@ -132,6 +133,7 @@ export function UserSequels() {
       sort: sort(),
       relationStatus: { SEQUEL: sequelStatus(), PREQUEL: prequelStatus() },
       matchFormat: matchFormat(),
+      planning: planning(),
       format: format(),
       status: status(),
       countryOfOrigin: countryOfOrigin(),
@@ -192,6 +194,7 @@ export function UserSequels() {
         sequelStatus={sequelStatus}
         prequelStatus={prequelStatus}
         matchFormat={matchFormat}
+        planning={planning}
         format={format}
         formats={listData.formats}
         status={status}

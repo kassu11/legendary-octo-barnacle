@@ -138,6 +138,7 @@ export function SequelSearchControls(props) {
     statusQuery("sequelStatus", "Sequels of", props.sequelStatus());
     statusQuery("prequelStatus", "Prequels of", props.prequelStatus());
     if (props.matchFormat() === "true") queries.push(createActiveQuery({ description: "Same format", icon: FormatIcon, query: { matchFormat: undefined } }, setSearchParams));
+    queries.push(...createToggleActiveQueries("planning",        props.planning(),        { included: "Planning", excluded: "Not planning", icon: OnListIcon },                             setSearchParams));
     queries.push(...createValueActiveQueries ("format",          props.format(),          excludableValueActiveQuery("Format",      FormatIcon,    optionDescription(formatOptions)),       setSearchParams));
     queries.push(...createValueActiveQueries ("status",          props.status(),          excludableValueActiveQuery("Status",      StatusIcon,    optionDescription(statusOptions)),       setSearchParams));
     queries.push(...createValueActiveQueries ("countryOfOrigin", props.countryOfOrigin(), excludableValueActiveQuery("Country",     CountryIcon,   optionDescription(countryOptions)),      setSearchParams));
@@ -185,6 +186,7 @@ export function SequelSearchControls(props) {
               <FilterSelect param="prequelStatus" excludable each={userStatusOptions()} value={props.prequelStatus()} icon={<OnListIcon />} button="Prequels of" tooltip="Show prequels of the entries with these statuses on the list, every status except dropped by default. Click once to include, twice to exclude" setSearchParams={setStatusParam("prequelStatus", PREQUEL_STATUS_DEFAULT)} />
             </Show>
             <ToggleButton checked={props.matchFormat() === "true"} icon={<FormatIcon />} label="Same format" tooltip="Show only relations with the same format as the entry on the list. Movies are always shown" onChange={() => setSearchParams({ matchFormat: props.matchFormat() === "true" ? undefined : "true" })} />
+            <TwoStateToggleButton value={props.planning()} icon={<OnListIcon />} label="Planning" tooltip="Click once to show only media that is on the planning list, twice to hide it" onChange={value => setSearchParams({ planning: value })} />
           </FilterGroup>
           <FilterGroup title="Media">
             <FilterSelect param="format"          excludable each={ shownFormatOptions() } loading={ !props.formats } value={ props.format() } icon={ <FormatIcon /> } button="Format" tooltip={`How the media was released, e.g. ${params.type === "anime" ? "TV series or movie" : "manga or light novel"}. Click once to include, twice to exclude`} setSearchParams={ setSearchParams } />

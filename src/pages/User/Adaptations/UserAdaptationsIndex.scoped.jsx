@@ -157,6 +157,7 @@ export function UserAdaptations(props) {
       search: search(),
       sort: sort(),
       relationStatus: { [props.relationType]: listStatus() },
+      planning: "false",
       format: format(),
       status: status(),
       countryOfOrigin: countryOfOrigin(),
