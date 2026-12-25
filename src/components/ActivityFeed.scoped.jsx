@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/Button.scoped.jsx";
-import { createEffect, createMemo, createRenderEffect, createSignal, ErrorBoundary, onCleanup, Show } from "solid-js";
+import { createEffect, createMemo, createRenderEffect, createSignal, ErrorBoundary, on, onCleanup, Show } from "solid-js";
 import { debounce } from "@solid-primitives/scheduled";
 import "./ActivityFeed.scoped.css";
 import { ActivityCard } from "./Activity.scoped.jsx";
@@ -273,19 +273,20 @@ export function ActivityFeed(props) {
         <p class="empty">No activities yet</p>
       </Show>
       <ActivityVirtualList cacheKey={listCacheKey()} each={activities()}>{(activity, index) => (
-        <Show when={activity !== LOADER} fallback={
+        <Show when={activity() !== LOADER} fallback={
           <div class="activity-loader" data-fetch-index={freshCount()}>
             <LoaderCircle scoped class="loader-circle new">
               <Tooltip placements={["bottom", "top"]}>Loading activities</Tooltip>
             </LoaderCircle>
           </div>
         }>
-          <div class="activity" data-fetch-index={fetchIndex(activity, index())} data-list-top={index() === 0 ? "" : undefined}>
-            <ErrorBoundary fallback={error => {
-              console.error(error, activity);
+          <div class="activity" data-fetch-index={fetchIndex(activity(), index())} data-list-top={index() === 0 ? "" : undefined}>
+            <ErrorBoundary fallback={(error, reset) => {
+              console.error(error, activity());
+              createEffect(on(activity, reset, { defer: true }));
               return <p class="error">This activity can't be shown</p>;
             }}>
-              <ActivityCard activity={activity} mutateCache={saveCache} onDelete={deleteActivity} hideProfile={props.hideProfile} />
+              <ActivityCard activity={activity()} mutateCache={saveCache} onDelete={deleteActivity} hideProfile={props.hideProfile} />
             </ErrorBoundary>
           </div>
         </Show>

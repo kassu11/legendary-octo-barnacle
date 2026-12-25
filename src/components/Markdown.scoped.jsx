@@ -444,9 +444,10 @@ function parseMarkdown(root, text, singleLineBreaks) {
 }
 
 export function Markdown(props) {
+  const text = createMemo(() => props.text || "");
   const content = createMemo(() => {
     const root = <div data-scope-root class="markdown" />;
-    parseMarkdown(root, props.text || "", props.singleLineBreaks ?? true);
+    parseMarkdown(root, text(), props.singleLineBreaks ?? true);
     return root;
   });
 

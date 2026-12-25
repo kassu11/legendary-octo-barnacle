@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/Button.scoped.jsx";
 import { createHover, HoverPortal } from "@/hooks/createHover";
 import { MediaHoverCard } from "./media/MediaHoverCard.scoped";
 import { UserHoverCard } from "./user/UserHoverCard.scoped.jsx";
-import { Switch, Show, Match, createSignal, mergeProps, For, createEffect } from "solid-js";
+import { Switch, Show, Match, createSignal, mergeProps, For, createEffect, createMemo, on } from "solid-js";
 import { Markdown } from "./Markdown.scoped.jsx";
 import "./Activity.scoped.css";
 import { leadingAndTrailingDebounce } from "@/utils/scheduleUtils.js";
@@ -132,9 +132,10 @@ function ActivityActions(props) {
   const [showActivityLikeUserList, setShowActivityLikeUserList] = createSignal(false, { equals: false });
 
   const [activityLikesData, setActivityLikesData] = createSignal(undefined, { equals: false });
+  const activityId = createMemo(() => props.activity.id);
   let activityLikesFetcher;
   createEffect(() => {
-    const { id } = props.activity;
+    const id = activityId();
     if (!id || !showActivityLikeUserList()) return;
 
     const signal = activityLikesController.abortAndRenew();
@@ -151,6 +152,14 @@ function ActivityActions(props) {
   });
 
   let serverIsLiked = props.activity.isLiked;
+  createEffect(on(() => props.activity, activity => {
+    const hasUnsavedLike = isLiked() !== serverIsLiked;
+    if (hasUnsavedLike) return;
+    serverIsLiked = activity.isLiked;
+    setIsLiked(activity.isLiked);
+    setLikeCount(activity.likeCount);
+  }, { defer: true }));
+
   const triggerLikeToggle = leadingAndTrailingDebounce(async (id, liked) => {
     if (liked !== serverIsLiked) {
       const fetcher = createAnilistFetcher(queries.anilistMutateToggleLike, { id, type: "ACTIVITY" }, AbortSignal.timeout(30_000));
