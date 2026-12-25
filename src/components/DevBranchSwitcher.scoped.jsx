@@ -31,6 +31,7 @@ export function DevBranchSwitcher(props) {
 
 function ContextMenu(props) {
   const [branches] = createResource(() => props.fileHash, async (hash) => {
+    if (!navigator.onLine) return [];
     const res = await fetch(__BASE__ + "/branches.json?" + hash);
     const text = await res.text();
     // In coding enviroment we don't have branches.json file, so the fetch returns HTML

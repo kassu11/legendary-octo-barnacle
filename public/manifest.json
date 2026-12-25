@@ -2,7 +2,7 @@
   "name": "Legendary Octo Barnacle",
   "id": "legendary-octo-barnacle",
   "short_name": "LOB",
-  "start_url": "/legendary-octo-barnacle",
+  "start_url": "/legendary-octo-barnacle/",
   "background_color": "#000000",
   "theme_color": "#eb4034",
   "display": "standalone",

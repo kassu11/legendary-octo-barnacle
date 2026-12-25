@@ -47,6 +47,13 @@ export function addApplicationNotification(options) {
   setNotifications(arr => [...arr, options]);
 }
 
+export function addOfflineNotification() {
+  const message = "You are offline, and this content has not been saved for offline use.";
+  // Pages send many requests at the same time
+  if (untrack(notifications).some(val => val.message === message && !untrack(val.hidden))) return;
+  addApplicationNotification({ type: "warning", message, duration: 5_000 });
+}
+
 function hideExpiredNotifications() {
   const n = getTime();
   for (const val of untrack(notifications)) {

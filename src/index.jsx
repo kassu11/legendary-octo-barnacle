@@ -2,6 +2,7 @@ import { render } from "solid-js/web"
 import { Router, Route, Navigate } from "@solidjs/router";
 import "./index.css"
 import App from "./app/App.scoped.jsx"
+import { registerServiceWorker } from "./app/registerServiceWorker.js";
 import { Home } from "./pages/Home/HomeIndex.scoped.jsx"
 import { CurrentMediaList } from "./pages/Home/CurrentMediaListIndex.scoped.jsx";
 import Authentication from "./pages/Authentication/AuthenticationIndex.jsx";
@@ -45,6 +46,8 @@ import { UserAdaptations } from "./pages/User/Adaptations/UserAdaptationsIndex.s
 import { isSearchHeaderForType } from "./utils/searchHeaderUtils";
 
 const root = document.getElementById("root")
+
+registerServiceWorker();
 
 const idFilter = {
   id: /^\d+$/,

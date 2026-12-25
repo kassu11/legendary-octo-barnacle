@@ -2,7 +2,7 @@ import { assertTypeArray, assertTypeString } from "@/utils/asserts";
 import { localizations, modes } from "@/constants/constants";
 import { addFetcherToRateLimit, getRateLimitFromFetcher, setFetchResponseToRateLimit } from "@/api/fetchRateLimits";
 import { allActiveTokens, logoutUser, onReloadedView, setMainLoadingCount, tabTime, token2 } from "@/state/globalState";
-import { addApplicationNotification } from "@/state/notifications";
+import { addApplicationNotification, addOfflineNotification } from "@/state/notifications";
 import { isTypeFunction } from "@/utils/functionUtils";
 import { hashKeyFNV32 } from "@/utils/hashUtils";
 import { safeStringifyJson } from "@/utils/jsonUtils";
@@ -139,6 +139,8 @@ const fetchRequests = {};
 async function fetcherToFetchRetry(fetcher) {
   const signal = fetcher?.[1]?.signal;
   for (let i = 0; i < 3 && !signal?.aborted; i++) {
+    if (!navigator.onLine) return Response.error();
+
     for (let wait = getRateLimitFromFetcher(fetcher); wait > 0 && !signal?.aborted; wait = getRateLimitFromFetcher(fetcher)) {
       await new Promise(res => setTimeout(res, wait));
     }
@@ -150,6 +152,8 @@ async function fetcherToFetchRetry(fetcher) {
       if (signal?.aborted) {
         return null;
       }
+      // Losing the connection looks the same as an AniList rate limit, which would block all requests for a minute
+      if (!navigator.onLine) return Response.error();
     } finally {
       delete fetchRequests[fetcher.cacheKey];
     }
@@ -288,7 +292,7 @@ const baseSettings = {
   onStart: () => { },
   onError: (res, { fetcher }) => {
     if (!res) {
-      if (fetcher[1]?.signal?.aborted) return;
+      if (fetcher[1]?.signal?.aborted || !navigator.onLine) return;
       addApplicationNotification({ type: "error", message: "CORS error", duration: 10_000 });
     } else {
       addApplicationNotification({ type: "error", message: `Error status code: ${res.status}.`, duration: 30_000 });
@@ -329,7 +333,8 @@ export async function sendFetcher(fetcher, settings = {}) {
   const res = await settings.cache?.get?.(fetcher, settings);
 
   const [url, { signal }] = fetcher;
-  const active = !settings.cacheOnly && settings.active?.(res, settings) && signal?.aborted !== true;
+  const cachedOffline = res && !navigator.onLine;
+  const active = !settings.cacheOnly && !cachedOffline && settings.active?.(res, settings) && signal?.aborted !== true;
 
   if (res) settings.setValue(res, { fetcher, settings, refetching: active });
 
@@ -370,6 +375,10 @@ export async function sendFetcher(fetcher, settings = {}) {
       try {
         const response = await fetcherToFetch(fetcher);
 
+        if (response?.type === "error") {
+          addOfflineNotification();
+          throw undefined;
+        }
         if (!response?.ok) throw response;
 
         const data = await settings.parse(response);
