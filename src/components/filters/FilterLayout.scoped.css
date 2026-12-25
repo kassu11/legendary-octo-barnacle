@@ -240,6 +240,7 @@
   }
 
   .modal-footer {
+    margin-top: auto;
     padding: 12px 16px;
     background-color: var(--bg-dark);
     padding-bottom: calc(12px + env(safe-area-inset-bottom));
