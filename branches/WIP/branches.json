@@ -12,5 +12,12 @@
     "commit": "7b45a3f71b82e1cfe24698bee6520adf5bc365e4",
     "dirty": true,
     "updatedAt": "2026-12-25T11:23:46.951Z"
+  },
+  {
+    "name": "offline-builds",
+    "path": "offline-builds",
+    "commit": "2c15a116fa2248752776b6f0d48d3ea2221f4924",
+    "dirty": true,
+    "updatedAt": "2026-12-25T11:49:12.889Z"
   }
 ]
