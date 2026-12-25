@@ -12,5 +12,12 @@
     "commit": "a01584baa67513bd13d055bde73da3386c4d4b6c",
     "dirty": false,
     "updatedAt": "2026-12-25T23:28:10.055Z"
+  },
+  {
+    "name": "hover-test",
+    "path": "hover-test",
+    "commit": "a01584baa67513bd13d055bde73da3386c4d4b6c",
+    "dirty": true,
+    "updatedAt": "2026-12-25T23:38:03.504Z"
   }
 ]
