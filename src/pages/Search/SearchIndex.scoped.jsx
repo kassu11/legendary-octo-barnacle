@@ -18,6 +18,7 @@ import { SeasonControls } from "./SeasonControls.scoped";
 import { createCleanUpAbortController } from "@/utils/abortUtils";
 import { BrowsePage } from "./browse/BrowsePage.scoped";
 import { createQuickSwitch } from "@/hooks/createQuickSwitch";
+import { createPageLoading } from "@/state/pageHeight";
 
 export function SearchPage() {
   const params = useParams();
@@ -41,6 +42,7 @@ export function SearchPage() {
   const [anilistBrowseData, setAnilistBrowseData] = createStore({});
   const [anilistBrowseModified, setAnilistBrowseModified] = createSignal();
 
+  createPageLoading(() => anilistBrowseLoading() && !anilistBrowseModified());
   const anilistBrowseController = createCleanUpAbortController();
   let anilistBrowseFetcher;
   createEffect(() => {

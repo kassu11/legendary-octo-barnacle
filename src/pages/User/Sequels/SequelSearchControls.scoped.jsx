@@ -12,6 +12,7 @@ import { arrayUtils } from "@/utils/utils.js";
 import { scrollYBelowNavigation } from "@/utils/scrollUtils.js";
 import { AgeIcon, CountryIcon, FormatIcon, GenreIcon, ListIcon, OnListIcon, SearchIcon, SortIcon, StatusIcon, TypeIcon, YearIcon } from "@/assets/icons.jsx";
 import "./SequelSearchControls.scoped.css";
+import { scrollToSubNavigationOnOpen } from "@/hooks/createSubNavigationScroll";
 
 // Relations can have a format of the other media type, so both are listed and only the formats of the relations are shown
 const formatOptions = [
@@ -93,7 +94,10 @@ export function SequelSearchControls(props) {
   };
 
   const changeType = type => {
-    if (type !== params.type) navigate(`/user/${params.name}/${type}/sequels`, { format: undefined });
+    if (type === params.type) return;
+    const path = `/user/${params.name}/${type}/sequels`;
+    scrollToSubNavigationOnOpen(__BASE__ + path);
+    navigate(path, { format: undefined }, { scroll: false });
   };
 
   // Selecting the defaults removes the param, and an empty selection shows every status

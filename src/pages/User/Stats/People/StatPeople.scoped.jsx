@@ -15,6 +15,7 @@ import { fuse } from "@/utils/stringUtils.js";
 import { arrayUtils } from "@/utils/utils.js";
 import { StatPersonItem } from "./StatPersonItem.scoped.jsx";
 import "./StatPeople.scoped.css";
+import { createPageLoading } from "@/state/pageHeight";
 
 const METRICS = {
   anime: ["count", "meanScore", "minutesWatched"],
@@ -31,6 +32,8 @@ export function StatPeople(props) {
   const { user } = useUser();
   const [peopleData, setPeopleData] = createSignal();
 
+  const [peopleLoading, setPeopleLoading] = createSignal(false);
+  createPageLoading(() => peopleLoading() && peopleData()?.type !== props.type);
   const peopleController = createCleanUpAbortController();
   let peopleFetcher;
   let previousUserName;
@@ -49,6 +52,8 @@ export function StatPeople(props) {
       name: "Anilist user " + props.title.toLowerCase() + " stats",
       sessionCache: false,
       onFetch: () => peopleController.disable(),
+      onStart: () => setPeopleLoading(true),
+      onStop: () => setPeopleLoading(false),
       setValue: (res, { fetcher: f }) => {
         if (f.cacheKey !== peopleFetcher.cacheKey) return;
         const statistics = res.data.data.User.statistics[type];

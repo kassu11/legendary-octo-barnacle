@@ -15,11 +15,11 @@ import { createTimer } from "@/hooks/createTimer.js";
 import { formatMSToString } from "@/utils/timeUtils.js";
 import { asserts, arrayUtils } from "@/utils/utils.js";
 import { unwrap } from "solid-js/store";
-import { authedUserId, authUserData, globalEdits, historyNavigation, scrollToSubNavigation, mediaEditNewerThan, setUserMediaListAutoSave, storeGlobalEditedMedia, userMediaListAutoSave, usersMediaIds } from "@/state/globalState";
+import { authedUserId, authUserData, globalEdits, mediaEditNewerThan, setUserMediaListAutoSave, storeGlobalEditedMedia, userMediaListAutoSave, usersMediaIds } from "@/state/globalState";
 import { createUsersMediaIdsFetch } from "@/hooks/createUsersMediaIdsFetch.js";
 import { createCleanUpAbortController } from "@/utils/abortUtils";
 import { COMBINED_LIST } from "@/constants/mediaLists.js";
-import { scrollYBelowNavigation } from "@/utils/scrollUtils.js";
+import { createPageLoading } from "@/state/pageHeight";
 
 // Every entry is its own aliased mutation, so big saves are split into many requests
 const SCORE_SAVE_BATCH_SIZE = 10;
@@ -33,7 +33,10 @@ export function UserMediaList() {
   const name = createMemo(() => user().name);
   const [userMediaTime, startUserMediaTimer, stopUserMediaTimer] = createTimer();
   const [userMediaData, setUserMediaData] = createSignal(undefined, { equals: false });
+  const [userMediaLoading, setUserMediaLoading] = createSignal(false);
   const [listData, setListData] = createSignal({});
+  const [listFiltering, setListFiltering] = createSignal(false);
+  createPageLoading(() => listFiltering() || (userMediaLoading() && !listData().data));
   const userMediaController = createCleanUpAbortController();
   let userMediaFetcher;
   createEffect(() => {
@@ -57,8 +60,14 @@ export function UserMediaList() {
       name: "Anilist user media page",
       sessionCache: false,
       onFetch: () => userMediaController.disable(),
-      onStart: startUserMediaTimer,
-      onStop: stopUserMediaTimer,
+      onStart: () => {
+        startUserMediaTimer();
+        setUserMediaLoading(true);
+      },
+      onStop: time => {
+        stopUserMediaTimer(time);
+        setUserMediaLoading(false);
+      },
       setValue: (res, { fetcher: f }) => {
         if (f.cacheKey !== userMediaFetcher.cacheKey) return;
         setUserMediaData(res);
@@ -193,6 +202,7 @@ export function UserMediaList() {
     worker = worker instanceof Worker ? worker : new UserMediaListWorker();
     worker.onmessage = receiveFromWorker;
     workerBusy = true;
+    setListFiltering(true);
     worker.postMessage(message);
   };
 
@@ -205,6 +215,7 @@ export function UserMediaList() {
       postToWorker(postObject);
       return;
     }
+    setListFiltering(false);
     if (sentUserMediaData !== untrack(userMediaData)) return;
 
     const { entries, indecies, studios, tags, startedYears, completedYears } = preparedData;
@@ -408,18 +419,6 @@ export function UserMediaList() {
   onCleanup(() => window.removeEventListener("beforeunload", warnUnsavedScores));
 
   const [listBody, setListBody] = createSignal();
-
-  // Opening a list shows it from the start, below the profile navigation, and hides the main navigation. History navigation only skips the profile banner, so the restored scroll position is kept
-  let scrolledListKey;
-  createEffect(() => {
-    const target = listBody();
-    const listKey = name() + "/" + params.type;
-    if (!target || scrolledListKey === listKey) return;
-    scrolledListKey = listKey;
-    const targetY = scrollYBelowNavigation(target);
-    if (!untrack(historyNavigation)) scrollToSubNavigation(targetY);
-    else if (window.scrollY < targetY) window.scrollTo(0, targetY);
-  });
 
   return (
     <UserMediaListContext.Provider value={{ isOwnProfile }}>

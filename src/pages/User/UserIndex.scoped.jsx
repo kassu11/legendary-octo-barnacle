@@ -1,5 +1,5 @@
 import { Link } from "@/components/ui/Link.scoped.jsx";
-import { useParams } from "@solidjs/router";
+import { useMatch, useParams, useResolvedPath } from "@solidjs/router";
 import { createEffect, createRenderEffect, createSignal, Match, on, Show, Switch } from "solid-js";
 import { formatTimeToDate } from "@/utils/formatUtils.js";
 import { UserContext, useUser } from "@/state/providers.js";
@@ -18,6 +18,8 @@ import { addApplicationNotification } from "@/state/notifications.js";
 import { profileColors } from "@/constants/profileColors.js";
 import { createQuickSwitch } from "@/hooks/createQuickSwitch.js";
 import { UserCheckIcon, UserPlusIcon } from "@/assets/icons.jsx";
+import { createPageLoading } from "@/state/pageHeight";
+import { createSubNavigationScroll } from "@/hooks/createSubNavigationScroll";
 
 // Translate moves fixed elements with their ancestor, so these and their ancestors don't slide
 const fixedElementsSelector = ".bottom-bar, dialog, .edit-mode-bar";
@@ -28,6 +30,7 @@ export function User(props) {
   const [loading, setLoading] = createSignal(false);
   const [userData, setUserData] = createSignal(undefined, { equals: false });
   const [userError, setUserError] = createSignal();
+  createPageLoading(() => loading() && userData()?.data.data.User.name !== params.name);
   const userController = createCleanUpAbortController();
   let userFetcher;
   createRenderEffect(() => {
@@ -38,7 +41,6 @@ export function User(props) {
 
     sendAnilistFetcher(userFetcher, {
       name: "Anilist user info",
-      alwaysUseQuickCache: true,
       onFetch: () => userController.disable(),
       onError: async (res, { fetcher: f }) => {
         if (!res || Error.isError(res) || f.cacheKey !== userFetcher.cacheKey) return;
@@ -124,6 +126,8 @@ function Content(props) {
   };
 
   let navigationElement;
+  const overviewMatch = useMatch(useResolvedPath(() => "/user/" + user().name));
+  createSubNavigationScroll(() => navigationElement, () => !!overviewMatch());
   let viewElement;
   const subPageSwitch = createQuickSwitch({
     keyboard: true,

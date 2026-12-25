@@ -9,12 +9,14 @@ import { skipAiredEpisodes } from "@/utils/timeUtils.js";
 import { MediaCard } from "@/components/media/MediaCard.scoped.jsx";
 import { GridReelAutoFill } from "@/components/ui/GridReelAutoFill.scoped.jsx";
 import { SectionHeader } from "@/components/ui/SectionHeader.scoped.jsx";
+import { createPageLoading } from "@/state/pageHeight";
 
 export function CurrentWatchingMediaScoped() {
   const [currentMediaData, setCurrentMediaData] = createSignal();
   const currentMediaLists = createMemo(() => currentMediaData() && parseCurrentlyWatching(currentListsWithEdits(currentMediaData())));
   const [currentMediaLoading, setCurrentMediaLoading] = createSignal(false);
 
+  createPageLoading(() => currentMediaLoading() && !currentMediaData());
   const controller = createCleanUpAbortController();
   let fetcher;
   createEffect(() => {

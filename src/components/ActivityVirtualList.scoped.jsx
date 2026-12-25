@@ -1,8 +1,6 @@
-import { createEffect, createMemo, createSignal, For, onCleanup, onMount, Show, untrack } from "solid-js";
-import { debounce } from "@solid-primitives/scheduled";
-import { useBeforeLeave } from "@solidjs/router";
+import { createEffect, createMemo, createSignal, For, onCleanup, onMount, Show } from "solid-js";
 import "./ActivityVirtualList.scoped.css";
-import { historyNavigation } from "@/state/globalState.js";
+import { getListHeights } from "@/state/listHeights";
 
 // Two list activities share a row only when each of them gets at least half of this width
 const PAIR_MIN_WIDTH = 600;
@@ -11,8 +9,6 @@ const OVERSCAN = 800;
 
 // Average measured row heights by the row kind, for rows that haven't been rendered yet
 const estimates = { text: { total: 0, count: 0 }, single: { total: 0, count: 0 }, pair: { total: 0, count: 0 }, loader: { total: 0, count: 0 } };
-// Measured row heights by the cacheKey prop, so a list that is rendered again gets the same layout
-const heightCaches = new Map();
 
 const estimate = kind => estimates[kind].count ? estimates[kind].total / estimates[kind].count : DEFAULT_HEIGHTS[kind];
 const isSmall = entry => entry?.type === "ANIME_LIST" || entry?.type === "MANGA_LIST";
@@ -32,8 +28,7 @@ function findFirst(count, check) {
 // Only renders the rows near the viewport, the height of the other rows is padding.
 // Each list activity after a text activity starts a run. Inside a run, the activities make pairs that share a row,
 // and when the run has an odd length, its last activity gets a full row.
-// The list keeps the activity at the top of the viewport in place when rows above it change their height,
-// and on back and forward navigation it scrolls to the activity that was at the top before.
+// The list keeps the activity at the top of the viewport in place when rows above it change their height.
 // Children get the entry and its index, and have to render exactly one element without margins.
 // Entries are activities and objects without an id (the loader)
 export function ActivityVirtualList(props) {
@@ -43,11 +38,7 @@ export function ActivityVirtualList(props) {
   const [measured, setMeasured] = createSignal(undefined, { equals: false });
   const [viewport, setViewport] = createSignal({ top: 0, bottom: 0 });
 
-  const heights = createMemo(() => {
-    if (props.cacheKey == null) return new Map();
-    if (!heightCaches.has(props.cacheKey)) heightCaches.set(props.cacheKey, new Map());
-    return heightCaches.get(props.cacheKey);
-  });
+  const heights = createMemo(() => props.cacheKey == null ? {} : getListHeights(props.cacheKey));
 
   const runStarts = createMemo(() => {
     const starts = [];
@@ -89,7 +80,7 @@ export function ActivityVirtualList(props) {
     const { keys, kinds } = rows();
     const tops = new Float64Array(keys.length + 1);
     for (let i = 0; i < keys.length; i++) {
-      tops[i + 1] = tops[i] + (heights().get(keys[i]) ?? estimate(kinds[i])) + gap();
+      tops[i + 1] = tops[i] + (heights()[keys[i]] ?? estimate(kinds[i])) + gap();
     }
     return tops;
   });
@@ -111,13 +102,13 @@ export function ActivityVirtualList(props) {
       const key = keyByElement.get(entry.target);
       const height = entry.borderBoxSize[0].blockSize;
       // Hidden rows have no height
-      if (key === undefined || !height || height === heights().get(key)) continue;
+      if (key === undefined || !height || height === heights()[key]) continue;
 
       const kindEstimate = estimates[entry.target.dataset.kind];
-      if (heights().has(key)) kindEstimate.total -= heights().get(key);
+      if (key in heights()) kindEstimate.total -= heights()[key];
       else kindEstimate.count++;
       kindEstimate.total += height;
-      heights().set(key, height);
+      heights()[key] = height;
       changed = true;
     }
     if (changed) setMeasured();
@@ -135,13 +126,6 @@ export function ActivityVirtualList(props) {
 
   // The activity at the top of the viewport and the distance from the viewport top to the top of its row
   let anchor = null;
-  let restoring = false;
-  const mountPath = location.pathname + location.search;
-  const savedAnchor = history.state?.activityAnchor;
-  if (untrack(historyNavigation) && savedAnchor && savedAnchor.cacheKey === untrack(() => props.cacheKey)) {
-    anchor = { key: savedAnchor.key, offset: savedAnchor.offset };
-    restoring = true;
-  }
 
   const rowOfIndex = index => findFirst(rowCount(), i => rows().starts[i] > index) - 1;
 
@@ -153,34 +137,13 @@ export function ActivityVirtualList(props) {
     return { key: entryKey(props.each[rows().starts[row]]), offset: listTop + tops()[row] };
   };
 
-  // Saved to the history entry, so it is still there when the user comes back with the back button
-  const saveAnchorNow = () => {
-    if (restoring || location.pathname + location.search !== mountPath) return;
-    const activityAnchor = anchor && { cacheKey: props.cacheKey, ...anchor };
-    history.replaceState({ ...history.state, activityAnchor }, "");
-  };
-  const saveAnchor = debounce(saveAnchorNow, 200);
-  // A link can be clicked before the debounced save, for example while the page still scrolls
-  useBeforeLeave(() => {
-    saveAnchor.clear();
-    saveAnchorNow();
-  });
-
   // Rows above the anchor can change their height or new activities can come on top,
   // so the anchor is moved back to where it was
   createEffect(() => {
     tops();
     if (!anchor) return;
     const index = rows().indexByKey.get(anchor.key);
-    if (index === undefined) {
-      if (restoring && props.each.length) {
-        restoring = false;
-        anchor = null;
-      }
-      return;
-    }
-
-    restoring = false;
+    if (index === undefined) return;
     const delta = ref.getBoundingClientRect().top + tops()[rowOfIndex(index)] - anchor.offset;
     if (Math.abs(delta) >= 1) window.scrollBy(0, delta);
   });
@@ -192,9 +155,7 @@ export function ActivityVirtualList(props) {
 
   const onScroll = () => {
     updateViewport();
-    if (restoring) return;
     anchor = anchorFromViewport();
-    saveAnchor();
   };
 
   onMount(() => {

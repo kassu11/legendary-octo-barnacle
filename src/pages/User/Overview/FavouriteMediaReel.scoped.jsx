@@ -7,7 +7,7 @@ import { GridReelAutoFill } from "@/components/ui/GridReelAutoFill.scoped.jsx";
 export function FavouriteMediaReel(props) {
   return (
     <div data-scope-root class="favourite-media-reel">
-      <SectionHeader noScroll href={props.href} title={props.title} />
+      <SectionHeader subNavigation href={props.href} title={props.title} />
       <GridReelAutoFill scoped class="grid-reel-auto-fill">
         <For each={props.edges}>{edge => (
           <MediaCard media={edge.node} modified={props.modified} coverFadeIn showHaltedStatus showAdult hideTitle hoverCard />

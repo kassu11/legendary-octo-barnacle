@@ -1,6 +1,6 @@
 import { useParams } from "@solidjs/router";
 import { useUser, useUserMediaList } from "@/state/providers.js";
-import { createEffect, createMemo, For, Index, onCleanup, Show } from "solid-js";
+import { createMemo, Index, onCleanup, Show } from "solid-js";
 import "./MediaListContainer.scoped.css";
 import { MediaCard } from "@/components/media/MediaCard.scoped.jsx";
 import { listTitle } from "./SearchControls.scoped.jsx";
@@ -15,16 +15,6 @@ export function MediaListContainerScoped(props) {
   const params = useParams();
   const {user} = useUser();
   const {isOwnProfile} = useUserMediaList();
-
-  // Keep track of the entries sizes
-  // This is used to keep the scroll position same when navigating back
-  createEffect(() => {
-    if (!props.listData()?.data) return;
-    localListCounts[params.name] = props.listData()?.data.lists.map(list => ({
-      name: list.name,
-      entries: new Int8Array(list.entries.length),
-    }));
-  });
 
   const entryWithShownScore = entry => {
     const score = props.shownScores.get(entry.media.id);
@@ -163,7 +153,7 @@ export function MediaListContainerScoped(props) {
 
   return (
     <div class="list-content" onPointerDown={handlePointerDown} onClick={handleClick}>
-      <Show when={props.listData()?.data} fallback={<CardsLoading isListVisible={props.isListVisible} />}>
+      <Show when={props.listData()?.data}>
         <Index each={props.listData().data.lists}>{(list, listIndex) => (
           <Show when={list().entries.length && props.isListVisible(list().name)}>
             <section>
@@ -196,34 +186,3 @@ const DRAG_SCROLL_ZONE = 80;
 const DRAG_SCROLL_SPEED = 16;
 // Cmd is the same key on macOS, where Ctrl click opens the context menu
 const isAdditive = e => e.ctrlKey || e.metaKey;
-
-const localListCounts = {};
-function CardsLoading(props) {
-  const params = useParams();
-  const lists = createMemo(() => localListCounts[params.name] ?? []);
-  const firstVisibleList = createMemo(() => lists().find(list => list.entries.length && props.isListVisible(list.name)));
-
-  return (
-    <For each={lists()}>{list => (
-      <Show when={list.entries.length && props.isListVisible(list.name)}>
-        <section>
-          <div class="list-header">
-            <h2>{listTitle(list.name)} <span class="count">{list.entries.length}</span></h2>
-            <Show when={list === firstVisibleList()}>
-              <CardStyleToggle cardStyle={userMediaListCardStyle()} setCardStyle={setUserMediaListCardStyle} />
-            </Show>
-          </div>
-          <Show when={userMediaListCardStyle() === "rows"} fallback={
-            <VirtualGrid each={list.entries}>{() => (
-              <MediaCard />
-            )}</VirtualGrid>
-          }>
-            <VirtualList each={list.entries}>{() => (
-              <MediaRowCard />
-            )}</VirtualList>
-          </Show>
-        </section>
-      </Show>
-    )}</For>
-  );
-}

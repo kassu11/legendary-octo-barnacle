@@ -92,6 +92,9 @@
   }
 
   body {
+    /* Set by src/state/pageHeight.js. On a reload the browser restores the scroll position before the app has rendered.
+       The kept height is the height of the page content, so 100vh is added for the navigation and the footer */
+    min-height: calc(var(--kept-page-height, -100vh) + 100vh);
     background-color: var(--bg-dark);
     font-family: var(--font-sans);
     font-size: var(--fs-400);

@@ -3,6 +3,7 @@ import { createEffect, createSignal, on, onCleanup } from "solid-js";
 import "./ProfileMenu.scoped.css";
 import { useAuthentication } from "@/state/providers";
 import { BookOutlineIcon, ChevronDownIcon, LogOutIcon, SettingsIcon, TvOutlineIcon, UserIcon } from "@/assets/icons.jsx";
+import { scrollToSubNavigationOnOpen } from "@/hooks/createSubNavigationScroll";
 
 export function ProfileMenu(props) {
   const { logoutUser } = useAuthentication();
@@ -54,10 +55,10 @@ export function ProfileMenu(props) {
         <A scoped href={userUrl()} end class="dropdown-item">
           <UserIcon scoped />Profile
         </A>
-        <A scoped noScroll href={userUrl() + "/anime/list"} class="dropdown-item">
+        <A scoped noScroll onClick={e => scrollToSubNavigationOnOpen(e.currentTarget.pathname)} href={userUrl() + "/anime/list"} class="dropdown-item">
           <TvOutlineIcon scoped />Anime list
         </A>
-        <A scoped noScroll href={userUrl() + "/manga/list"} class="dropdown-item">
+        <A scoped noScroll onClick={e => scrollToSubNavigationOnOpen(e.currentTarget.pathname)} href={userUrl() + "/manga/list"} class="dropdown-item">
           <BookOutlineIcon scoped />Manga list
         </A>
         <A scoped href="/settings" class="dropdown-item">

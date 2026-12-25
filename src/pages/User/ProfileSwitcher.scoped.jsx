@@ -5,6 +5,7 @@ import { Tooltip } from "@/components/Tooltip.scoped.jsx";
 import { Checkbox } from "@/components/ui/Checkbox.scoped.jsx";
 import { profileSwitcherPinned, setProfileSwitcherPinned, setVisitedProfiles, visitedProfiles } from "@/state/globalState.js";
 import { useResponsive } from "@/state/providers.js";
+import { scrollToSubNavigationOnOpen } from "@/hooks/createSubNavigationScroll";
 import "./ProfileSwitcher.scoped.css";
 
 const HOLD_DELAY = 500;
@@ -45,6 +46,12 @@ function SwitcherControls(props) {
     return ["/user", profile.name, ...subPath].join("/") + location.search + location.hash;
   };
 
+  // The overview and stats of the profiles are compared at the same scroll position, the other tabs are lists that start from the top
+  const showListStart = url => {
+    const { pathname } = new URL(url, window.location.href);
+    if (/\/user\/[^/]+\/(?!\w+\/stats)/.test(pathname)) scrollToSubNavigationOnOpen(pathname);
+  };
+
   let holdTimeout;
   let openedByHold = false;
   const openByHold = () => {
@@ -70,8 +77,10 @@ function SwitcherControls(props) {
     stopHold();
     // Releasing the hold also clicks the button. Keyboard clicks have no detail
     if (openedByHold && e.detail) return;
-    if (open()) setOpen(false);
-    else navigate(profileUrl(props.nextProfile), { replace: true, scroll: false });
+    if (open()) return setOpen(false);
+    const url = profileUrl(props.nextProfile);
+    showListStart(__BASE__ + url);
+    navigate(url, { replace: true, scroll: false });
   };
 
   const removeProfile = id => setVisitedProfiles(profiles => profiles.filter(profile => profile.id !== id));
@@ -215,7 +224,10 @@ function SwitcherControls(props) {
               >
                 <GripVerticalIcon scoped class="icon" />
               </button>
-              <A scoped replace noScroll draggable={false} class="profile" href={profileUrl(profile)} aria-current={index() === props.currentIndex ? "true" : undefined} onClick={() => setOpen(false)}>
+              <A scoped replace noScroll draggable={false} class="profile" href={profileUrl(profile)} aria-current={index() === props.currentIndex ? "true" : undefined} onClick={e => {
+                setOpen(false);
+                showListStart(e.currentTarget.href);
+              }}>
                 <img src={profile.avatar} alt="" draggable={false} />
                 <span class="name">{profile.name}</span>
               </A>

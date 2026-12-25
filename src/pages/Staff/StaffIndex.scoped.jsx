@@ -19,6 +19,7 @@ import { createAnilistMediaQueryVariables } from "@/components/search/mediaSearc
 import { createParsedSearchParams } from "@/components/search/parsedSearchParams";
 import { MediaStatusProgress } from "@/components/media/MediaStatusProgress.scoped";
 import { MEDIA_TYPES } from "@/constants/pageTypes.js";
+import { createPageLoading } from "@/state/pageHeight";
 
 // Character fields make the voice acting pages heavier, so fewer pages fit under the AniList query complexity limit
 const VOICE_ACTING_PAGES_PER_FETCH = 8;
@@ -47,6 +48,8 @@ export function Staff() {
     document.title = `${staff()?.name.userPreferred || "Staff"} - LOB`;
   });
 
+  const [staffLoading, setStaffLoading] = createSignal(false);
+  createPageLoading(() => staffLoading() && !staffData());
   const staffController = createCleanUpAbortController();
   let staffFetcher;
   createEffect(() => {
@@ -56,6 +59,8 @@ export function Staff() {
     sendAnilistFetcher(staffFetcher, {
       name: "Anilist staff info",
       onFetch: () => staffController.disable(),
+      onStart: () => setStaffLoading(true),
+      onStop: () => setStaffLoading(false),
       setValue: (res, { fetcher: f }) => {
         if (f.cacheKey !== staffFetcher.cacheKey) return;
         setStaffData(res);

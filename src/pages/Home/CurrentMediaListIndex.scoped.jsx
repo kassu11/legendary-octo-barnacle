@@ -19,6 +19,7 @@ import { CardStyleToggle } from "@/components/search/CardStyleToggle.scoped.jsx"
 import { ListIcon, StatusIcon } from "@/assets/icons.jsx";
 import { skipAiredEpisodes } from "@/utils/timeUtils.js";
 import { byNextAiring, currentListsWithEdits } from "./CurrentWatchingMedia.scoped.jsx";
+import { createPageLoading } from "@/state/pageHeight";
 
 export function CurrentMediaList() {
   const params = useParams();
@@ -26,6 +27,7 @@ export function CurrentMediaList() {
   const [currentMediaData, setCurrentMediaData] = createSignal(undefined, { equals: false });
   const [currentMediaLoading, setCurrentMediaLoading] = createSignal(false);
 
+  createPageLoading(() => currentMediaLoading() && !currentMediaData());
   const controller = createCleanUpAbortController();
   let fetcher;
   createEffect(() => {

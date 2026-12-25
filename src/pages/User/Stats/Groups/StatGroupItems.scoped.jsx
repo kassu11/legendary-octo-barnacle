@@ -8,6 +8,7 @@ import { StatGroupCardStats } from "./StatGroupCardStats.scoped.jsx";
 import { StatGroupMediaCards } from "./StatGroupMediaCards.scoped.jsx";
 import { StatGroupVirtualGrid } from "./StatGroupVirtualGrid.scoped.jsx";
 import "./StatGroupItems.scoped.css";
+import { scrollToSubNavigationOnOpen } from "@/hooks/createSubNavigationScroll";
 
 export function StatGroupItems(props) {
   const listUrl = group => "/user/" + props.userName + "/" + props.type + "/list?" + props.group + "=" + encodeURIComponent(group.name) + "&list=" + COMBINED_LIST + "&userStatus=" + (props.planned ? "PLANNING" : "-PLANNING");
@@ -41,7 +42,7 @@ export function StatGroupItems(props) {
             <SearchIcon scoped class="search-icon" />
             <Tooltip placements={["top", "bottom"]}>Search {props.type} not on the list</Tooltip>
           </A>
-          <A scoped class="header-button" noScroll href={listUrl(group)} aria-label="View list">
+          <A scoped class="header-button" noScroll onClick={e => scrollToSubNavigationOnOpen(e.currentTarget.pathname)} href={listUrl(group)} aria-label="View list">
             <span class="label">View list</span>
             <ArrowRightIcon scoped class="icon" />
           </A>

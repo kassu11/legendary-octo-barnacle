@@ -12,6 +12,7 @@ import { FilterSearchInput, MobileSearchBar } from "@/components/filters/FilterL
 import { arrayUtils } from "@/utils/utils.js";
 import UserMediaStatGroupsWorker from "@/workers/user-media-stat-groups.js?worker";
 import "./StatGroups.scoped.css";
+import { createPageLoading } from "@/state/pageHeight";
 
 // Same limit as the tag filter of the user media list
 const MIN_TAG_RANK = 50;
@@ -35,6 +36,9 @@ export function StatGroups(props) {
   const worker = new UserMediaStatGroupsWorker();
   onCleanup(() => worker.terminate());
 
+  const [userListLoading, setUserListLoading] = createSignal(false);
+  const [groupsCalculating, setGroupsCalculating] = createSignal(false);
+  createPageLoading(() => groupsCalculating() || (userListLoading() && userGroupsData()?.type !== params.type));
   const userListController = createCleanUpAbortController();
   let userListFetcher;
   // Each post has its own media, so a late result of an older post can't take media from a newer list
@@ -50,6 +54,7 @@ export function StatGroups(props) {
       for (const group of set.groups) group.media = group.mediaIds.map(id => mediaById[id]);
     }
     setUserGroupsData(data);
+    setGroupsCalculating(false);
   };
 
   let previousUserName;
@@ -65,6 +70,8 @@ export function StatGroups(props) {
       name: "Anilist user media page",
       sessionCache: false,
       onFetch: () => userListController.disable(),
+      onStart: () => setUserListLoading(true),
+      onStop: () => setUserListLoading(false),
       setValue: (res, { fetcher: f }) => {
         if (f.cacheKey !== userListFetcher.cacheKey) return;
         const collection = res.data.data.MediaListCollection;
@@ -103,6 +110,7 @@ export function StatGroups(props) {
             });
           }
         }
+        setGroupsCalculating(true);
         worker.postMessage({ entries, maxScore: maxScores[collection.user.mediaListOptions.scoreFormat] ?? 10, type, group, search: untrack(search), requestId: ++requestId });
       }
     });

@@ -1,6 +1,6 @@
 @layer layout {
   #page-content {
-    min-height: 100vh;
+    min-height: max(100vh, var(--kept-page-height, 0px));
   }
 
   .dev-branch {

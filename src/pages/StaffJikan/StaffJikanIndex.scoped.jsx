@@ -11,6 +11,7 @@ import { formatAnilistDate } from "@/utils/formatUtils.js";
 import { formatMSToString } from "@/utils/timeUtils.js";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
 import "./StaffJikanIndex.scoped.css";
+import { createPageLoading } from "@/state/pageHeight";
 
 // Birthday is always at UTC midnight, so parsing it to a local Date could show the wrong day
 function formatBirthday(birthday) {
@@ -23,6 +24,8 @@ export function StaffJikan() {
 
   const [staffTime, startStaffTimer, stopStaffTimer] = createTimer();
   const [staffData, setStaffData] = createSignal(undefined, { equals: false });
+  const [staffLoading, setStaffLoading] = createSignal(false);
+  createPageLoading(() => staffLoading() && !staffData());
   const staffController = createCleanUpAbortController();
   let staffFetcher;
   createEffect(() => {
@@ -33,8 +36,14 @@ export function StaffJikan() {
     sendFetcher(staffFetcher, {
       name: "Jikan staff info",
       onFetch: () => staffController.disable(),
-      onStart: startStaffTimer,
-      onStop: stopStaffTimer,
+      onStart: () => {
+        startStaffTimer();
+        setStaffLoading(true);
+      },
+      onStop: time => {
+        stopStaffTimer(time);
+        setStaffLoading(false);
+      },
       setValue: (res, { fetcher: f }) => {
         if (f.cacheKey === staffFetcher.cacheKey) setStaffData(res);
       }

@@ -12,6 +12,7 @@ import { createCleanUpAbortController } from "@/utils/abortUtils.js";
 import { signals } from "@/utils/utils.js";
 import { modes } from "@/constants/constants.js";
 import { fetchActivityLinkedMedia, isDeletedActivity, tabTime } from "@/state/globalState.js";
+import { createPageLoading } from "@/state/pageHeight";
 
 const LOADER = { type: "LOADER" };
 const MAX_STALE_CHUNKS = 5;
@@ -75,6 +76,7 @@ export function ActivityFeed(props) {
   const [firstPageFetching, setFirstPageFetching] = createSignal(false);
   const [isDebug, setIsDebug] = signals.debug();
   const activitiesController = createCleanUpAbortController();
+  createPageLoading(pagelessCacheLoading);
   let pagelessFetcher, activitiesFetcher, listRef;
 
   createRenderEffect(async () => {

@@ -1,9 +1,6 @@
 import { createMemo, createSignal, For, onCleanup, onMount, splitProps } from "solid-js";
 import "./VirtualGrid.scoped.css";
 
-// Last measured grid size. This gives new grids their full height on the first render, so the scroll position is kept when navigating back
-let lastGrid = {columns: 1, rowHeight: 0, rowGap: 0};
-
 // Only renders the rows near the viewport, the height of the other rows is filled with padding
 // Grids outside the viewport render no rows at all, so pages with many grids (like the user media lists) only render the visible ones
 // Children get the entry and its index in the whole each list
@@ -11,7 +8,7 @@ export function VirtualGrid(props) {
   const [local, scoping] = splitProps(props, ["each", "children", "class"]);
   let ref;
   // The padding only changes the grid height, so the grid can measure its own columns and row height
-  const [grid, setGrid] = createSignal(lastGrid, { equals: (a, b) => a.columns === b.columns && a.rowHeight === b.rowHeight && a.rowGap === b.rowGap });
+  const [grid, setGrid] = createSignal({ columns: 1, rowHeight: 0, rowGap: 0 }, { equals: (a, b) => a.columns === b.columns && a.rowHeight === b.rowHeight && a.rowGap === b.rowGap });
   const [viewport, setViewport] = createSignal({ top: 0, bottom: 0 });
   const rowCount = () => Math.ceil(local.each.length / grid().columns);
   const rowAt = y => Math.max(y / (grid().rowHeight || Infinity), 0);
@@ -29,8 +26,7 @@ export function VirtualGrid(props) {
     const style = getComputedStyle(ref);
     const tracks = style.gridTemplateColumns.split(" ");
     const rowGap = parseFloat(style.rowGap);
-    lastGrid = {columns: tracks.length, rowHeight: parseFloat(tracks[0]) * 8 / 5.5 + rowGap, rowGap};
-    setGrid(lastGrid);
+    setGrid({ columns: tracks.length, rowHeight: parseFloat(tracks[0]) * 8 / 5.5 + rowGap, rowGap });
   };
 
   const updateViewport = () => {

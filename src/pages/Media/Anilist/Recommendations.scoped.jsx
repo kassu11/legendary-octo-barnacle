@@ -1,6 +1,6 @@
 import { useParams, useSearchParams } from "@solidjs/router";
 import { queries } from "@/api/api";
-import { batch, createEffect, createMemo, createRenderEffect, createSignal, on, onMount, Show, untrack } from "solid-js";
+import { batch, createEffect, createMemo, createRenderEffect, createSignal, on, onCleanup, onMount, Show, untrack } from "solid-js";
 import { MediaCard } from "@/components/media/MediaCard.scoped";
 import { VirtualGrid } from "@/components/VirtualGrid.scoped";
 import { createAnilistFetcher, sendAnilistFetcher } from "@/api/fetcherUtils";
@@ -14,6 +14,7 @@ import { arrayUtils } from "@/utils/utils.js";
 import { fuse } from "@/utils/stringUtils.js";
 import { formatMediaFormat, formatUsersMediaStatus } from "@/utils/formatUtils.js";
 import "./Recommendations.scoped.css";
+import { createPageLoading } from "@/state/pageHeight";
 
 const LOADER_COUNT = 4;
 const NOT_ON_LIST = "not_on_list";
@@ -53,6 +54,8 @@ export function MediaInfoRecommendations() {
   const mediaId = () => Number(params.id);
   const [requestedPage, setRequestedPage] = createSignal(0);
   const [recommendationsData, setRecommendationsData] = createSignal([], { equals: false });
+  const [recommendationsLoading, setRecommendationsLoading] = createSignal(false);
+  createPageLoading(() => recommendationsLoading() && !recommendationsData()[requestedPage() - 1]);
   const recommendationsController = createCleanUpAbortController();
 
   // The media page data is shown until the first page has loaded, but it can still belong to the previous media
@@ -78,6 +81,8 @@ export function MediaInfoRecommendations() {
     sendAnilistFetcher(fetcher, {
       name: "Anilist recommendations",
       onFetch: () => recommendationsController.disable(),
+      onStart: () => setRecommendationsLoading(true),
+      onStop: () => setRecommendationsLoading(false),
       setValue: res => {
         if (untrack(mediaId) !== id) return;
 
@@ -173,6 +178,18 @@ export function MediaInfoRecommendations() {
     return list;
   });
 
+  const [pageSection, setPageSection] = createSignal();
+
+  // The loader cards above the screen aren't rendered, so returning to the middle of the list requests the pages before it here
+  createEffect(() => {
+    const nextPage = recommendationsData().length + 1;
+    if (!hasNextPage()) return;
+    const frame = requestAnimationFrame(() => {
+      if (pageSection().getBoundingClientRect().bottom < 0) setRequestedPage(page => Math.max(page, nextPage));
+    });
+    onCleanup(() => cancelAnimationFrame(frame));
+  });
+
   const updateRecommendation = (node, savedRecommendation) => {
     const updatedNode = { ...node, rating: savedRecommendation.rating, userRating: savedRecommendation.userRating };
     for (const res of untrack(recommendationsData)) {
@@ -192,8 +209,6 @@ export function MediaInfoRecommendations() {
       });
     }
   };
-
-  const [pageSection, setPageSection] = createSignal();
 
   return (
     <section class="recommendations-page" ref={setPageSection}>

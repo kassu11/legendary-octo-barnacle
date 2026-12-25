@@ -10,12 +10,15 @@ import { createTimer } from "@/hooks/createTimer.js";
 import { formatMSToString } from "@/utils/timeUtils.js";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
 import "./CharacterJikanIndex.scoped.css";
+import { createPageLoading } from "@/state/pageHeight";
 
 export function CharacterJikanScoped() {
   const params = useParams();
 
   const [charTime, startCharTimer, stopCharTimer] = createTimer();
   const [characterData, setCharData] = createSignal(undefined, { equals: false });
+  const [characterLoading, setCharacterLoading] = createSignal(false);
+  createPageLoading(() => characterLoading() && !characterData());
   const charController = createCleanUpAbortController();
   let charFetcher;
   createEffect(() => {
@@ -26,8 +29,14 @@ export function CharacterJikanScoped() {
     sendFetcher(charFetcher, {
       name: "Jikan characters",
       onFetch: () => charController.disable(),
-      onStart: startCharTimer,
-      onStop: stopCharTimer,
+      onStart: () => {
+        startCharTimer();
+        setCharacterLoading(true);
+      },
+      onStop: time => {
+        stopCharTimer(time);
+        setCharacterLoading(false);
+      },
       setValue: (res, { fetcher: f }) => {
         if (f.cacheKey === charFetcher.cacheKey) setCharData(res);
       }

@@ -5,6 +5,7 @@ import { Tooltip } from "@/components/Tooltip.scoped.jsx";
 import { numberCommas } from "@/utils/formatUtils.js";
 import { COMBINED_LIST } from "@/constants/mediaLists.js";
 import "./GenreOverview.scoped.css";
+import { scrollToSubNavigationOnOpen } from "@/hooks/createSubNavigationScroll";
 
 export function GenreOverview(props) {
   const userUrl = () => "/user/" + props.userName + "/" + props.type;
@@ -14,7 +15,7 @@ export function GenreOverview(props) {
     <section data-scope-root class="genre-overview">
       <div class="header">
         <h2>{props.title}</h2>
-        <A scoped class="header-button" noScroll href={userUrl() + "/stats/genres"}>
+        <A scoped class="header-button" noScroll onClick={e => scrollToSubNavigationOnOpen(e.currentTarget.pathname)} href={userUrl() + "/stats/genres"}>
           <span>View all</span>
           <ArrowRightIcon scoped class="icon" />
         </A>
@@ -22,7 +23,7 @@ export function GenreOverview(props) {
       <ol>
         <For each={props.genres}>{genre => (
           <li>
-            <A scoped noScroll href={userUrl() + "/list?genre=" + encodeURIComponent(genre.genre) + "&list=" + COMBINED_LIST + "&userStatus=-PLANNING"} style={{ "--genre-percentage": percentage(genre) + "%" }}>
+            <A scoped noScroll onClick={e => scrollToSubNavigationOnOpen(e.currentTarget.pathname)} href={userUrl() + "/list?genre=" + encodeURIComponent(genre.genre) + "&list=" + COMBINED_LIST + "&userStatus=-PLANNING"} style={{ "--genre-percentage": percentage(genre) + "%" }}>
               <span class="name">{genre.genre}</span>
               <span class="count">{numberCommas(genre.count)}</span>
               <span class="percentage">{percentage(genre)}%</span>

@@ -19,6 +19,7 @@ import { createAnilistMediaQueryVariables } from "@/components/search/mediaSearc
 import { createParsedSearchParams } from "@/components/search/parsedSearchParams";
 import { MediaStatusProgress } from "@/components/media/MediaStatusProgress.scoped";
 import { MEDIA_TYPES } from "@/constants/pageTypes.js";
+import { createPageLoading } from "@/state/pageHeight";
 
 // Voice actor fields make the pages heavy, so fewer pages fit under the AniList query complexity limit
 const CHARACTER_MEDIA_PAGES_PER_FETCH = 8;
@@ -44,6 +45,8 @@ export function Character() {
     document.title = `${character()?.name.userPreferred || "Character"} - LOB`;
   });
 
+  const [characterLoading, setCharacterLoading] = createSignal(false);
+  createPageLoading(() => characterLoading() && !characterData());
   const characterController = createCleanUpAbortController();
   let characterFetcher;
   createEffect(() => {
@@ -53,6 +56,8 @@ export function Character() {
     sendAnilistFetcher(characterFetcher, {
       name: "Anilist character info",
       onFetch: () => characterController.disable(),
+      onStart: () => setCharacterLoading(true),
+      onStop: () => setCharacterLoading(false),
       setValue: (res, { fetcher: f }) => {
         if (f.cacheKey !== characterFetcher.cacheKey) return;
         setCharacterData(res);

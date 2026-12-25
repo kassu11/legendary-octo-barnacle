@@ -6,6 +6,7 @@ import { BriefcaseIcon, GitBranchOutlineIcon, InfoOutlineIcon, MusicIcon, Sparkl
 import { Tooltip } from "@/components/Tooltip.scoped.jsx";
 import useMediaQuery from "@/hooks/useMediaQuery.js";
 import "./MediaNavigation.scoped.css";
+import { scrollToSubNavigationOnOpen } from "@/hooks/createSubNavigationScroll";
 
 /**
  * Tabs of the media page. Narrow screens show only the tab icons.
@@ -42,6 +43,7 @@ export function MediaNavigation(props) {
                 class="navigation-link"
                 classList={{ selected: props.sub === tab.sub }}
                 noScroll
+                onClick={e => scrollToSubNavigationOnOpen(e.currentTarget.pathname)}
                 href={mediaUrl(props.media) + (tab.sub ? "/" + tab.sub : "")}
               >
                 <Dynamic scoped component={tab.icon} class="icon" />

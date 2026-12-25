@@ -10,6 +10,7 @@ import { createTimer } from "@/hooks/createTimer.js";
 import { formatMSToString } from "@/utils/timeUtils.js";
 import { createJsonGetFetcher, sendFetcher } from "@/api/fetcherUtils.js";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
+import { createPageLoading } from "@/state/pageHeight";
 
 export function MediaInfoCharactersJikan() {
   const params = useParams();
@@ -17,6 +18,8 @@ export function MediaInfoCharactersJikan() {
 
   const [charTime, startCharTimer, stopCharTimer] = createTimer();
   const [jikanCharactersData, setCharData] = createSignal(undefined, { equals: false });
+  const [charactersLoading, setCharactersLoading] = createSignal(false);
+  createPageLoading(() => charactersLoading() && !jikanCharactersData());
   const charController = createCleanUpAbortController();
   let charFetcher;
   createEffect(() => {
@@ -27,8 +30,14 @@ export function MediaInfoCharactersJikan() {
     sendFetcher(charFetcher, {
       name: "Jikan characters",
       onFetch: () => charController.disable(),
-      onStart: startCharTimer,
-      onStop: stopCharTimer,
+      onStart: () => {
+        startCharTimer();
+        setCharactersLoading(true);
+      },
+      onStop: time => {
+        stopCharTimer(time);
+        setCharactersLoading(false);
+      },
       setValue: (res, { fetcher: f }) => {
         if (f.cacheKey === charFetcher.cacheKey) setCharData(res);
       }

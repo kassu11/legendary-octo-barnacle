@@ -9,6 +9,7 @@ import { LoaderCircle } from "@/components/LoaderCircle.scoped.jsx";
 import { Tooltip } from "@/components/Tooltip.scoped.jsx";
 import { SocialUserCard } from "./SocialUserCard.scoped.jsx";
 import "./SocialUserList.scoped.css";
+import { createPageLoading } from "@/state/pageHeight";
 
 const PER_PAGE = 50;
 
@@ -45,6 +46,7 @@ function mergePage(users, pageUsers, { currentPage, perPage, hasNextPage }) {
 export function SocialUserList(props) {
   const query = props.type === "following" ? queries.anilistGetUserFollowing : queries.anilistGetUserFollowers;
   const [pagelessCacheLoading, setPagelessCacheLoading] = createSignal(true);
+  createPageLoading(pagelessCacheLoading);
   const [pagelessCacheData, setPagelessCacheData] = createSignal(undefined, { equals: false });
   const [loadingPage, setLoadingPage] = createSignal();
   const socialsController = createCleanUpAbortController();

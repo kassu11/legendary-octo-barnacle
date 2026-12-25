@@ -12,12 +12,15 @@ import { createTimer } from "@/hooks/createTimer.js";
 import { formatMSToString } from "@/utils/timeUtils.js";
 import { createCleanUpAbortController } from "@/utils/abortUtils";
 import { fetchActivityLinkedMedia } from "@/state/globalState.js";
+import { createPageLoading } from "@/state/pageHeight";
 
 export function ActivityPage() {
   const params = useParams();
 
   const [activityTime, startActivityTimer, stopActivityTimer] = createTimer();
   const [activityData, setActivityData] = createSignal(undefined, { equals: false });
+  const [activityLoading, setActivityLoading] = createSignal(false);
+  createPageLoading(() => activityLoading() && !activityData());
   const activityController = createCleanUpAbortController();
   let activityFetcher;
   createEffect(() => {
@@ -28,8 +31,14 @@ export function ActivityPage() {
     sendAnilistFetcher(activityFetcher, {
       name: "Anilist activity",
       onFetch: () => activityController.disable(),
-      onStart: startActivityTimer,
-      onStop: stopActivityTimer,
+      onStart: () => {
+        startActivityTimer();
+        setActivityLoading(true);
+      },
+      onStop: time => {
+        stopActivityTimer(time);
+        setActivityLoading(false);
+      },
       setValue: (res, { fetcher: f }) => {
         if (f.cacheKey !== activityFetcher.cacheKey) return;
         fetchActivityLinkedMedia([res.data.data.Activity]);
@@ -40,6 +49,8 @@ export function ActivityPage() {
 
   const [repliesTime, startRepliesTimer, stopRepliesTimer] = createTimer();
   const [repliesData, setRepliesData] = createSignal(undefined, { equals: false });
+  const [repliesLoading, setRepliesLoading] = createSignal(false);
+  createPageLoading(() => repliesLoading() && !repliesData());
   const repliesController = createCleanUpAbortController();
   let repliesFetcher;
   createEffect(() => {
@@ -50,8 +61,14 @@ export function ActivityPage() {
     sendAnilistFetcher(repliesFetcher, {
       name: "Anilist replies",
       onFetch: () => repliesController.disable(),
-      onStart: startRepliesTimer,
-      onStop: stopRepliesTimer,
+      onStart: () => {
+        startRepliesTimer();
+        setRepliesLoading(true);
+      },
+      onStop: time => {
+        stopRepliesTimer(time);
+        setRepliesLoading(false);
+      },
       setValue: (res, { fetcher: f }) => {
         if (f.cacheKey !== repliesFetcher.cacheKey) return;
         fetchActivityLinkedMedia(res.data.data.Page.activityReplies);

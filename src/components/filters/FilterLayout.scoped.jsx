@@ -50,7 +50,7 @@ export function FilterSearchInput(props) {
   let input;
 
   createEffect(() => {
-    if (props.autofocus) input.focus();
+    if (props.autofocus) input.focus({ preventScroll: true });
   });
 
   createEffect(() => {

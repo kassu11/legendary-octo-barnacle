@@ -14,7 +14,7 @@ export function RelationsPreview(props) {
     <ErrorBoundary fallback="Relations preview error">
       <Show when={edges().length}>
         <section class="relations-preview">
-          <SectionHeader noScroll href={props.href} title="Relations" />
+          <SectionHeader subNavigation href={props.href} title="Relations" />
           <GridReelAutoFill scoped class="grid-reel-auto-fill">
             <For each={edges()}>{edge => (
               <MediaCard

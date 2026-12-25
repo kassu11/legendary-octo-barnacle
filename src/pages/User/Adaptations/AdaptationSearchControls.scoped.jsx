@@ -12,6 +12,7 @@ import { arrayUtils } from "@/utils/utils.js";
 import { scrollYBelowNavigation } from "@/utils/scrollUtils.js";
 import { AgeIcon, CountryIcon, FormatIcon, GenreIcon, OnListIcon, SearchIcon, SortIcon, StatusIcon, TypeIcon, YearIcon } from "@/assets/icons.jsx";
 import "./AdaptationSearchControls.scoped.css";
+import { scrollToSubNavigationOnOpen } from "@/hooks/createSubNavigationScroll";
 
 export const relationTexts = {
   ADAPTATION: { title: "Adaptations", path: "adaptations", statusButton: "Adaptations of" },
@@ -93,7 +94,10 @@ export function AdaptationSearchControls(props) {
   };
 
   const changeType = type => {
-    if (type !== params.type) navigate(`/user/${params.name}/${type}/${texts().path}`);
+    if (type === params.type) return;
+    const path = `/user/${params.name}/${type}/${texts().path}`;
+    scrollToSubNavigationOnOpen(__BASE__ + path);
+    navigate(path, {}, { scroll: false });
   };
 
   // Selecting the defaults removes the param, and an empty selection shows every status

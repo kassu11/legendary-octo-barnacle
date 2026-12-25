@@ -9,7 +9,7 @@ export function WatchPreview(props) {
   return (
     <Show when={props.streamingEpisodes?.length}>
       <section class="watch-preview">
-        <SectionHeader noScroll href={props.href} title="Episodes" />
+        <SectionHeader subNavigation href={props.href} title="Episodes" />
         <GridReelAutoFill scoped class="grid-reel-auto-fill">
           <For each={props.streamingEpisodes}>{episode => (
             <Episode episode={episode} />

@@ -8,6 +8,7 @@ import { createTimer } from "@/hooks/createTimer.js";
 import { formatMSToString } from "@/utils/timeUtils.js";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
 import "./MediaJikanStaffIndex.scoped.css";
+import { createPageLoading } from "@/state/pageHeight";
 
 export function MediaInfoStaffJikan() {
   const params = useParams();
@@ -15,6 +16,8 @@ export function MediaInfoStaffJikan() {
 
   const [staffTime, startStaffTimer, stopStaffTimer] = createTimer();
   const [jikanStaffData, setStaffData] = createSignal(undefined, { equals: false });
+  const [staffLoading, setStaffLoading] = createSignal(false);
+  createPageLoading(() => staffLoading() && !jikanStaffData());
   const staffController = createCleanUpAbortController();
   let staffFetcher;
   createEffect(() => {
@@ -25,8 +28,14 @@ export function MediaInfoStaffJikan() {
     sendFetcher(staffFetcher, {
       name: "Jikan staffacters",
       onFetch: () => staffController.disable(),
-      onStart: startStaffTimer,
-      onStop: stopStaffTimer,
+      onStart: () => {
+        startStaffTimer();
+        setStaffLoading(true);
+      },
+      onStop: time => {
+        stopStaffTimer(time);
+        setStaffLoading(false);
+      },
       setValue: (res, { fetcher: f }) => {
         if (f.cacheKey === staffFetcher.cacheKey) setStaffData(res);
       }

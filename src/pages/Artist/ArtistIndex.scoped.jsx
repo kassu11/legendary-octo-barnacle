@@ -9,6 +9,7 @@ import { createAnimeThemesFetcher, sendAnimeThemesFetcher } from "@/api/fetcherU
 import { queries } from "@/api/api.js";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
 import { capitalize, formatMediaFormat, formatTitleToUrl } from "@/utils/formatUtils.js";
+import { createPageLoading } from "@/state/pageHeight";
 
 const seasonOrder = { WINTER: 0, SPRING: 1, SUMMER: 2, FALL: 3 };
 const themeTypeOrder = { OP: 0, ED: 1, IN: 2 };
@@ -18,6 +19,8 @@ function Artist() {
 
   const [artistTime, startArtistTimer, stopArtistTimer] = createTimer();
   const [artistData, setArtistData] = createSignal(undefined, { equals: false });
+  const [artistLoading, setArtistLoading] = createSignal(false);
+  createPageLoading(() => artistLoading() && !artistData());
   const artistController = createCleanUpAbortController();
   let artistFetcher;
 
@@ -29,8 +32,14 @@ function Artist() {
     sendAnimeThemesFetcher(artistFetcher, {
       name: "AnimeThemes artist",
       onFetch: () => artistController.disable(),
-      onStart: startArtistTimer,
-      onStop: stopArtistTimer,
+      onStart: () => {
+        startArtistTimer();
+        setArtistLoading(true);
+      },
+      onStop: time => {
+        stopArtistTimer(time);
+        setArtistLoading(false);
+      },
       setValue: (res, { fetcher: f }) => {
         if (f.cacheKey === artistFetcher.cacheKey) setArtistData(res.data.data.artist);
       }

@@ -9,7 +9,7 @@ export function StaffPreview(props) {
     <ErrorBoundary fallback="Anilist staff preview error">
       <Show when={props.staff}>
         <div>
-          <SectionHeader noScroll href="staff" title="Staff" />
+          <SectionHeader subNavigation href="staff" title="Staff" />
           <ol>
             <For each={props.staff}>{staff => (
               <li>

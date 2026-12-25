@@ -20,13 +20,6 @@
     .notifications-container {
       container-type: inline-size;
       gap: 8px;
-
-      .notification-placeholder {
-        height: 5.5rem;
-        border-radius: 8px;
-        background-color: var(--bg);
-        opacity: .5;
-      }
     }
   }
 }

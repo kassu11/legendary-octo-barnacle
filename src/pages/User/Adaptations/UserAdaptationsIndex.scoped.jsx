@@ -1,5 +1,5 @@
 import { useParams, useSearchParams } from "@solidjs/router";
-import { createEffect, createMemo, createRenderEffect, createSignal, onCleanup, Show, untrack } from "solid-js";
+import { batch, createMemo, createRenderEffect, createSignal, onCleanup, Show } from "solid-js";
 import { createStore, reconcile } from "solid-js/store";
 import { debounce } from "@solid-primitives/scheduled";
 import { useUser } from "@/state/providers";
@@ -8,26 +8,21 @@ import { createAnilistFetcher, sendAnilistFetcher } from "@/api/fetcherUtils";
 import { queries } from "@/api/api";
 import { capitalize } from "@/utils/formatUtils";
 import UserMediaRelationsWorker from "@/workers/user-media-relations.js?worker";
-import { safeStringifyJson } from "@/utils/jsonUtils";
-import { hashKeyFNV32 } from "@/utils/hashUtils";
 import { MediaCard } from "@/components/media/MediaCard.scoped";
 import { MediaRowCard } from "@/components/media/MediaRowCard.scoped.jsx";
 import { VirtualGrid } from "@/components/VirtualGrid.scoped.jsx";
 import { VirtualList } from "@/components/VirtualList.scoped.jsx";
 import { CardStyleToggle } from "@/components/search/CardStyleToggle.scoped.jsx";
-import { historyNavigation, scrollToSubNavigation, setUserMediaListCardStyle, userMediaListCardStyle } from "@/state/globalState";
+import { setUserMediaListCardStyle, userMediaListCardStyle } from "@/state/globalState";
 import { arrayUtils } from "@/utils/utils.js";
-import { scrollYBelowNavigation } from "@/utils/scrollUtils.js";
 import { AdaptationSearchControls, ANY_LIST_STATUS, LIST_STATUS_DEFAULT, relationTexts } from "./AdaptationSearchControls.scoped.jsx";
 import "./UserAdaptationsIndex.scoped.css";
+import { createPageLoading } from "@/state/pageHeight";
 
 const requestedMediaIds = new Set();
 const [store, setStore] = createStore({});
 // One Anilist page
 const MEDIA_FETCH_SIZE = 50;
-
-// Number of results by the filters, so going back in history renders as many skeleton cards and keeps the scroll position
-const adaptationPageSizes = {};
 
 /**
  * Adaptations or sources of the media on the user's list, that are not on the user's anime or manga list yet
@@ -39,10 +34,10 @@ export function UserAdaptations(props) {
   const params = useParams();
   const name = createMemo(() => user().name?.toLowerCase());
   const [searchParams, _setSearchParams] = useSearchParams();
-  const [previousHistoryCount, setPreviousHistoryCount] = createSignal();
   const texts = () => relationTexts[props.relationType];
 
   const [userRelationsData, setUserRelationsData] = createSignal(undefined, { equals: false });
+  const [userRelationsLoading, setUserRelationsLoading] = createSignal(false);
   const userRelationsController = createCleanUpAbortController();
   let userRelationsFetcher;
   createRenderEffect(() => {
@@ -60,6 +55,8 @@ export function UserAdaptations(props) {
       name: "Anilist user relations",
       sessionCache: false,
       onFetch: () => userRelationsController.disable(),
+      onStart: () => setUserRelationsLoading(true),
+      onStop: () => setUserRelationsLoading(false),
       setValue: (res, { fetcher: f }) => {
         if (f.cacheKey !== userRelationsFetcher.cacheKey) return;
         setUserRelationsData(res);
@@ -70,6 +67,7 @@ export function UserAdaptations(props) {
 
   // Adaptations and sources are usually of the other media type, so both lists are needed to hide the media the user already has
   const [userMediaIdsData, setUserMediaIdsData] = createSignal(undefined, { equals: false });
+  const [userMediaIdsLoading, setUserMediaIdsLoading] = createSignal(false);
   const userMediaIdsController = createCleanUpAbortController();
   let userMediaIdsFetcher;
   createRenderEffect(() => {
@@ -84,6 +82,8 @@ export function UserAdaptations(props) {
       name: "Anilist user media ids",
       sessionCache: false,
       onFetch: () => userMediaIdsController.disable(),
+      onStart: () => setUserMediaIdsLoading(true),
+      onStop: () => setUserMediaIdsLoading(false),
       setValue: (res, { fetcher: f }) => {
         if (f.cacheKey !== userMediaIdsFetcher.cacheKey) return;
         setUserMediaIdsData(res);
@@ -92,7 +92,13 @@ export function UserAdaptations(props) {
   });
 
   const [listData, setListData] = createStore({});
-  const setListDataDebounced = debounce(setListData, 100);
+  const [listFiltering, setListFiltering] = createSignal(false);
+  const showLists = lists => batch(() => {
+    setListData(lists);
+    setListFiltering(false);
+  });
+  const showListsDebounced = debounce(showLists, 100);
+  createPageLoading(() => listFiltering() || (!listData.data && (userRelationsLoading() || userMediaIdsLoading())));
 
   // The relations have the data for the cards, the full media is only needed by the hover card and the quick actions.
   // It is fetched for the media closest to the hovered card, so one request fills a full page
@@ -166,9 +172,6 @@ export function UserAdaptations(props) {
       isAdult: isAdult(),
     };
 
-    const key = hashKeyFNV32(safeStringifyJson(postObject) + userRelationsFetcher?.cacheKey);
-    setPreviousHistoryCount(adaptationPageSizes[key]);
-
     if (!window.Worker) return;
     if (!userRelationsData() || !userMediaIdsData()) return;
 
@@ -184,11 +187,11 @@ export function UserAdaptations(props) {
     postObject.data = userRelationsData().data.data.MediaListCollection;
     postObject.hiddenIds = hiddenIds;
 
+    setListFiltering(true);
     worker.postMessage(postObject);
     worker.onmessage = ({ data: { lists, formats } }) => {
-      adaptationPageSizes[key] = lists.ALL.length;
       const dataDiff = reconcile({ data: lists, formats });
-      listData.data ? setListDataDebounced(dataDiff) : setListData(dataDiff);
+      listData.data ? showListsDebounced(dataDiff) : showLists(dataDiff);
     };
   };
 
@@ -199,21 +202,6 @@ export function UserAdaptations(props) {
   });
 
   const [adaptationsBody, setAdaptationsBody] = createSignal();
-
-  // Opening the page shows the list from the start, below the profile navigation, and hides the main navigation. History navigation only skips the profile banner, so the restored scroll position is kept
-  let scrolledListKey;
-  createEffect(() => {
-    const target = adaptationsBody();
-    const listKey = name() + "/" + params.type;
-    if (!target || scrolledListKey === listKey) return;
-    scrolledListKey = listKey;
-    const targetY = scrollYBelowNavigation(target);
-    if (!untrack(historyNavigation)) scrollToSubNavigation(targetY);
-    else if (window.scrollY < targetY) window.scrollTo(0, targetY);
-  });
-
-  const skeletons = () => Array(previousHistoryCount() ?? 0).fill(null);
-
   return (
     <div ref={setAdaptationsBody} class="adaptations">
       <AdaptationSearchControls
@@ -235,13 +223,7 @@ export function UserAdaptations(props) {
           <h2>{texts().title} <Show when={listData.data}><span class="count">{listData.data.ALL.length}</span></Show></h2>
           <CardStyleToggle cardStyle={userMediaListCardStyle()} setCardStyle={setUserMediaListCardStyle} />
         </div>
-        <Show when={listData.data} fallback={
-          <Show when={userMediaListCardStyle() === "rows"} fallback={
-            <VirtualGrid each={skeletons()}>{() => <MediaCard />}</VirtualGrid>
-          }>
-            <VirtualList each={skeletons()}>{() => <MediaRowCard />}</VirtualList>
-          </Show>
-        }>
+        <Show when={listData.data}>
           <Show when={userMediaListCardStyle() === "rows"} fallback={
             <VirtualGrid each={listData.data.ALL}>{media => (
               <MediaCard showScore showStatus quickActions hoverCard media={store[media.id]?.data ?? media} modified={store[media.id]?.modified ?? userRelationsData()?.modified} onHoverOpen={() => fetchMediaAround(media.id)} />

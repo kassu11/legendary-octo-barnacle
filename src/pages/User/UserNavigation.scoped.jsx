@@ -6,6 +6,7 @@ import { Tooltip } from "@/components/Tooltip.scoped.jsx";
 import useMediaQuery from "@/hooks/useMediaQuery.js";
 import { userStatsType } from "@/state/globalState.js";
 import "./UserNavigation.scoped.css";
+import { scrollToSubNavigationOnOpen } from "@/hooks/createSubNavigationScroll";
 
 /**
  * Tabs of the user profile page. Narrow screens show only the tab icons.
@@ -43,6 +44,7 @@ export function UserNavigation(props) {
               classList={{ selected: tab.selected?.() }}
               end={tab.end}
               noScroll
+              onClick={e => scrollToSubNavigationOnOpen(e.currentTarget.pathname)}
               href={tab.href}
             >
               <Dynamic scoped component={tab.icon} class="icon" />

@@ -12,7 +12,7 @@ export function FavouritesReel(props) {
 
   return (
     <div data-scope-root class="favourites-reel">
-      <SectionHeader noScroll href={props.href} title={props.title} />
+      <SectionHeader subNavigation href={props.href} title={props.title} />
       <GridReelAutoFill scoped class="grid-reel-auto-fill">
         <For each={props.edges}>{edge => (
           <div class="item">

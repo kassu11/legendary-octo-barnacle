@@ -1,4 +1,4 @@
-import { createEffect, createMemo, createRenderEffect, createSignal, For, Match, onCleanup, Show, Switch, untrack } from "solid-js";
+import { createEffect, createMemo, createRenderEffect, createSignal, For, Match, Show, Switch, untrack } from "solid-js";
 import { createStore, produce, reconcile, unwrap } from "solid-js/store";
 import { debounce } from "@solid-primitives/scheduled";
 import "./MediaSearchResults.scoped.css";
@@ -14,14 +14,12 @@ import { MediaRowCard } from "@/components/media/MediaRowCard.scoped";
 import { VirtualGrid } from "@/components/VirtualGrid.scoped";
 import { VirtualList } from "@/components/VirtualList.scoped";
 import { MEDIA_GROUPS } from "./mediaGroups";
+import { createPageLoading } from "@/state/pageHeight";
 
 const cachedResults = new Set();
-// Keeps track of the cards and group headers the search results contained.
-// This is used when we go back in history, so we can prerender the right amount of skeleton cards under the right headers.
-// This prevent the browser from scrolling back to the top of the page, or to a wrong position
-const searchPageLayouts = {};
 
 const LOADER = 0;
+const INITIAL_LOADERS = Array(20).fill(LOADER);
 // Sometimes anilist or jikan can return a page that has a next page, but the current page is not "full"
 // The page can have 1 or 2 missing entries, and if these add up, they will make the index to page ratio broken
 // In there cases, we add the padding media, to make sure every page is the full expected page size
@@ -50,7 +48,8 @@ export function MediaSearchResults(props) {
   const setDebouncePage = debounce(setPage, 300);
   const [error, setError] = createSignal();
   const [pagelessCacheLoading, setPagelessCacheLoading] = createSignal(false);
-  const [previousHistoryDummyData, setPreviousHistoryDummyData] = createSignal();
+  const [initialLoading, setInitialLoading] = createSignal(true);
+  createPageLoading(() => !props.variables || pagelessCacheLoading());
   const [pagelessCacheData, setPagelessCacheData] = createStore({});
   const pagelessCacheKey = createMemo(() => pagelessCacheData?.cacheKey);
   // Pageless data is loaded asynchronously, so this key is known before it, already on the first render.
@@ -67,7 +66,6 @@ export function MediaSearchResults(props) {
     setPage(1);
 
     pagelessFetcher = createAnilistFetcher(queries.searchMedia, { ...variables, page: "pageless3"});
-    if (untrack(previousHistoryDummyData) === undefined) setPreviousHistoryDummyData(searchPageLayouts[pagelessFetcher.cacheKey] || { media: Array(20).fill(LOADER), sectionTitles: {} });
     let curKey = pagelessFetcher.cacheKey;
     const data = await getFetcherValueFromStorage(pagelessFetcher, null, { sessionCache: false });
 
@@ -214,7 +212,7 @@ export function MediaSearchResults(props) {
         anilistSearchController.disable()
         setPagelessCacheLoading(false);
       },
-      onStop: () => setPreviousHistoryDummyData(null), // This value is used only ones the page load, then its cleared
+      onStop: () => setInitialLoading(false),
       onError: async (response, { fetcher: f }) => {
         if (f.cacheKey !== anilistSearchFetcher.cacheKey || response?.status !== 400) return;
         try {
@@ -297,34 +295,13 @@ export function MediaSearchResults(props) {
 
   const showAdult = () => parsedSearchParams().age === "any";
 
-  const searchMedia = () => (!pagelessCacheLoading() && pagelessCacheData?.data?.media) || previousHistoryDummyData()?.media || [];
+  const searchMedia = () => (!pagelessCacheLoading() && pagelessCacheData?.data?.media) || (initialLoading() && anilistVariables() ? INITIAL_LOADERS : []);
 
   // Jikan fallback results are not sorted by the group, so they are not grouped
   const groupBy = () => !pagelessCacheData?.data?.fallback && parsedSearchParams().groupBy;
 
-  // Reading a stale memo inside onCleanup makes Solid flush the update queue synchronously,
-  // which can clean this owner again in the middle of its cleanups and crash Solid's cleanNode.
-  // The search params change when navigating away, so the group is read here before the cleanup
-  let latestGroupBy;
-  createRenderEffect(() => latestGroupBy = groupBy());
-
-  onCleanup(() => {
-    const media = pagelessCacheData?.data?.media;
-    if (!media?.length) return;
-    // Padding media are kept, because they are not rendered
-    searchPageLayouts[pagelessCacheData.cacheKey] = {
-      media: media.map(m => m === MEDIA_PADDING_SPACE ? m : LOADER),
-      sectionTitles: getSectionTitles(media, latestGroupBy),
-    };
-  });
-
   // Group header titles by the index of the media that starts the group
-  // The dummy history data has only loaders, so its titles were saved when leaving the page
-  const sectionTitles = createMemo(() => {
-    const media = searchMedia();
-    if (media === previousHistoryDummyData()?.media) return previousHistoryDummyData().sectionTitles;
-    return getSectionTitles(media, groupBy());
-  });
+  const sectionTitles = createMemo(() => getSectionTitles(searchMedia(), groupBy()));
 
   // Each section starts from the first media or from a media that starts a group (group header)
   // Sections are keyed by their start index, so the section elements stay the same when more pages are loaded

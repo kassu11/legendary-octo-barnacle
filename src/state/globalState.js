@@ -13,6 +13,7 @@ sessionStorage.removeItem("LOB-reloaded");
 // True after back and forward navigation and page reloads, where the browser restores the scroll position
 const pageLoadType = performance.getEntriesByType("navigation")[0]?.type;
 export const [historyNavigation, setHistoryNavigation] = createSignal(pageLoadType === "reload" || pageLoadType === "back_forward");
+window.addEventListener("popstate", () => setHistoryNavigation(true));
 
 export const [mediaWithMalId, storeMediaWithMalId] = createStore({});
 
@@ -54,14 +55,6 @@ export const [mainLoadingCount, setMainLoadingCount] = createSignal(0);
 const [mainNavigationHiddenSignal, setMainNavigationHiddenSignal] = createSignal(false);
 export const mainNavigationHidden = mainNavigationHiddenSignal;
 export const setMainNavigationHidden = hidden => setMainNavigationHiddenSignal(hidden && window.scrollY > 200);
-// Scrolls to the sticky sub navigation of a page, like the profile or media page tabs, and hides the main navigation so the sub navigation is at the top of the screen
-export function scrollToSubNavigation(targetY) {
-  const startY = window.scrollY;
-  window.scrollTo(0, targetY);
-  if (window.scrollY === startY) setMainNavigationHidden(true);
-  // The main navigation shows itself when the page scrolls up, so it is hidden after that scroll event
-  else window.addEventListener("scroll", () => setMainNavigationHidden(true), { once: true });
-}
 export const [mediaPageAnilistData, setMediaPageAnilistData] = createSignal(undefined, { equals: false });
 
 // "none", "format", "season" or "year"

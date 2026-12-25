@@ -6,6 +6,7 @@ import { createAnilistFetcher, sendAnilistFetcher } from "@/api/fetcherUtils.js"
 import { queries } from "@/api/api.js";
 import { setFetcherValueToStorage } from "@/utils/storageUtils.js";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
+import { createPageLoading } from "@/state/pageHeight";
 
 export function FavouritesPageScoped(props) {
   const { user } = useUser();
@@ -15,6 +16,7 @@ export function FavouritesPageScoped(props) {
 
   const [loading, setLoading] = createSignal(false);
   const [favouritesData, setFavouritesData] = createSignal(undefined, { equals: false });
+  createPageLoading(() => loading() && !favouritesData());
   const favouritesController = createCleanUpAbortController();
   let favouritesFetcher;
   createEffect(() => {

@@ -27,10 +27,12 @@ import { createAnilistFetcher, createJsonGetFetcher, sendAnilistFetcher, sendFet
 import { setFetcherValueToStorage } from "@/utils/storageUtils.js";
 import { MediaPageApiSwitcher } from "./MediaPageApiSwitcher.scoped.jsx";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
-import { authUserData, mediaEditNewerThan, mediaPageAnilistData, scrollToSubNavigation, setMediaPageAnilistData } from "@/state/globalState";
+import { authUserData, mediaEditNewerThan, mediaPageAnilistData, setMediaPageAnilistData } from "@/state/globalState";
 import { ListEntryQuickEdit } from "./ListEntryQuickEdit.scoped.jsx";
 import useMediaQuery from "@/hooks/useMediaQuery.js";
 import { createQuickSwitch } from "@/hooks/createQuickSwitch.js";
+import { createPageLoading } from "@/state/pageHeight";
+import { createSubNavigationScroll } from "@/hooks/createSubNavigationScroll";
 
 const animeSubPages = new Set(["episodes", "themes"]);
 
@@ -53,6 +55,7 @@ export function MediaInfoContent(props) {
   if (params.id != mediaPageAnilistData()?.data.data.Media.id) setMediaPageAnilistData(undefined);
   onCleanup(() => setMediaPageAnilistData(undefined));
 
+  createPageLoading(() => loading() && mediaPageAnilistData()?.data.data.Media.id != params.id);
   const controller = createCleanUpAbortController();
   let fetcher;
   createEffect(() => {
@@ -185,12 +188,7 @@ export function MediaInfoContent(props) {
     return elements;
   };
 
-  createEffect(on(() => params.sub, () => {
-    navigationElement.style.position = "static";
-    const targetY = navigationElement.getBoundingClientRect().top + window.scrollY;
-    navigationElement.style.position = "";
-    if (window.scrollY > targetY) scrollToSubNavigation(targetY);
-  }, { defer: true }));
+  createSubNavigationScroll(() => navigationElement, () => true);
 
   const belowNavigationTop = touch => touch.clientY >= navigationElement.getBoundingClientRect().top;
 

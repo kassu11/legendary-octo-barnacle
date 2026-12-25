@@ -20,11 +20,7 @@ import { createCleanUpAbortController } from "@/utils/abortUtils.js";
 import { debouncer } from "@/utils/scheduleUtils.js";
 import { addApplicationNotification } from "@/state/notifications.js";
 import { CompareSearchControls } from "./CompareSearchControls.scoped.jsx";
-
-const initialMediaCompareList = () => {
-  const count = numberUtils.parse(sessionStorage.getItem(window.location.href), 0);
-  return Array(count).fill({ id: -1, coverImage: {} });
-}
+import { createPageLoading } from "@/state/pageHeight";
 
 export default function ComparePage() {
   const [searchParams, _setSearchParams] = useSearchParams();
@@ -33,11 +29,7 @@ export default function ComparePage() {
   // Lists by type and lowercase user name
   const [userListsData, setUserListsData] = createSignal({ anime: {}, manga: {} }, { equals: false });
   const [listData, setListData] = createSignal(undefined);
-  const [compareMediaList, _setCompareMediaList] = createSignal(initialMediaCompareList());
-  const setCompareMediaList = list => {
-    sessionStorage.setItem(window.location.href, list.length);
-    _setCompareMediaList(list);
-  }
+  const [compareMediaList, setCompareMediaList] = createSignal([]);
   const [loading, setLoading] = createSignal(true);
 
   const setSearchParams = options => {
@@ -122,6 +114,8 @@ export default function ComparePage() {
       });
     });
   }));
+
+  createPageLoading(() => loading() || fetchedUserNames().some(name => !userListsData()[params.type][name]));
 
   let worker;
   const postToWorker = debouncer(postObject => {
@@ -268,7 +262,7 @@ function ContentPage() {
     <For each={compareMediaList()}>{(media, i) => (
       <li ref={observe} attr:data-index={i()} class="pg-compare-media-card" style={{"--color": media.coverImage.color}}>
         <div class="wrapper">
-          <Show when={cardsVisibility[i()] && media.id !== -1}>
+          <Show when={cardsVisibility[i()]}>
             <Show when={media.bannerImage}>
               <img src={media.bannerImage} loading="lazy" class="bg" inert alt="Background banner" />
             </Show>

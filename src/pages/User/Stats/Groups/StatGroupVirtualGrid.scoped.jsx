@@ -1,12 +1,13 @@
 import { createEffect, createMemo, createSignal, For, onCleanup, onMount, untrack } from "solid-js";
 import "./StatGroupVirtualGrid.scoped.css";
+import { getListHeights } from "@/state/listHeights";
 
 const COLUMN_MIN_WIDTH_REM = 22;
 const DEFAULT_ROW_HEIGHT = 400;
 const OVERSCAN = 800;
 
-// Measured row heights by the list width and the groups in the row, so a page that is opened again gets the same layout
-const heightCache = new Map();
+// Measured row heights by the list width and the groups in the row
+const heights = getListHeights("stat-groups");
 const heightKey = (width, rowKey) => Math.round(width) + ":" + rowKey;
 // Different voice actors can have the same name, so they have their own key
 const groupKey = group => group.key ?? group.name;
@@ -52,7 +53,7 @@ export function StatGroupVirtualGrid(props) {
     const { keys } = rows();
     const tops = new Float64Array(keys.length + 1);
     for (let i = 0; i < keys.length; i++) {
-      tops[i + 1] = tops[i] + (heightCache.get(heightKey(width(), keys[i])) ?? estimatedHeight()) + gap();
+      tops[i + 1] = tops[i] + (heights[heightKey(width(), keys[i])] ?? estimatedHeight()) + gap();
     }
     return tops;
   });
@@ -89,12 +90,12 @@ export function StatGroupVirtualGrid(props) {
       }
       if (!height) continue;
       const key = heightKey(listWidth, keys[row]);
-      if (height === heightCache.get(key)) continue;
+      if (height === heights[key]) continue;
 
-      if (heightCache.has(key)) estimate.total -= heightCache.get(key);
+      if (key in heights) estimate.total -= heights[key];
       else estimate.count++;
       estimate.total += height;
-      heightCache.set(key, height);
+      heights[key] = height;
       changed = true;
     }
     if (changed) setMeasured();

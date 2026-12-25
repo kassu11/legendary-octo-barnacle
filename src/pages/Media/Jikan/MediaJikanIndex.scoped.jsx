@@ -22,12 +22,15 @@ import { isTypeFunction } from "@/utils/functionUtils.js";
 import { setFetcherValueToStorage } from "@/utils/storageUtils.js";
 import { MediaPageApiSwitcherOld } from "./MediaPageApiSwitcherOld.scoped.jsx";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
+import { createPageLoading } from "@/state/pageHeight";
 
 export function MediaInfoWrapperJikan(props) {
   const params = useParams();
 
   const [time, startTimer, stopTimer] = createTimer();
   const [jikanData, setJikanData] = createSignal(undefined, { equals: false });
+  const [jikanLoading, setJikanLoading] = createSignal(false);
+  createPageLoading(() => jikanLoading() && !jikanData());
   const jikanController = createCleanUpAbortController();
   let jikanFetcher;
   createEffect(() => {
@@ -38,8 +41,14 @@ export function MediaInfoWrapperJikan(props) {
     sendFetcher(jikanFetcher, {
       name: "Jikan media page",
       onFetch: () => jikanController.disable(),
-      onStart: startTimer,
-      onStop: stopTimer,
+      onStart: () => {
+        startTimer();
+        setJikanLoading(true);
+      },
+      onStop: time => {
+        stopTimer(time);
+        setJikanLoading(false);
+      },
       setValue: (res, { fetcher: f }) => {
         if (f.cacheKey === jikanFetcher.cacheKey) setJikanData(res);
       }
@@ -208,7 +217,11 @@ export function MediaInfoHomeJikan() {
   const [staffTime, startStaffTimer, stopStaffTimer] = createTimer();
   const [charData, setCharData] = createSignal(undefined, { equals: false });
   const [staffData, setStaffData] = createSignal(undefined, { equals: false });
+  const [charLoading, setCharLoading] = createSignal(false);
+  createPageLoading(() => charLoading() && !charData());
   const charController = createCleanUpAbortController();
+  const [staffLoading, setStaffLoading] = createSignal(false);
+  createPageLoading(() => staffLoading() && !staffData());
   const staffController = createCleanUpAbortController();
   let charFetcher, staffFetcher;
   createEffect(() => {
@@ -220,8 +233,14 @@ export function MediaInfoHomeJikan() {
     sendFetcher(charFetcher, {
       name: "Jikan characters",
       onFetch: () => charController.disable(),
-      onStart: startCharTimer,
-      onStop: stopCharTimer,
+      onStart: () => {
+        startCharTimer();
+        setCharLoading(true);
+      },
+      onStop: time => {
+        stopCharTimer(time);
+        setCharLoading(false);
+      },
       setValue: (res, { fetcher: f }) => {
         if (f.cacheKey === charFetcher.cacheKey) setCharData(res);
       }
@@ -233,8 +252,14 @@ export function MediaInfoHomeJikan() {
     sendFetcher(staffFetcher, {
       name: "Jikan staff",
       onFetch: () => staffController.disable(),
-      onStart: startStaffTimer,
-      onStop: stopStaffTimer,
+      onStart: () => {
+        startStaffTimer();
+        setStaffLoading(true);
+      },
+      onStop: time => {
+        stopStaffTimer(time);
+        setStaffLoading(false);
+      },
       setValue: (res, { fetcher: f }) => {
         if (f.cacheKey === staffFetcher.cacheKey) setStaffData(res);
       }

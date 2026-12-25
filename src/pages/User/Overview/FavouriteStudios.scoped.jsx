@@ -6,7 +6,7 @@ import "./FavouriteStudios.scoped.css";
 export function FavouriteStudios(props) {
   return (
     <div data-scope-root class="favourite-studios">
-      <SectionHeader noScroll href={props.href} title="Favourite studios" />
+      <SectionHeader subNavigation href={props.href} title="Favourite studios" />
       <ol>
         <For each={props.edges}>{studio => (
           <li>

@@ -14,6 +14,7 @@ import UserMediaStatsWorker from "@/workers/user-media-stats.js?worker";
 import { localizations } from "@/constants/constants.js";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
 import { LoaderCircle } from "@/components/LoaderCircle.scoped.jsx";
+import { createPageLoading } from "@/state/pageHeight";
 
 export function StatsMediaOverview() {
   const params = useParams();
@@ -23,10 +24,15 @@ export function StatsMediaOverview() {
   const worker = new UserMediaStatsWorker();
   onCleanup(() => worker.terminate());
 
+  const [userListLoading, setUserListLoading] = createSignal(false);
+  const [statsCalculating, setStatsCalculating] = createSignal(false);
+  createPageLoading(() => statsCalculating() || (userListLoading() && userStatsData()?.type !== params.type));
   const userListController = createCleanUpAbortController();
   let userListFetcher;
   worker.onmessage = ({ data }) => {
-    if (data.cacheKey === userListFetcher?.cacheKey) setUserStatsData(data);
+    if (data.cacheKey !== userListFetcher?.cacheKey) return;
+    setUserStatsData(data);
+    setStatsCalculating(false);
   };
 
   let previousUserName;
@@ -41,8 +47,11 @@ export function StatsMediaOverview() {
       name: "Anilist user media page",
       sessionCache: false,
       onFetch: () => userListController.disable(),
+      onStart: () => setUserListLoading(true),
+      onStop: () => setUserListLoading(false),
       setValue: (res, { fetcher: f }) => {
         if (f.cacheKey !== userListFetcher.cacheKey) return;
+        setStatsCalculating(true);
         worker.postMessage({ data: res.data.data.MediaListCollection, type, cacheKey: f.cacheKey });
       }
     });

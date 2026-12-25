@@ -23,6 +23,7 @@ import { CharacterRoleSelect } from "@/components/search/inputs/CharacterRoleSel
 import { StaffRoleSelect } from "@/components/search/inputs/StaffRoleSelect.jsx";
 import { VoiceActorLanguageSelect } from "@/components/search/inputs/VoiceActorLanguageSelect.jsx";
 import { SortIcon, SourceIcon } from "@/assets/icons.jsx";
+import { createPageLoading } from "@/state/pageHeight";
 
 const ANILIST_PAGE_SIZE = 25;
 
@@ -240,6 +241,7 @@ function updateCacheMap(start, end, cacheMap, entries) {
 function CharactersReel(props) {
   const params = useParams();
   const [pagelessCacheLoading, setPagelessCacheLoading] = createSignal(false);
+  createPageLoading(() => pagelessCacheLoading());
   const [pagelessCacheData, setPagelessCacheData] = createSignal(undefined, { equals: false });
 
   createRenderEffect(async () => {
@@ -554,6 +556,7 @@ function MalCharacters(props) {
   const sortValues = createMemo(() => searchParams.sort ? arrayUtils.wrapToArray(searchParams.sort) : [RELEVANCE_SORT.id]);
   const [malCharactersLoading, setMalCharactersLoading] = createSignal(false);
   const [malCharactersData, setMalCharactersData] = createSignal(undefined, { equals: false });
+  createPageLoading(() => malCharactersLoading() && !malCharactersData());
   const malCharactersController = createCleanUpAbortController();
   let malCharactersFetcher;
   createEffect(() => {
@@ -698,6 +701,7 @@ function AnilistStaff(props) {
     });
   });
 
+  createPageLoading(() => anilistStaffLoading());
   const anilistStaffController = createCleanUpAbortController();
   createEffect(() => {
     const signal = anilistStaffController.abortAndRenew();
@@ -738,7 +742,8 @@ function AnilistStaff(props) {
   const listEndObserver = new IntersectionObserver(([entry]) => {
     listEndVisible = entry.isIntersecting;
     loadNextPageIfListEndVisible();
-  }, { rootMargin: "800px" });
+    // A list end above the screen also counts, so returning to the middle of the list loads all the pages before it
+  }, { rootMargin: "1000000px 0px 800px" });
   onCleanup(() => listEndObserver.disconnect());
 
   const [visibleStaff, setVisibleStaff] = createSignal([]);
@@ -833,6 +838,7 @@ function MalStaff(props) {
   const sortValues = createMemo(() => searchParams.sort ? arrayUtils.wrapToArray(searchParams.sort) : [RELEVANCE_SORT.id]);
   const [malStaffLoading, setMalStaffLoading] = createSignal(false);
   const [malStaffData, setMalStaffData] = createSignal(undefined, { equals: false });
+  createPageLoading(() => malStaffLoading() && !malStaffData());
   const malStaffController = createCleanUpAbortController();
   let malStaffFetcher;
   createEffect(() => {

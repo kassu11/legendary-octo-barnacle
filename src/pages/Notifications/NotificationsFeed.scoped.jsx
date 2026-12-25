@@ -1,4 +1,4 @@
-import { createEffect, createMemo, createRenderEffect, createSignal, Match, onCleanup, Show, Switch, untrack } from "solid-js";
+import { createEffect, createMemo, createRenderEffect, createSignal, Match, onCleanup, Show, Switch } from "solid-js";
 import { debounce } from "@solid-primitives/scheduled";
 import "./NotificationsFeed.scoped.css";
 import { NotificationCard } from "@/components/NotificationCard.scoped.jsx";
@@ -10,6 +10,7 @@ import { createAnilistFetcher, sendAnilistFetcher } from "@/api/fetcherUtils";
 import { getFetcherValueFromStorage, setFetcherValueToStorage } from "@/utils/storageUtils";
 import { createCleanUpAbortController } from "@/utils/abortUtils";
 import { authUserData, setAuthUserData, tabTime } from "@/state/globalState";
+import { createPageLoading } from "@/state/pageHeight";
 
 function typeToTypes(type) {
   if (type === "airing") return [ "AIRING" ];
@@ -22,13 +23,8 @@ function typeToTypes(type) {
 }
 
 const LOADER = 0;
-const HISTORY_PLACEHOLDER = null;
 const REQUESTED_PER_PAGE = 50;
 const MAX_STALE_CHUNKS = 5;
-
-// List lengths by the pageless cache key. The cache is loaded asynchronously, so placeholders of the same length
-// keep the page height when navigating back, and the browser can restore the scroll position
-const feedLayouts = {};
 
 // Index of the first notification whose id is lower than the given id. Notifications are ordered from the highest id
 function indexBelowId(notifications, id, start = 0) {
@@ -94,8 +90,8 @@ export function NotificationsFeed(props) {
   const [hasNextPage, setHasNextPage] = createSignal(true);
   const [loadingPage, setLoadingPage] = createSignal();
   const [firstPageFetching, setFirstPageFetching] = createSignal(false);
-  const [previousHistoryCount, setPreviousHistoryCount] = createSignal();
   const notificationsController = createCleanUpAbortController();
+  createPageLoading(() => typeToTypes(props.type) !== null && pagelessCacheLoading());
   let pagelessFetcher, notificationsFetcher, types, listRef, perPage;
   // Page numbers shift when new notifications arrive, so they are only trusted until the first page is fetched again
   let fetchedPages = new Set();
@@ -117,7 +113,6 @@ export function NotificationsFeed(props) {
 
     pagelessFetcher = createAnilistFetcher(queries.anilistUserNotifications, { types, page: "pageless2" });
     const cacheKey = pagelessFetcher.cacheKey;
-    if (untrack(previousHistoryCount) === undefined) setPreviousHistoryCount(feedLayouts[cacheKey] ?? 0);
     const data = await getFetcherValueFromStorage(pagelessFetcher, null, { sessionCache: false });
     if (cacheKey !== pagelessFetcher?.cacheKey) return;
 
@@ -129,7 +124,6 @@ export function NotificationsFeed(props) {
       cacheKey,
     });
     setPagelessCacheLoading(false);
-    setPreviousHistoryCount(0);
     fetchVisibleStalePage();
   });
 
@@ -226,7 +220,7 @@ export function NotificationsFeed(props) {
   const pinnedCount = () => pagelessCacheData()?.data.pinnedCount ?? 0;
   const notifications = createMemo(() => {
     const data = pagelessCacheData()?.data;
-    if (pagelessCacheLoading() || !data) return Array(previousHistoryCount() ?? 0).fill(HISTORY_PLACEHOLDER);
+    if (pagelessCacheLoading() || !data) return [];
 
     // Stale chunks aren't shown, because there can be missing notifications between them and the fresh notifications
     const items = [...data.fresh];
@@ -238,8 +232,6 @@ export function NotificationsFeed(props) {
     // A fetch that already started isn't aborted, so its callbacks can run after the feed is gone
     notificationsFetcher = undefined;
     pagelessFetcher = undefined;
-    const entry = pagelessCacheData();
-    if (entry && !pagelessCacheLoading()) feedLayouts[entry.cacheKey] = entry.data.fresh.length + (hasNextPage() ? 1 : 0);
   });
 
   const listCacheKey = createMemo(() => {
@@ -260,9 +252,6 @@ export function NotificationsFeed(props) {
       </Show>
       <VirtualList scoped class="notifications-container" cacheKey={listCacheKey()} each={notifications()}>{(notification, index) => (
         <Switch>
-          <Match when={notification === HISTORY_PLACEHOLDER}>
-            <div class="notification-placeholder" />
-          </Match>
           <Match when={notification === LOADER}>
             <div class="notification-loader" data-fetch-index={freshCount()}>
               <LoaderCircle scoped class="loader-circle new">

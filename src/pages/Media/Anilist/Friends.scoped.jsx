@@ -14,6 +14,7 @@ import { createAnilistFetcher, sendAnilistFetcher } from "@/api/fetcherUtils";
 import { authUserData } from "@/state/globalState";
 import { createCleanUpAbortController } from "@/utils/abortUtils";
 import "./Friends.scoped.css";
+import { createPageLoading } from "@/state/pageHeight";
 
 const PREVIEW_COUNT = 8;
 const PAGE_SIZE = 50;
@@ -46,7 +47,7 @@ export function FriendsPreview(props) {
     <ErrorBoundary fallback="Friends error">
       <Show when={(friendsData()?.mediaList.length || mediaListEntry()) && anilistData() && authUserData()}>
         <section class="friends-preview">
-          <SectionHeader noScroll href={props.href} title="Friends" />
+          <SectionHeader subNavigation href={props.href} title="Friends" />
           <FriendList entries={friendsData()?.mediaList || []} />
         </section>
       </Show>
@@ -61,6 +62,7 @@ export function MediaInfoFriends() {
   const [friendsData, setFriendsData] = createSignal([], { equals: false });
   const [friendsLoading, setFriendsLoading] = createSignal(false);
   const [previewData, setPreviewData] = createSignal();
+  createPageLoading(() => friendsLoading() && !friendsData()[requestedPage() - 1]);
   const controller = createCleanUpAbortController();
 
   const mediaId = () => anilistData()?.data.data.Media.id ?? Number(params.id);

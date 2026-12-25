@@ -5,6 +5,7 @@ import { capitalize, countryNameFromCountryCode, formatMediaFormat, numberCommas
 import { COMBINED_LIST } from "@/constants/mediaLists.js";
 import { DistributionFooterScoped } from "./DistributionFooter.scoped.jsx";
 import "./StatsDistributionLists.scoped.css";
+import { scrollToSubNavigationOnOpen } from "@/hooks/createSubNavigationScroll";
 
 export function StatsDistributionListsScoped(props) {
   const [formats, setFormats] = createSignal();
@@ -25,7 +26,7 @@ export function StatsDistributionListsScoped(props) {
                 <li>
                   <div>
                     <div class="container">
-                      <Link scoped class="title" noScroll
+                      <Link scoped class="title" noScroll onClick={e => scrollToSubNavigationOnOpen(e.currentTarget.pathname)}
                          href={"/user/" + user().name + "/" + props.type + "/list?format=" + encodeURIComponent(format.format) + "&list=" + COMBINED_LIST + "&userStatus=-PLANNING"}>{formatMediaFormat(format.format)}</Link>
                       <p class="score">{format.meanScore || ""}</p>
                     </div>
@@ -48,7 +49,7 @@ export function StatsDistributionListsScoped(props) {
                 <li>
                   <div>
                     <div class="container">
-                      <Link scoped class="title" noScroll href={"/user/" + user().name + "/" + props.type + "/list?userStatus=" + encodeURIComponent(status.status) + "&list=" + COMBINED_LIST}>
+                      <Link scoped class="title" noScroll onClick={e => scrollToSubNavigationOnOpen(e.currentTarget.pathname)} href={"/user/" + user().name + "/" + props.type + "/list?userStatus=" + encodeURIComponent(status.status) + "&list=" + COMBINED_LIST}>
                         <Switch fallback={capitalize(status.status)}>
                           <Match when={status.status === "CURRENT"}>
                             <Switch>
@@ -85,7 +86,7 @@ export function StatsDistributionListsScoped(props) {
                 <li>
                   <div>
                     <div class="container">
-                      <Link scoped class="title" noScroll
+                      <Link scoped class="title" noScroll onClick={e => scrollToSubNavigationOnOpen(e.currentTarget.pathname)}
                          href={"/user/" + user().name + "/" + props.type + "/list?countryOfOrigin=" + encodeURIComponent(country.country) + "&list=" + COMBINED_LIST + "&userStatus=-PLANNING"}>{countryNameFromCountryCode(country.country)}</Link>
                       <p class="score">{country.meanScore || ""}</p>
                     </div>

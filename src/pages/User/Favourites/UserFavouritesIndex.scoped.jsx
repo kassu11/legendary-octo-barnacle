@@ -1,8 +1,7 @@
 import { A, useParams } from "@solidjs/router";
-import { createEffect, createSignal, For, on, Show, untrack } from "solid-js";
+import { createEffect, For, on, Show } from "solid-js";
 import { useUser } from "@/state/providers.js";
-import { historyNavigation, scrollToSubNavigation, setUserFavouritesType, userFavouritesType } from "@/state/globalState.js";
-import { scrollYBelowNavigation } from "@/utils/scrollUtils.js";
+import { setUserFavouritesType, userFavouritesType } from "@/state/globalState.js";
 import { FAVOURITE_TYPES } from "@/constants/pageTypes.js";
 import { FavouriteSectionScoped } from "./FavouriteSection.scoped.jsx";
 import "./UserFavouritesIndex.scoped.css"
@@ -31,22 +30,8 @@ export function IndexFavouriteScoped() {
     }
   });
 
-  const [pageElement, setPageElement] = createSignal();
-
-  // Opening the page shows it below the profile navigation and hides the main navigation. History navigation keeps the restored scroll position, but not above the page
-  let scrolledPageKey;
-  createEffect(() => {
-    const target = pageElement();
-    const pageKey = user().name;
-    if (!target || scrolledPageKey === pageKey) return;
-    scrolledPageKey = pageKey;
-    const targetY = scrollYBelowNavigation(target);
-    if (!untrack(historyNavigation)) scrollToSubNavigation(targetY);
-    else if (window.scrollY < targetY) window.scrollTo(0, targetY);
-  });
-
   return (
-    <div ref={setPageElement} class="user-profile-favourites">
+    <div class="user-profile-favourites">
       <nav class="favourite-types" aria-label="Favourite types">
         <ul>
           <For each={FAVOURITE_TYPES}>{favourite => (

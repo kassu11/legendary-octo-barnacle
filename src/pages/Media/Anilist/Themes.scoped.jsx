@@ -8,8 +8,9 @@ import { Tooltip } from "@/components/Tooltip.scoped.jsx";
 import { GridReelAutoFill } from "@/components/ui/GridReelAutoFill.scoped.jsx";
 import { SectionHeader } from "@/components/ui/SectionHeader.scoped.jsx";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
-import { setThemePlayerTrack, themePlayerTrack } from "@/state/globalState.js";
+import { historyNavigation, setThemePlayerTrack, themePlayerTrack } from "@/state/globalState.js";
 import "./Themes.scoped.css";
+import { createPageLoading } from "@/state/pageHeight";
 
 const groupTitles = { OP: "Openings", ED: "Endings", IN: "Insert songs" };
 
@@ -36,7 +37,7 @@ export function ThemesPreview(props) {
     <ErrorBoundary fallback="Themes preview error">
       <Show when={themeData()?.themes.length}>
         <section class="themes-preview">
-          <SectionHeader noScroll href={props.href} title="Themes" />
+          <SectionHeader subNavigation href={props.href} title="Themes" />
           <GridReelAutoFill scoped class="grid-reel-auto-fill">
             <For each={themeData().themes}>{theme => (
               <A scoped class="theme-card" href={props.href + "?theme=" + encodeURIComponent(theme.slug) + "#" + encodeURIComponent(theme.slug)}>
@@ -61,6 +62,7 @@ export function MediaInfoThemes() {
   const navigate = useNavigate();
   const [themeData, setThemeData] = createSignal(undefined, { equals: false });
   const [themeLoading, setThemeLoading] = createSignal(false);
+  createPageLoading(() => themeLoading() && themeData() === undefined);
 
   const controller = createCleanUpAbortController();
   let fetcher;
@@ -106,7 +108,7 @@ export function MediaInfoThemes() {
 
   const hasThemes = createMemo(() => groups().length > 0);
   createEffect(on([() => location.hash, hasThemes], ([hash, themesShown]) => {
-    if (themesShown && hash.length > 1) document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({ behavior: "smooth" });
+    if (themesShown && hash.length > 1 && !historyNavigation()) document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({ behavior: "smooth" });
   }));
 
   const play = (theme, video) => {

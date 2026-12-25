@@ -1,11 +1,6 @@
 import { createEffect, createMemo, createSignal, For, onCleanup, onMount, Show, splitProps } from "solid-js";
 import "./VirtualList.scoped.css";
-
-// Average item height and gap of the last measured list. This gives new lists close to their full height on the first render
-let lastEstimate = 0;
-let lastGap = 0;
-// Measured item heights by the cacheKey prop, so a list that is rendered again (like when navigating back) gets the same height and the scroll position is kept
-const measurementCaches = new Map();
+import { getListHeights } from "@/state/listHeights";
 
 // Only renders the items near the viewport, the height of the other items is filled with spacer elements
 // Items can have different heights. Rendered items are measured, and items that haven't been rendered yet use the average measured height
@@ -16,32 +11,31 @@ const measurementCaches = new Map();
 export function VirtualList(props) {
   const [local, scoping] = splitProps(props, ["each", "children", "class", "overScan", "cacheKey"]);
   let ref;
-  const [gap, setGap] = createSignal(lastGap);
+  const [gap, setGap] = createSignal(0);
   const [measured, setMeasured] = createSignal(undefined, { equals: false });
   const [viewport, setViewport] = createSignal({ top: 0, bottom: 0 });
 
   // Measured border box heights by the entry index
-  const measurements = createMemo(() => {
-    const newMeasurements = { heights: [], total: 0, count: 0 };
-    if (local.cacheKey == null) return newMeasurements;
-    if (!measurementCaches.has(local.cacheKey)) measurementCaches.set(local.cacheKey, newMeasurements);
-    return measurementCaches.get(local.cacheKey);
-  });
-  const estimate = () => {
+  const heights = createMemo(() => local.cacheKey == null ? {} : getListHeights(local.cacheKey));
+  const estimate = createMemo(() => {
     measured();
-    const { total, count } = measurements();
-    return count ? total / count : lastEstimate;
-  };
+    let total = 0, count = 0;
+    for (const height of Object.values(heights())) {
+      total += height;
+      count++;
+    }
+    return count ? total / count : 0;
+  });
 
   // offsets[i] is the top of the item i, and offsets[length] is the full height plus one gap
   const offsets = createMemo(() => {
     measured();
-    const { heights } = measurements();
+    const measuredHeights = heights();
     const length = local.each.length;
     const offsets = new Float64Array(length + 1);
     const estimatedHeight = estimate();
     for (let i = 0; i < length; i++) {
-      offsets[i + 1] = offsets[i] + (heights[i] ?? estimatedHeight) + gap();
+      offsets[i + 1] = offsets[i] + (measuredHeights[i] ?? estimatedHeight) + gap();
     }
     return offsets;
   });
@@ -79,26 +73,21 @@ export function VirtualList(props) {
   let indexByElement = new Map();
 
   const itemObserver = new ResizeObserver(entries => {
-    const { heights } = measurements();
+    const measuredHeights = heights();
     let changed = false;
     for (const entry of entries) {
       const index = indexByElement.get(entry.target);
       if (index === undefined) continue;
 
       const height = entry.borderBoxSize[0].blockSize;
-      if (height === heights[index]) continue;
-      if (!local.each[index] && heights[index] !== undefined) continue;
+      if (height === measuredHeights[index]) continue;
+      if (!local.each[index] && measuredHeights[index] !== undefined) continue;
 
-      if (heights[index] === undefined) measurements().count++;
-      else measurements().total -= heights[index];
-      measurements().total += height;
-      heights[index] = height;
+      measuredHeights[index] = height;
       changed = true;
     }
 
-    if (!changed) return;
-    lastEstimate = measurements().total / measurements().count;
-    setMeasured();
+    if (changed) setMeasured();
   });
 
   // Rendered children are matched to their entries by their order
@@ -122,7 +111,7 @@ export function VirtualList(props) {
 
   onMount(() => {
     // The gap can change with media queries
-    const listObserver = new ResizeObserver(() => setGap(lastGap = parseFloat(getComputedStyle(ref).rowGap) || 0));
+    const listObserver = new ResizeObserver(() => setGap(parseFloat(getComputedStyle(ref).rowGap) || 0));
     listObserver.observe(ref);
     // The body size changes also when something above the list changes its height
     const observer = new ResizeObserver(updateViewport);

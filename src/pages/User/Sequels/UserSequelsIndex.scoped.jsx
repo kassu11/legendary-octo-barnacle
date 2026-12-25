@@ -1,6 +1,6 @@
 import { useParams, useSearchParams } from "@solidjs/router";
 import { useUser } from "@/state/providers";
-import { createEffect, createMemo, createRenderEffect, createSignal, For, onCleanup, Show, untrack } from "solid-js";
+import { batch, createMemo, createRenderEffect, createSignal, For, onCleanup, Show } from "solid-js";
 import { createCleanUpAbortController } from "@/utils/abortUtils";
 import { createAnilistFetcher, sendAnilistFetcher } from "@/api/fetcherUtils";
 import { queries } from "@/api/api";
@@ -8,36 +8,39 @@ import { capitalize  } from "@/utils/formatUtils";
 import UserMediaRelationsWorker from "@/workers/user-media-relations.js?worker";
 import { debounce } from "@solid-primitives/scheduled";
 import "./UserSequelsIndex.scoped.css";
-import { safeStringifyJson } from "@/utils/jsonUtils";
-import { hashKeyFNV32 } from "@/utils/hashUtils";
 import { createStore, reconcile } from "solid-js/store";
 import { MediaCard } from "@/components/media/MediaCard.scoped";
 import { MediaRowCard } from "@/components/media/MediaRowCard.scoped.jsx";
 import { VirtualGrid } from "@/components/VirtualGrid.scoped.jsx";
 import { VirtualList } from "@/components/VirtualList.scoped.jsx";
 import { CardStyleToggle } from "@/components/search/CardStyleToggle.scoped.jsx";
-import { historyNavigation, scrollToSubNavigation, setUserMediaListCardStyle, userMediaListCardStyle } from "@/state/globalState";
+import { setUserMediaListCardStyle, userMediaListCardStyle } from "@/state/globalState";
 import { arrayUtils } from "@/utils/utils.js";
-import { scrollYBelowNavigation } from "@/utils/scrollUtils.js";
 import { ALL_RELATIONS, ANY_STATUS, PREQUEL_STATUS_DEFAULT, relationListOptions, SEQUEL_STATUS_DEFAULT, SequelSearchControls } from "./SequelSearchControls.scoped.jsx";
+import { createPageLoading } from "@/state/pageHeight";
 
 const requestedMediaIds = new Set();
 const [store, setStore] = createStore({});
 // One Anilist page
 const MEDIA_FETCH_SIZE = 50;
 
-// Number of results in each list by the filters, so going back in history renders as many skeleton cards and keeps the scroll position
-const sequelPageSizes = {}
+
 export function UserSequels() {
   const { user } = useUser();
   const params = useParams();
   const name = createMemo(() => user().name?.toLowerCase());
   const [searchParams, _setSearchParams] = useSearchParams();
-  const [previousHistoryCounts, setPreviousHistoryCounts] = createSignal();
 
   const [userSequelsData, setUserSequelsData] = createSignal(undefined, { equals: false });
   const [listData, setListData] = createStore({});
-  const setListDataDebounced = debounce(setListData, 100);
+  const [userSequelsLoading, setUserSequelsLoading] = createSignal(false);
+  const [listFiltering, setListFiltering] = createSignal(false);
+  const showLists = lists => batch(() => {
+    setListData(lists);
+    setListFiltering(false);
+  });
+  const showListsDebounced = debounce(showLists, 100);
+  createPageLoading(() => listFiltering() || (userSequelsLoading() && !listData.data));
   const userSequelsController = createCleanUpAbortController();
   let userSequelsFetcher;
   createRenderEffect(() => {
@@ -54,6 +57,8 @@ export function UserSequels() {
       name: "Anilist user sequels",
       // debug: false,
       onFetch: () => userSequelsController.disable(),
+      onStart: () => setUserSequelsLoading(true),
+      onStop: () => setUserSequelsLoading(false),
       setValue: (res, { fetcher: f }) => {
         if (f.cacheKey !== userSequelsFetcher.cacheKey) return;
         setUserSequelsData(res);
@@ -142,9 +147,6 @@ export function UserSequels() {
       isAdult: isAdult(),
     };
 
-    const key = hashKeyFNV32(safeStringifyJson(postObject) + userSequelsFetcher?.cacheKey);
-    setPreviousHistoryCounts(sequelPageSizes[key]);
-
     if (!window.Worker) return;
     if (!userSequelsData()) return;
 
@@ -152,11 +154,11 @@ export function UserSequels() {
 
     postObject.data = userSequelsData()?.data.data.MediaListCollection;
 
+    setListFiltering(true);
     worker.postMessage(postObject);
     worker.onmessage = ({ data: { lists, formats } }) => {
-      sequelPageSizes[key] = Object.fromEntries(Object.entries(lists).map(([id, media]) => [id, media.length]));
       const dataDiff = reconcile({ data: lists, formats });
-      listData.data ? setListDataDebounced(dataDiff) : setListData(dataDiff)
+      listData.data ? showListsDebounced(dataDiff) : showLists(dataDiff);
     };
   }
 
@@ -167,22 +169,8 @@ export function UserSequels() {
   });
 
   const [sequelsBody, setSequelsBody] = createSignal();
-
-  // Opening the page shows the lists from the start, below the profile navigation, and hides the main navigation. History navigation only skips the profile banner, so the restored scroll position is kept
-  let scrolledListKey;
-  createEffect(() => {
-    const target = sequelsBody();
-    const listKey = name() + "/" + params.type;
-    if (!target || scrolledListKey === listKey) return;
-    scrolledListKey = listKey;
-    const targetY = scrollYBelowNavigation(target);
-    if (!untrack(historyNavigation)) scrollToSubNavigation(targetY);
-    else if (window.scrollY < targetY) window.scrollTo(0, targetY);
-  });
   // Sequels are shown above prequels, no matter the order they were selected in
   const shownLists = createMemo(() => relationListOptions.filter(option => list().includes(option.id)));
-  const skeletons = id => Array(previousHistoryCounts()?.[id] ?? 0).fill(null);
-
   return (
     <div ref={setSequelsBody} class="sequels">
       <SequelSearchControls
@@ -212,13 +200,7 @@ export function UserSequels() {
                 <CardStyleToggle cardStyle={userMediaListCardStyle()} setCardStyle={setUserMediaListCardStyle} />
               </Show>
             </div>
-            <Show when={listData.data} fallback={
-              <Show when={userMediaListCardStyle() === "rows"} fallback={
-                <VirtualGrid each={skeletons(relationList.id)}>{() => <MediaCard />}</VirtualGrid>
-              }>
-                <VirtualList each={skeletons(relationList.id)}>{() => <MediaRowCard />}</VirtualList>
-              </Show>
-            }>
+            <Show when={listData.data}>
               <Show when={userMediaListCardStyle() === "rows"} fallback={
                 <VirtualGrid each={listData.data[relationList.id]}>{media => (
                   <MediaCard showScore showStatus quickActions hoverCard media={store[media.id]?.data ?? media} modified={store[media.id]?.modified ?? userSequelsData()?.modified} onHoverOpen={() => fetchMediaAround(listData.data[relationList.id], media.id)} />

@@ -40,7 +40,8 @@ export function Intersection(props) {
     intersection.classList.add("resolved");
 
     props.onIntersection();
-  }, { rootMargin: props.rootMargin || "800px" });
+  // Elements above the screen also count, so returning to the middle of a long list loads all the pages before it
+  }, { rootMargin: "1000000px 0px " + (props.rootMargin || "800px") });
 
   return (
     <div class="intersection" ref={elem => intersection = elem}>
