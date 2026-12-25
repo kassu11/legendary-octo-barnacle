@@ -13,9 +13,11 @@ import { signals } from "@/utils/utils.js";
 import { modes } from "@/constants/constants.js";
 import { fetchActivityLinkedMedia, isDeletedActivity, tabTime } from "@/state/globalState.js";
 import { createPageLoading } from "@/state/pageHeight";
+import { timeStringToMs } from "@/utils/timeUtils.js";
 
 const LOADER = { type: "LOADER" };
 const MAX_STALE_CHUNKS = 5;
+const FIRST_PAGE_COOLDOWN = "1m 30s";
 
 // Index of the first activity whose id is lower than the given id. Activities are ordered from the highest id
 function indexBelowId(activities, id, start = 0) {
@@ -121,7 +123,7 @@ export function ActivityFeed(props) {
 
     sendAnilistFetcher(fetcher, {
       name: "Anilist activities",
-      ...(cursor ? { cache: null } : { expires: "1m", sessionCache: false }),
+      ...(cursor ? { cache: null } : { expires: FIRST_PAGE_COOLDOWN, sessionCache: false }),
       onFetch: () => {
         activitiesController.disable();
         if (!cursor) setFirstPageFetching(true);
@@ -166,8 +168,10 @@ export function ActivityFeed(props) {
           entry.data = mergeCursorPage(entry.data, activities, highestId, hasNextPage);
         } else {
           entry.data = mergeFirstPage(entry.data, activities, hasNextPage);
+          entry.firstPageModified = res.modified;
         }
-        if (!hasNextPage) setHasNextPage(false);
+        // New activities can disconnect the first page from an already fully loaded feed, so the first page can also set this back to true
+        if (!cursor || !hasNextPage) setHasNextPage(hasNextPage);
         setPagelessCacheData(entry);
         setFetcherValueToStorage(entry, { sessionCache: false });
       },
@@ -176,6 +180,7 @@ export function ActivityFeed(props) {
 
   // Fetches the highest rendered activity that hasn't been fetched in this session.
   // The first page is only fetched when the top of the list is rendered, so returning to a scrolled feed keeps the cached activities.
+  // It's fetched again after the cooldown, so new activities are shown while the app is running.
   // Fresh activities are only extended from their end, so the loader continues from the last fresh activity
   const fetchVisibleActivities = debounce(() => {
     if (isDebug() || activitiesLoading() || pagelessCacheLoading() || !listRef) return;
@@ -184,8 +189,9 @@ export function ActivityFeed(props) {
     for (const element of listRef.querySelectorAll("[data-fetch-index]")) {
       topIndex = Math.min(topIndex, Number(element.dataset.fetchIndex));
     }
-    const { fresh, pinnedCount } = pagelessCacheData().data;
-    if (topIndex <= pinnedCount) return fetchActivities();
+    const { data: { fresh, pinnedCount }, firstPageModified = 0 } = pagelessCacheData();
+    const firstPageOutdated = navigator.onLine && Date.now() - firstPageModified > timeStringToMs(FIRST_PAGE_COOLDOWN);
+    if (topIndex <= pinnedCount || (firstPageOutdated && listRef.querySelector("[data-list-top]"))) return fetchActivities();
     if (topIndex < fresh.length) {
       // The DOM can keep an old fetch index when rendering fails. Fetching the same activity again would never change it
       if (fresh[topIndex].modified >= tabTime) return;
@@ -200,6 +206,9 @@ export function ActivityFeed(props) {
 
   const { signal } = createCleanUpAbortController();
   window.addEventListener("scroll", fetchVisibleActivities, { signal, passive: true });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) fetchVisibleActivities();
+  }, { signal });
 
   // A fetch that already started isn't aborted, so its callbacks can run after the feed is gone.
   // Without this, they keep fetching the activities of the removed list elements
@@ -271,7 +280,7 @@ export function ActivityFeed(props) {
             </LoaderCircle>
           </div>
         }>
-          <div class="activity" data-fetch-index={fetchIndex(activity, index())}>
+          <div class="activity" data-fetch-index={fetchIndex(activity, index())} data-list-top={index() === 0 ? "" : undefined}>
             <ErrorBoundary fallback={error => {
               console.error(error, activity);
               return <p class="error">This activity can't be shown</p>;
