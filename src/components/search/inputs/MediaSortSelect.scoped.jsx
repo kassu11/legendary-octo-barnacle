@@ -12,7 +12,7 @@ export function MediaSortSelect() {
   const [, setSearchParams] = useSearchParams();
   const params = useParams();
 
-  // Note: These sort options have been removed because they did not work: format, title_english_desc, title_native,
+  // Note: The format sort option has been removed because it did not work
   // First value is the default direction of the select: numbers are high to low and text is A to Z
   const sortOptions = createMemo(() => {
     const { type } = parsedSearchParams();
@@ -27,7 +27,8 @@ export function MediaSortSelect() {
       { description: "Score", id: "score", type: "numeric", values: ["score_desc_plus", "score_plus",] },
       { description: "Starting Date", id: "start_date", type: "numeric", values: ["start_date_desc_plus", "start_date_plus",] },
       { description: "Status", id: "status", type: "alphabetic", values: ["status", "status_desc",] },
-      { description: "Title English", id: "title_english", type: "alphabetic", values: ["title_english",] },
+      { description: "Title English", id: "title_english", type: "alphabetic", values: ["title_english", "title_english_desc",] },
+      { description: "Title Native", id: "title_native", type: "alphabetic", values: ["title_native", "title_native_desc",] },
       { description: "Title Romaji", id: "title_romaji", type: "alphabetic", values: ["title_romaji", "title_romaji_desc",] },
       { description: "Trending", id: "trending", type: "numeric", values: ["trending_desc", "trending",] },
     ];
