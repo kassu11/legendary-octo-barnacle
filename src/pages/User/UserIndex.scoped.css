@@ -81,7 +81,7 @@
         border-radius: 8px;
         object-fit: contain;
         object-position: bottom;
-        filter: drop-shadow(0 4px 12px var(--shadow-light));
+        filter: drop-shadow(0 0px 8px var(--shadow-light));
       }
 
       .heading {
