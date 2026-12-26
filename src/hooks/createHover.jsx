@@ -21,6 +21,7 @@ import { Portal } from "solid-js/web";
  * @property {(elem: HTMLElement) => void} triggerRef Ref for the element that opens the hover
  * @property {(elem: HTMLElement) => void} floatingRef Ref for the element that gets positioned next to the trigger
  * @property {import("solid-js").Accessor<boolean>} isOpen
+ * @property {import("solid-js").Accessor<boolean>} isActionsOpen Like isOpen, but on touch devices only for the trigger the long press started on, not for the ones the finger is dragged over. For buttons that show on hover, e.g. quick actions
  */
 
 const HOVER_SELECTOR = ":hover, :focus-visible, :has(:focus-visible)";
@@ -37,12 +38,15 @@ const DRAG_SCROLL_RAMP = 120;
 const DRAG_SCROLL_MIN_ZONE = 32;
 // Scroll speed in pixels per millisecond at the end of the ramp
 const DRAG_SCROLL_MAX_SPEED = 1.5;
+// Scroll speed in pixels per millisecond up to which the hovers still open under the finger
+const DRAG_SCROLL_HOVER_SPEED = 0.1;
 
 /**
  * @typedef {Object} HoverEntry
  * @property {HTMLElement} [trigger]
  * @property {HTMLElement} [floating]
  * @property {(open: boolean) => void} setOpen
+ * @property {(open: boolean) => void} setActionsOpen
  * @property {(trigger: HTMLElement, floating: HTMLElement) => void} [place]
  * @property {boolean} [stopPropagation]
  * @property {boolean} [ignoreStopPropagation]
@@ -66,10 +70,12 @@ let pointerTarget;
 // Touch devices keep :hover stuck on the last tapped element, so touch input opens hovers based on touchTarget instead
 let touchInput = false;
 let touchTarget;
+// The element the latest long press started on
+let pressTarget;
 let releaseButton;
 /** @type {{ id: number, x: number, y: number, target: Element, onTrigger: boolean, dragging: boolean, timer?: number } | undefined} */
 let touch;
-/** @type {{ x: number, y: number, startY: number, frame: number, time?: number, remainder: number } | undefined} */
+/** @type {{ x: number, y: number, startY: number, frame: number, time?: number, remainder: number, blocked: boolean } | undefined} */
 let dragScroll;
 
 // Touch events are always dispatched to the element the touch started on.
@@ -85,7 +91,7 @@ const touchTargetListeners = [
 // While dragging, the page doesn't scroll and the hovers follow the element under the finger,
 // so multiple hovers can be checked in one press. The last one stays open after lifting the finger.
 // Moving the finger far enough up or down from where the drag started scrolls the page.
-// While it scrolls, only the open hovers under the finger stay open, and no new hovers open until the scrolling stops.
+// While it scrolls fast, only the open hovers under the finger stay open, and no new hovers open until the scrolling slows down or stops.
 // Lifting the finger while the page scrolls keeps it scrolling until the next tap.
 function handleTouchStart(e) {
   stopDragScroll();
@@ -108,7 +114,8 @@ function handleTouchStart(e) {
 function startTouchDrag() {
   touch.dragging = true;
   touchTarget = touch.target;
-  dragScroll = { x: touch.x, y: touch.y, startY: touch.y, remainder: 0, frame: requestAnimationFrame(updateDragScroll) };
+  pressTarget = touch.target;
+  dragScroll = { x: touch.x, y: touch.y, startY: touch.y, remainder: 0, blocked: false, frame: requestAnimationFrame(updateDragScroll) };
 }
 
 function handleTouchMove(e) {
@@ -142,7 +149,7 @@ function handleTouchEnd(e) {
       e.preventDefault();
     }
     // Lifting the finger inside a scroll zone keeps the page scrolling, unless it chose a button
-    if (releaseButton || !dragScrollSpeed(dragScroll)) {
+    if (releaseButton || dragScroll.blocked || !dragScrollSpeed(dragScroll)) {
       stopDragScroll();
     }
     releaseButton?.click();
@@ -156,12 +163,12 @@ function handleTouchEnd(e) {
 function updateDragTarget() {
   // Floating elements in #hovers have pointer-events: none, so they are skipped
   const elem = document.elementFromPoint(dragScroll.x, dragScroll.y);
-  if (!dragScrollSpeed(dragScroll)) {
+  if (dragScroll.blocked || Math.abs(dragScrollSpeed(dragScroll)) <= DRAG_SCROLL_HOVER_SPEED) {
     setDragTarget(elem, elem);
     return;
   }
 
-  // While the page scrolls, the finger doesn't open every card it passes, but a hover that is already open stays open under it
+  // While the page scrolls fast, the finger doesn't open every card it passes, but a hover that is already open stays open under it
   const openTrigger = findTrigger(elem, entry => openEntries.has(entry));
   setDragTarget(openTrigger, openTrigger && elem);
 }
@@ -235,7 +242,10 @@ function updateDragScroll(time) {
     const amount = Math.trunc(dragScroll.remainder * pixelRatio) / pixelRatio;
     if (amount) {
       dragScroll.remainder -= amount;
+      const previousScrollY = window.scrollY;
       window.scrollBy({ top: amount, behavior: "instant" });
+      // The page doesn't move at its top and bottom, even when the finger is in a scroll zone
+      dragScroll.blocked = window.scrollY === previousScrollY;
       // The page moves under a still finger, so the element under it changes without a touchmove
       if (touch?.dragging) {
         updateDragTarget();
@@ -243,6 +253,7 @@ function updateDragScroll(time) {
     }
   } else {
     dragScroll.remainder = 0;
+    dragScroll.blocked = false;
   }
 
   dragScroll.frame = requestAnimationFrame(updateDragScroll);
@@ -367,6 +378,7 @@ function tick() {
     const open = hoveredEntries.has(entry) && !stopped;
     // setOpen renders the floating element synchronously, so it can be placed in the same frame
     entry.setOpen(open);
+    entry.setActionsOpen(open && (!touchInput || entry.trigger.contains(pressTarget) || entry.trigger.matches(FOCUS_SELECTOR)));
 
     if (open) {
       openEntries.add(entry);
@@ -457,10 +469,12 @@ import.meta.hot?.dispose(() => {
  */
 export function createHover(options = {}) {
   const [isOpen, setOpen] = createSignal(false);
+  const [isActionsOpen, setActionsOpen] = createSignal(false);
 
   /** @type {HoverEntry} */
   const entry = {
     setOpen,
+    setActionsOpen,
     place: options.place ?? (options.placements && placeFirstFit(options)),
     stopPropagation: options.stopPropagation,
     ignoreStopPropagation: options.ignoreStopPropagation,
@@ -476,6 +490,7 @@ export function createHover(options = {}) {
     triggerRef: elem => setTrigger(entry, elem),
     floatingRef: elem => entry.floating = elem,
     isOpen,
+    isActionsOpen,
   };
 }
 

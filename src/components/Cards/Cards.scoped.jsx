@@ -16,7 +16,7 @@ function JikanMediaCardListBody(props) {
   const hover = createHover({ keepOpenOnClick: true });
 
   return (
-    <li class="cp-media-card" classList={{ "show-quick-actions": hover.isOpen() }} ref={hover.triggerRef}>
+    <li class="cp-media-card" classList={{ "show-quick-actions": hover.isActionsOpen() }} ref={hover.triggerRef}>
       <A scoped class="link" href={urlUtils.jikanMediaUrl(props.type, props.media)}>
         <div class="wrapper">
           <img class="cover" src={props.media.images.webp.large_image_url} alt="Cover." />

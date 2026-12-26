@@ -24,7 +24,7 @@ export function FavouritePageItemScoped(props) {
   createEffect(() => hover.triggerRef(canDelete() ? item : undefined));
 
   return (
-    <li ref={elem => item = elem} class="favourite-item" classList={{ hidden: hidden(), reorder: reorder(), "show-delete": hover.isOpen() }} attr:data-id={props.edge.node.id}>
+    <li ref={elem => item = elem} class="favourite-item" classList={{ hidden: hidden(), reorder: reorder(), "show-delete": hover.isActionsOpen() }} attr:data-id={props.edge.node.id}>
       <DeleteFavourite
         scoped
         class="delete-favourite"

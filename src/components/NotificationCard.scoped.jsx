@@ -141,7 +141,7 @@ export function NotificationCard(props) {
           </Show>
         </div>
       </Show>
-      <Show when={target().media && hover.isOpen()}>
+      <Show when={target().media && hover.isActionsOpen()}>
         <MediaQuickActions scoped class="quick-actions" horizontal media={target().media} mediaListEntry={mediaListEntry()} status={mediaListEntry()?.status} />
       </Show>
     </article>

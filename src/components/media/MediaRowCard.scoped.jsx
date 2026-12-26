@@ -211,7 +211,7 @@ function MediaRowCardContent(props) {
             <p>{formatMediaStatus(props.media.status)}</p>
           </div>
         </div>
-        <Show when={hover.isOpen() && !props.selectable}>
+        <Show when={hover.isActionsOpen() && !props.selectable}>
           <div class="quick-actions">
             <MediaQuickActions horizontal media={props.media} mediaListEntry={quickActionsEntry()} status={quickActionsEntry()?.status} afterMutation={quickActionsAfterMutation()} afterDelete={quickActionsAfterDelete()} />
           </div>

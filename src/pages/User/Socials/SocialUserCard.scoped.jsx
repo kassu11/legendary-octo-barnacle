@@ -39,7 +39,7 @@ export function SocialUserCard(props) {
   };
 
   return (
-    <div data-scope-root ref={hover.triggerRef} classList={{ unfollowing: unfollowing(), "show-unfollow": hover.isOpen() }} style={{ "--user-profile-color": profileColor() }}>
+    <div data-scope-root ref={hover.triggerRef} classList={{ unfollowing: unfollowing(), "show-unfollow": hover.isActionsOpen() }} style={{ "--user-profile-color": profileColor() }}>
       <A scoped class="user-link" href={"/user/" + props.user.name}>
         <img class="avatar" src={props.user.avatar.large} alt="" loading="lazy" />
         <span class="name">{props.user.name}</span>

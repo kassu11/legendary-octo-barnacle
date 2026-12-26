@@ -175,7 +175,7 @@ export function MediaCard(props) {
             </Show>
           </div>
         </Show>
-        <Show when={local.quickActions && !local.selectable && hover.isOpen()}>
+        <Show when={local.quickActions && !local.selectable && hover.isActionsOpen()}>
           <div class="actions">
             <MediaQuickActions scoped class="media-quick-actions" media={local.media} mediaListEntry={quickActionsEntry()} status={quickActionsEntry()?.status} afterMutation={quickActionsAfterMutation()} afterDelete={quickActionsAfterDelete()} />
           </div>
