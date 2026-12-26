@@ -57,7 +57,7 @@
       font-size: larger;
     }
 
-    .media-card + br:has(+.media-card) {
+    :is(.media-card, .person-card, .studio-card) + br:has(+ :is(.media-card, .person-card, .studio-card)) {
       display: none;
     }
 
@@ -76,6 +76,37 @@
       @media (width < 30em) {
         width: 6rem;
       }
+    }
+
+    .person-card {
+      display: inline-block;
+      vertical-align: top;
+      width: 9rem;
+      aspect-ratio: 5.5/8;
+      margin-block: 1em .5em;
+      margin-inline-end: 0.5em;
+      background-color: var(--bg);
+      border-radius: 8px;
+
+      @media (width < 40em) {
+        width: 7rem;
+      }
+
+      @media (width < 30em) {
+        width: 6rem;
+      }
+    }
+
+    .studio-card {
+      display: inline-block;
+      vertical-align: top;
+      width: min(100%, 18rem);
+      min-height: 5.5rem;
+      margin-block: 0.5em;
+      margin-inline-end: 0.5em;
+      background-color: var(--bg);
+      border-radius: 8px;
+      text-align: start;
     }
 
     img,
@@ -122,7 +153,7 @@
           color: transparent;
         }
 
-        .text :is(img, video, .youtube, .media-card, .link) {
+        .text :is(img, video, .youtube, .media-card, .person-card, .studio-card, .link) {
           visibility: hidden;
         }
 

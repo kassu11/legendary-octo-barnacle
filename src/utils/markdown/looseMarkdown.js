@@ -274,9 +274,9 @@ function parseInline(stack, text, { references, singleLineBreaks }) {
       if (!/^[hw]/i.test(token) || token.toLowerCase() === "webm" || isWordCharacter(text[i - 1]) || isOpen("[") || isOpen("<a")) return;
       const url = bareUrlAt(text, i);
       if (url.length <= token.length) return;
-      const mediaId = url.match(/^https?:\/\/anilist\.co\/(?:anime|manga)\/(\d+)(?:\/|$)/i)?.[1];
+      const [, page, id] = url.match(/^https?:\/\/anilist\.co\/(anime|manga|character|staff|studio)\/(\d{1,9})(?:\/|$)/) ?? [];
       const href = /^www/i.test(token) ? "https://" + url : url;
-      append(mediaId ? { type: "media", id: Number(mediaId) } : { type: "a", href, children: [url] });
+      append(page ? { type: "card", entry: page === "anime" || page === "manga" ? "media" : page, id: Number(id), href } : { type: "a", href, children: [url] });
       return i + url.length;
     }
     if (text.startsWith("~~~", i)) {

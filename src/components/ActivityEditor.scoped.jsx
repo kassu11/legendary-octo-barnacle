@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/Button.scoped.jsx";
 import { queries } from "@/api/api.js";
 import { createAnilistFetcher, fetcherToFetch } from "@/api/fetcherUtils.js";
 import { addApplicationNotification } from "@/state/notifications.js";
-import { authUserData, fetchActivityLinkedMedia } from "@/state/globalState.js";
+import { authUserData, fetchLinkedEntries } from "@/state/globalState.js";
 import { toAnilistText } from "@/utils/markdown/anilistText.js";
 import { formatMarkdown } from "@/utils/markdown/formatMarkdown.js";
 import "./ActivityEditor.scoped.css";
@@ -94,8 +94,8 @@ export function ActivityEditor(props) {
     get text() { return anilistText(); },
   };
 
-  const fetchLinkedMedia = debounce(value => fetchActivityLinkedMedia([{ text: value }]), 700);
-  createEffect(() => fetchLinkedMedia(anilistText()));
+  const fetchPreviewLinks = debounce(value => fetchLinkedEntries([value]), 700);
+  createEffect(() => fetchPreviewLinks(anilistText()));
 
   const format = name => {
     replaceText(textarea, formatMarkdown(textarea.value, textarea.selectionStart, textarea.selectionEnd, name));

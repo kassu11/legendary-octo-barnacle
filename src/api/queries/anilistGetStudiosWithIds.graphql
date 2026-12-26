@@ -1,0 +1,24 @@
+query ($ids: [Int]) {
+  @1: Page(page: @2) {
+    studios(id_in: $ids) {
+      ...studios
+    }
+  }
+  @3
+}
+
+fragment studios on Studio {
+  id
+  name
+  isAnimationStudio
+  favourites
+  media(sort: POPULARITY_DESC, isMain: true, perPage: 3) {
+    nodes {
+      id
+      coverImage {
+        large
+        color
+      }
+    }
+  }
+}

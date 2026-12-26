@@ -1,5 +1,5 @@
-query ($id: Int!) {
-  User(id: $id) {
+query ($id: Int, $name: String) {
+  User(id: $id, name: $name) {
     id
     name
     avatar {

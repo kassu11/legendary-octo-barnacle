@@ -30,20 +30,6 @@
       }
     }
 
-    .person {
-      display: block;
-
-      img {
-        display: block;
-        border-radius: 8px;
-        box-shadow: 0 3px 8px #0000009e;
-        background: var(--bg);
-        aspect-ratio: 5.5/8;
-        width: 100%;
-        object-fit: cover;
-      }
-    }
-
     .delete-favourite {
       position: absolute;
       top: 6px;

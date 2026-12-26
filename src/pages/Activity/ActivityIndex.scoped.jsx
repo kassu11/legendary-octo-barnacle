@@ -12,7 +12,7 @@ import { queries } from "@/api/api.js";
 import { createTimer } from "@/hooks/createTimer.js";
 import { formatMSToString } from "@/utils/timeUtils.js";
 import { createCleanUpAbortController } from "@/utils/abortUtils";
-import { authedUserId, fetchActivityLinkedMedia } from "@/state/globalState.js";
+import { authedUserId, fetchLinkedEntries } from "@/state/globalState.js";
 import { deleteFetcherValueFromStorage } from "@/utils/storageUtils.js";
 import { createPageLoading } from "@/state/pageHeight";
 
@@ -43,7 +43,7 @@ export function ActivityPage() {
       },
       setValue: (res, { fetcher: f }) => {
         if (f.cacheKey !== activityFetcher.cacheKey) return;
-        fetchActivityLinkedMedia([res.data.data.Activity]);
+        fetchLinkedEntries([res.data.data.Activity.text ?? res.data.data.Activity.message]);
         setActivityData(res.data.data.Activity);
       }
     });
@@ -73,7 +73,7 @@ export function ActivityPage() {
       },
       setValue: (res, { fetcher: f }) => {
         if (f.cacheKey !== repliesFetcher.cacheKey) return;
-        fetchActivityLinkedMedia(res.data.data.Page.activityReplies);
+        fetchLinkedEntries(res.data.data.Page.activityReplies.map(reply => reply.text));
         setRepliesData(res.data.data.Page);
       }
     });

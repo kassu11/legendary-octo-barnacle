@@ -17,33 +17,45 @@ window.addEventListener("popstate", () => setHistoryNavigation(true));
 
 export const [mediaWithMalId, storeMediaWithMalId] = createStore({});
 
-// Markdown shows AniList media links as media cards that read this store
-export const [anilistMediaById, storeAnilistMediaById] = createStore({});
-const requestedLinkedMediaIds = new Set();
-export const fetchActivityLinkedMedia = activities => {
-  const ids = [];
-  for (const activity of activities) {
-    const text = activity.text ?? activity.message;
-    for (let index = text?.indexOf("anilist.co/") ?? -1; index !== -1; index = text.indexOf("anilist.co/", index + 1)) {
-      const idStart = index + "anilist.co/anime/".length;
-      const id = Number.parseInt(text.slice(idStart, idStart + 9), 10);
-      const isMediaUrl = (text.startsWith("anime/", index + 11) || text.startsWith("manga/", index + 11)) && text[idStart] >= "0" && text[idStart] <= "9";
-      if (isMediaUrl && !requestedLinkedMediaIds.has(id)) {
-        requestedLinkedMediaIds.add(id);
-        ids.push(id);
-      }
+// Markdown shows AniList links as cards that read this store. The entries are empty while they are loading, and undefined when they aren't found
+export const [linkedEntries, storeLinkedEntries] = createStore({ media: {}, character: {}, staff: {}, studio: {} });
+const linkedEntryFetchers = {
+  media: ids => createAnilistFetcher(queries.anilistGetMediasWithIds(ids.length), { id_in: ids }),
+  character: ids => createAnilistFetcher(queries.anilistGetCharacterIds(ids.length), { ids }),
+  staff: ids => createAnilistFetcher(queries.anilistGetStaffWithIds(ids.length), { ids }),
+  studio: ids => createAnilistFetcher(queries.anilistGetStudiosWithIds(ids.length), { ids }),
+};
+const requestedLinks = new Set();
+export const fetchLinkedEntries = texts => {
+  const requests = { media: [], character: [], staff: [], studio: [] };
+  for (const text of texts) {
+    for (const [, page, id] of text?.matchAll(/anilist\.co\/(anime|manga|character|staff|studio)\/(\d{1,9})(?!\d)/g) ?? []) {
+      const type = page === "anime" || page === "manga" ? "media" : page;
+      const link = type + Number(id);
+      if (requestedLinks.has(link)) continue;
+      requestedLinks.add(link);
+      requests[type].push(Number(id));
     }
   }
-  if (!ids.length) return;
 
-  sendAnilistFetcher(createAnilistFetcher(queries.anilistGetMediasWithIds(ids.length), { id_in: ids }), {
-    name: "Anilist linked media",
-    setValue: res => {
-      for (const page of Object.values(res.data.data)) {
-        for (const media of page.media) storeAnilistMediaById(media.id, { data: media, modified: res.modified });
-      }
-    },
-  });
+  for (const [type, ids] of Object.entries(requests)) {
+    if (!ids.length) continue;
+    batch(() => ids.forEach(id => storeLinkedEntries(type, id, {})));
+    const missingIds = new Set(ids);
+
+    sendAnilistFetcher(linkedEntryFetchers[type](ids), {
+      name: "Anilist linked " + type,
+      setValue: res => batch(() => {
+        for (const page of Object.values(res.data.data)) {
+          for (const entry of Object.values(page)[0]) {
+            missingIds.delete(entry.id);
+            storeLinkedEntries(type, entry.id, { data: entry, modified: res.modified });
+          }
+        }
+      }),
+      onStop: () => batch(() => missingIds.forEach(id => storeLinkedEntries(type, id, undefined))),
+    });
+  }
 };
 
 export const [authUserData, setAuthUserData] = createLocalStorageJsonSignal("LOB-authed-used-data");

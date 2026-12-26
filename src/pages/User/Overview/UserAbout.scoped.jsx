@@ -1,6 +1,7 @@
 import { createRenderEffect, createSignal, on, onCleanup, onMount, Show } from "solid-js";
 import { ChevronDownIcon } from "@/assets/icons.jsx";
 import { Markdown } from "@/components/Markdown.scoped.jsx";
+import { fetchLinkedEntries } from "@/state/globalState.js";
 import "./UserAbout.scoped.css";
 
 export function UserAbout(props) {
@@ -16,7 +17,10 @@ export function UserAbout(props) {
     if (collapsing && section.getBoundingClientRect().top < 0) section.scrollIntoView({ block: "start" });
   };
 
-  createRenderEffect(on(() => props.text, () => setExpanded(false)));
+  createRenderEffect(on(() => props.text, text => {
+    setExpanded(false);
+    fetchLinkedEntries([text]);
+  }));
 
   onMount(() => {
     const observer = new ResizeObserver(() => {

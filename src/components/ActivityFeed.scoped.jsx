@@ -11,7 +11,7 @@ import { getFetcherValueFromStorage, setFetcherValueToStorage } from "@/utils/st
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
 import { signals } from "@/utils/utils.js";
 import { modes } from "@/constants/constants.js";
-import { fetchActivityLinkedMedia, isDeletedActivity, tabTime } from "@/state/globalState.js";
+import { fetchLinkedEntries, isDeletedActivity, tabTime } from "@/state/globalState.js";
 import { createPageLoading } from "@/state/pageHeight";
 import { timeStringToMs } from "@/utils/timeUtils.js";
 
@@ -70,6 +70,8 @@ function mergeCursorPage({ fresh, stale, pinnedCount }, activities, highestId, h
   return connectStaleChunks({ fresh, stale, pinnedCount });
 }
 
+const activityText = activity => activity.text ?? activity.message;
+
 export function ActivityFeed(props) {
   const [pagelessCacheLoading, setPagelessCacheLoading] = createSignal(true);
   const [pagelessCacheData, setPagelessCacheData] = createSignal(undefined, { equals: false });
@@ -93,7 +95,7 @@ export function ActivityFeed(props) {
     const cacheKey = pagelessFetcher.cacheKey;
     const data = await getFetcherValueFromStorage(pagelessFetcher, null, { sessionCache: false });
     if (cacheKey !== pagelessFetcher?.cacheKey) return;
-    if (data) fetchActivityLinkedMedia(data.data.fresh);
+    if (data) fetchLinkedEntries(data.data.fresh.map(activityText));
 
     setPagelessCacheData(data || {
       data: { fresh: [], stale: [], pinnedCount: 0 },
@@ -153,7 +155,7 @@ export function ActivityFeed(props) {
           activity.modified = res.modified;
           activities.push(activity);
         }
-        fetchActivityLinkedMedia(activities);
+        fetchLinkedEntries(activities.map(activityText));
 
         let { hasNextPage } = pageData.pageInfo;
         if (cursor && !activities.length && hasNextPage) {

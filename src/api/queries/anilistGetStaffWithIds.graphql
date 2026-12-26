@@ -1,0 +1,86 @@
+query ($ids: [Int]) {
+  @1: Page(page: @2) {
+    staff(id_in: $ids) {
+      ...staff
+    }
+  }
+  @3
+}
+
+fragment staff on Staff {
+  id
+  name {
+    userPreferred
+  }
+  image {
+    large
+  }
+  favourites
+  primaryOccupations
+  staffMedia(sort: POPULARITY_DESC, perPage: 1) {
+    edges {
+      staffRole
+      node {
+        id
+        type
+        format
+        status(version: 2)
+        countryOfOrigin
+        episodes
+        duration
+        chapters
+        volumes
+        season
+        seasonYear
+        popularity
+        bannerImage
+        title {
+          userPreferred
+        }
+        startDate {
+          year
+        }
+        coverImage {
+          large
+          color
+        }
+      }
+    }
+  }
+  characterMedia(sort: POPULARITY_DESC, perPage: 1) {
+    edges {
+      characterRole
+      characters {
+        id
+        name {
+          userPreferred
+        }
+      }
+      node {
+        id
+        type
+        format
+        status(version: 2)
+        countryOfOrigin
+        episodes
+        duration
+        chapters
+        volumes
+        season
+        seasonYear
+        popularity
+        bannerImage
+        title {
+          userPreferred
+        }
+        startDate {
+          year
+        }
+        coverImage {
+          large
+          color
+        }
+      }
+    }
+  }
+}

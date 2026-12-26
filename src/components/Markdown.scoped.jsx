@@ -1,13 +1,45 @@
-import { createMemo, For } from "solid-js";
+import { createMemo, For, Match, Show, Switch } from "solid-js";
 import { Link } from "@/components/ui/Link.scoped.jsx";
 import { MediaCard } from "@/components/media/MediaCard.scoped.jsx";
+import { PersonCard } from "@/components/media/PersonCard.scoped.jsx";
+import { StudioCard } from "@/components/StudioCard.scoped.jsx";
+import { UserHoverCard } from "@/components/user/UserHoverCard.scoped.jsx";
 import { YoutubeEmbed } from "@/components/YoutubeEmbed.scoped.jsx";
-import { anilistMediaById } from "@/state/globalState.js";
+import { linkedEntries } from "@/state/globalState.js";
 import { parseLooseMarkdown } from "@/utils/markdown/looseMarkdown.js";
 import { parseStrictMarkdown } from "@/utils/markdown/strictMarkdown.js";
 import "./Markdown.scoped.css";
 
 const alignClass = node => node.align && "align-" + node.align;
+
+function LinkedCard(props) {
+  const linked = () => linkedEntries[props.entry][props.id];
+
+  return (
+    <Show when={linked()} fallback={<Link scoped class="link" external href={props.href}>{props.href}</Link>}>
+      <Switch fallback={
+        <span class="person-card">
+          <Show when={linked().data}>
+            <PersonCard type={props.entry} person={linked().data} />
+          </Show>
+        </span>
+      }>
+        <Match when={props.entry === "media"}>
+          <span class="media-card">
+            <MediaCard scoped class="media-card" media={linked().data} modified={linked().modified} hoverCard />
+          </span>
+        </Match>
+        <Match when={props.entry === "studio"}>
+          <span class="studio-card">
+            <Show when={linked().data}>
+              <StudioCard studio={linked().data} />
+            </Show>
+          </span>
+        </Match>
+      </Switch>
+    </Show>
+  );
+}
 
 // The only elements and attributes that markdown can create
 const elements = {
@@ -61,15 +93,11 @@ const elements = {
   font: (node, children) => <font attr:color={node.color}>{children}</font>,
 
   a: (node, children) => <Link scoped class="link" external href={node.href}>{children}</Link>,
-  mention: node => <Link scoped class="link" href={"/user/" + node.name}>{"@" + node.name}</Link>,
+  mention: node => <Link scoped class="link" href={"/user/" + node.name}>{"@" + node.name}<UserHoverCard user={{ name: node.name }} /></Link>,
   img: node => <img src={node.src} alt={node.alt ?? ""} width={node.width} height={node.height} />,
   video: node => <video src={node.src} width={node.width} autoplay={node.autoplay} prop:muted={true} loop controls playsinline />,
   youtube: node => <span class="youtube"><YoutubeEmbed videoId={node.videoId} /></span>,
-  media: node => (
-    <span class="media-card">
-      <MediaCard scoped class="media-card" media={anilistMediaById[node.id]?.data} modified={anilistMediaById[node.id]?.modified} hoverCard />
-    </span>
-  ),
+  card: node => <LinkedCard entry={node.entry} id={node.id} href={node.href} />,
 };
 
 const maxDepth = 100;

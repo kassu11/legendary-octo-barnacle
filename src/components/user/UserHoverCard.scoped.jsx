@@ -22,7 +22,7 @@ const formatMeanScore = score => score ? score.toFixed(1) : "-";
  * </A>
  *
  * @param {Object} props
- * @param {Object} props.user Anilist user, at least the id, name and avatar
+ * @param {Object} props.user Anilist user, at least the id, name and avatar. With only the name, the card opens when the user has been fetched
  */
 export function UserHoverCard(props) {
   const hover = createHover({ placements: ["right-start", "right-end", "left-start", "left-end", "bottom", "top"], offset: 16, stopPropagation: true });
@@ -35,24 +35,26 @@ export function UserHoverCard(props) {
   createEffect(() => {
     if (!hover.isOpen() || props.user.statistics) return;
     const signal = controller.abortAndRenew();
-    fetcher = createAnilistFetcher(queries.anilistUserHoverCard, { id: props.user.id }, signal);
+    fetcher = createAnilistFetcher(queries.anilistUserHoverCard, props.user.id ? { id: props.user.id } : { name: props.user.name }, signal);
     sendAnilistFetcher(fetcher, {
       name: "Anilist user hover card",
       onFetch: () => controller.disable(),
+      // The name can be from a text, so it isn't always a real user
+      ...(!props.user.id && { onError: () => {} }),
       setValue: (res, { fetcher: f }) => {
         if (f.cacheKey === fetcher.cacheKey) setUserData(res.data.data.User);
       },
     });
   });
 
-  const user = () => userData()?.id === props.user.id ? userData() : props.user;
+  const user = () => userData() && (!props.user.id || userData().id === props.user.id) ? userData() : props.user;
   const profileColor = () => profileColors[user().options?.profileColor] || user().options?.profileColor;
   const isViewer = () => user().id === authUserData()?.data.id;
 
   return (
     <>
       {anchor}
-      <Show when={hover.isOpen()}>
+      <Show when={hover.isOpen() && user().avatar}>
         <HoverPortal>
           <div class="user-hover-card" style={{ "--user-profile-color": profileColor() }} ref={hover.floatingRef}>
             <ImageLoader scoped class="image-loader" waitBeforeFade={300} fadeIn src={user().bannerImage} />

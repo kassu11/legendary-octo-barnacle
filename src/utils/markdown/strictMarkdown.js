@@ -26,26 +26,31 @@ export const leaves = [
   `(?<![A-Za-z\\d])img(?<width>[1-9]\\d{0,3}%?)?\\((?<image>${media.source})${embedEnd.source}`,
   `(?<![A-Za-z\\d])webm\\((?<video>${media.source})${embedEnd.source}`,
   /(?<![A-Za-z\d])youtube\(https:\/\/www\.youtube\.com\/watch\?v=(?<videoId>[\w-]{11})\)/,
-  /(?<![^\s*~>!])https:\/\/anilist\.co\/(?:anime|manga)\/(?<mediaId>\d+)(?:\/[\w-]*){0,2}(?![^\s*~!<])/,
+  /(?<![^\s*~>!])(?<mediaUrl>https:\/\/anilist\.co\/(?:anime|manga)\/(?<mediaId>\d+)(?:\/[\w-]*){0,2})(?![^\s*~!<])/,
   `(?<![^\\s*~>!])(?<url>${link.source}(?<![?!.,:;*_~&]))`,
-  /(?<!\S)@(?<mention>[A-Za-z\d]+)/,
-  /(?<lineBreak>\n)/,
+  /(?<![^\s>])@(?<mention>[A-Za-z\d]+)/,
+  /(?<lineBreak>\n|<br>)/,
 ];
 const markNames = Object.keys(marks);
 const patterns = [...markNames, "leaves"].map((_, order) => (
   new RegExp([...Object.values(marks).slice(order), span, ...leaves].map(pattern => pattern.source ?? pattern).join("|"), "g")
 ));
 
+function createUrl(url) {
+  const [, entry, id] = url.match(/^https:\/\/anilist\.co\/(character|staff|studio)\/(\d{1,9})(?:\/[\w-]*){0,2}$/) ?? [];
+  return entry ? { type: "card", entry, id: Number(id), href: url } : { type: "a", href: url, children: [url] };
+}
+
 function createLeaf(groups) {
   if (groups.escape) return groups.escape;
   if (groups.codePoint) return String.fromCodePoint(groups.codePoint);
   if (groups.code) return { type: "code", children: [groups.code] };
-  if (groups.text) return { type: "a", href: groups.href, children: groups.text[0] === " " ? parseInline(groups.text.trim(), markNames.length) : [groups.text] };
+  if (groups.text) return { type: "a", href: groups.href, children: groups.text[0] === " " ? parseInline(groups.text.trim(), markNames.length) : groups.text.split("<br>").flatMap((line, i) => i ? [{ type: "br" }, line] : line) };
   if (groups.image) return { type: "img", src: groups.image, width: groups.width };
   if (groups.video) return { type: "video", src: groups.video, autoplay: true };
   if (groups.videoId) return { type: "youtube", videoId: groups.videoId };
-  if (groups.mediaId) return { type: "media", id: Number(groups.mediaId) };
-  if (groups.url) return { type: "a", href: groups.url, children: [groups.url] };
+  if (groups.mediaId) return { type: "card", entry: "media", id: Number(groups.mediaId), href: groups.mediaUrl };
+  if (groups.url) return createUrl(groups.url);
   if (groups.mention) return { type: "mention", name: groups.mention };
   return { type: "br" };
 }
@@ -125,7 +130,7 @@ function parseBlocks(text, quoteDepth) {
  * Parses only syntax that also works on AniList, and only the one form of it that is listed here. Everything else is shown as plain text.
  *
  * Blocks are separated with an empty line:
- * - Paragraph: `text`, a single line break stays as a line break
+ * - Paragraph: `text`, a single line break stays as a line break. `<br>` is also a line break, and works in headings and list items
  * - Heading: `# text` to `##### text`
  * - Lists: `- text` and `1. text`, nested items are indented with two spaces
  * - Quote: `> text` on every line
@@ -141,7 +146,7 @@ function parseBlocks(text, quoteDepth) {
  * Marks inside of text have to be nested in this order:
  * `~!spoiler!~` or `~!{label} spoiler!~`, `**bold**`, `*italic*`, `~~strikethrough~~`, `<u>underline</u>`, then any of
  * `[text](url)`, `[ img(url) ](url)`, `img(url)`, `img220(url)`, `img50%(url)`, `webm(url)`, `youtube(https://www.youtube.com/watch?v=id)`,
- * `` `code` ``, `https://url`, `https://anilist.co/anime/1` and `@name`. `<span>text</span>` can be between any of them.
+ * `` `code` ``, `https://url`, `https://anilist.co/anime/1` (also manga, character, staff and studio) and `@name`. `<span>text</span>` can be between any of them.
  *
  * Strikethrough needs a space next to the other marks made of `~`: `~~~ ~~text~~ ~~~` and `~!~~text~~ !~`
  *

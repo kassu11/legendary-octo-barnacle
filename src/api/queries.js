@@ -57,6 +57,12 @@ export const anilistGetMediasWithIds = multiPageFetchQueryGenerator(anilistGetMe
 import { default as anilistGetCharacterIdsRaw } from "./queries/anilistGetCharacterIds.graphql";
 export const anilistGetCharacterIds = multiPageFetchQueryGenerator(anilistGetCharacterIdsRaw);
 
+import { default as anilistGetStaffWithIdsRaw } from "./queries/anilistGetStaffWithIds.graphql";
+export const anilistGetStaffWithIds = multiPageFetchQueryGenerator(anilistGetStaffWithIdsRaw);
+
+import { default as anilistGetStudiosWithIdsRaw } from "./queries/anilistGetStudiosWithIds.graphql";
+export const anilistGetStudiosWithIds = multiPageFetchQueryGenerator(anilistGetStudiosWithIdsRaw);
+
 import { default as anilistStudioMediaIdsRaw } from "./queries/anilistStudioMediaIds.graphql";
 // Studio media pages can only have 25 entries
 export const anilistStudioMediaIds = multiPageFetchQueryGenerator(anilistStudioMediaIdsRaw, 25);
