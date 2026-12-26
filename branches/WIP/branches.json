@@ -1,0 +1,16 @@
+[
+  {
+    "name": "main",
+    "path": "main",
+    "commit": "002b87212f4d6981208d0625af81dd78ff6b4dc8",
+    "dirty": false,
+    "updatedAt": "2026-12-26T00:02:49.895Z"
+  },
+  {
+    "name": "WIP",
+    "path": "WIP",
+    "commit": "002b87212f4d6981208d0625af81dd78ff6b4dc8",
+    "dirty": true,
+    "updatedAt": "2026-12-26T00:14:41.566Z"
+  }
+]
