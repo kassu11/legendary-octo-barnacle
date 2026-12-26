@@ -1,0 +1,19 @@
+mutation ($activityId: Int, $text: String) {
+  SaveActivityReply(activityId: $activityId, text: $text) {
+    id
+    userId
+    text
+    createdAt
+    activityId
+    isLiked
+    likeCount
+    user {
+      id
+      name
+      moderatorRoles
+      avatar {
+        large
+      }
+    }
+  }
+}

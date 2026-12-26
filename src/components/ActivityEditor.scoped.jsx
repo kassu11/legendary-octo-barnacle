@@ -1,9 +1,14 @@
-import { createEffect, createSignal, For, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
 import { debounce } from "@solid-primitives/scheduled";
 import { ActivityCard } from "@/components/Activity.scoped.jsx";
 import { Tooltip } from "@/components/Tooltip.scoped.jsx";
-import { AlignCenterIcon, BoldIcon, CodeIcon, EyeOffIcon, HeadingIcon, ImageIcon, ItalicIcon, LinkOutlineIcon, ListIcon, OrderedListIcon, QuoteIcon, StrikethroughIcon, UnderlineIcon, VideoIcon, YoutubeIcon } from "@/assets/icons.jsx";
+import { AlignCenterIcon, AlignJustifyIcon, AlignLeftIcon, AlignRightIcon, BoldIcon, CodeIcon, EyeOffIcon, HeadingIcon, ImageIcon, IndentIcon, ItalicIcon, LinkOutlineIcon, ListIcon, OrderedListIcon, OutdentIcon, QuoteIcon, StrikethroughIcon, UnderlineIcon, VideoIcon, YoutubeIcon } from "@/assets/icons.jsx";
+import { Button } from "@/components/ui/Button.scoped.jsx";
+import { queries } from "@/api/api.js";
+import { createAnilistFetcher, fetcherToFetch } from "@/api/fetcherUtils.js";
+import { addApplicationNotification } from "@/state/notifications.js";
 import { authUserData, fetchActivityLinkedMedia } from "@/state/globalState.js";
+import { toAnilistText } from "@/utils/markdown/anilistText.js";
 import { formatMarkdown } from "@/utils/markdown/formatMarkdown.js";
 import "./ActivityEditor.scoped.css";
 
@@ -21,14 +26,21 @@ const blockFormats = [
   { format: "quote", label: "Quote", icon: QuoteIcon },
   { format: "ul", label: "Bullet list", icon: ListIcon },
   { format: "ol", label: "Numbered list", icon: OrderedListIcon },
-  { format: "center", label: "Center", icon: AlignCenterIcon },
+  { format: "outdent", label: "Decrease indent", icon: OutdentIcon },
+  { format: "indent", label: "Increase indent", icon: IndentIcon },
+];
+const alignFormats = [
+  { format: "left", label: "Align left", icon: AlignLeftIcon },
+  { format: "center", label: "Align center", icon: AlignCenterIcon },
+  { format: "right", label: "Align right", icon: AlignRightIcon },
+  { format: "justify", label: "Justify", icon: AlignJustifyIcon },
 ];
 const embedFormats = [
   { format: "image", label: "Image", icon: ImageIcon },
   { format: "video", label: "WebM video", icon: VideoIcon },
   { format: "youtube", label: "YouTube video", icon: YoutubeIcon },
 ];
-const toolbar = [inlineFormats, blockFormats, embedFormats];
+const toolbar = [inlineFormats, blockFormats, alignFormats, embedFormats];
 const isMac = navigator.platform.startsWith("Mac");
 const shortcutModifier = isMac ? "⌘" : "Ctrl+";
 
@@ -66,24 +78,54 @@ function FormatButtons(props) {
  *
  * @param {Object} props
  * @param {string} props.label Shown when the field is empty
+ * @param {number} [props.replyTo] Id of the activity to reply to. Without it the text is published as a new activity
+ * @param {(published: Object) => void} props.onPublish Called with the new activity or reply
  */
 export function ActivityEditor(props) {
   const [text, setText] = createSignal("");
+  const anilistText = createMemo(() => toAnilistText(text().trim()));
+  const [publishing, setPublishing] = createSignal(false);
   const [selectionMenu, setSelectionMenu] = createSignal();
   let textarea;
 
   const previewActivity = {
     type: "TEXT",
     get user() { return authUserData().data; },
-    get text() { return text(); },
+    get text() { return anilistText(); },
   };
 
   const fetchLinkedMedia = debounce(value => fetchActivityLinkedMedia([{ text: value }]), 700);
-  createEffect(() => fetchLinkedMedia(text()));
+  createEffect(() => fetchLinkedMedia(anilistText()));
 
   const format = name => {
     replaceText(textarea, formatMarkdown(textarea.value, textarea.selectionStart, textarea.selectionEnd, name));
     if (textarea.selectionStart === textarea.selectionEnd) setSelectionMenu();
+  };
+
+  const cancel = () => replaceText(textarea, { text: "", start: 0, end: 0 });
+
+  const publish = async () => {
+    const { replyTo, onPublish } = props;
+    setPublishing(true);
+
+    const fetcher = replyTo
+      ? createAnilistFetcher(queries.anilistSaveActivityReply, { activityId: replyTo, text: anilistText() }, AbortSignal.timeout(30_000))
+      : createAnilistFetcher(queries.anilistSaveTextActivity, { text: anilistText() }, AbortSignal.timeout(30_000));
+    const res = await fetcherToFetch(fetcher).catch(() => null);
+    const json = await res?.json?.().catch(() => null);
+    const published = json?.data?.SaveActivityReply ?? json?.data?.SaveTextActivity;
+    setPublishing(false);
+
+    if (published) {
+      textarea.value = "";
+      setText("");
+      addApplicationNotification({ type: "success", message: replyTo ? "Reply published" : "Activity published", duration: 4_000 });
+      onPublish(published);
+    } else {
+      const error = json?.errors?.[0];
+      const reason = Object.values(error?.validation ?? {}).flat()[0] ?? error?.message;
+      addApplicationNotification({ type: "error", message: "Publishing failed" + (reason ? ": " + reason : ""), duration: 30_000 });
+    }
   };
 
   const formatWithShortcut = e => {
@@ -118,7 +160,7 @@ export function ActivityEditor(props) {
           )}</For>
         </div>
         <div class="field">
-          <textarea ref={elem => textarea = elem} aria-label={props.label} placeholder={props.label} onInput={e => setText(e.currentTarget.value)} onKeyDown={formatWithShortcut} onPointerDown={openMenuAfterSelecting} onBlur={() => setSelectionMenu()} onScroll={() => setSelectionMenu()} />
+          <textarea ref={elem => textarea = elem} readOnly={publishing()} aria-label={props.label} placeholder={props.label} onInput={e => setText(e.currentTarget.value)} onKeyDown={formatWithShortcut} onPointerDown={openMenuAfterSelecting} onBlur={() => setSelectionMenu()} onScroll={() => setSelectionMenu()} />
           <Show when={selectionMenu()}>
             <div class="selection-menu" role="group" aria-label="Format the selected text" style={{ "--scoped-x": selectionMenu().x + "px", "--scoped-y": selectionMenu().y + "px" }}>
               <FormatButtons formats={inlineFormats} onFormat={format} />
@@ -126,10 +168,14 @@ export function ActivityEditor(props) {
           </Show>
         </div>
       </div>
-      <Show when={text().trim() && authUserData()}>
+      <Show when={anilistText() && authUserData()}>
         <section class="preview" aria-label="Preview">
           <ActivityCard preview activity={previewActivity} />
         </section>
+        <div class="actions">
+          <Button type="button" disabled={publishing()} onClick={cancel}>Cancel</Button>
+          <Button type="button" disabled={publishing()} onClick={publish}>{publishing() ? "Publishing" : "Publish"}</Button>
+        </div>
       </Show>
     </div>
   );

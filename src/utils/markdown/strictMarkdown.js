@@ -3,8 +3,11 @@ const media = /https:\/\/[^\s()<>[\]\\'"`]+/;
 // AniList reads an embed up to the last closing parenthesis before a space
 const embedEnd = /\)(?!\S*\))/;
 
+const box = /<(?<tag>p(?= )|div)(?: align="(?<align>left|center|right|justify)")?>(?<box>(?:(?!<\/?(?:p|div)\b|```)[^])+)<\/\k<tag>>/;
+
 // Marks in the only order they can be nested in. A mark can't contain itself or the marks before it
 const marks = {
+  box: new RegExp(`^${box.source}$`),
   // AniList reads the end mark as a part of a url before it, and mixes the end marks of strikethrough to these, so they need a space between them
   center: /^~~~(?: (?=~~(?!~))|(?!\s|~(?!!)))(?<center>(?:!~(?!~~$)|!(?=~~~$)|(?!~~~|!~)[^])+)(?:(?<=~~|:\/\/[^\s()*~!<]*) |(?<!\s|[^!]~|:\/\/[^\s()*~!<]*))~~~$/,
   spoiler: /~!(?:\{(?<label>[^{}<>\n]+)\} )?(?![\s{])(?<spoiler>(?:(?!~!|!~).)+)(?:(?<=~~) |(?<![\s~]))!~/,
@@ -13,6 +16,8 @@ const marks = {
   del: /(?<!~)~~(?!\s)(?<del>[^~\n]+)(?<!\s)~~(?!~)/,
   u: /<u>(?!\s)(?<u>(?:(?!<\/?u>).)+)(?<!\s)<\/u>/,
 };
+// Doesn't change the text, so it can be between any of the marks
+const span = /<span>(?<span>(?:(?!<\/?span>).)+)<\/span>/;
 export const leaves = [
   /\\(?<escape>[\\`*{}[\]()#+\-.!_>|])/,
   /&#(?<codePoint>\d{1,6});/,
@@ -28,7 +33,7 @@ export const leaves = [
 ];
 const markNames = Object.keys(marks);
 const patterns = [...markNames, "leaves"].map((_, order) => (
-  new RegExp([...Object.values(marks).slice(order), ...leaves].map(pattern => pattern.source ?? pattern).join("|"), "g")
+  new RegExp([...Object.values(marks).slice(order), span, ...leaves].map(pattern => pattern.source ?? pattern).join("|"), "g")
 ));
 
 function createLeaf(groups) {
@@ -52,9 +57,12 @@ function parseInline(text, order = 0, previousChar = " ") {
     // AniList links only names that are after a space or a tag
     if (groups.mention && index === 0 && !" >".includes(previousChar)) continue;
     if (index > position) nodes.push(text.slice(position, index));
-    const type = markNames.find(name => groups[name]);
-    const content = groups[type];
-    nodes.push(type ? { type, label: groups.label, children: parseInline(content, markNames.indexOf(type) + 1, match[match.lastIndexOf(content) - 1]) } : createLeaf(groups));
+    const type = groups.span ? "span" : markNames.find(name => groups[name]);
+    if (type) {
+      const content = groups[type];
+      const contentOrder = type === "span" ? order : markNames.indexOf(type) + 1;
+      nodes.push({ type: groups.tag ?? type, align: groups.align, label: groups.label, children: parseInline(content, contentOrder, match[match.lastIndexOf(content) - 1]) });
+    } else nodes.push(createLeaf(groups));
     position = index + match.length;
   }
   if (position < text.length) nodes.push(text.slice(position));
@@ -95,11 +103,18 @@ function parseLines(text, quoteDepth, previousType) {
   return list && list.type !== previousType ? list : { type: "p", children: parseInline(text) };
 }
 
+const blocks = new RegExp([
+  `${box.source}(?=\\n\\n|\\n?$)`,
+  /```\n(?<code>[^]*?)\n```(?=\n\n|\n?$)/,
+  /~!(?:\{(?<label>[^{}<>\n]+)\})?\n(?<spoiler>(?:(?!~!)[^])*?)\n!~(?=\n\n|\n?$)/,
+  /(?<lines> *\S.*(?:\n *\S.*)*)/,
+].map(pattern => pattern.source ?? pattern).join("|"), "g");
+
 function parseBlocks(text, quoteDepth) {
-  const blocks = text.matchAll(/```\n(?<code>[^]*?)\n```(?=\n\n|\n?$)|~!(?:\{(?<label>[^{}<>\n]+)\})?\n(?<spoiler>(?:(?!~!)[^])*?)\n!~(?=\n\n|\n?$)|(?<lines> *\S.*(?:\n *\S.*)*)/g);
   const nodes = [];
-  for (const { groups } of blocks) {
-    if (groups.code) nodes.push({ type: "pre", children: [groups.code] });
+  for (const { 0: block, groups } of text.matchAll(blocks)) {
+    if (groups.box) nodes.push(...parseInline(block));
+    else if (groups.code) nodes.push({ type: "pre", children: [groups.code] });
     else if (groups.spoiler) nodes.push({ type: "spoiler", block: true, label: groups.label, children: parseBlocks(groups.spoiler, quoteDepth) });
     else nodes.push(parseLines(groups.lines, quoteDepth, nodes.at(-1)?.type));
   }
@@ -118,12 +133,15 @@ function parseBlocks(text, quoteDepth) {
  * - Code: lines between ` ``` ` lines
  * - Spoiler: blocks between a `~!` or `~!{label}` line and a `!~` line
  *
+ * Aligned text is a whole paragraph, heading or list item inside `<p align="right">text</p>` (left, center, right or justify).
+ * `<div>text</div>` groups text and can also have the `align`. Both can have empty lines, but not other blocks.
+ *
  * Centered text is a whole paragraph, heading or list item inside `~~~text~~~`.
  *
  * Marks inside of text have to be nested in this order:
  * `~!spoiler!~` or `~!{label} spoiler!~`, `**bold**`, `*italic*`, `~~strikethrough~~`, `<u>underline</u>`, then any of
  * `[text](url)`, `[ img(url) ](url)`, `img(url)`, `img220(url)`, `img50%(url)`, `webm(url)`, `youtube(https://www.youtube.com/watch?v=id)`,
- * `` `code` ``, `https://url`, `https://anilist.co/anime/1` and `@name`
+ * `` `code` ``, `https://url`, `https://anilist.co/anime/1` and `@name`. `<span>text</span>` can be between any of them.
  *
  * Strikethrough needs a space next to the other marks made of `~`: `~~~ ~~text~~ ~~~` and `~!~~text~~ !~`
  *

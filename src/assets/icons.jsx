@@ -759,6 +759,26 @@ export const OrderedListIcon = props => (
   <OutlineSvg {...props}><path d="M10 6h11M10 12h11M10 18h11M4 6h1v4M4 10h2M6 18H4c0-1 2-2 2-3s-1-1.5-2-1" /></OutlineSvg>
 );
 
+export const IndentIcon = props => (
+  <OutlineSvg {...props}><path d="M21 6H11M21 12H11M21 18H11M3 8l4 4-4 4" /></OutlineSvg>
+);
+
+export const OutdentIcon = props => (
+  <OutlineSvg {...props}><path d="M21 6H11M21 12H11M21 18H11M7 8l-4 4 4 4" /></OutlineSvg>
+);
+
+export const AlignLeftIcon = props => (
+  <OutlineSvg {...props}><path d="M21 6H3M15 12H3M17 18H3" /></OutlineSvg>
+);
+
+export const AlignRightIcon = props => (
+  <OutlineSvg {...props}><path d="M21 6H3M21 12H9M21 18H7" /></OutlineSvg>
+);
+
+export const AlignJustifyIcon = props => (
+  <OutlineSvg {...props}><path d="M21 6H3M21 12H3M21 18H3" /></OutlineSvg>
+);
+
 export const AlignCenterIcon = props => (
   <OutlineSvg {...props}><path d="M21 6H3M17 12H7M19 18H5" /></OutlineSvg>
 );

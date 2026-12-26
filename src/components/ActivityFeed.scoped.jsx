@@ -110,7 +110,7 @@ export function ActivityFeed(props) {
   // Page numbers point to other activities when new activities are created, so the page is selected with the creation time.
   // Many activities can have the same creation time, so the activities of the same second that come before the cursor activity are skipped.
   // When a whole page is from the same second, the rest of that second is skipped
-  function fetchActivities(cursor) {
+  function fetchActivities(cursor, ignoreCooldown = false) {
     const signal = activitiesController.abortAndRenew();
     const pagelessCacheKey = pagelessFetcher.cacheKey;
     const variables = { ...props.variables, page: 1 };
@@ -124,6 +124,7 @@ export function ActivityFeed(props) {
     sendAnilistFetcher(fetcher, {
       name: "Anilist activities",
       ...(cursor ? { cache: null } : { expires: FIRST_PAGE_COOLDOWN, sessionCache: false }),
+      ...(ignoreCooldown && { active: () => true }),
       onFetch: () => {
         activitiesController.disable();
         if (!cursor) setFirstPageFetching(true);
@@ -203,6 +204,10 @@ export function ActivityFeed(props) {
   createEffect(() => {
     if (!isDebug()) fetchVisibleActivities();
   });
+
+  createEffect(on(() => props.publishedActivityId, () => {
+    if (!pagelessCacheLoading()) fetchActivities(undefined, true);
+  }, { defer: true }));
 
   const { signal } = createCleanUpAbortController();
   window.addEventListener("scroll", fetchVisibleActivities, { signal, passive: true });

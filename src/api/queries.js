@@ -25,6 +25,8 @@ export { default as anilistCharacters } from "./queries/anilistCharacters.graphq
 export { default as anilistStaff } from "./queries/anilistStaff.graphql";
 export { default as anilistDeleteMediaListEntry } from "./queries/anilistDeleteMediaListEntry.graphql";
 export { default as anilistDeleteActivity } from "./queries/anilistDeleteActivity.graphql";
+export { default as anilistSaveTextActivity } from "./queries/anilistSaveTextActivity.graphql";
+export { default as anilistSaveActivityReply } from "./queries/anilistSaveActivityReply.graphql";
 export { default as anilistMutateToggleFavourite } from "./queries/anilistMutateToggleFavourite.graphql";
 export { default as anilistMutateToggleLike } from "./queries/anilistMutateToggleLike.graphql";
 export { default as anilistActivity } from "./queries/anilistActivity.graphql";

@@ -1,6 +1,6 @@
 import { Button, ButtonGroup } from "@/components/ui/Button.scoped.jsx";
 import "./Activity.scoped.css";
-import { batch, createEffect, Show } from "solid-js";
+import { batch, createEffect, createSignal, Show } from "solid-js";
 import { queries } from "@/api/api.js";
 import { ActivityEditor } from "@/components/ActivityEditor.scoped.jsx";
 import { ActivityFeed } from "@/components/ActivityFeed.scoped.jsx";
@@ -13,6 +13,8 @@ export function Activity() {
   const [variables, setVariables] = createLocalStorageJsonSignal("LOB_ACTIVITY_QUERY", {
     "isFollowing": true,
   });
+
+  const [publishedActivityId, setPublishedActivityId] = createSignal();
 
   createEffect(() => {
     setVariables(current => {
@@ -53,9 +55,9 @@ export function Activity() {
           })}>Global</Button>
         </ButtonGroup>
       </header>
-      <ActivityEditor label="Write a status" />
+      <ActivityEditor label="Write a status" onPublish={activity => setPublishedActivityId(activity.id)} />
       <Show when={variables()} keyed>
-        <ActivityFeed query={queries.anilistActivity} variables={variables()} />
+        <ActivityFeed query={queries.anilistActivity} variables={variables()} publishedActivityId={publishedActivityId()} />
       </Show>
     </section>
   );

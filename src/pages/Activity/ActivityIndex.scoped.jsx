@@ -13,6 +13,7 @@ import { createTimer } from "@/hooks/createTimer.js";
 import { formatMSToString } from "@/utils/timeUtils.js";
 import { createCleanUpAbortController } from "@/utils/abortUtils";
 import { authedUserId, fetchActivityLinkedMedia } from "@/state/globalState.js";
+import { deleteFetcherValueFromStorage } from "@/utils/storageUtils.js";
 import { createPageLoading } from "@/state/pageHeight";
 
 export function ActivityPage() {
@@ -81,6 +82,16 @@ export function ActivityPage() {
   const [deletedId, setDeletedId] = createSignal();
   const isDeleted = () => deletedId() === +params.id;
 
+  const showPublishedReply = reply => {
+    // The cached responses don't have the new reply
+    const id = "" + reply.activityId;
+    deleteFetcherValueFromStorage(createAnilistFetcher(queries.anilistActivityById, { id }));
+    deleteFetcherValueFromStorage(createAnilistFetcher(queries.anilistActivityRepliedById, { id, page: 1 }));
+    if (activityData()?.id !== reply.activityId) return;
+    setActivityData(activity => ({ ...activity, replyCount: activity.replyCount + 1 }));
+    if (repliesData()) setRepliesData(page => ({ ...page, activityReplies: [...page.activityReplies, reply] }));
+  };
+
   document.title = "Activity - LOB";
 
   return (
@@ -92,7 +103,7 @@ export function ActivityPage() {
       <Show when={activityData() && !isDeleted()}>
         <ActivityCard activity={activityData()} mutateCache={(e) => console.log("mutate", e)} onDelete={setDeletedId} />
         <Show when={authedUserId()}>
-          <ActivityEditor label="Write a reply" />
+          <ActivityEditor label="Write a reply" replyTo={activityData().id} onPublish={showPublishedReply} />
         </Show>
       </Show>
       {formatMSToString(repliesTime())}

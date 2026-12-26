@@ -13,6 +13,9 @@ const tokens = new RegExp([
 ].map(pattern => pattern.source ?? pattern).join("|"), "g");
 
 const isText = line => line.kind === "p" || line.kind === "heading" || line.kind === "li";
+const alignTags = { left: "<p align=\"left\">", center: "~~~", right: "<p align=\"right\">", justify: "<p align=\"justify\">" };
+const alignName = tag => tag === "~~~" ? "center" : tag.match(/align="(\w+)"/)?.[1];
+const alignEnd = tag => tag === "~~~" ? tag : `</${tag.match(/\w+/)[0]}>`;
 const isUrl = text => /^https?:\/\/\S+$/.test(text);
 
 // Text is split to units (a character or something that can't be split, like a link) that know their marks, so the order of the marks doesn't matter
@@ -85,20 +88,20 @@ function writeUnits(line, units) {
 
 // Marks of the block can be in any order at the start of the line
 function parseLine(raw) {
-  const line = { raw, kind: "p", quote: 0, level: 0, center: false, content: raw };
-  for (let match; (match = line.content.match(/^(?:>(?: |$)|(#{1,5}) +(?=\S)|((?: {2})*)(?:-|(\d+)\.) +(?=\S)|~~~ ?(?=\S))/)); line.content = line.content.slice(match[0].length)) {
+  const line = { raw, kind: "p", quote: 0, level: 0, alignTag: "", content: raw };
+  for (let match; (match = line.content.match(/^(?:>(?: |$)|(#{1,5}) +(?=\S)|((?: {2})*)(?:-|(\d+)\.) +(?=\S)|~~~ ?(?=\S)|<(?:p(?= )|div)(?: align="(?:left|center|right|justify)")?>)/)); line.content = line.content.slice(match[0].length)) {
     const [mark, heading, indent, number] = match;
     if (mark[0] === ">") line.quote++;
-    else if (mark.startsWith("~~~")) {
-      if (line.center) break;
-      line.center = true;
+    else if (/^[~<]/.test(mark)) {
+      if (line.alignTag) break;
+      line.alignTag = mark.trim();
     } else if (line.kind !== "p") break;
     else if (heading) Object.assign(line, { kind: "heading", level: heading.length });
     else Object.assign(line, { kind: "li", level: indent.length / 2, type: number ? "ol" : "ul", number });
   }
   line.contentStart = raw.length - line.content.length;
   const kinds = { "": "blank", "---": "hr", "```": "fence", "!~": "spoilerEnd" };
-  if (line.kind === "p" && !line.center) line.kind = kinds[line.content.trim()] ?? (/^~!(?:\{[^{}<>]+\})?$/.test(line.content) ? "spoilerStart" : "p");
+  if (line.kind === "p" && !line.alignTag) line.kind = kinds[line.content.trim()] ?? (/^~!(?:\{[^{}<>]+\})?$/.test(line.content) ? "spoilerStart" : "p");
   return line;
 }
 
@@ -111,7 +114,7 @@ function parseLines(text) {
       if (end === -1) line.kind = "p";
       for (let j = i; j <= end; j++) {
         const content = lines[j].raw.replace(new RegExp(`^(?:> ?){0,${line.quote}}`), "");
-        Object.assign(lines[j], { kind: j === i || j === end ? "fence" : "code", block: line, quote: line.quote, center: false, content, contentStart: lines[j].raw.length - content.length });
+        Object.assign(lines[j], { kind: j === i || j === end ? "fence" : "code", block: line, quote: line.quote, alignTag: "", content, contentStart: lines[j].raw.length - content.length });
       }
       i = Math.max(i, end);
     } else if (line.kind === "spoilerStart") {
@@ -120,16 +123,19 @@ function parseLines(text) {
       else for (let j = i; j <= end; j++) lines[j].spoiler = line;
     } else if (line.kind === "spoilerEnd" && !line.spoiler) {
       line.kind = "p";
-    } else if (line.center) {
+    } else if (line.alignTag) {
+      const { alignTag } = line;
+      const endTag = alignEnd(alignTag);
+      const continues = next => next && !next.alignTag && next.quote === line.quote && (next.kind === "p" || (next.kind === "blank" && alignTag !== "~~~"));
       let end = i;
-      while (!lines[end].content.endsWith("~~~") && line.kind === "p" && lines[end + 1]?.kind === "p" && lines[end + 1].quote === line.quote) end++;
-      if (lines[end].content.endsWith("~~~")) {
-        lines[end].content = lines[end].content.slice(0, -3).trimEnd();
-        for (let j = i; j <= end; j++) lines[j].center = true;
+      while (!lines[end].content.endsWith(endTag) && line.kind === "p" && continues(lines[end + 1])) end++;
+      if (lines[end].content.endsWith(endTag)) {
+        lines[end].content = lines[end].content.slice(0, -endTag.length).trimEnd();
+        for (let j = i; j <= end; j++) lines[j].alignTag = alignTag;
       } else {
-        line.center = false;
-        line.content = "~~~" + line.content;
-        line.contentStart -= 3;
+        line.alignTag = "";
+        line.content = alignTag + line.content;
+        line.contentStart -= alignTag.length;
       }
       i = end;
     }
@@ -140,7 +146,7 @@ function parseLines(text) {
 function needsEmptyLine(line, next) {
   if (line.kind === "blank" || next.kind === "blank" || line.kind === "spoilerStart" || next.kind === "spoilerEnd") return false;
   if (line.block && line.block === next.block) return false;
-  if (line.quote !== next.quote || line.kind !== next.kind || line.center !== next.center && line.kind === "p") return true;
+  if (line.quote !== next.quote || line.kind !== next.kind || line.alignTag !== next.alignTag && line.kind === "p") return true;
   return line.kind === "li" ? next.level === 0 && next.list !== line.list : line.kind !== "p";
 }
 
@@ -159,6 +165,7 @@ function fixLists(lines) {
         i -= blanks;
         previous.touched = line.touched = true;
       } else if (blanks || !continues) levels = [];
+      else if (previous.touched) line.touched = true;
     } else levels = [];
     previous = line;
     if (line.kind !== "li") continue;
@@ -171,8 +178,20 @@ function fixLists(lines) {
   }
 }
 
+// Empty lines are aligned only when they are inside of the same aligned text
+function fixBlankLines(lines) {
+  lines.forEach((line, i) => {
+    if (line.kind !== "blank" || !line.touched) return;
+    const previous = lines.findLast((other, index) => index < i && other.kind !== "blank");
+    const next = lines.find((other, index) => index > i && other.kind !== "blank");
+    line.quote = Math.min(line.quote, previous?.quote ?? line.quote, next?.quote ?? line.quote);
+    if ([previous, next].some(other => other?.kind !== "p" || other.alignTag !== line.alignTag || other.quote !== line.quote)) line.alignTag = "";
+  });
+}
+
 function writeLines(lines) {
   fixLists(lines);
+  fixBlankLines(lines);
   let text = "";
   let start, end;
   lines.forEach((line, i) => {
@@ -186,23 +205,20 @@ function writeLines(lines) {
       return;
     }
 
-    if (line.kind === "blank") {
-      const quotes = [lines.findLast((other, index) => index < i && other.kind !== "blank"), lines.find((other, index) => index > i && other.kind !== "blank")].map(other => other?.quote ?? line.quote);
-      line.quote = Math.min(line.quote, ...quotes);
-    }
-    const joins = other => other?.kind === "p" && line.kind === "p" && other.center && !separate(other);
+    const isParagraph = other => other?.kind === "p" || other?.kind === "blank";
+    const joins = other => isParagraph(other) && isParagraph(line) && other.alignTag === line.alignTag && !separate(other);
     let prefix = "> ".repeat(line.quote);
     if (line.kind === "blank" || (line.kind === "code" && !line.content)) prefix = prefix.trimEnd();
     if (line.kind === "heading") prefix += "#".repeat(line.level) + " ";
     if (line.kind === "li") prefix += "  ".repeat(line.level) + (line.type === "ol" ? line.number + ". " : "- ");
-    if (line.center && !joins(previous)) prefix += "~~~" + (/^~~(?!~)/.test(line.content) ? " " : "");
+    if (line.alignTag && !joins(previous)) prefix += line.alignTag + (line.alignTag === "~~~" && /^~~(?!~)/.test(line.content) ? " " : "");
     text += prefix;
     if (line.selected) {
       start ??= text.length + line.from;
       end = text.length + line.to;
     }
     text += line.content;
-    if (line.center && !joins(next)) text += (/~~$|:\/\/[^\s()*~!<]*$/.test(line.content) ? " " : "") + "~~~";
+    if (line.alignTag && !joins(next)) text += (line.alignTag === "~~~" && /~~$|:\/\/[^\s()*~!<]*$/.test(line.content) ? " " : "") + alignEnd(line.alignTag);
   });
   return { text, start: start ?? text.length, end: end ?? text.length };
 }
@@ -227,7 +243,7 @@ function touchLines(lines) {
   const touchFrom = (i, step) => {
     for (; lines[i] && !lines[i].touched; i += step) {
       lines[i].touched = true;
-      if (lines[i].kind === "blank") return;
+      if (lines[i].kind === "blank" && !lines[i].alignTag) return;
     }
   };
   lines.forEach((line, i) => {
@@ -331,6 +347,26 @@ function toggleQuote(lines) {
   }
 }
 
+// Lists have their own levels, and everything else is indented with quotes
+function indentLines(lines, step) {
+  selectBlocks(lines, "block", () => true);
+  selectBlocks(lines, "spoiler", line => line.spoiler.quote > 0 || line === line.spoiler || line.kind === "spoilerEnd");
+  let parentLevel = Infinity;
+  for (const line of lines) {
+    const isNested = line.kind === "li" && line.level > parentLevel;
+    if (!line.selected && !isNested) {
+      parentLevel = Infinity;
+      continue;
+    }
+    if (line.kind !== "li") {
+      line.quote = Math.min(Math.max(line.quote + step, 0), 5);
+      continue;
+    }
+    if (!isNested) parentLevel = line.level;
+    line.level = Math.min(Math.max(line.level + step, 0), 5);
+  }
+}
+
 function toggleHeading(lines) {
   const first = lines[0];
   const level = first.kind === "heading" ? (first.level + 1) % 4 : 1;
@@ -356,7 +392,7 @@ function toggleList(lines, selected, type) {
 function wrapSelectedLines(lines, start, end) {
   const quote = Math.min(...lines.filter(line => line.selected && line.kind !== "blank").map(line => line.quote));
   for (const line of lines) if (line.selected) line.quote = Math.max(line.quote, quote);
-  const edge = { quote, touched: true, center: false };
+  const edge = { quote, touched: true, alignTag: "" };
   lines.splice(lines.findIndex(line => line.selected), 0, { ...edge, ...start });
   lines.splice(lines.findLastIndex(line => line.selected) + 1, 0, { ...edge, ...end });
   return quote;
@@ -394,7 +430,7 @@ function toggleCodeBlock(lines) {
   for (const line of lines) {
     if (!line.selected) continue;
     const content = line.raw.replace(new RegExp(`^(?:> ?){0,${quote}}`), "") || line.content;
-    Object.assign(line, { kind: "code", content, quote, block, center: false, from: 0, to: content.length });
+    Object.assign(line, { kind: "code", content, quote, block, alignTag: "", from: 0, to: content.length });
   }
 }
 
@@ -404,7 +440,7 @@ function toggleCodeBlock(lines) {
  * @param {string} text
  * @param {number} start Start of the selection
  * @param {number} end End of the selection
- * @param {"strong" | "em" | "del" | "u" | "spoiler" | "code" | "link" | "image" | "video" | "youtube" | "heading" | "quote" | "ul" | "ol" | "center"} format
+ * @param {"strong" | "em" | "del" | "u" | "spoiler" | "code" | "link" | "image" | "video" | "youtube" | "heading" | "quote" | "ul" | "ol" | "indent" | "outdent" | "left" | "center" | "right" | "justify"} format
  * @returns {{ text: string, start: number, end: number }} The new text and selection
  */
 export function formatMarkdown(text, start, end, format) {
@@ -420,6 +456,7 @@ export function formatMarkdown(text, start, end, format) {
   for (const line of textLines) writeUnits(line, parseUnits(line));
 
   if (format === "quote") toggleQuote(lines);
+  else if (format === "indent" || format === "outdent") indentLines(lines, format === "indent" ? 1 : -1);
   else if (format === "spoiler" && isBlock) toggleSpoilerBlock(lines);
   else if (format === "code" && (selected.length > 1 || first.block)) toggleCodeBlock(lines);
   else if (embeds[format]) {
@@ -428,9 +465,9 @@ export function formatMarkdown(text, start, end, format) {
   } else if (textLines.length) {
     if (format === "heading") toggleHeading(textLines);
     else if (format === "ul" || format === "ol") toggleList(lines, textLines, format);
-    else if (format === "center") {
-      const center = !textLines.every(line => line.center);
-      for (const line of textLines) line.center = center;
+    else if (alignTags[format]) {
+      const alignTag = textLines.every(line => line.alignTag && alignName(line.alignTag) === format) ? "" : alignTags[format];
+      for (const line of textLines) line.alignTag = alignTag;
     } else {
       if (textLines.length === 1) selectWord(textLines[0]);
       if (format === "link") replaceSelection(textLines[0], createLink);

@@ -1,4 +1,4 @@
-import { Show } from "solid-js";
+import { createSignal, Show } from "solid-js";
 import "./UserActivityReel.scoped.css";
 import { queries } from "@/api/api.js";
 import { Button, ButtonGroup } from "@/components/ui/Button.scoped.jsx";
@@ -9,6 +9,7 @@ import { createLocalStorageSignal } from "@/utils/localStorageUtils.js";
 
 export function UserActivityReel(props) {
   const [activityType, setActivityType] = createLocalStorageSignal("LOB_PROFILE_ACTIVITY_TYPE", undefined);
+  const [publishedActivityId, setPublishedActivityId] = createSignal();
 
   return (
     <section data-scope-root class="user-activity-reel">
@@ -23,10 +24,10 @@ export function UserActivityReel(props) {
         </ButtonGroup>
       </header>
       <Show when={props.userId === authedUserId()}>
-        <ActivityEditor label="Write a status" />
+        <ActivityEditor label="Write a status" onPublish={activity => setPublishedActivityId(activity.id)} />
       </Show>
       <Show when={{ id: props.userId, type: activityType() }} keyed>{variables => (
-        <ActivityFeed query={queries.profileActivity} variables={variables} hideProfile />
+        <ActivityFeed query={queries.profileActivity} variables={variables} publishedActivityId={publishedActivityId()} hideProfile />
       )}</Show>
     </section>
   );
