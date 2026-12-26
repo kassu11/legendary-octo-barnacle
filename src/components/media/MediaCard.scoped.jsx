@@ -35,9 +35,9 @@ import { CheckIcon } from "@/assets/icons.jsx";
  * @param {boolean} [props.otherUsersEntry] mediaListEntry belongs to another user, so the quick actions edit the viewers own entry instead
  * @param {boolean} [props.showFooter] Users list progress and score at the bottom of the cover
  * @param {boolean} [props.hideFooterScore] Leaves the users score out of the footer, showing only the progress
- * @param {string} [props.scoreFormat] Score format of the list entry, used by the footer and score delta, defaults to POINT_10_DECIMAL
+ * @param {string} [props.scoreFormat] Score format of the list entry, used by the footer, advanced scores and score delta, defaults to POINT_10_DECIMAL
  * @param {boolean} [props.progressIncrement] Footer progress becomes a button that increases it by one
- * @param {boolean} [props.showAdvancedScores] Users advanced scores as a tooltip when hovering the footer score
+ * @param {boolean} [props.showAdvancedScores] Users advanced scores badge, shown only when the entry has them
  * @param {Function} [props.afterProgressMutation] Called with the saved list entry after the progress has been increased through the footer
  * @param {Function} [props.onProgressIncrement] Called right when the progress is increased through the footer, before it is saved
  * @param {Function} [props.afterMutation] Called with the saved list entry after the media has been edited through the quick actions
@@ -62,7 +62,7 @@ import { CheckIcon } from "@/assets/icons.jsx";
  * @param {boolean} [props.selected] Use with selectable
  */
 export function MediaCard(props) {
-  const [badges, local, scoping] = splitProps(props, ["showAdult", "showRepeats", "showNotes", "showHaltedStatus"], ["media", "mediaListEntry", "modified", "coverFadeIn", "loading", "cardZoomIn", "rank", "showScore", "showScoreDelta", "showStatus", "showFooter", "hideFooterScore", "scoreFormat", "progressIncrement", "showAdvancedScores", "afterProgressMutation", "onProgressIncrement", "ignoreGlobalEdits", "showEpisodesBehind", "quickActions", "otherUsersEntry", "afterMutation", "afterDelete", "hoverCard", "onHoverOpen", "showDates", "characterRole", "voiceActorLanguages", "staffRole", "recommendation", "recommendationMediaId", "afterRecommendationRating", "relationType", "hideTitle", "selectable", "selected", "children", "class"]);
+  const [badges, local, scoping] = splitProps(props, ["showAdult", "showRepeats", "showNotes", "showAdvancedScores", "showHaltedStatus"], ["media", "mediaListEntry", "modified", "coverFadeIn", "loading", "cardZoomIn", "rank", "showScore", "showScoreDelta", "showStatus", "showFooter", "hideFooterScore", "scoreFormat", "progressIncrement", "afterProgressMutation", "onProgressIncrement", "ignoreGlobalEdits", "showEpisodesBehind", "quickActions", "otherUsersEntry", "afterMutation", "afterDelete", "hoverCard", "onHoverOpen", "showDates", "characterRole", "voiceActorLanguages", "staffRole", "recommendation", "recommendationMediaId", "afterRecommendationRating", "relationType", "hideTitle", "selectable", "selected", "children", "class"]);
 
   // We don't want these to be reactive, because if they switch between animation, the animation will stop
   const { cardZoomIn } = local;
@@ -156,7 +156,7 @@ export function MediaCard(props) {
           <div class="footer">
             <ImageLoader scoped class="cover" fadeIn={local.coverFadeIn} src={local.media.coverImage?.extraLarge || local.media.coverImage?.large} />
             <Show when={local.showFooter && mediaListEntry()}>
-              <MediaCardFooter scoped class="media-card-footer" media={local.media} entry={mediaListEntry()} hideScore={local.hideFooterScore} scoreFormat={local.scoreFormat} progressIncrement={local.progressIncrement} showAdvancedScores={local.showAdvancedScores} afterProgressMutation={local.afterProgressMutation} onProgressChange={(key, value) => {
+              <MediaCardFooter scoped class="media-card-footer" media={local.media} entry={mediaListEntry()} hideScore={local.hideFooterScore} scoreFormat={local.scoreFormat} progressIncrement={local.progressIncrement} afterProgressMutation={local.afterProgressMutation} onProgressChange={(key, value) => {
                 local.onProgressIncrement?.();
                 if (key === "progress") setProgress(value);
               }} />
@@ -182,7 +182,7 @@ export function MediaCard(props) {
         </Show>
         {/* Score is its own badge group, so it stays in the top right while the other badges wrap next to it */}
         <div class="top">
-          <MediaBadges {...badges} scoped class="media-badges" media={local.media} entry={mediaListEntry()} />
+          <MediaBadges {...badges} scoped class="media-badges" media={local.media} entry={mediaListEntry()} scoreFormat={local.scoreFormat} />
           <MediaBadges scoped class="media-badges score" media={local.media} entry={mediaListEntry()} showScore={local.showScore} showScoreDelta={local.showScoreDelta} scoreFormat={local.scoreFormat} />
         </div>
         <Show when={local.rank}>

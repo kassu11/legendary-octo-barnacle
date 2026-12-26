@@ -236,6 +236,9 @@ function filter(entry, filterObject) {
   if (!matchesToggle(filterObject.score, entry.score > 0)) {
     return false;
   }
+  if (!matchesToggle(filterObject.advancedScores, Object.values(entry.advancedScores ?? {}).some(score => score > 0))) {
+    return false;
+  }
   if (!matchesToggle(filterObject.unfinished, isUnfinished(entry))) {
     return false;
   }

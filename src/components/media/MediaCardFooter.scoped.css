@@ -13,12 +13,6 @@
       pointer-events: auto;
     }
 
-    .advanced-scores {
-      @media (hover: hover) {
-        pointer-events: auto;
-      }
-    }
-
     p {
       min-width: 0;
       margin: 0;
@@ -91,12 +85,5 @@
         }
       }
     }
-  }
-
-  /* Rendered inside the score tooltip portal, so it is outside of the footer */
-  .advanced-score {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
   }
 }

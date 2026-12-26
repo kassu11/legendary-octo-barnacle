@@ -5,6 +5,8 @@ import { capitalize, formatTitleToUrl } from "@/utils/formatUtils.js";
 import { PersonHoverCard } from "@/components/media/PersonHoverCard.scoped";
 import { GridReelAutoFill } from "@/components/ui/GridReelAutoFill.scoped.jsx";
 import { Tooltip } from "@/components/Tooltip.scoped";
+import { setMediaPageAnilistData } from "@/state/globalState";
+import { urlUtils } from "@/utils/utils";
 
 /**
  * Voiced characters and staff roles of a staff member at the bottom of a media card
@@ -41,10 +43,11 @@ export function MediaCardStaffRole(props) {
           </Match>
         </Switch>
         <Show when={props.role.staffRoles.length}>
-          <p class="roles line-clamp">
+          {/* The tooltip needs the pointer, so the text can't let clicks through to the card. It links to the same page instead */}
+          <A scoped class="roles line-clamp" href={urlUtils.anilistMediaUrl(props.media)} tabindex="-1" onClick={() => setMediaPageAnilistData({ data: { data: { Media: props.media } } })}>
             {props.role.staffRoles.join(", ")}
             <Tooltip>{props.role.staffRoles.join(", ")}</Tooltip>
-          </p>
+          </A>
         </Show>
       </div>
     </Show>

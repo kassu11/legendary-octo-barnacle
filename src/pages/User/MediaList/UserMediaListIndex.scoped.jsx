@@ -158,6 +158,7 @@ export function UserMediaList() {
   const completedYear = multiParam("completedYear");
   const privateFilter = () => searchParams.private;
   const notesFilter = () => searchParams.notes;
+  const advancedScoresFilter = () => searchParams.advancedScores;
   const rewatchedFilter = () => searchParams.repeat;
   const startDateFilter = () => searchParams.startDate;
   const endDateFilter = () => searchParams.endDate;
@@ -266,6 +267,7 @@ export function UserMediaList() {
         completedYear: completedYear(),
         private: privateFilter(),
         notes: notesFilter(),
+        advancedScores: advancedScoresFilter(),
         repeat: rewatchedFilter(),
         unfinished: unfinishedFilter(),
         behind: behindFilter(),
@@ -457,6 +459,7 @@ export function UserMediaList() {
           completedYear={completedYear}
           privateFilter={privateFilter}
           notesFilter={notesFilter}
+          advancedScoresFilter={advancedScoresFilter}
           rewatchedFilter={rewatchedFilter}
           startDateFilter={startDateFilter}
           endDateFilter={endDateFilter}

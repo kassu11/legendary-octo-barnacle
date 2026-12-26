@@ -1,4 +1,4 @@
-import { batch, createEffect, createSignal, For, Match, on, Show, splitProps, Switch } from "solid-js";
+import { batch, createEffect, createSignal, Match, on, Show, splitProps, Switch } from "solid-js";
 import "./MediaCardFooter.scoped.css";
 import Score from "@/components/media/Score.scoped.jsx";
 import { createAnilistFetcher, fetcherToFetch } from "@/api/fetcherUtils";
@@ -6,7 +6,6 @@ import { queries } from "@/api/api";
 import { addApplicationNotification } from "@/state/notifications";
 import { storeGlobalEditedMedia } from "@/state/globalState";
 import { leadingAndTrailingDebounce } from "@/utils/scheduleUtils";
-import { Tooltip } from "@/components/Tooltip.scoped";
 import { PlusIcon } from "@/assets/icons.jsx";
 
 /**
@@ -18,16 +17,11 @@ import { PlusIcon } from "@/assets/icons.jsx";
  * @param {boolean} [props.hideScore] Leaves the score out, showing only the progress
  * @param {string} [props.scoreFormat] Score format of the entry owner, defaults to POINT_10_DECIMAL
  * @param {boolean} [props.progressIncrement] Makes the progress a button that increases it by one
- * @param {boolean} [props.showAdvancedScores] Users advanced scores as a tooltip when hovering the score, shown in the same score format
  * @param {Function} [props.afterProgressMutation] Called with the saved list entry after the progress has been increased
  * @param {Function} [props.onProgressChange] Called with the progress key and new value right when the progress is increased, before it is saved
  */
 export function MediaCardFooter(props) {
-  const [local, scoping] = splitProps(props, ["media", "entry", "hideScore", "scoreFormat", "progressIncrement", "afterProgressMutation", "onProgressChange", "showAdvancedScores", "class"]);
-
-  // Unscored advanced score categories are stored as 0, so they are left out
-  const advancedScores = () => Object.entries(local.entry.advancedScores || {}).filter(([, score]) => score);
-  const advancedScoresShown = () => local.showAdvancedScores && advancedScores().length > 0;
+  const [local, scoping] = splitProps(props, ["media", "entry", "hideScore", "scoreFormat", "progressIncrement", "afterProgressMutation", "onProgressChange", "class"]);
 
   return (
     <div {...scoping} data-scope-root classList={{ "media-card-footer": !local.class, [local.class]: !!local.class }}>
@@ -48,18 +42,7 @@ export function MediaCardFooter(props) {
         </Switch>
       </p>
       <Show when={!local.hideScore}>
-        <Score scoped class={advancedScoresShown() ? "advanced-scores" : "score"} highlight score={local.entry.score} format={local.scoreFormat || "POINT_10_DECIMAL"}>
-          <Show when={advancedScoresShown()}>
-            <Tooltip placements={["top", "bottom"]}>
-              <For each={advancedScores()}>{([name, score]) => (
-                <div class="advanced-score">
-                  {name}:
-                  <Score score={score} format={local.scoreFormat || "POINT_10_DECIMAL"} />
-                </div>
-              )}</For>
-            </Tooltip>
-          </Show>
-        </Score>
+        <Score highlight score={local.entry.score} format={local.scoreFormat || "POINT_10_DECIMAL"} />
       </Show>
     </div>
   );

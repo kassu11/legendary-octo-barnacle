@@ -10,7 +10,7 @@ import { addClearAllActiveQuery, createActiveQuery, createToggleActiveQueries, c
 import { FilterSelect, SORT_REVERSE_SUFFIX } from "@/components/filters/FilterSelect.scoped.jsx";
 import { arrayUtils } from "@/utils/utils.js";
 import { scrollYBelowNavigation } from "@/utils/scrollUtils.js";
-import { AgeIcon, BehindIcon, CountryIcon, EndDateIcon, FormatIcon, GenreIcon, ListIcon, NotesIcon, OnListIcon, PrivateIcon, ProgressIcon as TagIcon, RepeatOutlineIcon, ScoreIcon, SearchIcon, SeasonIcon, SortIcon, StartDateIcon, StatusIcon, StudioIcon, TagsIcon, UnfinishedIcon, UsersIcon, YearIcon } from "@/assets/icons.jsx";
+import { AgeIcon, BehindIcon, ChartIcon, CountryIcon, EndDateIcon, FormatIcon, GenreIcon, ListIcon, NotesIcon, OnListIcon, PrivateIcon, ProgressIcon as TagIcon, RepeatOutlineIcon, ScoreIcon, SearchIcon, SeasonIcon, SortIcon, StartDateIcon, StatusIcon, StudioIcon, TagsIcon, UnfinishedIcon, UsersIcon, YearIcon } from "@/assets/icons.jsx";
 import { MediaUsersSelect } from "@/components/search/inputs/MediaUsersSelect.scoped.jsx";
 import { usersMediaIds } from "@/state/globalState.js";
 import "./SearchControls.scoped.css";
@@ -154,6 +154,7 @@ export function SearchControlsScoped(props) {
       return { description: (excluded ? "Exclude " : "") + "User List: " + name, icon: UsersIcon, image: usersMediaIds()[name.toLowerCase()]?.avatar };
     }, setSearchParams));
     queries.push(...createToggleActiveQueries("score",           props.scoreFilter(),        { included: "Has score",          excluded: "Missing score",                  icon: ScoreIcon         }, setSearchParams));
+    queries.push(...createToggleActiveQueries("advancedScores",  props.advancedScoresFilter(), { included: "Has advanced scores", excluded: "No advanced scores",           icon: ChartIcon         }, setSearchParams));
     queries.push(...createToggleActiveQueries("startDate",       props.startDateFilter(),    { included: "Has start date",     excluded: "Missing start date",             icon: StartDateIcon     }, setSearchParams));
     queries.push(...createToggleActiveQueries("endDate",         props.endDateFilter(),      { included: "Has end date",       excluded: "Missing end date",               icon: EndDateIcon       }, setSearchParams));
     queries.push(...createToggleActiveQueries("notes",           props.notesFilter(),        { included: "Has notes",          excluded: "No notes",                       icon: NotesIcon         }, setSearchParams));
@@ -225,6 +226,7 @@ export function SearchControlsScoped(props) {
           </FilterGroup>
           <FilterGroup title="Entry details">
             <ListToggle param="score"     value={ props.scoreFilter() }     icon={ <ScoreIcon />         } label="Score"                                            tooltip="Click once to show only entries with a score, twice to show only entries without a score" />
+            <ListToggle param="advancedScores" value={ props.advancedScoresFilter() } icon={ <ChartIcon /> } label="Advanced scores" tooltip="Click once to show only entries with advanced scores, twice to show only entries without advanced scores" />
             <ListToggle param="startDate" value={ props.startDateFilter() } icon={ <StartDateIcon />     } label="Start date"                                       tooltip="Click once to show only entries with a start date, twice to show only entries without a start date" />
             <ListToggle param="endDate"   value={ props.endDateFilter() }   icon={ <EndDateIcon />       } label="End date"                                         tooltip="Click once to show only entries with an end date, twice to show only entries without an end date" />
             <ListToggle param="notes"     value={ props.notesFilter() }     icon={ <NotesIcon />         } label="Notes"                                            tooltip="Click once to show only entries with notes, twice to show only entries without notes" />

@@ -1,6 +1,7 @@
-import { Show, splitProps } from "solid-js";
+import { createMemo, Show, splitProps } from "solid-js";
 import "./MediaBadges.scoped.css";
 import { RepeatIcon, StarIcon } from "@/assets/icons.jsx";
+import { AdvancedScoresButton } from "./AdvancedScoresButton.scoped.jsx";
 import { EntryNotesButton } from "./EntryNotesButton.scoped.jsx";
 import { formatMediaStatus } from "@/utils/formatUtils";
 
@@ -8,7 +9,7 @@ const maxScores = { POINT_100: 100, POINT_10_DECIMAL: 10, POINT_10: 10, POINT_5:
 
 /**
  * Small info badges for the media cover. Every badge is opt-in.
- * Clicks go through the badges to the card, except for the notes button.
+ * Clicks go through the badges to the card, except for the notes and advanced scores buttons.
  *
  * @param {Object} props
  * @param {Object} props.media Anilist media
@@ -16,13 +17,17 @@ const maxScores = { POINT_100: 100, POINT_10_DECIMAL: 10, POINT_10: 10, POINT_5:
  * @param {boolean} [props.showAdult] 18+ badge for adult media
  * @param {boolean} [props.showRepeats] Rewatch / reread count
  * @param {boolean} [props.showNotes] Users notes, opens the notes on click
+ * @param {boolean} [props.showAdvancedScores] Users advanced scores, shown on hover and opened on click. Hidden when none of them are scored
  * @param {boolean} [props.showScore] Global average score
  * @param {boolean} [props.showScoreDelta] Difference between the entry score and the global average score, use with entry
  * @param {string} [props.scoreFormat] Score format of the entry owner, defaults to POINT_10_DECIMAL
  * @param {boolean} [props.showHaltedStatus] Media release status when it is on hiatus or cancelled
  */
 export function MediaBadges(props) {
-  const [local, scoping] = splitProps(props, ["media", "entry", "showAdult", "showRepeats", "showNotes", "showScore", "showScoreDelta", "scoreFormat", "showHaltedStatus", "class"]);
+  const [local, scoping] = splitProps(props, ["media", "entry", "showAdult", "showRepeats", "showNotes", "showAdvancedScores", "showScore", "showScoreDelta", "scoreFormat", "showHaltedStatus", "class"]);
+
+  // Unscored advanced score categories are stored as 0
+  const advancedScores = createMemo(() => local.showAdvancedScores ? Object.entries(local.entry?.advancedScores ?? {}).filter(([, score]) => score > 0) : []);
 
   const scoreDelta = () => {
     if (!local.showScoreDelta || !local.entry?.score || !local.media?.averageScore) {
@@ -49,6 +54,9 @@ export function MediaBadges(props) {
       </Show>
       <Show when={local.showNotes && local.entry?.notes}>
         <EntryNotesButton scoped class="badge notes" notes={local.entry.notes} />
+      </Show>
+      <Show when={advancedScores().length}>
+        <AdvancedScoresButton scoped class="badge advanced-scores" scores={advancedScores()} scoreFormat={local.scoreFormat} />
       </Show>
       <Show when={local.showScore && local.media?.averageScore}>
         <div class="badge score">

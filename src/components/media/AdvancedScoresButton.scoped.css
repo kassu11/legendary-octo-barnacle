@@ -1,0 +1,51 @@
+@layer component {
+  [data-scope-root] {
+    display: flex;
+    align-items: center;
+    padding: 0;
+    border: unset;
+    background: unset;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+
+    svg {
+      width: 1em;
+      height: 1lh;
+    }
+  }
+
+  .scores {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+
+      .name {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+    }
+  }
+
+  .scores-dialog {
+    display: contents;
+  }
+
+  .scores-content {
+    padding: 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    .scores {
+      gap: 12px;
+    }
+  }
+}
