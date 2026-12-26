@@ -1,6 +1,6 @@
 @layer component {
   [data-scope-root] {
-    :is(p, div, blockquote, pre, ul, ol, h1, h2, h3, h4, h5, hr, details.block) + :is(p, div, blockquote, pre, ul, ol, h1, h2, h3, h4, h5, hr, details.block) {
+    :is(p, div, blockquote, pre, ul, ol, h1, h2, h3, h4, h5, h6, hr, details.block) + :is(p, div, blockquote, pre, ul, ol, h1, h2, h3, h4, h5, h6, hr, details.block) {
       margin-block-start: 0.75em;
     }
 
@@ -38,6 +38,10 @@
 
     .underline {
       text-decoration: underline;
+    }
+
+    .big {
+      font-size: larger;
     }
 
     .media-card + br:has(+.media-card) {

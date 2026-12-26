@@ -20,6 +20,8 @@ const alignClass = attributes => alignments.has(attributes.align?.toLowerCase())
 const htmlTags = new Map(Object.entries({
   i: ["inline", () => <em />], em: ["inline", () => <em />], b: ["inline", () => <strong />], strong: ["inline", () => <strong />],
   del: ["inline", () => <del />], strike: ["inline", () => <del />], u: ["inline", () => <span class="underline" />], code: ["inline", () => <code />],
+  s: ["inline", () => <s />], ins: ["inline", () => <ins />], span: ["inline", () => <span />], font: ["inline", () => <span />], mark: ["inline", () => <mark />],
+  small: ["inline", () => <small />], big: ["inline", () => <span class="big" />], sup: ["inline", () => <sup />], sub: ["inline", () => <sub />], kbd: ["inline", () => <kbd />],
   a: ["inline", attributes => createLink(isSafeUrl(attributes.href) ? attributes.href : undefined)],
   br: ["empty", () => <br />],
   img: ["empty", attributes => isSafeUrl(attributes.src) && createImage(attributes.src, attributes.alt || "", isWidth(attributes.width) ? attributes.width : undefined)],
@@ -28,7 +30,7 @@ const htmlTags = new Map(Object.entries({
   div: ["container", attributes => { const className = alignClass(attributes); return <div class={className} />; }],
   blockquote: ["container", () => <blockquote />],
   p: ["block", attributes => { const className = alignClass(attributes); return <p class={className} />; }],
-  h1: ["block", () => <h1 />], h2: ["block", () => <h2 />], h3: ["block", () => <h3 />], h4: ["block", () => <h4 />], h5: ["block", () => <h5 />],
+  h1: ["block", () => <h1 />], h2: ["block", () => <h2 />], h3: ["block", () => <h3 />], h4: ["block", () => <h4 />], h5: ["block", () => <h5 />], h6: ["block", () => <h6 />],
   ul: ["block", () => <ul />], ol: ["block", () => <ol />], li: ["block", () => <li />],
 }));
 
@@ -131,7 +133,14 @@ function anilistMediaId(url) {
 
 function createEmbed(text, start) {
   let nameEnd = start;
-  while (isWordCharacter(text[nameEnd]) || text[nameEnd] === "%") nameEnd++;
+  const readName = () => {
+    while (isWordCharacter(text[nameEnd]) || text[nameEnd] === "%") nameEnd++;
+  };
+  readName();
+  if (isWhitespace(text[nameEnd]) && isDigit(text[nameEnd + 1])) {
+    nameEnd++;
+    readName();
+  }
   let open = nameEnd;
   while (text[open] === " ") open++;
   const end = text[open] === "(" ? closingParenthesis(text, open) : -1;
@@ -151,7 +160,7 @@ function createEmbed(text, start) {
     video.muted = true;
     return { node: video, end: end + 1 };
   }
-  const width = name.slice(3);
+  const width = name.slice(3).trim();
   return name.startsWith("img") && (width === "" || isWidth(width)) && { node: createImage(url, "", width || undefined), end: end + 1 };
 }
 
@@ -395,7 +404,7 @@ function parseMarkdown(root, text, singleLineBreaks) {
 
     let level = 0;
     while (content[level] === "#") level++;
-    if (level > 5) level = 0;
+    if (level > 6) level = 0;
     const isSetext = paragraphLines.length > 0 && stack.at(-1).mark !== "md-item" && depth === quoteDepth() && content.length > 1 && "=-".includes(content[0]) && [...content].every(char => char === content[0]);
     const ruleMarks = [...content].filter(char => char !== " ");
     const isRule = !isSetext && ruleMarks.length >= 3 && "-*_".includes(content[0]) && ruleMarks.every(char => char === content[0]);
