@@ -1,7 +1,6 @@
 @layer component {
   .media-card-character-role {
     --scoped-padding: 8px;
-    pointer-events: auto;
     align-self: stretch;
     display: grid;
     gap: 6px;
@@ -12,6 +11,10 @@
     @media (width < 40em) {
       --scoped-padding: 4px;
       gap: 4px;
+    }
+
+    &:has(a) {
+      pointer-events: auto;
     }
 
     > .voice-actor {

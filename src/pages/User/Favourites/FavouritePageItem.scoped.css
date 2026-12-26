@@ -52,7 +52,7 @@
       transition: .2s opacity, .2s scale, .2s background-color, .2s color, .2s border-color;
     }
 
-    &:not(_:hover, :has(_:focus-visible)) .delete-favourite {
+    &:not(.show-delete) .delete-favourite {
       opacity: 0;
       scale: .6;
       pointer-events: none;

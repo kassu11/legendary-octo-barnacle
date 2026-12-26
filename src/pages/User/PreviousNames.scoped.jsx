@@ -5,7 +5,7 @@ import { createHover, HoverPortal } from "@/hooks/createHover.jsx";
 import "./PreviousNames.scoped.css";
 
 export function PreviousNames(props) {
-  const hover = createHover({ placements: ["bottom", "top"], offset: 8, keepOpenOnClick: true });
+  const hover = createHover({ placements: ["bottom", "top"], offset: 8, keepOpenOnClick: true, openOnTap: true });
   const panelId = createUniqueId();
 
   return (

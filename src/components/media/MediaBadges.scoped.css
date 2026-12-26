@@ -9,7 +9,6 @@
     }
 
     .badge {
-      pointer-events: auto;
       display: flex;
       gap: 4px;
       align-items: center;
@@ -22,6 +21,10 @@
       @media (width < 40em) {
         padding: 3px 7px;
         border-radius: 6px;
+      }
+
+      &.notes {
+        pointer-events: auto;
       }
 
       &.adult {

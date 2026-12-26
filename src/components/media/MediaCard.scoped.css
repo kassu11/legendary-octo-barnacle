@@ -137,6 +137,8 @@
     .footer {
       grid-row: 2;
       grid-column: 1;
+      /* Clicks go through to the card. Footers with buttons or links turn this back on for themselves */
+      pointer-events: none;
       clip-path: inset(0 -100px -100px -100px);
       border-radius: 0 0 8px 8px;
 

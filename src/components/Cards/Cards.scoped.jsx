@@ -9,12 +9,14 @@ import { Match, Show, Switch } from "solid-js";
 import { createAnilistFetcher, fetcherToFetch } from "@/api/fetcherUtils.js";
 import { addApplicationNotification } from "@/state/notifications";
 import { mediaWithMalId, token2 } from "@/state/globalState.js";
+import { createHover } from "@/hooks/createHover.jsx";
 
 function JikanMediaCardListBody(props) {
   asserts.assertTruthy(props.media, "Missing media");
+  const hover = createHover({ keepOpenOnClick: true });
 
   return (
-    <li class="cp-media-card">
+    <li class="cp-media-card" classList={{ "show-quick-actions": hover.isOpen() }} ref={hover.triggerRef}>
       <A scoped class="link" href={urlUtils.jikanMediaUrl(props.type, props.media)}>
         <div class="wrapper">
           <img class="cover" src={props.media.images.webp.large_image_url} alt="Cover." />

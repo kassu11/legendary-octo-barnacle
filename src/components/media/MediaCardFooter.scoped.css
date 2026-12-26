@@ -8,6 +8,17 @@
     color: var(--text-muted);
     flex-wrap: wrap;
 
+    /* A click that misses the button shouldn't open the card */
+    &:has(.increment) {
+      pointer-events: auto;
+    }
+
+    .advanced-scores {
+      @media (hover: hover) {
+        pointer-events: auto;
+      }
+    }
+
     p {
       min-width: 0;
       margin: 0;

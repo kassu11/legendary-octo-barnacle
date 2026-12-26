@@ -1,7 +1,6 @@
 import { Show, splitProps } from "solid-js";
 import "./MediaBadges.scoped.css";
 import { RepeatIcon, StarIcon } from "@/assets/icons.jsx";
-import { Tooltip } from "@/components/Tooltip.scoped";
 import { EntryNotesButton } from "./EntryNotesButton.scoped.jsx";
 import { formatMediaStatus } from "@/utils/formatUtils";
 
@@ -9,6 +8,7 @@ const maxScores = { POINT_100: 100, POINT_10_DECIMAL: 10, POINT_10: 10, POINT_5:
 
 /**
  * Small info badges for the media cover. Every badge is opt-in.
+ * Clicks go through the badges to the card, except for the notes button.
  *
  * @param {Object} props
  * @param {Object} props.media Anilist media
@@ -45,13 +45,10 @@ export function MediaBadges(props) {
         <div class="badge">
           {local.entry.repeat}
           <RepeatIcon scoped />
-          <Tooltip placements={["top", "bottom"]}>
-            {(local.media?.type === "MANGA" ? "Reread " : "Rewatched ") + local.entry.repeat + (local.entry.repeat === 1 ? " time" : " times")}
-          </Tooltip>
         </div>
       </Show>
       <Show when={local.showNotes && local.entry?.notes}>
-        <EntryNotesButton scoped class="badge" notes={local.entry.notes} />
+        <EntryNotesButton scoped class="badge notes" notes={local.entry.notes} />
       </Show>
       <Show when={local.showScore && local.media?.averageScore}>
         <div class="badge score">
@@ -62,7 +59,6 @@ export function MediaBadges(props) {
       <Show when={scoreDelta() !== null}>
         <div classList={{ "badge": true, "score-delta": true, "positive": scoreDelta() > 0, "negative": scoreDelta() < 0 }}>
           {(scoreDelta() > 0 ? "+" : "") + scoreDelta()}
-          <Tooltip placements={["top", "bottom"]}>Difference between the user's score and the average score</Tooltip>
         </div>
       </Show>
     </div>

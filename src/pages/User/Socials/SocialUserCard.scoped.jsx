@@ -7,6 +7,7 @@ import { Tooltip } from "@/components/Tooltip.scoped.jsx";
 import { CloseIcon } from "@/assets/icons.jsx";
 import { profileColors } from "@/constants/profileColors.js";
 import { UserHoverCard } from "@/components/user/UserHoverCard.scoped.jsx";
+import { createHover } from "@/hooks/createHover.jsx";
 import "./SocialUserCard.scoped.css";
 
 /**
@@ -17,6 +18,7 @@ import "./SocialUserCard.scoped.css";
  */
 export function SocialUserCard(props) {
   const [unfollowing, setUnfollowing] = createSignal(false);
+  const hover = createHover({ keepOpenOnClick: true, ignoreStopPropagation: true });
   const profileColor = () => profileColors[props.user.options?.profileColor] || props.user.options?.profileColor;
 
   const unfollow = async e => {
@@ -37,7 +39,7 @@ export function SocialUserCard(props) {
   };
 
   return (
-    <div data-scope-root classList={{ unfollowing: unfollowing() }} style={{ "--user-profile-color": profileColor() }}>
+    <div data-scope-root ref={hover.triggerRef} classList={{ unfollowing: unfollowing(), "show-unfollow": hover.isOpen() }} style={{ "--user-profile-color": profileColor() }}>
       <A scoped class="user-link" href={"/user/" + props.user.name}>
         <img class="avatar" src={props.user.avatar.large} alt="" loading="lazy" />
         <span class="name">{props.user.name}</span>

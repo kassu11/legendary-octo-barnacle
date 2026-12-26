@@ -79,7 +79,7 @@
       }
     }
 
-    &:not(_:hover, :has(_:focus-visible)) .unfollow {
+    &:not(.show-unfollow) .unfollow {
       opacity: 0;
       scale: .6;
       pointer-events: none;

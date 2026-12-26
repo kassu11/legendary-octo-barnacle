@@ -27,6 +27,7 @@ export function MediaCardFooter(props) {
 
   // Unscored advanced score categories are stored as 0, so they are left out
   const advancedScores = () => Object.entries(local.entry.advancedScores || {}).filter(([, score]) => score);
+  const advancedScoresShown = () => local.showAdvancedScores && advancedScores().length > 0;
 
   return (
     <div {...scoping} data-scope-root classList={{ "media-card-footer": !local.class, [local.class]: !!local.class }}>
@@ -47,8 +48,8 @@ export function MediaCardFooter(props) {
         </Switch>
       </p>
       <Show when={!local.hideScore}>
-        <Score highlight score={local.entry.score} format={local.scoreFormat || "POINT_10_DECIMAL"}>
-          <Show when={local.showAdvancedScores && advancedScores().length}>
+        <Score scoped class={advancedScoresShown() ? "advanced-scores" : "score"} highlight score={local.entry.score} format={local.scoreFormat || "POINT_10_DECIMAL"}>
+          <Show when={advancedScoresShown()}>
             <Tooltip placements={["top", "bottom"]}>
               <For each={advancedScores()}>{([name, score]) => (
                 <div class="advanced-score">

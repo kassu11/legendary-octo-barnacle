@@ -12,6 +12,8 @@ import { Portal } from "solid-js/web";
  * @property {number} [alignOffset] Inset from the aligned edge for "start" and "end" alignments, e.g. "right-start" with 25 moves the floating element 25px down
  * @property {(trigger: HTMLElement, floating: HTMLElement) => void} [place] Custom positioning, replaces placements. placeFirstFit can be used inside it
  * @property {boolean} [stopPropagation] While this hover is open, the hovers of its ancestor triggers stay closed, e.g. a hover inside a card that has its own hover
+ * @property {boolean} [ignoreStopPropagation] Stays open when a hover inside the trigger has stopPropagation, e.g. a delete button on top of a card that has its own hover
+ * @property {boolean} [openOnTap] A tap on the trigger opens the hover on touch devices, not only a long press. Only for buttons that do nothing else than show the hover
  * @property {boolean} [keepOpenOnClick] Clicking a button or a link inside the trigger doesn't close the hover, e.g. a card with its own quick actions
  * @property {boolean} [touchMenu] The buttons inside the trigger are a menu on touch devices. While drag hovering, the button under the finger gets the data-release-target attribute, and lifting the finger clicks it. A tap on one of the buttons closes all the touch hovers
  *
@@ -43,6 +45,8 @@ const DRAG_SCROLL_MAX_SPEED = 1.5;
  * @property {(open: boolean) => void} setOpen
  * @property {(trigger: HTMLElement, floating: HTMLElement) => void} [place]
  * @property {boolean} [stopPropagation]
+ * @property {boolean} [ignoreStopPropagation]
+ * @property {boolean} [openOnTap]
  * @property {boolean} [keepOpenOnClick]
  * @property {boolean} [touchMenu]
  * @property {boolean} [disposed]
@@ -143,8 +147,8 @@ function handleTouchEnd(e) {
     }
     releaseButton?.click();
   } else {
-    // A tap moves the hover like :hover does
-    touchTarget = touch.target;
+    // A tap doesn't open hovers. It keeps a hover opened by a long press open, so the buttons inside it can be clicked
+    touchTarget = findTrigger(touch.target, entry => openEntries.has(entry) || entry.openOnTap);
   }
   cancelTouch();
 }
@@ -158,14 +162,14 @@ function updateDragTarget() {
   }
 
   // While the page scrolls, the finger doesn't open every card it passes, but a hover that is already open stays open under it
-  const openTrigger = findOpenTrigger(elem);
+  const openTrigger = findTrigger(elem, entry => openEntries.has(entry));
   setDragTarget(openTrigger, openTrigger && elem);
 }
 
-function findOpenTrigger(elem) {
+function findTrigger(elem, matches) {
   for (; elem; elem = elem.parentElement) {
     for (const entry of entriesByTrigger.get(elem) ?? []) {
-      if (openEntries.has(entry)) {
+      if (matches(entry)) {
         return elem;
       }
     }
@@ -359,7 +363,8 @@ function tick() {
       continue;
     }
 
-    const open = hoveredEntries.has(entry) && !stoppingTriggers.some(trigger => trigger !== entry.trigger && entry.trigger.contains(trigger));
+    const stopped = !entry.ignoreStopPropagation && stoppingTriggers.some(trigger => trigger !== entry.trigger && entry.trigger?.contains(trigger));
+    const open = hoveredEntries.has(entry) && !stopped;
     // setOpen renders the floating element synchronously, so it can be placed in the same frame
     entry.setOpen(open);
 
@@ -435,6 +440,7 @@ import.meta.hot?.dispose(() => {
 
 /**
  * Tracks if the trigger element is hovered or focused, and keeps the floating element positioned next to it.
+ * On touch devices the hover opens with a long press and never with a tap, unless openOnTap is set.
  *
  * @example
  * const hover = createHover({ placements: ["top", "bottom"], offset: 8 });
@@ -457,6 +463,8 @@ export function createHover(options = {}) {
     setOpen,
     place: options.place ?? (options.placements && placeFirstFit(options)),
     stopPropagation: options.stopPropagation,
+    ignoreStopPropagation: options.ignoreStopPropagation,
+    openOnTap: options.openOnTap,
     keepOpenOnClick: options.keepOpenOnClick,
     touchMenu: options.touchMenu,
   };
