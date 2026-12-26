@@ -20,6 +20,19 @@
       border-radius: 0.25rem;
     }
 
+    .table {
+      overflow-x: auto;
+
+      table {
+        border-collapse: collapse;
+
+        :is(th, td) {
+          padding: 0.25em 0.75em;
+          border: 1px solid var(--bg-light);
+        }
+      }
+    }
+
     .align-left {
       text-align: left;
     }
@@ -93,7 +106,7 @@
         overflow: clip;
 
         &::before {
-          content: "SPOILERS";
+          content: attr(data-label);
           position: absolute;
           left: 50%;
           top: 50%;
