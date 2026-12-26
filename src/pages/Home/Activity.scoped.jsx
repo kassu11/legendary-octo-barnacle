@@ -2,6 +2,7 @@ import { Button, ButtonGroup } from "@/components/ui/Button.scoped.jsx";
 import "./Activity.scoped.css";
 import { batch, createEffect, Show } from "solid-js";
 import { queries } from "@/api/api.js";
+import { ActivityEditor } from "@/components/ActivityEditor.scoped.jsx";
 import { ActivityFeed } from "@/components/ActivityFeed.scoped.jsx";
 import { createLocalStorageBooleanSignal, createLocalStorageJsonSignal, createLocalStorageSignal } from "@/utils/localStorageUtils.js";
 
@@ -52,6 +53,7 @@ export function Activity() {
           })}>Global</Button>
         </ButtonGroup>
       </header>
+      <ActivityEditor label="Write a status" />
       <Show when={variables()} keyed>
         <ActivityFeed query={queries.anilistActivity} variables={variables()} />
       </Show>

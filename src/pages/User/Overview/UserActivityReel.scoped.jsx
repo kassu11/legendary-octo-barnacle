@@ -2,7 +2,9 @@ import { Show } from "solid-js";
 import "./UserActivityReel.scoped.css";
 import { queries } from "@/api/api.js";
 import { Button, ButtonGroup } from "@/components/ui/Button.scoped.jsx";
+import { ActivityEditor } from "@/components/ActivityEditor.scoped.jsx";
 import { ActivityFeed } from "@/components/ActivityFeed.scoped.jsx";
+import { authedUserId } from "@/state/globalState.js";
 import { createLocalStorageSignal } from "@/utils/localStorageUtils.js";
 
 export function UserActivityReel(props) {
@@ -20,6 +22,9 @@ export function UserActivityReel(props) {
           <Button choice aria-pressed={activityType() === "MESSAGE"} onClick={() => setActivityType("MESSAGE")}>Messages</Button>
         </ButtonGroup>
       </header>
+      <Show when={props.userId === authedUserId()}>
+        <ActivityEditor label="Write a status" />
+      </Show>
       <Show when={{ id: props.userId, type: activityType() }} keyed>{variables => (
         <ActivityFeed query={queries.profileActivity} variables={variables} hideProfile />
       )}</Show>

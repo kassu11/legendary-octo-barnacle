@@ -724,3 +724,49 @@ export const YoutubeIcon = props => (
     <path fill="#ffffff" d="M11.2 14.3 18.5 10l-7.3-4.3z" />
   </Svg>
 );
+
+// ---------- Text editor ----------
+
+export const BoldIcon = props => (
+  <OutlineSvg {...props}><path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8" /></OutlineSvg>
+);
+
+export const ItalicIcon = props => (
+  <OutlineSvg {...props}><path d="M19 4h-9M14 20H5M15 4 9 20" /></OutlineSvg>
+);
+
+export const StrikethroughIcon = props => (
+  <OutlineSvg {...props}><path d="M16 4H9a3 3 0 0 0-2.83 4M14 12a4 4 0 0 1 0 8H6M4 12h16" /></OutlineSvg>
+);
+
+export const UnderlineIcon = props => (
+  <OutlineSvg {...props}><path d="M6 4v6a6 6 0 0 0 12 0V4M4 20h16" /></OutlineSvg>
+);
+
+export const CodeIcon = props => (
+  <OutlineSvg {...props}><path d="m16 18 6-6-6-6M8 6l-6 6 6 6" /></OutlineSvg>
+);
+
+export const HeadingIcon = props => (
+  <OutlineSvg {...props}><path d="M6 12h12M6 20V4M18 20V4" /></OutlineSvg>
+);
+
+export const QuoteIcon = props => (
+  <OutlineSvg {...props}><path d="M17 6H3M21 12H8M21 18H8M3 12v6" /></OutlineSvg>
+);
+
+export const OrderedListIcon = props => (
+  <OutlineSvg {...props}><path d="M10 6h11M10 12h11M10 18h11M4 6h1v4M4 10h2M6 18H4c0-1 2-2 2-3s-1-1.5-2-1" /></OutlineSvg>
+);
+
+export const AlignCenterIcon = props => (
+  <OutlineSvg {...props}><path d="M21 6H3M17 12H7M19 18H5" /></OutlineSvg>
+);
+
+export const ImageIcon = props => (
+  <OutlineSvg {...props}><rect width="18" height="18" x="3" y="3" rx="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></OutlineSvg>
+);
+
+export const VideoIcon = props => (
+  <OutlineSvg {...props}><rect width="14" height="12" x="2" y="6" rx="2" /><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" /></OutlineSvg>
+);

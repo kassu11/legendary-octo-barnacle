@@ -3,7 +3,7 @@ import { createHover, HoverPortal } from "@/hooks/createHover";
 import { MediaHoverCard } from "./media/MediaHoverCard.scoped";
 import { UserHoverCard } from "./user/UserHoverCard.scoped.jsx";
 import { Switch, Show, Match, createSignal, mergeProps, For, createEffect, createMemo, on } from "solid-js";
-import { Markdown } from "./Markdown.scoped.jsx";
+import { Markdown, StrictMarkdown } from "./Markdown.scoped.jsx";
 import "./Activity.scoped.css";
 import { leadingAndTrailingDebounce } from "@/utils/scheduleUtils.js";
 import { capitalize, mediaUrl } from "@/utils/formatUtils.js";
@@ -105,7 +105,9 @@ export function ActivityCard(props) {
           </Match>
           <Match when={props.activity.type === "TEXT"}>
             <div class="content">
-              <Markdown text={props.activity.text} />
+              <Show when={props.preview} fallback={<Markdown text={props.activity.text} />}>
+                <StrictMarkdown text={props.activity.text} />
+              </Show>
             </div>
           </Match>
           <Match when={isMessage()}>
@@ -114,12 +116,14 @@ export function ActivityCard(props) {
             </div>
           </Match>
         </Switch>
-        <div class="footer">
-          <CreatedAt scoped class="created-at" createdAt={props.activity.createdAt} />
-          <div class="actions">
-            <ActivityActions mutateCache={props.mutateCache} onDelete={props.onDelete} activity={props.activity} />
+        <Show when={!props.preview}>
+          <div class="footer">
+            <CreatedAt scoped class="created-at" createdAt={props.activity.createdAt} />
+            <div class="actions">
+              <ActivityActions mutateCache={props.mutateCache} onDelete={props.onDelete} activity={props.activity} />
+            </div>
           </div>
-        </div>
+        </Show>
       </div>
     </article>
   );

@@ -1,4 +1,4 @@
-import { createMemo } from "solid-js";
+import { createMemo, For } from "solid-js";
 import { Link } from "@/components/ui/Link.scoped.jsx";
 import { MediaCard } from "@/components/media/MediaCard.scoped.jsx";
 import { YoutubeEmbed } from "@/components/YoutubeEmbed.scoped.jsx";
@@ -99,7 +99,8 @@ export function Markdown(props) {
  * @param {string} props.text
  */
 export function StrictMarkdown(props) {
-  const text = createMemo(() => props.text || "");
+  // Compared as strings, so typing renders only the edited block again and the videos in the other blocks keep playing
+  const blocks = createMemo(() => parseStrictMarkdown(props.text || "").map(block => JSON.stringify(block)));
 
-  return <div data-scope-root class="markdown">{createElements(parseStrictMarkdown(text()))}</div>;
+  return <div data-scope-root class="markdown"><For each={blocks()}>{block => createElements([JSON.parse(block)])}</For></div>;
 }

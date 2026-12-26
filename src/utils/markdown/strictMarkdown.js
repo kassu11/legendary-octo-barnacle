@@ -5,15 +5,15 @@ const embedEnd = /\)(?!\S*\))/;
 
 // Marks in the only order they can be nested in. A mark can't contain itself or the marks before it
 const marks = {
-  // AniList reads the end mark as a part of a url before it
-  center: /^~~~(?!\s|~(?!!))(?<center>(?:!~(?!~~$)|!(?=~~~$)|(?!~~~|!~)[^])+)(?<!\s|[^!]~|:\/\/[^\s()*~!<]*)~~~$/,
-  spoiler: /~!(?:\{(?<label>[^{}<>\n]+)\} )?(?![\s{])(?<spoiler>(?:(?!~!|!~).)+)(?<![\s~])!~/,
+  // AniList reads the end mark as a part of a url before it, and mixes the end marks of strikethrough to these, so they need a space between them
+  center: /^~~~(?: (?=~~(?!~))|(?!\s|~(?!!)))(?<center>(?:!~(?!~~$)|!(?=~~~$)|(?!~~~|!~)[^])+)(?:(?<=~~|:\/\/[^\s()*~!<]*) |(?<!\s|[^!]~|:\/\/[^\s()*~!<]*))~~~$/,
+  spoiler: /~!(?:\{(?<label>[^{}<>\n]+)\} )?(?![\s{])(?<spoiler>(?:(?!~!|!~).)+)(?:(?<=~~) |(?<![\s~]))!~/,
   strong: /(?<!\*)\*\*(?!\s)(?<strong>(?:[^*\n]|\*[^*\n]+\*)+)(?<!\s)\*\*(?!\*)/,
   em: /(?<!\*)\*(?!\s)(?<em>[^*\n]+)(?<![\s\\])\*(?!\*)/,
   del: /(?<!~)~~(?!\s)(?<del>[^~\n]+)(?<!\s)~~(?!~)/,
   u: /<u>(?!\s)(?<u>(?:(?!<\/?u>).)+)(?<!\s)<\/u>/,
 };
-const leaves = [
+export const leaves = [
   /\\(?<escape>[\\`*{}[\]()#+\-.!_>|])/,
   /&#(?<codePoint>\d{1,6});/,
   /(?<!`)`(?!\s)(?<code>[^`\n]+)(?<!\s)`(?!`)/,
@@ -118,12 +118,14 @@ function parseBlocks(text, quoteDepth) {
  * - Code: lines between ` ``` ` lines
  * - Spoiler: blocks between a `~!` or `~!{label}` line and a `!~` line
  *
- * Centered text is a whole paragraph or heading inside `~~~text~~~`.
+ * Centered text is a whole paragraph, heading or list item inside `~~~text~~~`.
  *
  * Marks inside of text have to be nested in this order:
  * `~!spoiler!~` or `~!{label} spoiler!~`, `**bold**`, `*italic*`, `~~strikethrough~~`, `<u>underline</u>`, then any of
  * `[text](url)`, `[ img(url) ](url)`, `img(url)`, `img220(url)`, `img50%(url)`, `webm(url)`, `youtube(https://www.youtube.com/watch?v=id)`,
  * `` `code` ``, `https://url`, `https://anilist.co/anime/1` and `@name`
+ *
+ * Strikethrough needs a space next to the other marks made of `~`: `~~~ ~~text~~ ~~~` and `~!~~text~~ !~`
  *
  * @param {string} source
  * @returns {(string | Object)[]} Nodes for `Markdown.scoped.jsx`

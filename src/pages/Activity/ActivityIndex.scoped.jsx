@@ -2,6 +2,7 @@ import { Link } from "@/components/ui/Link.scoped.jsx";
 import { useParams } from "@solidjs/router";
 import {  createEffect, createSignal, For, Show, } from "solid-js";
 import "./ActivityIndex.scoped.css";
+import { ActivityEditor } from "@/components/ActivityEditor.scoped.jsx";
 import { ActivityCard } from "@/components/Activity.scoped.jsx";
 import { Markdown } from "@/components/Markdown.scoped.jsx";
 import { CreatedAt } from "@/components/CreatedAt.jsx";
@@ -11,7 +12,7 @@ import { queries } from "@/api/api.js";
 import { createTimer } from "@/hooks/createTimer.js";
 import { formatMSToString } from "@/utils/timeUtils.js";
 import { createCleanUpAbortController } from "@/utils/abortUtils";
-import { fetchActivityLinkedMedia } from "@/state/globalState.js";
+import { authedUserId, fetchActivityLinkedMedia } from "@/state/globalState.js";
 import { createPageLoading } from "@/state/pageHeight";
 
 export function ActivityPage() {
@@ -90,6 +91,9 @@ export function ActivityPage() {
       </Show>
       <Show when={activityData() && !isDeleted()}>
         <ActivityCard activity={activityData()} mutateCache={(e) => console.log("mutate", e)} onDelete={setDeletedId} />
+        <Show when={authedUserId()}>
+          <ActivityEditor label="Write a reply" />
+        </Show>
       </Show>
       {formatMSToString(repliesTime())}
       <Show when={repliesData() && !isDeleted()}>
