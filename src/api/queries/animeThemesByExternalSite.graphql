@@ -21,6 +21,7 @@ query ($site: ResourceSite!, $id: [Int!]) {
         version
         episodes
         spoiler
+        nsfw
         videos {
           nodes {
             link

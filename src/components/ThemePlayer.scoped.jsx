@@ -17,9 +17,10 @@ export function ThemePlayer() {
 
   const playNext = () => {
     const track = themePlayerTrack();
-    for (let i = track.queue.indexOf(track.theme) + 1; i < track.queue.length; i++) {
-      const video = track.queue[i].entries[0]?.videos.nodes[0];
-      if (video) return setThemePlayerTrack({ ...track, theme: track.queue[i], video });
+    for (let i = track.queue.findIndex(item => item.theme === track.theme) + 1; i < track.queue.length; i++) {
+      const { theme, href } = track.queue[i];
+      const video = theme.entries[0]?.videos.nodes[0];
+      if (video) return setThemePlayerTrack({ ...track, theme, href, video });
     }
   };
 
@@ -28,7 +29,7 @@ export function ThemePlayer() {
       <section data-scope-root class="theme-player" data-size={themePlayerSize()}>
         <video src={track().video.link} controls autoplay onEnded={playNext} />
         <div class="now-playing">
-          <A scoped class="song" href={track().href + "#" + encodeURIComponent(track().theme.slug)}>
+          <A scoped class="song" href={track().href}>
             <span class="slug">{track().theme.slug}</span>
             <span class="title">{track().theme.song?.title.romaji || "Unknown song"}</span>
           </A>

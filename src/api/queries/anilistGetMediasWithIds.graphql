@@ -13,6 +13,7 @@ fragment media on Media {
   type
   bannerImage
   averageScore
+  popularity
   isAdult
   title {
     userPreferred
@@ -21,6 +22,9 @@ fragment media on Media {
     status
   }
   startDate {
+    year
+  }
+  endDate {
     year
   }
   status(version: 2)

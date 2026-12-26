@@ -3,6 +3,32 @@ query ($slug: String!) {
     slug
     name {
       main
+      native
+    }
+    siteUrl
+    groups {
+      nodes {
+        slug
+        name {
+          main
+        }
+      }
+    }
+    members {
+      nodes {
+        slug
+        name {
+          main
+        }
+      }
+    }
+    resources {
+      nodes {
+        site
+        siteLocalized
+        link
+        externalId
+      }
     }
     images {
       nodes {
@@ -63,6 +89,7 @@ query ($slug: String!) {
             version
             episodes
             spoiler
+            nsfw
             videos {
               nodes {
                 link

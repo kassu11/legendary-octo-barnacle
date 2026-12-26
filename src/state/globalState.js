@@ -77,6 +77,8 @@ export const [searchPageGroupTBABy, setSearchPageGroupTBABy] = createLocalStorag
 export const [searchPageCardStyle, setSearchPageCardStyle] = createLocalStorageSignal("LOB-search-card-style", "cards");
 export const [userMediaListCardStyle, setUserMediaListCardStyle] = createLocalStorageSignal("LOB-user-media-list-card-style", "cards");
 export const [currentMediaListCardStyle, setCurrentMediaListCardStyle] = createLocalStorageSignal("LOB-current-media-list-card-style", "cards");
+// "themes", "cards" or "rows"
+export const [artistPageCardStyle, setArtistPageCardStyle] = createLocalStorageSignal("LOB-artist-card-style", "themes");
 // Favourites tab that opens when the favourites url has no type. The last opened tab is saved here
 export const [userFavouritesType, setUserFavouritesType] = createLocalStorageSignal("LOB-user-favourites-type", "anime");
 // Stats page that opens from the profile navigation. The last opened media type and stats page are saved here
@@ -101,7 +103,7 @@ export const [cachedUserInfos, setCachedUserInfos] = createLocalStorageJsonSigna
 // Anime and manga id sets of the users that the media filters use, by lowercase user name
 export const [usersMediaIds, setUsersMediaIds] = createSignal({}, { equals: false });
 export const [settingsShowDevBranch, setSettingsShowDevBranch] = createLocalStorageBooleanSignal("LOB-settings-debug-branch");
-// { theme, video, queue, href }: queue is the theme list that plays in sequence, href opens the themes page
+// { theme, video, queue, href }: queue is the list of { theme, href } that plays in sequence, href opens the theme on its themes page
 export const [themePlayerTrack, setThemePlayerTrack] = createSignal();
 // "small", "medium" or "full"
 export const [themePlayerSize, setThemePlayerSize] = createLocalStorageSignal("LOB-theme-player-size", "small");

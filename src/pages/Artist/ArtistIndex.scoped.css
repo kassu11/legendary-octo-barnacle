@@ -1,68 +1,150 @@
 @layer layout {
-  .artist-cover-image {
-    aspect-ratio: 5.5/8;
-    max-width: 10rem;
-    object-fit: cover;
-  }
-  .animes {
-    display: grid;
-    gap: 1rem;
+  .artist-page {
+    margin-inline: auto;
+    width: min(100% - 64px, var(--page-width));
 
-    .anime {
-      display: grid;
-      gap: .5rem;
+    @media (width < 60em) {
+      width: min(100% - 16px, var(--page-width));
+    }
 
-      .anime-header {
+    .themes {
+      margin-top: 1.5rem;
+
+      .themes-header {
         display: flex;
         align-items: center;
-        gap: .75rem;
+        gap: 12px;
+        margin-bottom: 12px;
 
-        .cover {
-          width: 3.5rem;
-          aspect-ratio: 2 / 3;
-          object-fit: cover;
-          border-radius: 4px;
-          background-color: var(--bg);
-          flex-shrink: 0;
+        h2 .count {
+          color: var(--text-muted);
+          font-weight: 400;
         }
 
-        .info {
-          display: grid;
-          gap: .125rem;
-
-          h2 {
-            font-size: var(--fs-500);
-          }
-
-          .english-title,
-          .details {
-            font-size: var(--fs-300);
-            color: var(--text-muted);
-          }
+        .toolbar {
+          margin-left: auto;
         }
       }
 
-      .themes {
+      .animes {
         display: grid;
-        gap: .5rem;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 34rem), 1fr));
+        gap: 32px 24px;
+        padding: 0;
+        list-style: none;
 
-        .credits {
-          display: flex;
-          flex-wrap: wrap;
-          gap: .5rem;
-          font-size: var(--fs-300);
+        @media (width < 40em) {
+          gap: 24px;
+        }
 
-          .group,
-          .credit {
-            padding-inline: .375rem;
-            border-radius: 4px;
-            background-color: color-mix(in oklab, var(--bg-light), var(--text) 20%);
+        > li {
+          display: grid;
+          grid-template-columns: 8.5rem minmax(0, 1fr);
+          align-items: start;
+          gap: 16px;
+
+
+          @media (width < 40em) {
+            grid-template-columns: 6.5rem minmax(0, 1fr);
+            gap: 10px;
           }
 
-          .character {
-            font-style: italic;
+          .cover {
+            img, .placeholder {
+              width: 100%;
+              aspect-ratio: 5.5/8;
+              object-fit: cover;
+              border-radius: 8px;
+              background-color: var(--bg);
+              box-shadow: 0 3px 8px #0000009e;
+            }
+          }
+
+          .content {
+            display: grid;
+            gap: 8px;
+
+            .anime-info {
+              color: var(--text-muted);
+              font-size: var(--fs-300);
+
+              h3 {
+                color: var(--text);
+
+                .status {
+                  display: inline-block;
+                  margin-right: 8px;
+                  vertical-align: middle;
+                }
+              }
+            }
           }
         }
+      }
+    }
+
+    .empty {
+      padding-block: 2rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+  }
+
+  .page-header {
+    display: grid;
+    grid-template-columns: 12rem 1fr;
+    align-items: start;
+    gap: 24px;
+    margin-bottom: 2rem;
+
+    @media (width < 45em) {
+      grid-template-columns: 1fr;
+      justify-items: center;
+      gap: 16px;
+    }
+
+    .cover {
+      width: 100%;
+      aspect-ratio: 5.5/8;
+      object-fit: cover;
+      border-radius: 8px;
+      box-shadow: 0 3px 8px #0000009e;
+
+      @media (width < 45em) {
+        width: min(12rem, 100%);
+      }
+    }
+
+    .details {
+      display: grid;
+      gap: 1rem;
+      min-width: 0;
+
+      .names {
+        @media (width < 45em) {
+          text-align: center;
+        }
+
+        .native-name {
+          color: var(--text-muted);
+        }
+      }
+
+      .info, .links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 24px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        @media (width < 45em) {
+          justify-content: center;
+        }
+      }
+
+      .links {
+        gap: 8px 20px;
       }
     }
   }

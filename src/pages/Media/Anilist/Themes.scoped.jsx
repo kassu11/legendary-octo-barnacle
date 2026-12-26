@@ -3,8 +3,7 @@ import { createEffect, createMemo, createSignal, ErrorBoundary, For, Match, on, 
 import { queries } from "@/api/api.js";
 import { createAnimeThemesFetcher, sendAnimeThemesFetcher } from "@/api/fetcherUtils.js";
 import { Link } from "@/components/ui/Link.scoped.jsx";
-import { ExternalLinkIcon, PlayIcon } from "@/assets/icons.jsx";
-import { Tooltip } from "@/components/Tooltip.scoped.jsx";
+import { ThemeCard } from "@/components/media/ThemeCard.scoped.jsx";
 import { GridReelAutoFill } from "@/components/ui/GridReelAutoFill.scoped.jsx";
 import { SectionHeader } from "@/components/ui/SectionHeader.scoped.jsx";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
@@ -14,7 +13,12 @@ import { createPageLoading } from "@/state/pageHeight";
 
 const groupTitles = { OP: "Openings", ED: "Endings", IN: "Insert songs" };
 
-const performers = theme => theme.song?.staff.filter(staff => staff.role === "Performance").map(staff => staff.artist) || [];
+// Groups are credited once for each of their members
+const performerNames = theme => {
+  const names = new Set();
+  for (const { role, artist } of theme.song?.staff || []) if (role === "Performance") names.add(artist.name.main);
+  return [...names].join(", ");
+};
 
 export function ThemesPreview(props) {
   const [themeData, setThemeData] = createSignal(undefined, { equals: false });
@@ -43,8 +47,8 @@ export function ThemesPreview(props) {
               <A scoped class="theme-card" href={props.href + "?theme=" + encodeURIComponent(theme.slug) + "#" + encodeURIComponent(theme.slug)}>
                 <span class="slug">{theme.slug}</span>
                 <span class="song">{theme.song?.title.romaji || "Unknown song"}</span>
-                <Show when={performers(theme).length}>
-                  <span class="artists">{performers(theme).map(artist => artist.name.main).join(", ")}</span>
+                <Show when={performerNames(theme)}>
+                  <span class="artists">{performerNames(theme)}</span>
                 </Show>
               </A>
             )}</For>
@@ -113,7 +117,11 @@ export function MediaInfoThemes() {
 
   const play = (theme, video) => {
     const href = "/" + params.api + "/" + params.type + "/" + params.id + (params.name ? "/" + params.name : "") + "/themes" + (searchParams.isMalId != null ? "?isMalId=" + searchParams.isMalId : "");
-    setThemePlayerTrack({ theme, video, queue: groups().flatMap(group => group.themes), href });
+    const queue = [];
+    for (const group of groups()) {
+      for (const theme of group.themes) queue.push({ theme, href: href + "#" + encodeURIComponent(theme.slug) });
+    }
+    setThemePlayerTrack({ theme, video, queue, href: href + "#" + encodeURIComponent(theme.slug) });
   };
 
   return (
@@ -127,7 +135,7 @@ export function MediaInfoThemes() {
                 <ol>
                   <For each={group.themes}>{theme => (
                     <li id={theme.slug}>
-                      <Theme theme={theme} href={"https://animethemes.moe/anime/" + themeData().slug + "/" + theme.slug} playingLink={themePlayerTrack()?.video.link} onPlay={video => play(theme, video)} />
+                      <ThemeCard theme={theme} href={"https://animethemes.moe/anime/" + themeData().slug + "/" + theme.slug} playingLink={themePlayerTrack()?.video.link} onPlay={video => play(theme, video)} />
                     </li>
                   )}</For>
                 </ol>
@@ -144,66 +152,5 @@ export function MediaInfoThemes() {
         </Switch>
       </div>
     </ErrorBoundary>
-  );
-}
-
-function Theme(props) {
-  const artists = () => performers(props.theme);
-
-  return (
-    <article class="theme">
-      <div class="header">
-        <div class="song">
-          <h3>{props.theme.song?.title.romaji || "Unknown song"}</h3>
-          <Show when={artists().length}>
-            <p class="artists">
-              <For each={artists()}>{(artist, i) => (
-                <>
-                  <Show when={i() > 0}>{i() === artists().length - 1 ? " & " : ", "}</Show>
-                  <Link href={"/artist/" + artist.slug}>{artist.name.main}</Link>
-                </>
-              )}</For>
-            </p>
-          </Show>
-        </div>
-        <span class="slug">{props.theme.slug}</span>
-      </div>
-      <ul class="entries">
-        <For each={props.theme.entries}>{entry => (
-          <li>
-            <div class="entry-info">
-              <Show when={props.theme.entries.length > 1}>
-                <span class="version">v{entry.version || 1}</span>
-              </Show>
-              <span class="episodes">{entry.episodes ? "Episodes " + entry.episodes : "No episodes"}</span>
-              <Show when={entry.spoiler}>
-                <span class="spoiler">Spoiler</span>
-              </Show>
-            </div>
-            <ul class="videos">
-              <For each={entry.videos.nodes}>{video => (
-                <li classList={{ selected: props.playingLink === video.link }}>
-                  <button class="play" onClick={() => props.onPlay(video)}>
-                    <PlayIcon scoped class="icon" />
-                    <span>{video.resolution}p</span>
-                    <Show when={video.source}>
-                      <span class="tag">{video.source}</span>
-                    </Show>
-                    <Show when={video.nc}>
-                      <span class="tag">NC</span>
-                      <Tooltip placements={["bottom", "top"]}>No credits</Tooltip>
-                    </Show>
-                  </button>
-                  <a class="open" href={props.href + (entry.version > 1 ? "v" + entry.version : "") + (video.tags ? "-" + video.tags : "")} target="_blank" rel="noreferrer" aria-label="Open in AnimeThemes">
-                    <ExternalLinkIcon scoped class="icon" />
-                    <Tooltip placements={["bottom", "top"]}>Open in AnimeThemes</Tooltip>
-                  </a>
-                </li>
-              )}</For>
-            </ul>
-          </li>
-        )}</For>
-      </ul>
-    </article>
   );
 }
