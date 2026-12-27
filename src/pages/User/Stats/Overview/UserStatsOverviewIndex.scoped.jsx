@@ -1,8 +1,8 @@
-import { useParams } from "@solidjs/router";
+import { useParams, useSearchParams } from "@solidjs/router";
 import { capitalize, numberCommas } from "@/utils/formatUtils.js";
-import { createEffect, createSignal, Match, onCleanup, Show, Switch } from "solid-js";
-import { setUserStatsReleaseYearMetric, setUserStatsStartYearMetric, userStatsReleaseYearMetric, userStatsStartYearMetric } from "@/state/globalState.js";
-import { useUser } from "@/state/providers.js";
+import { createEffect, createMemo, createSignal, Match, onCleanup, Show, Switch, untrack } from "solid-js";
+import { setUserStatsReleaseYearMetric, setUserStatsSeasonMetric, setUserStatsShowMore, setUserStatsStartYearMetric, userStatsIncludeRepeats, userStatsMangaUnit, userStatsReleaseYearMetric, userStatsSeasonMetric, userStatsShowMore, userStatsStartYearMetric } from "@/state/globalState.js";
+import { useResponsive, useUser } from "@/state/providers.js";
 import "./UserStatsOverviewIndex.scoped.css";
 import { StatsDistributionListsScoped } from "./StatsDistributionLists.scoped.jsx";
 import { StatsScoreDistributionBarsScoped } from "./StatsScoreDistributionBars.scoped.jsx";
@@ -13,20 +13,34 @@ import { queries } from "@/api/api.js";
 import UserMediaStatsWorker from "@/workers/user-media-stats.js?worker";
 import { localizations } from "@/constants/constants.js";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
+import { Tooltip } from "@/components/Tooltip.scoped.jsx";
 import { LoaderCircle } from "@/components/LoaderCircle.scoped.jsx";
 import { createPageLoading } from "@/state/pageHeight";
+import { createDelayedLoading } from "@/hooks/createDelayedLoading.js";
+import { arrayUtils } from "@/utils/utils.js";
+import { STATS_FILTER_PARAMS, statsUserColor } from "@/utils/userStatsUtils.js";
+import { ChevronDownIcon } from "@/assets/icons.jsx";
+import { Link } from "@/components/ui/Link.scoped.jsx";
+import { scrollToSubNavigationOnOpen } from "@/hooks/createSubNavigationScroll";
+import { statsListUrl } from "@/pages/User/Stats/statsListUrl.js";
 
 export function StatsMediaOverview() {
   const params = useParams();
   const { user } = useUser();
+  const name = createMemo(() => user().name);
 
+  const [searchParams] = useSearchParams();
+  const [userListData, setUserListData] = createSignal();
   const [userStatsData, setUserStatsData] = createSignal();
   const worker = new UserMediaStatsWorker();
   onCleanup(() => worker.terminate());
 
   const [userListLoading, setUserListLoading] = createSignal(false);
   const [statsCalculating, setStatsCalculating] = createSignal(false);
-  createPageLoading(() => statsCalculating() || (userListLoading() && userStatsData()?.type !== params.type));
+  const statsOutdated = () => userStatsData()?.type !== params.type || userStatsData().userName.toLowerCase() !== params.name.toLowerCase();
+  createPageLoading(() => statsCalculating() || (userListLoading() && statsOutdated()));
+  // A list that failed to load has no stats and isn't loading
+  const loaderVisible = createDelayedLoading(() => statsOutdated() && (!!userStatsData() || userListLoading() || statsCalculating()));
   const userListController = createCleanUpAbortController();
   let userListFetcher;
   worker.onmessage = ({ data }) => {
@@ -35,98 +49,179 @@ export function StatsMediaOverview() {
     setStatsCalculating(false);
   };
 
-  let previousUserName;
   createEffect(() => {
     const signal = userListController.abortAndRenew();
     const type = params.type;
-    if (previousUserName !== user().name) setUserStatsData(undefined);
-    previousUserName = user().name;
-    userListFetcher = createAnilistFetcher(queries.anilistUserMediaList, { userName: user().name, type: type.toUpperCase() }, signal);
+    const userName = name();
+    const previousCacheKey = userListFetcher?.cacheKey;
+    userListFetcher = createAnilistFetcher(queries.anilistUserMediaList, { userName, type: type.toUpperCase() }, signal);
+    const fetcher = userListFetcher;
+    if (previousCacheKey !== userListFetcher.cacheKey) {
+      setUserListData(undefined);
+      setStatsCalculating(false);
+    }
 
     sendAnilistFetcher(userListFetcher, {
       name: "Anilist user media page",
       sessionCache: false,
       onFetch: () => userListController.disable(),
       onStart: () => setUserListLoading(true),
-      onStop: () => setUserListLoading(false),
+      onStop: () => {
+        setUserListLoading(false);
+        // The stats of the previous user are kept only until the list of this user is loaded or it fails to load
+        if (fetcher === userListFetcher && !userListData()) setUserStatsData(undefined);
+      },
       setValue: (res, { fetcher: f }) => {
         if (f.cacheKey !== userListFetcher.cacheKey) return;
-        setStatsCalculating(true);
-        worker.postMessage({ data: res.data.data.MediaListCollection, type, cacheKey: f.cacheKey });
+        setUserListData({ collection: res.data.data.MediaListCollection, userName, userColor: untrack(() => statsUserColor(user())), type, cacheKey: f.cacheKey });
       }
     });
   });
 
+  const filters = createMemo(() => Object.fromEntries(STATS_FILTER_PARAMS.map(name => [name, arrayUtils.wrapToArray(searchParams[name]).filter(Boolean)])));
+  let sentCollection;
+  createEffect(() => {
+    if (!userListData()) return;
+    const { collection, ...request } = userListData();
+    const message = { ...request, filters: filters(), includeRepeats: userStatsIncludeRepeats() };
+    if (collection !== sentCollection) message.data = sentCollection = collection;
+    setStatsCalculating(true);
+    worker.postMessage(message);
+  });
+
   return (
-    <div class="overview-container" classList={{ loading: userStatsData()?.type !== params.type }}>
+    <div class="overview-container" classList={{ loading: loaderVisible() }} style={{ "--user-color": userStatsData()?.userColor }}>
       <LoaderCircle scoped class="loader-circle" />
       <Show when={userStatsData()}>
-        <StatsOverview type={userStatsData().type} stats={userStatsData().stats} />
+        <StatsOverview type={userStatsData().type} stats={userStatsData().stats} source={userStatsData()} />
       </Show>
     </div>
   );
 }
 
 function StatsOverview(props) {
+  const { isMobilLarge } = useResponsive();
+  const showExtraStats = () => !isMobilLarge() || userStatsShowMore();
   const planning = () => props.stats.statuses.find(list => list.status === "PLANNING");
+  const days = minutes => ((minutes || 0) / 60 / 24).toFixed(1);
 
   return (
     <div class="overview">
-      <dl class="stats">
+      <dl class="stats" id="stats-numbers">
         <div class="stat">
-          <dt>Total {capitalize(props.type)}</dt>
-          <dd class="value">{numberCommas(props.stats.count || 0)}</dd>
+          <dt>
+            <Link noScroll href={statsListUrl(props.source)} onClick={e => scrollToSubNavigationOnOpen(e.currentTarget.pathname)}>Total {capitalize(props.type)}</Link>
+          </dt>
+          <dd class="value">{numberCommas(props.stats.count)}</dd>
         </div>
-        <div class="stat">
-          <Switch>
-            <Match when={props.type === "anime"}>
+        <Switch>
+          <Match when={props.type === "anime"}>
+            <div class="stat">
               <dt>Episodes Watched</dt>
-              <dd class="value">{numberCommas(props.stats.episodesWatched || 0)}</dd>
-            </Match>
-            <Match when={props.type === "manga"}>
+              <dd class="value">{numberCommas(props.stats.episodesWatched)}</dd>
+            </div>
+            <div class="stat">
+              <dt>Days Watched</dt>
+              <dd class="value">{days(props.stats.minutesWatched)}</dd>
+            </div>
+          </Match>
+          <Match when={props.type === "manga"}>
+            <div class="stat">
               <dt>Chapters Read</dt>
-              <dd class="value">{numberCommas(props.stats.chaptersRead || 0)}</dd>
-            </Match>
-          </Switch>
+              <dd class="value">{numberCommas(props.stats.chaptersRead)}</dd>
+            </div>
+            <div class="stat">
+              <dt>Volumes Read</dt>
+              <dd class="value">{numberCommas(props.stats.volumesRead)}</dd>
+            </div>
+          </Match>
+        </Switch>
+        <Show when={showExtraStats()}>
+          <div class="stat extra">
+            <dt>
+              <Link noScroll href={statsListUrl(props.source, { repeat: "true" })} onClick={e => scrollToSubNavigationOnOpen(e.currentTarget.pathname)}>
+                {props.type === "anime" ? "Titles Rewatched" : "Titles Reread"}
+              </Link>
+            </dt>
+            <dd class="value">{numberCommas(props.stats.repeatedCount)}</dd>
+          </div>
+          <div class="stat extra">
+            <dt>{props.type === "anime" ? "Total Rewatches" : "Total Rereads"}</dt>
+            <dd class="value">{numberCommas(props.stats.repeats)}</dd>
+          </div>
+          <div class="stat extra">
+            <Switch>
+              <Match when={props.type === "anime"}>
+                <dt>Days Rewatched</dt>
+                <dd class="value">{days(props.stats.repeatedMinutes)}</dd>
+              </Match>
+              <Match when={userStatsMangaUnit() === "volumesRead"}>
+                <dt>Volumes Reread</dt>
+                <dd class="value">{numberCommas(props.stats.repeatedVolumes)}</dd>
+              </Match>
+              <Match when={true}>
+                <dt>Chapters Reread</dt>
+                <dd class="value">{numberCommas(props.stats.repeatedChapters)}</dd>
+              </Match>
+            </Switch>
+          </div>
+          <div class="stat extra">
+            <dt>
+              <Link noScroll href={statsListUrl(props.source, { score: "true" })} onClick={e => scrollToSubNavigationOnOpen(e.currentTarget.pathname)}>Titles Scored</Link>
+            </dt>
+            <dd class="value">{numberCommas(props.stats.scoredCount)}</dd>
+          </div>
+        </Show>
+        <div class="stat">
+          <dt>Mean Score</dt>
+          <dd class="value">{props.stats.meanScore.toFixed(2)}</dd>
         </div>
         <div class="stat">
-          <Switch>
-            <Match when={props.type === "anime"}>
-              <dt>Days Watched</dt>
-              <dd class="value">{((props.stats.minutesWatched || 0) / 60 / 24).toFixed(1)}</dd>
-            </Match>
-            <Match when={props.type === "manga"}>
-              <dt>Volumes Read</dt>
-              <dd class="value">{numberCommas(props.stats.volumesRead || 0)}</dd>
-            </Match>
-          </Switch>
+          <dt>Std. Deviation</dt>
+          <dd class="value">{props.stats.standardDeviation.toFixed(1)}</dd>
         </div>
+        <Show when={showExtraStats()}>
+          <div class="stat extra">
+            <dt>
+              Score Delta
+              <Tooltip placements={["top", "bottom"]}>Average difference between the user's scores and the average scores, out of 100</Tooltip>
+            </dt>
+            <dd class="value">{props.stats.scoreDelta > 0 ? "+" : ""}{props.stats.scoreDelta.toFixed(1)}</dd>
+          </div>
+          <div class="stat extra">
+            <dt>
+              <Link noScroll href={statsListUrl(props.source, { userStatus: "PLANNING" })} onClick={e => scrollToSubNavigationOnOpen(e.currentTarget.pathname)}>Titles Planned</Link>
+            </dt>
+            <dd class="value">{numberCommas(props.stats.plannedCount)}</dd>
+          </div>
+        </Show>
         <div class="stat">
           <Switch>
             <Match when={props.type === "anime"}>
               <dt>Days Planned</dt>
-              <dd class="value">{((planning()?.minutesWatched || 0) / 60 / 24).toFixed(1)}</dd>
+              <dd class="value">{days(planning()?.minutesWatched)}</dd>
             </Match>
             <Match when={props.type === "manga"}>
-              <dt>Chapters Planned</dt>
-              <dd class="value">{numberCommas(planning()?.chaptersRead || 0)}</dd>
+              <dt>{userStatsMangaUnit() === "volumesRead" ? "Volumes Planned" : "Chapters Planned"}</dt>
+              <dd class="value">{numberCommas(planning()?.[userStatsMangaUnit()] || 0)}</dd>
             </Match>
           </Switch>
         </div>
-        <div class="stat">
-          <dt>Mean Score</dt>
-          <dd class="value">{(props.stats.meanScore || 0).toFixed(2)}</dd>
-        </div>
-        <div class="stat">
-          <dt>Std. Deviation</dt>
-          <dd class="value">{(props.stats.standardDeviation || 0).toFixed(1)}</dd>
-        </div>
       </dl>
-      <StatsScoreDistributionBarsScoped type={props.type} data={props.stats.scores}/>
-      <StatsEpisodeCountBarsScoped type={props.type} heading={props.type === localizations.manga ? "Chapter Count" : "Episode Count"} data={props.stats.lengths}/>
-      <StatsDistributionListsScoped type={props.type} formats={props.stats.formats} statuses={props.stats.statuses} countries={props.stats.countries} />
-      <StatsYearLineChartsScoped type={props.type} heading="Release Year" listParam="year" sort={userStatsReleaseYearMetric()} setSort={setUserStatsReleaseYearMetric} data={props.stats.releaseYears}/>
-      <StatsYearLineChartsScoped type={props.type} heading={props.type === localizations.manga ? "Read Year" : "Watch Year"} listParam="startedYear" sort={userStatsStartYearMetric()} setSort={setUserStatsStartYearMetric} data={props.stats.startYears}/>
+      <Show when={isMobilLarge()}>
+        <button class="more" classList={{ expanded: userStatsShowMore() }} aria-expanded={userStatsShowMore()} aria-controls="stats-numbers" onClick={() => setUserStatsShowMore(!userStatsShowMore())}>
+          <ChevronDownIcon scoped class="chevron" />
+          <Show when={userStatsShowMore()} fallback="More">Less</Show>
+        </button>
+      </Show>
+      <StatsScoreDistributionBarsScoped type={props.type} source={props.source} data={props.stats.scores}/>
+      <StatsEpisodeCountBarsScoped type={props.type} source={props.source} heading={props.type === localizations.manga ? "Chapter Count" : "Episode Count"} data={props.stats.lengths}/>
+      <StatsDistributionListsScoped type={props.type} source={props.source} formats={props.stats.formats} statuses={props.stats.statuses} countries={props.stats.countries} />
+      <StatsYearLineChartsScoped type={props.type} source={props.source} heading="Release Year" listParam="year" sort={userStatsReleaseYearMetric()} setSort={setUserStatsReleaseYearMetric} data={props.stats.releaseYears}/>
+      <Show when={props.type === "anime" && showExtraStats()}>
+        <StatsYearLineChartsScoped type={props.type} source={props.source} heading="Release Season" listParam="seasonYear" sort={userStatsSeasonMetric()} setSort={setUserStatsSeasonMetric} data={props.stats.seasons}/>
+      </Show>
+      <StatsYearLineChartsScoped type={props.type} source={props.source} heading={props.type === localizations.manga ? "Read Year" : "Watch Year"} listParam="startedYear" sort={userStatsStartYearMetric()} setSort={setUserStatsStartYearMetric} data={props.stats.startYears}/>
     </div>
   );
 }

@@ -10,9 +10,10 @@ import { addClearAllActiveQuery, createActiveQuery, createToggleActiveQueries, c
 import { FilterSelect, SORT_REVERSE_SUFFIX } from "@/components/filters/FilterSelect.scoped.jsx";
 import { arrayUtils } from "@/utils/utils.js";
 import { scrollYBelowNavigation } from "@/utils/scrollUtils.js";
-import { AgeIcon, BehindIcon, ChartIcon, CountryIcon, EndDateIcon, FormatIcon, GenreIcon, ListIcon, NotesIcon, OnListIcon, PrivateIcon, ProgressIcon as TagIcon, RepeatOutlineIcon, ScoreIcon, SearchIcon, SeasonIcon, SortIcon, StartDateIcon, StatusIcon, StudioIcon, TagsIcon, UnfinishedIcon, UsersIcon, YearIcon } from "@/assets/icons.jsx";
+import { AgeIcon, BehindIcon, ChartIcon, CountryIcon, EndDateIcon, FormatIcon, GenreIcon, LengthIcon, ListIcon, NotesIcon, OnListIcon, PrivateIcon, ProgressIcon as TagIcon, RepeatOutlineIcon, ScoreIcon, SearchIcon, SeasonIcon, SortIcon, StartDateIcon, StatusIcon, StudioIcon, TagsIcon, UnfinishedIcon, UsersIcon, YearIcon } from "@/assets/icons.jsx";
 import { MediaUsersSelect } from "@/components/search/inputs/MediaUsersSelect.scoped.jsx";
 import { usersMediaIds } from "@/state/globalState.js";
+import { lengthGroupNames, scoreGroupOptions } from "@/utils/userStatsUtils.js";
 import "./SearchControls.scoped.css";
 
 const animeFormatOptions = [
@@ -96,6 +97,10 @@ export function SearchControlsScoped(props) {
     { description: params.type === "anime" ? "Rewatching" : "Rereading", id: "REPEATING" },
   ]);
 
+  const lengthOptions = createMemo(() => lengthGroupNames(params.type).map(toOption));
+  const scoreOptions = createMemo(() => scoreGroupOptions(user().mediaListOptions.scoreFormat));
+  const lengthLabel = () => params.type === "anime" ? "Episode Count" : "Chapter Count";
+
   const sortOptions = createMemo(() => [
     { description: "Score",                                           id: "score",        type: "numeric"    },
     { description: "Title",                                           id: "title",        type: "alphabetic" },
@@ -141,11 +146,14 @@ export function SearchControlsScoped(props) {
     queries.push(...createValueActiveQueries ("countryOfOrigin", props.countryOfOrigin(),    excludableValueActiveQuery("Country",     CountryIcon, optionDescription(countryOptions)),      setSearchParams));
     queries.push(...createValueActiveQueries ("year",            props.year(),               excludableValueActiveQuery("Year",        YearIcon),                                            setSearchParams));
     queries.push(...createValueActiveQueries ("season",          props.season(),             excludableValueActiveQuery("Season",      SeasonIcon,  optionDescription(seasonOptions)),       setSearchParams));
+    queries.push(...createValueActiveQueries ("seasonYear",      props.seasonYear(),         excludableValueActiveQuery("Season Year", YearIcon),                                            setSearchParams));
+    queries.push(...createValueActiveQueries ("length",          props.length(),             excludableValueActiveQuery(lengthLabel(), LengthIcon),                                          setSearchParams));
     queries.push(...createValueActiveQueries ("studio",          props.studio(),             excludableValueActiveQuery("Studio",      StudioIcon),                                          setSearchParams));
     queries.push(...createValueActiveQueries ("genre",           props.genre(),              excludableValueActiveQuery("Genre",       GenreIcon),                                           setSearchParams));
     queries.push(...createValueActiveQueries ("tag",             props.tag(),                excludableValueActiveQuery("Tag",         TagsIcon),                                            setSearchParams));
     queries.push(...createToggleActiveQueries("isAdult",         props.isAdult(),            { included: "R-18", excluded: "Not R-18", icon: AgeIcon },                                      setSearchParams));
     queries.push(...createValueActiveQueries ("userStatus",      props.userStatus(),         excludableValueActiveQuery("User Status", OnListIcon,  optionDescription(userStatusOptions())), setSearchParams));
+    queries.push(...createValueActiveQueries ("scoreRange",      props.scoreRange(),         excludableValueActiveQuery("Score",       ScoreIcon,   optionDescription(scoreOptions())),      setSearchParams));
     queries.push(...createValueActiveQueries ("startedYear",     props.startedYear(),        excludableValueActiveQuery("Start Year",  YearIcon),                                            setSearchParams));
     queries.push(...createValueActiveQueries ("completedYear",   props.completedYear(),      excludableValueActiveQuery("End Year",    YearIcon),                                            setSearchParams));
     queries.push(...createValueActiveQueries("listUser", arrayUtils.wrapToArray(searchParams.listUser).filter(Boolean), value => {
@@ -208,8 +216,10 @@ export function SearchControlsScoped(props) {
             <FilterSelect   param="status"          excludable each={ statusOptions       } value={ props.status()          } icon={ <StatusIcon />  } button="Status"      tooltip="Current release status of the media. Click once to include, twice to exclude"                                               setSearchParams={ setSearchParams } />
             <FilterSelect   param="countryOfOrigin" excludable each={ countryOptions      } value={ props.countryOfOrigin() } icon={ <CountryIcon /> } button="Country"     tooltip="Country of origin. Click once to include, twice to exclude"                                                                 setSearchParams={ setSearchParams } />
             <FilterSelect   param="year"            excludable each={ yearOptions         } value={ props.year()            } icon={ <YearIcon />    } button="Year"        tooltip="Year the media started releasing. Click once to include, twice to exclude"                                                  setSearchParams={ setSearchParams } />
+            <FilterSelect   param="length"          excludable each={ lengthOptions()     } value={ props.length()          } icon={ <LengthIcon />  } button={ lengthLabel() } tooltip={`Total ${params.type === "anime" ? "episodes" : "chapters"} of the media. Click once to include, twice to exclude`}   setSearchParams={ setSearchParams } />
             <Show when={params.type === "anime"}>
               <FilterSelect param="season"          excludable each={ seasonOptions       } value={ props.season()          } icon={ <SeasonIcon />  } button="Season"      tooltip="Season the anime started airing. Click once to include, twice to exclude"                                                   setSearchParams={ setSearchParams } />
+              <FilterSelect param="seasonYear"      excludable each={ yearOptions         } value={ props.seasonYear()      } icon={ <YearIcon />    } button="Season Year" tooltip="Year of the airing season. Winter anime can start airing already in the December of the previous year. Click once to include, twice to exclude" setSearchParams={ setSearchParams } />
               <FilterSelect param="studio"          excludable each={ studioOptions()     } value={ props.studio()          } icon={ <StudioIcon />  } button="Studio"      tooltip="Main studio of the media. Click once to include, twice to exclude"                                                          setSearchParams={ setSearchParams } />
             </Show>
           </FilterGroup>
@@ -220,12 +230,13 @@ export function SearchControlsScoped(props) {
           </FilterGroup>
           <FilterGroup title="List entry">
             <FilterSelect   param="userStatus"      excludable each={ userStatusOptions()    } value={ props.userStatus()    } icon={ <OnListIcon /> } button="User Status" tooltip="Status of the entry on this user's list. Click once to include, twice to exclude"                                          setSearchParams={ setSearchParams } />
+            <FilterSelect   param="scoreRange"      excludable each={ scoreOptions()         } value={ props.scoreRange()    } icon={ <ScoreIcon />  } button="Score"       tooltip="Score the user gave to the entry. Click once to include, twice to exclude"                                                 setSearchParams={ setSearchParams } />
             <FilterSelect   param="startedYear"     excludable each={ startedYearOptions()   } value={ props.startedYear()   } icon={ <YearIcon />   } button="Start Year"  tooltip="Year the user started the entry. Click once to include, twice to exclude"                                                  setSearchParams={ setSearchParams } />
             <FilterSelect   param="completedYear"   excludable each={ completedYearOptions() } value={ props.completedYear() } icon={ <YearIcon />   } button="End Year"    tooltip="Year the user completed the entry. Click once to include, twice to exclude"                                                setSearchParams={ setSearchParams } />
             <MediaUsersSelect users={props.listUsers()} excludedUsers={props.excludedListUsers()} onChange={(users, excludedUsers) => setSearchParams({ listUser: [...users, ...excludedUsers.map(name => "-" + name)] })} />
           </FilterGroup>
           <FilterGroup title="Entry details">
-            <ListToggle param="score"     value={ props.scoreFilter() }     icon={ <ScoreIcon />         } label="Score"                                            tooltip="Click once to show only entries with a score, twice to show only entries without a score" />
+            <ListToggle param="score"     value={ props.scoreFilter() }     icon={ <ScoreIcon />         } label="Has score"                                        tooltip="Click once to show only entries with a score, twice to show only entries without a score" />
             <ListToggle param="advancedScores" value={ props.advancedScoresFilter() } icon={ <ChartIcon /> } label="Advanced scores" tooltip="Click once to show only entries with advanced scores, twice to show only entries without advanced scores" />
             <ListToggle param="startDate" value={ props.startDateFilter() } icon={ <StartDateIcon />     } label="Start date"                                       tooltip="Click once to show only entries with a start date, twice to show only entries without a start date" />
             <ListToggle param="endDate"   value={ props.endDateFilter() }   icon={ <EndDateIcon />       } label="End date"                                         tooltip="Click once to show only entries with an end date, twice to show only entries without an end date" />

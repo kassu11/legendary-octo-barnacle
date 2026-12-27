@@ -16,8 +16,8 @@ export function DistributionFooterScoped(props) {
             when={props.stats.minutesWatched < 60}>{props.stats.minutesWatched} minute{plural(props.stats.minutesWatched)}</Show>
         </Match>
         <Match when={props.type === "manga"}>
-          <Show when={props.volumesRead !== undefined} fallback={<>Chapters Read {numberCommas(props.stats.chaptersRead)}</>}>
-            Volumes Read {numberCommas(props.volumesRead)}
+          <Show when={props.volumes} fallback={<>Chapters Read {numberCommas(props.stats.chaptersRead)}</>}>
+            Volumes Read {numberCommas(props.stats.volumesRead)}
           </Show>
         </Match>
       </Switch>

@@ -2,7 +2,7 @@ import { A } from "@solidjs/router";
 import { Show } from "solid-js";
 import { ArrowRightIcon, SearchIcon } from "@/assets/icons.jsx";
 import { Tooltip } from "@/components/Tooltip.scoped.jsx";
-import { COMBINED_LIST } from "@/constants/mediaLists.js";
+import { statsListUrl } from "@/pages/User/Stats/statsListUrl.js";
 import { formatTitleToUrl } from "@/utils/formatUtils.js";
 import { StatGroupCardStats } from "./StatGroupCardStats.scoped.jsx";
 import { StatGroupMediaCards } from "./StatGroupMediaCards.scoped.jsx";
@@ -11,7 +11,7 @@ import "./StatGroupItems.scoped.css";
 import { scrollToSubNavigationOnOpen } from "@/hooks/createSubNavigationScroll";
 
 export function StatGroupItems(props) {
-  const listUrl = group => "/user/" + props.userName + "/" + props.type + "/list?" + props.group + "=" + encodeURIComponent(group.name) + "&list=" + COMBINED_LIST + "&userStatus=" + (props.planned ? "PLANNING" : "-PLANNING");
+  const listUrl = group => statsListUrl(props.source, { [props.group]: group.name, ...(props.planned && { userStatus: "PLANNING" }) });
   const searchUrl = group => {
     if (props.group === "studio") return "/ani/studio/" + group.id + "/" + formatTitleToUrl(group.name) + "?onList=false";
     return "/ani/search/" + props.type + "?onList=false&" + props.group + "=" + encodeURIComponent(group.name);
@@ -23,7 +23,8 @@ export function StatGroupItems(props) {
   const shareLabel = () => {
     if (props.metric === "count") return "Of all " + (props.planned ? "planned" : props.type === "anime" ? "watched" : "read") + " " + props.type;
     if (props.type === "anime") return props.planned ? "Of all planned watch time" : "Of all watch time";
-    return props.planned ? "Of all planned chapters" : "Of all chapters read";
+    const unit = props.mangaUnit === "volumesRead" ? "volumes" : "chapters";
+    return props.planned ? "Of all planned " + unit : "Of all " + unit + " read";
   };
 
   return (
@@ -47,7 +48,7 @@ export function StatGroupItems(props) {
             <ArrowRightIcon scoped class="icon" />
           </A>
         </div>
-        <StatGroupCardStats type={props.type} group={group} totalCount={props.totals.count} planned={props.planned} />
+        <StatGroupCardStats type={props.type} mangaUnit={props.mangaUnit} group={group} totalCount={props.totals.count} planned={props.planned} />
         <StatGroupMediaCards type={props.type} media={group.media} modified={props.modified} />
       </div>
     )}</StatGroupVirtualGrid>

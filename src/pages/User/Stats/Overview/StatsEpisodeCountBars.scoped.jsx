@@ -1,21 +1,23 @@
-import { createEffect, createSignal, For, Show } from "solid-js";
-import { DraggableScrollContainerScoped2 } from "./DraggableScrollContainer.scoped.jsx";
+import { A } from "@solidjs/router";
+import { createMemo, For, Show } from "solid-js";
+import { DraggableScrollContainerScoped } from "./DraggableScrollContainer.scoped.jsx";
 import { numberCommas } from "@/utils/formatUtils.js";
 import { SortHeaderButtons } from "@/pages/User/Stats/SortHeaderButtons.scoped.jsx";
-import { setUserStatsLengthMetric, userStatsLengthMetric } from "@/state/globalState.js";
+import { setUserStatsLengthMetric, userStatsLengthMetric, userStatsMangaUnit } from "@/state/globalState.js";
+import { statsListUrl } from "@/pages/User/Stats/statsListUrl.js";
+import { scrollToSubNavigationOnOpen } from "@/hooks/createSubNavigationScroll";
 import "./StatsEpisodeCountBars.scoped.css";
 
 export function StatsEpisodeCountBarsScoped(props) {
   const metric = () => {
-    if (userStatsLengthMetric() === "progress") return props.type === "anime" ? "minutesWatched" : "chaptersRead";
+    if (userStatsLengthMetric() === "progress") return props.type === "anime" ? "minutesWatched" : userStatsMangaUnit();
     return userStatsLengthMetric();
   };
-  const [max, setMax] = createSignal(0);
-
-  createEffect(() => {
-    const maxValue = props.data.reduce((acc, v) => Math.max(acc, v[metric()]), 0);
-    setMax(maxValue);
-  });
+  // A click that ends a drag is prevented
+  const openList = e => {
+    if (!e.defaultPrevented) scrollToSubNavigationOnOpen(e.currentTarget.pathname);
+  };
+  const max = createMemo(() => props.data.reduce((acc, stat) => Math.max(acc, stat[metric()]), 0));
 
   return (
     <Show when={props.data.length}>
@@ -23,24 +25,26 @@ export function StatsEpisodeCountBarsScoped(props) {
         <div class="section-header">
           <h2>{props.heading}</h2>
           <div class="settings">
-            <SortHeaderButtons type={props.type} state={userStatsLengthMetric()} setState={setUserStatsLengthMetric} />
+            <SortHeaderButtons type={props.type} mangaUnit={userStatsMangaUnit()} state={userStatsLengthMetric()} setState={setUserStatsLengthMetric} />
           </div>
         </div>
-        <DraggableScrollContainerScoped2>
+        <DraggableScrollContainerScoped bars>
           <ol>
             <For each={props.data}>{stat => (
               <li>
-                <p class="length">{stat.length || "Unknown"}</p>
-                <div style={{height: `${stat[metric()] / max() * 85}%`}}></div>
-                <p>
-                  <Show when={metric() === "minutesWatched"} fallback={numberCommas(stat[metric()])}>
-                    {numberCommas(Math.ceil(stat[metric()] / 60))}
-                  </Show>
-                </p>
+                <A scoped noScroll draggable={false} class="bar-link" href={statsListUrl(props.source, { length: stat.length })} onClick={openList}>
+                  <p>{stat.length}</p>
+                  <div style={{height: `${stat[metric()] / (max() || 1) * 85}%`}}></div>
+                  <p>
+                    <Show when={metric() === "minutesWatched"} fallback={numberCommas(stat[metric()])}>
+                      {numberCommas(Math.ceil(stat[metric()] / 60))}
+                    </Show>
+                  </p>
+                </A>
               </li>
             )}</For>
           </ol>
-        </DraggableScrollContainerScoped2>
+        </DraggableScrollContainerScoped>
       </section>
     </Show>
   );

@@ -1,21 +1,22 @@
-import { useSearchParams } from "@solidjs/router";
-import { createEffect, createMemo, createSignal, Show } from "solid-js";
+import { useParams, useSearchParams } from "@solidjs/router";
+import { createEffect, createMemo, createSignal, Show, untrack } from "solid-js";
 import { createStore } from "solid-js/store";
 import { queries } from "@/api/api.js";
 import { createAnilistFetcher, sendAnilistFetcher } from "@/api/fetcherUtils.js";
-import { FilterSearchInput, MobileSearchBar } from "@/components/filters/FilterLayout.scoped.jsx";
 import { LoaderCircle } from "@/components/LoaderCircle.scoped.jsx";
 import { Button, ButtonGroup } from "@/components/ui/Button.scoped.jsx";
 import { StatGroupVirtualGrid } from "@/pages/User/Stats/Groups/StatGroupVirtualGrid.scoped.jsx";
 import { SortHeaderButtons } from "@/pages/User/Stats/SortHeaderButtons.scoped.jsx";
 import { setUserStatsSort, setUserStatsVoiceActorView, userStatsSort, userStatsVoiceActorView } from "@/state/globalState.js";
-import { useResponsive, useUser } from "@/state/providers.js";
+import { useUser } from "@/state/providers.js";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
 import { fuse } from "@/utils/stringUtils.js";
 import { arrayUtils } from "@/utils/utils.js";
+import { statsUserColor } from "@/utils/userStatsUtils.js";
 import { StatPersonItem } from "./StatPersonItem.scoped.jsx";
 import "./StatPeople.scoped.css";
 import { createPageLoading } from "@/state/pageHeight";
+import { createDelayedLoading } from "@/hooks/createDelayedLoading.js";
 
 const METRICS = {
   anime: ["count", "meanScore", "minutesWatched"],
@@ -29,31 +30,38 @@ const requestedIds = { media: new Set(), characters: new Set() };
 const [cardStore, setCardStore] = createStore({ media: {}, characters: {} });
 
 export function StatPeople(props) {
+  const params = useParams();
   const { user } = useUser();
+  const userName = createMemo(() => user().name);
   const [peopleData, setPeopleData] = createSignal();
 
   const [peopleLoading, setPeopleLoading] = createSignal(false);
-  createPageLoading(() => peopleLoading() && peopleData()?.type !== props.type);
+  const peopleOutdated = () => peopleData()?.type !== props.type || peopleData().userName.toLowerCase() !== params.name.toLowerCase();
+  createPageLoading(() => peopleLoading() && peopleOutdated());
+  // People that failed to load have no data and aren't loading
+  const loaderVisible = createDelayedLoading(() => peopleOutdated() && (!!peopleData() || peopleLoading()));
   const peopleController = createCleanUpAbortController();
   let peopleFetcher;
-  let previousUserName;
   createEffect(() => {
     const signal = peopleController.abortAndRenew();
     const { type, group } = props;
-    const { name } = user();
-    if (previousUserName !== name) setPeopleData(undefined);
-    previousUserName = name;
+    const name = userName();
 
     if (group === "voiceActors") peopleFetcher = createAnilistFetcher(queries.anilistGetUserAnimeVoiceActors, { name }, signal);
     else if (type === "anime") peopleFetcher = createAnilistFetcher(queries.anilistGetUserAnimeStaff, { name }, signal);
     else peopleFetcher = createAnilistFetcher(queries.anilistGetUserMangaStaff, { name }, signal);
 
-    sendAnilistFetcher(peopleFetcher, {
+    const fetcher = peopleFetcher;
+    sendAnilistFetcher(fetcher, {
       name: "Anilist user " + props.title.toLowerCase() + " stats",
       sessionCache: false,
       onFetch: () => peopleController.disable(),
       onStart: () => setPeopleLoading(true),
-      onStop: () => setPeopleLoading(false),
+      onStop: () => {
+        setPeopleLoading(false);
+        // The people of the previous user are kept only until the people of this user are loaded or they fail to load
+        if (fetcher === peopleFetcher && peopleOutdated()) setPeopleData(undefined);
+      },
       setValue: (res, { fetcher: f }) => {
         if (f.cacheKey !== peopleFetcher.cacheKey) return;
         const statistics = res.data.data.User.statistics[type];
@@ -75,13 +83,13 @@ export function StatPeople(props) {
           sorted[metric].forEach((person, i) => person.ranks[metric] = i + 1);
         }
         const { count, minutesWatched, chaptersRead } = statistics;
-        setPeopleData({ type, totals: { count, minutesWatched, chaptersRead }, sorted });
+        setPeopleData({ type, userName: name, userColor: untrack(() => statsUserColor(user())), totals: { count, minutesWatched, chaptersRead }, sorted });
       }
     });
   });
 
   return (
-    <div class="people-container" classList={{ loading: peopleData()?.type !== props.type }}>
+    <div class="people-container" classList={{ loading: loaderVisible() }} style={{ "--user-color": peopleData()?.userColor }}>
       <LoaderCircle scoped class="loader-circle" />
       <Show when={peopleData()}>
         <StatPeopleList title={props.title} type={peopleData().type} totals={peopleData().totals} sorted={peopleData().sorted} characters={props.characters} />
@@ -91,9 +99,7 @@ export function StatPeople(props) {
 }
 
 function StatPeopleList(props) {
-  const { isMobilLarge } = useResponsive();
   const [searchParams] = useSearchParams();
-  const [section, setSection] = createSignal();
   const sort = () => userStatsSort() === "planned" ? "count" : userStatsSort();
   const view = () => props.characters ? userStatsVoiceActorView() : "media";
   const metric = () => {
@@ -155,7 +161,7 @@ function StatPeopleList(props) {
   };
 
   return (
-    <section class="people" ref={setSection}>
+    <section class="people">
       <div class="section-header">
         <h2>{props.title}</h2>
         <div class="settings">
@@ -168,13 +174,6 @@ function StatPeopleList(props) {
           <SortHeaderButtons type={props.type} state={sort()} setState={setUserStatsSort} />
         </div>
       </div>
-      <Show when={isMobilLarge()} fallback={
-        <div class="search">
-          <FilterSearchInput scrollTarget={section()} focusShortcut />
-        </div>
-      }>
-        <MobileSearchBar scrollTarget={section()} focusShortcut />
-      </Show>
       <Show when={shownPeople().length} fallback={
         <p class="empty">
           <Show when={searchRegex()} fallback={"No " + props.title.toLowerCase() + "."}>No {props.title.toLowerCase()} match the search.</Show>

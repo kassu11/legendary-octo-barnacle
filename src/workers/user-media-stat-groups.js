@@ -23,7 +23,7 @@ function searchGroups(search) {
 const MEDIA_PER_GROUP = 5;
 
 function createGroupSet() {
-  return { totals: { count: 0, minutesWatched: 0, chaptersRead: 0 }, groups: {} };
+  return { totals: { count: 0, minutesWatched: 0, chaptersRead: 0, volumesRead: 0 }, groups: {} };
 }
 
 function createGroup({ name, id }) {
@@ -34,6 +34,7 @@ function createGroup({ name, id }) {
     meanScore: 0,
     minutesWatched: 0,
     chaptersRead: 0,
+    volumesRead: 0,
     mediaIds: [],
     ranks: {},
     scoreSum: 0,
@@ -49,22 +50,19 @@ function calculateGroups(entries, type) {
 
   for (const entry of entries) {
     entryById.set(entry.id, entry);
-    const isPlanned = entry.status === "PLANNING";
-    const set = isPlanned ? planned : started;
-    const minutesWatched = isPlanned
-      ? entry.episodes * entry.duration
-      : (entry.progress + entry.repeat * (entry.episodes || entry.progress)) * entry.duration;
-    const chaptersRead = isPlanned ? entry.chapters : entry.progress + entry.repeat * (entry.chapters || entry.progress);
+    const set = entry.status === "PLANNING" ? planned : started;
 
     set.totals.count++;
-    set.totals.minutesWatched += minutesWatched;
-    set.totals.chaptersRead += chaptersRead;
+    set.totals.minutesWatched += entry.minutes;
+    set.totals.chaptersRead += entry.chapters;
+    set.totals.volumesRead += entry.volumes;
 
     for (const groupInfo of entry.groups) {
       const group = set.groups[groupInfo.name] ??= createGroup(groupInfo);
       group.count++;
-      group.minutesWatched += minutesWatched;
-      group.chaptersRead += chaptersRead;
+      group.minutesWatched += entry.minutes;
+      group.chaptersRead += entry.chapters;
+      group.volumesRead += entry.volumes;
       group.mediaIds.push(entry.id);
       if (entry.score > 0) {
         group.scoreSum += entry.score;
@@ -87,7 +85,7 @@ function calculateGroups(entries, type) {
     }
     // The sorted lists have the same group objects, and the message keeps them as the same objects
     const sorted = {};
-    for (const metric of ["count", "meanScore", type === "anime" ? "minutesWatched" : "chaptersRead"]) {
+    for (const metric of ["count", "meanScore", ...(type === "anime" ? ["minutesWatched"] : ["chaptersRead", "volumesRead"])]) {
       sorted[metric] = groups.toSorted((a, b) => b[metric] - a[metric] || a.name.localeCompare(b.name));
       sorted[metric].forEach((group, i) => group.ranks[metric] = i + 1);
     }

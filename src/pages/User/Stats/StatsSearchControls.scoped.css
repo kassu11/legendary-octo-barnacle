@@ -1,0 +1,21 @@
+@layer layout {
+  .stats-search-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+
+    /* On mobile the controls are fixed to the bottom of the screen, so the row is empty without active queries */
+    &.empty {
+      display: contents;
+    }
+
+    .search {
+      width: min(100%, 26rem);
+      justify-self: center;
+    }
+  }
+
+  .stats-filters {
+    --select-padding: .35em .5em;
+  }
+}

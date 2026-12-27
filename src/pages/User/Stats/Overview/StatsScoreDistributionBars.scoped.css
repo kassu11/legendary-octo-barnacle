@@ -43,9 +43,15 @@
       list-style: none;
 
       li {
+        width: 100%;
+      }
+
+      .bar-link {
         display: flex;
         flex-direction: column-reverse;
-        width: 100%;
+        height: 100%;
+        color: var(--text);
+        text-decoration: none;
         text-align: center;
         font-variant-numeric: tabular-nums;
 
@@ -74,7 +80,11 @@
           margin-inline: auto;
           border-radius: 4px 4px 0 0;
           background-color: var(--user-color);
-          transition: height .7s;
+          transition: height .7s, filter .2s;
+        }
+
+        &:is(:hover, :focus-visible) div {
+          filter: brightness(1.25);
         }
       }
     }

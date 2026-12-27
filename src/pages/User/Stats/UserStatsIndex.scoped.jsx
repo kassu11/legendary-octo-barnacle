@@ -1,8 +1,11 @@
-import { A, Navigate, useMatch, useParams, useResolvedPath } from "@solidjs/router";
-import { createEffect, For } from "solid-js";
+import { A, Navigate, useMatch, useParams, useResolvedPath, useSearchParams } from "@solidjs/router";
+import { createEffect, createSignal, For, Show } from "solid-js";
 import { useUser } from "@/state/providers.js";
 import { setUserStatsPage, setUserStatsType, userStatsPage } from "@/state/globalState.js";
 import { MEDIA_TYPES, STATS_PAGES } from "@/constants/pageTypes.js";
+import { arrayUtils } from "@/utils/utils.js";
+import { STATS_FILTER_PARAMS } from "@/utils/userStatsUtils.js";
+import { StatsSearchControls } from "./StatsSearchControls.scoped.jsx";
 import "./UserStatsIndex.scoped.css";
 
 const pageExistsForType = (page, type) => !!page && (!page.animeOnly || type === "anime");
@@ -16,11 +19,12 @@ export function StatsDefaultPage() {
 export function Stats(props) {
   const params = useParams();
   const { user } = useUser();
+  const [content, setContent] = createSignal();
   createEffect(()=> {
     document.title = `${user().name} stats - LOB`;
   });
 
-  const statsPath = useResolvedPath(() => "/user/" + user().name + "/:type/stats/:page");
+  const statsPath = useResolvedPath(() => "/user/" + params.name + "/:type/stats/:page");
   const pageMatch = useMatch(statsPath);
   const selectedPage = () => STATS_PAGES.find(page => page.id === pageMatch()?.params.page);
 
@@ -31,13 +35,24 @@ export function Stats(props) {
     setUserStatsPage(page.id);
   });
 
+  const [searchParams] = useSearchParams();
+  // Anime and manga have different formats, so the format is kept only between the pages of the same type
+  const filterQuery = type => {
+    const urlParams = new URLSearchParams();
+    for (const name of STATS_FILTER_PARAMS) {
+      if (name === "format" && type !== params.type) continue;
+      for (const value of arrayUtils.wrapToArray(searchParams[name])) urlParams.append(name, value);
+    }
+    return urlParams.size ? "?" + urlParams : "";
+  };
+
   const typeHref = type => {
     const page = pageExistsForType(selectedPage(), type) ? selectedPage().id : "overview";
-    return "/user/" + user().name + "/" + type + "/stats/" + page;
+    return "/user/" + params.name + "/" + type + "/stats/" + page + filterQuery(type);
   };
   const pageHref = page => {
     const type = page.animeOnly ? "anime" : params.type;
-    return "/user/" + user().name + "/" + type + "/stats/" + page.id;
+    return "/user/" + params.name + "/" + type + "/stats/" + page.id + filterQuery(type);
   };
 
   return (
@@ -62,7 +77,10 @@ export function Stats(props) {
           )}</For>
         </ul>
       </nav>
-      <div class="content">
+      <Show when={selectedPage()}>
+        <StatsSearchControls type={params.type} noSearch={selectedPage().id === "overview"} noFilters={!selectedPage().filterable} scrollTarget={content()} />
+      </Show>
+      <div class="content" ref={setContent}>
         {props.children}
       </div>
     </div>

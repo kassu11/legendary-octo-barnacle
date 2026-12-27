@@ -1,19 +1,18 @@
 import { Link } from "@/components/ui/Link.scoped.jsx";
-import { createEffect, createSignal, For, Match, Show, Switch } from "solid-js";
-import { useUser } from "@/state/providers.js";
+import { createMemo, For, Match, Show, Switch } from "solid-js";
+import { userStatsMangaUnit } from "@/state/globalState.js";
+import { statsListUrl } from "@/pages/User/Stats/statsListUrl.js";
 import { capitalize, countryNameFromCountryCode, formatMediaFormat, numberCommas } from "@/utils/formatUtils.js";
-import { COMBINED_LIST } from "@/constants/mediaLists.js";
 import { DistributionFooterScoped } from "./DistributionFooter.scoped.jsx";
 import "./StatsDistributionLists.scoped.css";
 import { scrollToSubNavigationOnOpen } from "@/hooks/createSubNavigationScroll";
 
 export function StatsDistributionListsScoped(props) {
-  const [formats, setFormats] = createSignal();
-  const {user} = useUser();
-
-  createEffect(() => {
-    setFormats(props.formats.reduce((acc, v) => acc + v.count, 0));
-  });
+  const countSum = groups => groups.reduce((sum, group) => sum + group.count, 0);
+  const formatTotal = createMemo(() => countSum(props.formats));
+  const statusTotal = createMemo(() => countSum(props.statuses));
+  const countryTotal = createMemo(() => countSum(props.countries));
+  const countVolumes = () => userStatsMangaUnit() === "volumesRead";
 
   return (
     <Show when={props.formats.length || props.statuses.length || props.countries.length}>
@@ -27,14 +26,14 @@ export function StatsDistributionListsScoped(props) {
                   <div>
                     <div class="container">
                       <Link scoped class="title" noScroll onClick={e => scrollToSubNavigationOnOpen(e.currentTarget.pathname)}
-                         href={"/user/" + user().name + "/" + props.type + "/list?format=" + encodeURIComponent(format.format) + "&list=" + COMBINED_LIST + "&userStatus=-PLANNING"}>{formatMediaFormat(format.format)}</Link>
+                         href={statsListUrl(props.source, { format: format.format })}>{formatMediaFormat(format.format)}</Link>
                       <p class="score">{format.meanScore || ""}</p>
                     </div>
-                    <DistributionFooterScoped type={props.type} stats={format} volumesRead={format.format === "NOVEL" ? format.volumesRead : undefined}/>
+                    <DistributionFooterScoped type={props.type} stats={format} volumes={countVolumes() || format.format === "NOVEL"}/>
                   </div>
                   <div class="right">
-                    <p class="percent">{(format.count / formats() * 100).toFixed(2)}%</p>
-                    <p class="count">{numberCommas(format.count)}/{formats()}</p>
+                    <p class="percent">{(format.count / formatTotal() * 100).toFixed(2)}%</p>
+                    <p class="count">{numberCommas(format.count)}/{numberCommas(formatTotal())}</p>
                   </div>
                 </li>
               )}</For>
@@ -49,7 +48,7 @@ export function StatsDistributionListsScoped(props) {
                 <li>
                   <div>
                     <div class="container">
-                      <Link scoped class="title" noScroll onClick={e => scrollToSubNavigationOnOpen(e.currentTarget.pathname)} href={"/user/" + user().name + "/" + props.type + "/list?userStatus=" + encodeURIComponent(status.status) + "&list=" + COMBINED_LIST}>
+                      <Link scoped class="title" noScroll onClick={e => scrollToSubNavigationOnOpen(e.currentTarget.pathname)} href={statsListUrl(props.source, { userStatus: status.status })}>
                         <Switch fallback={capitalize(status.status)}>
                           <Match when={status.status === "CURRENT"}>
                             <Switch>
@@ -67,11 +66,11 @@ export function StatsDistributionListsScoped(props) {
                       </Link>
                       <p class="score">{status.meanScore || ""}</p>
                     </div>
-                    <DistributionFooterScoped type={props.type} stats={status}/>
+                    <DistributionFooterScoped type={props.type} stats={status} volumes={countVolumes()}/>
                   </div>
                   <div class="right">
-                    <p class="percent">{(status.count / formats() * 100).toFixed(2)}%</p>
-                    <p class="count">{numberCommas(status.count)}/{formats()}</p>
+                    <p class="percent">{(status.count / statusTotal() * 100).toFixed(2)}%</p>
+                    <p class="count">{numberCommas(status.count)}/{numberCommas(statusTotal())}</p>
                   </div>
                 </li>
               )}</For>
@@ -87,14 +86,14 @@ export function StatsDistributionListsScoped(props) {
                   <div>
                     <div class="container">
                       <Link scoped class="title" noScroll onClick={e => scrollToSubNavigationOnOpen(e.currentTarget.pathname)}
-                         href={"/user/" + user().name + "/" + props.type + "/list?countryOfOrigin=" + encodeURIComponent(country.country) + "&list=" + COMBINED_LIST + "&userStatus=-PLANNING"}>{countryNameFromCountryCode(country.country)}</Link>
+                         href={statsListUrl(props.source, { countryOfOrigin: country.country })}>{countryNameFromCountryCode(country.country)}</Link>
                       <p class="score">{country.meanScore || ""}</p>
                     </div>
-                    <DistributionFooterScoped type={props.type} stats={country}/>
+                    <DistributionFooterScoped type={props.type} stats={country} volumes={countVolumes()}/>
                   </div>
                   <div class="right">
-                    <p class="percent">{(country.count / formats() * 100).toFixed(2)}%</p>
-                    <p class="count">{numberCommas(country.count)}/{formats()}</p>
+                    <p class="percent">{(country.count / countryTotal() * 100).toFixed(2)}%</p>
+                    <p class="count">{numberCommas(country.count)}/{numberCommas(countryTotal())}</p>
                   </div>
                 </li>
               )}</For>

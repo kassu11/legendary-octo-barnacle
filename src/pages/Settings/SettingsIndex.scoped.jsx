@@ -3,7 +3,7 @@ import { A } from "@solidjs/router";
 import { Button } from "@/components/ui/Button.scoped.jsx";
 import { FilterSelect } from "@/components/filters/FilterSelect.scoped.jsx";
 import { ToggleButton } from "@/components/filters/TwoStateToggle.scoped.jsx";
-import { ChartIcon, ExternalLinkIcon, GitBranchIcon, HeartOutlineIcon, GroupIcon, LanguageIcon, LayoutGridIcon, PinIcon, PlayerMediumIcon, SeasonIcon, SortIcon, StartDateIcon, EditIcon, TvOutlineIcon } from "@/assets/icons.jsx";
+import { ChartIcon, ExternalLinkIcon, GitBranchIcon, HeartOutlineIcon, GroupIcon, LanguageIcon, LayoutGridIcon, PinIcon, PlayerMediumIcon, ProgressIcon, RepeatOutlineIcon, SeasonIcon, SortIcon, StartDateIcon, EditIcon, TvOutlineIcon } from "@/assets/icons.jsx";
 import { useAuthentication } from "@/state/providers";
 import { addApplicationNotification } from "@/state/notifications";
 import { clearIndexedDBStore } from "@/utils/indexedDBUtils";
@@ -27,10 +27,13 @@ import {
   setUserFavouritesType,
   setUserMediaListAutoSave,
   setUserMediaListCardStyle,
+  setUserStatsIncludeRepeats,
   setUserStatsPage,
   setUserStatsLengthMetric,
+  setUserStatsMangaUnit,
   setUserStatsReleaseYearMetric,
   setUserStatsScoreMetric,
+  setUserStatsSeasonMetric,
   setUserStatsSort,
   setUserStatsStartYearMetric,
   setUserStatsVoiceActorView,
@@ -41,10 +44,13 @@ import {
   userFavouritesType,
   userMediaListAutoSave,
   userMediaListCardStyle,
+  userStatsIncludeRepeats,
   userStatsPage,
   userStatsLengthMetric,
+  userStatsMangaUnit,
   userStatsReleaseYearMetric,
   userStatsScoreMetric,
+  userStatsSeasonMetric,
   userStatsSort,
   userStatsStartYearMetric,
   userStatsVoiceActorView,
@@ -79,6 +85,11 @@ const SCORE_METRIC_OPTIONS = [
 const CHART_METRIC_OPTIONS = [
   ...SCORE_METRIC_OPTIONS,
   { id: "meanScore", description: "Mean score" },
+];
+
+const MANGA_UNIT_OPTIONS = [
+  { id: "chaptersRead", description: "Chapters" },
+  { id: "volumesRead", description: "Volumes" },
 ];
 
 const STATS_SORT_OPTIONS = [
@@ -222,6 +233,9 @@ export function SettingsPage() {
           <FilterSelect radio autoClose param="lengthMetric" noEscapeCancel tooltip="What the episode and chapter count chart counts" each={CHART_METRIC_OPTIONS} value={[userStatsLengthMetric()]} onPick={setUserStatsLengthMetric} icon={<ChartIcon />} button="Length Chart" />
           <FilterSelect radio autoClose param="releaseYearMetric" noEscapeCancel tooltip="What the release year chart counts" each={CHART_METRIC_OPTIONS} value={[userStatsReleaseYearMetric()]} onPick={setUserStatsReleaseYearMetric} icon={<ChartIcon />} button="Release Year Chart" />
           <FilterSelect radio autoClose param="startYearMetric" noEscapeCancel tooltip="What the watch and read year chart counts" each={CHART_METRIC_OPTIONS} value={[userStatsStartYearMetric()]} onPick={setUserStatsStartYearMetric} icon={<ChartIcon />} button="Watch Year Chart" />
+          <FilterSelect radio autoClose param="seasonMetric" noEscapeCancel tooltip="What the release season chart counts" each={CHART_METRIC_OPTIONS} value={[userStatsSeasonMetric()]} onPick={setUserStatsSeasonMetric} icon={<ChartIcon />} button="Release Season Chart" />
+          <FilterSelect radio autoClose param="mangaUnit" noEscapeCancel tooltip="Count the manga progress in chapters or volumes" each={MANGA_UNIT_OPTIONS} value={[userStatsMangaUnit()]} onPick={setUserStatsMangaUnit} icon={<ProgressIcon />} button="Manga Progress" />
+          <ToggleButton checked={userStatsIncludeRepeats()} icon={<RepeatOutlineIcon />} label="Count repeats" tooltip="Count rewatches and rereads in the watch time, chapters and volumes" onChange={() => setUserStatsIncludeRepeats(!userStatsIncludeRepeats())} />
         </div>
       </section>
 

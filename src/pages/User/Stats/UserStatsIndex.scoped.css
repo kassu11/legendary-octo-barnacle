@@ -28,14 +28,12 @@
       }
 
       .types {
+        flex: none;
+        align-self: start;
         padding: 3px;
         gap: 2px;
         border-radius: 999px;
         background: var(--bg);
-
-        @media (width < 40em) {
-          align-self: start;
-        }
 
         .type-link {
           display: block;
@@ -97,6 +95,7 @@
     }
 
     .content {
+      scroll-margin-top: var(--user-page-scroll-margin);
       --scoped-bleed: calc((100vw - 100%) / 2);
       overflow: auto;
       display: flex;

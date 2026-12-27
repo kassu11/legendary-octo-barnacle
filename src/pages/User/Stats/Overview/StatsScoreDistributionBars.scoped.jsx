@@ -1,21 +1,23 @@
 import { Button, ButtonGroup } from "@/components/ui/Button.scoped.jsx";
-import { createEffect, createSignal, For, Match, Show, Switch } from "solid-js";
-import { DraggableScrollContainerScoped2 } from "./DraggableScrollContainer.scoped.jsx";
+import { A } from "@solidjs/router";
+import { createMemo, For, Match, Show, Switch } from "solid-js";
+import { DraggableScrollContainerScoped } from "./DraggableScrollContainer.scoped.jsx";
 import { numberCommas } from "@/utils/formatUtils.js";
-import { setUserStatsScoreMetric, userStatsScoreMetric } from "@/state/globalState.js";
+import { setUserStatsScoreMetric, userStatsMangaUnit, userStatsScoreMetric } from "@/state/globalState.js";
+import { statsListUrl } from "@/pages/User/Stats/statsListUrl.js";
+import { scrollToSubNavigationOnOpen } from "@/hooks/createSubNavigationScroll";
 import "./StatsScoreDistributionBars.scoped.css";
 
 export function StatsScoreDistributionBarsScoped(props) {
   const metric = () => {
-    if (userStatsScoreMetric() === "progress") return props.type === "anime" ? "minutesWatched" : "chaptersRead";
+    if (userStatsScoreMetric() === "progress") return props.type === "anime" ? "minutesWatched" : userStatsMangaUnit();
     return userStatsScoreMetric();
   };
-  const [max, setMax] = createSignal(0);
-
-  createEffect(() => {
-    const maxValue = props.data.reduce((acc, v) => Math.max(acc, v[metric()]), 0);
-    setMax(maxValue);
-  });
+  // A click that ends a drag is prevented
+  const openList = e => {
+    if (!e.defaultPrevented) scrollToSubNavigationOnOpen(e.currentTarget.pathname);
+  };
+  const max = createMemo(() => props.data.reduce((acc, stat) => Math.max(acc, stat[metric()]), 0));
 
   return (
     <Show when={props.data.length}>
@@ -35,27 +37,29 @@ export function StatsScoreDistributionBarsScoped(props) {
                   <Button choice aria-pressed={userStatsScoreMetric() === "progress"} onClick={() => setUserStatsScoreMetric("progress")}>Hours Watched</Button>
                 </Match>
                 <Match when={props.type === "manga"}>
-                  <Button choice aria-pressed={userStatsScoreMetric() === "progress"} onClick={() => setUserStatsScoreMetric("progress")}>Chapters Read</Button>
+                  <Button choice aria-pressed={userStatsScoreMetric() === "progress"} onClick={() => setUserStatsScoreMetric("progress")}>{userStatsMangaUnit() === "volumesRead" ? "Volumes Read" : "Chapters Read"}</Button>
                 </Match>
               </Switch>
             </ButtonGroup>
           </div>
         </div>
-        <DraggableScrollContainerScoped2>
+        <DraggableScrollContainerScoped bars>
           <ol>
             <For each={props.data}>{stat => (
               <li>
-                <p>{stat.score}</p>
-                <div style={{height: `${stat[metric()] / max() * 85}%`}}></div>
-                <p>
-                  <Show when={metric() === "minutesWatched"} fallback={numberCommas(stat[metric()])}>
-                    {numberCommas(Math.ceil(stat[metric()] / 60))}
-                  </Show>
-                </p>
+                <A scoped noScroll draggable={false} class="bar-link" href={statsListUrl(props.source, { scoreRange: stat.score })} onClick={openList}>
+                  <p>{stat.score}</p>
+                  <div style={{height: `${stat[metric()] / (max() || 1) * 85}%`}}></div>
+                  <p>
+                    <Show when={metric() === "minutesWatched"} fallback={numberCommas(stat[metric()])}>
+                      {numberCommas(Math.ceil(stat[metric()] / 60))}
+                    </Show>
+                  </p>
+                </A>
               </li>
             )}</For>
           </ol>
-        </DraggableScrollContainerScoped2>
+        </DraggableScrollContainerScoped>
       </section>
     </Show>
   );

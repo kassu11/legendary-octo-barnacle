@@ -8,28 +8,26 @@
       z-index: 1;
       justify-self: center;
       margin-top: 5rem;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .2s, visibility .2s;
       --loader-size: 5rem;
       --loader-border-size: .5rem;
     }
 
-    &:not(.loading) .loader-circle {
-      display: none;
-    }
-
-    /* Fast loads don't show the loading state, it only shows after a delay and doesn't fade */
     &.loading {
       .loader-circle {
-        transition: display 0s .2s;
-        transition-behavior: allow-discrete;
+        opacity: 1;
+        visibility: visible;
       }
 
       .groups {
         opacity: .5;
-        transition: opacity 0s .2s;
       }
     }
 
     .groups {
+      transition: opacity .2s;
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       gap: 1rem;
@@ -64,11 +62,6 @@
             scrollbar-width: none;
           }
         }
-      }
-
-      .search {
-        width: min(100%, 26rem);
-        justify-self: center;
       }
 
       .empty {

@@ -1,10 +1,13 @@
 import { fuse } from "@/utils/stringUtils.js";
 import { COMBINED_LIST } from "@/constants/mediaLists.js";
 import { skipAiredEpisodes } from "@/utils/timeUtils.js";
+import { lengthGroup, maxScores, scoreGroup } from "@/utils/userStatsUtils.js";
 
 // The list data is sent only when it changes. Filter changes send only the filters, and the result has the indexes of the entries
 let entries = [];
 let lists = [];
+let mediaType;
+let scoreFormat;
 
 onmessage = ({ data: { data, type, ...filtering } }) => {
   const prepared = data ? prepareMediaListData(data, type) : undefined;
@@ -12,7 +15,7 @@ onmessage = ({ data: { data, type, ...filtering } }) => {
   postMessage({ prepared, ...result }, result.lists.map(list => list.entryIds.buffer));
 }
 
-const tokenFilters = ["format", "status", "countryOfOrigin", "year", "season", "startedYear", "completedYear", "genre", "userStatus", "studio", "tag"];
+const tokenFilters = ["format", "status", "countryOfOrigin", "length", "year", "season", "seasonYear", "scoreRange", "startedYear", "completedYear", "genre", "userStatus", "studio", "tag"];
 
 // Excluded values have a "-" prefix
 function parseTokens(tokens) {
@@ -34,7 +37,9 @@ function prepareMediaListData(listData, type) {
   const studiosSet = new Set();
   const startedYears = new Set();
   const completedYears = new Set();
-  const maxScore = maxScores[listData.user.mediaListOptions.scoreFormat] ?? 10;
+  mediaType = type;
+  scoreFormat = listData.user.mediaListOptions.scoreFormat;
+  const maxScore = maxScores[scoreFormat] ?? 10;
   const now = Date.now() / 1000;
   const indecies = {};
   entries = [];
@@ -143,8 +148,6 @@ function generateSortFunction(sort) {
   };
 }
 
-const maxScores = { POINT_100: 100, POINT_10_DECIMAL: 10, POINT_10: 10, POINT_5: 5, POINT_3: 3 };
-
 // Same order as localeCompare, but much faster when the list has many titles to compare
 const titleCollator = new Intl.Collator();
 
@@ -193,6 +196,15 @@ function filter(entry, filterObject) {
     return false;
   }
   if (!matchesAny(filterObject.season, season => season === entry.media.season)) {
+    return false;
+  }
+  if (!matchesAny(filterObject.seasonYear, year => year === String(entry.media.seasonYear))) {
+    return false;
+  }
+  if (!matchesAny(filterObject.length, length => length === lengthGroup(entry.media, mediaType))) {
+    return false;
+  }
+  if (!matchesAny(filterObject.scoreRange, score => entry.score > 0 && score === String(scoreGroup(entry.score, scoreFormat)))) {
     return false;
   }
   if (!matchesToggle(filterObject.isAdult, !!entry.media.isAdult)) {

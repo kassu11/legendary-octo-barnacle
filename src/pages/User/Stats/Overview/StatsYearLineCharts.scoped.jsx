@@ -1,37 +1,38 @@
-import { createEffect, createMemo, createSignal, For, on, Show } from "solid-js";
+import { createEffect, createMemo, For, on, Show } from "solid-js";
 import { useHref, useResolvedPath } from "@solidjs/router";
-import { useUser } from "@/state/providers.js";
-import { COMBINED_LIST } from "@/constants/mediaLists.js";
+import { userStatsMangaUnit } from "@/state/globalState.js";
+import { scrollToSubNavigationOnOpen } from "@/hooks/createSubNavigationScroll";
+import { statsListUrl } from "@/pages/User/Stats/statsListUrl.js";
 import { useWidth } from "./useWidth.jsx";
 import { DraggableScrollContainerScoped } from "./DraggableScrollContainer.scoped.jsx";
-import { numberCommas } from "@/utils/formatUtils.js";
+import { capitalize, numberCommas } from "@/utils/formatUtils.js";
 import { SortHeaderButtons } from "@/pages/User/Stats/SortHeaderButtons.scoped.jsx";
 import { numberUtils } from "@/utils/utils.js";
 import "./StatsYearLineCharts.scoped.css";
 
+/**
+ * @param {Object} props
+ * @param {Object} props.source What the stats were calculated from, see statsListUrl
+ * @param {string} props.listParam Search param of the media list that filters by the year of the point
+ * @param {{ year: number, season?: string }[]} props.data
+ */
 export function StatsYearLineChartsScoped(props) {
   let container;
-  const [max, setMax] = createSignal(0);
   const containerWidth = useWidth(() => container);
   const metric = () => {
-    if (props.sort === "progress") return props.type === "anime" ? "minutesWatched" : "chaptersRead";
+    if (props.sort === "progress") return props.type === "anime" ? "minutesWatched" : userStatsMangaUnit();
     return props.sort;
   };
-  const { user } = useUser();
+  const max = createMemo(() => props.data.reduce((acc, stat) => Math.max(acc, stat[metric()]), 0));
 
   const inlinePadding = 32;
   const topPadding = 64;
   const bottomPadding = 48;
-  const width = () => Math.max(50, containerWidth() / props.data.length);
+  const width = () => Math.max(56, containerWidth() / props.data.length);
   const getX = (x) => inlinePadding + x * width();
-  const getY = (stat) => Math.ceil((1 - stat / max()) * 200 + topPadding);
+  const getY = (stat) => Math.ceil((1 - stat / (max() || 1)) * 200 + topPadding);
 
-  createEffect(() => {
-    const maxValue = props.data.reduce((acc, v) => Math.max(acc, v[metric()]), 0);
-    setMax(maxValue);
-  });
-
-  createEffect(on(containerWidth, () => {
+  createEffect(on([containerWidth, () => props.data], () => {
     container?.classList.add("no-motion");
 
     setTimeout(() => {
@@ -62,7 +63,7 @@ export function StatsYearLineChartsScoped(props) {
         <div class="section-header">
           <h2>{props.heading}</h2>
           <div class="settings">
-            <SortHeaderButtons type={props.type} state={props.sort} setState={props.setSort} />
+            <SortHeaderButtons type={props.type} mangaUnit={userStatsMangaUnit()} state={props.sort} setState={props.setSort} />
           </div>
         </div>
         <DraggableScrollContainerScoped>
@@ -72,12 +73,15 @@ export function StatsYearLineChartsScoped(props) {
                   pointer-events="all"/>
             <path d={path()} stroke="black" stroke-width="5" fill="transparent"/>
             <For each={props.data}>{(year, i) => {
-              const yearValue = year.releaseYear || year.startYear;
-              const href = useHref(useResolvedPath(() => "/user/" + user().name + "/" + props.type + "/list?" + props.listParam + "=" + yearValue + "&list=" + COMBINED_LIST + "&userStatus=-PLANNING"));
+              const href = useHref(useResolvedPath(() => statsListUrl(props.source, { [props.listParam]: year.year, ...(year.season && { season: year.season }) })));
+              // A click that ends a drag is prevented
+              const openList = e => {
+                if (!e.defaultPrevented) scrollToSubNavigationOnOpen(new URL(href(), window.location.origin).pathname);
+              };
 
               return (
                 <g class="item">
-                  <a href={href()} noscroll>
+                  <a href={href()} noscroll draggable={false} onClick={openList}>
                     <rect x={getX(i()) - width() / 2} y="0" width={width()} height="100%" fill="none" stroke="none"
                           pointer-events="all"/>
                     <circle cx={getX(i())} cy={getY(year[metric()])} r="6" pointer-events="none"/>
@@ -87,8 +91,10 @@ export function StatsYearLineChartsScoped(props) {
                         {numberCommas(Math.ceil(year[metric()] / 60))}
                       </Show>
                     </text>
-                    <text fill="currentColor" class="year" x={getX(i())} y={getY(0) + 29}
-                          text-anchor="middle">{yearValue}</text>
+                    <Show when={year.season}>
+                      <text class="year" x={getX(i())} y={getY(0) + 20} text-anchor="middle">{capitalize(year.season)}</text>
+                    </Show>
+                    <text class="year" x={getX(i())} y={getY(0) + (year.season ? 37 : 29)} text-anchor="middle">{year.year}</text>
                   </a>
                 </g>
               );

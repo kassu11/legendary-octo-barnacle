@@ -154,6 +154,9 @@ export function UserMediaList() {
   const isAdult = () => searchParams.isAdult;
   const year = multiParam("year");
   const season = multiParam("season");
+  const seasonYear = multiParam("seasonYear");
+  const length = multiParam("length");
+  const scoreRange = multiParam("scoreRange");
   const startedYear = multiParam("startedYear");
   const completedYear = multiParam("completedYear");
   const privateFilter = () => searchParams.private;
@@ -263,6 +266,9 @@ export function UserMediaList() {
         isAdult: isAdult(),
         year: year(),
         season: season(),
+        seasonYear: seasonYear(),
+        length: length(),
+        scoreRange: scoreRange(),
         startedYear: startedYear(),
         completedYear: completedYear(),
         private: privateFilter(),
@@ -455,6 +461,9 @@ export function UserMediaList() {
           isAdult={isAdult}
           year={year}
           season={season}
+          seasonYear={seasonYear}
+          length={length}
+          scoreRange={scoreRange}
           startedYear={startedYear}
           completedYear={completedYear}
           privateFilter={privateFilter}

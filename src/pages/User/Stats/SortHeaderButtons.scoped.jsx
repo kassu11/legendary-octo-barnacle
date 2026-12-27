@@ -1,6 +1,10 @@
 import { Button, ButtonGroup } from "@/components/ui/Button.scoped.jsx";
 import { Match, Show, Switch } from "solid-js";
 
+/**
+ * @param {Object} props
+ * @param {"chaptersRead" | "volumesRead"} [props.mangaUnit="chaptersRead"]
+ */
 export function SortHeaderButtons(props) {
   return (
     <ButtonGroup scrollable label="Metric">
@@ -15,7 +19,7 @@ export function SortHeaderButtons(props) {
           <Button choice aria-pressed={props.state === "progress"} onClick={() => props.setState("progress")}>Hours Watched</Button>
         </Match>
         <Match when={props.type === "manga"}>
-          <Button choice aria-pressed={props.state === "progress"} onClick={() => props.setState("progress")}>Chapters Read</Button>
+          <Button choice aria-pressed={props.state === "progress"} onClick={() => props.setState("progress")}>{props.mangaUnit === "volumesRead" ? "Volumes Read" : "Chapters Read"}</Button>
         </Match>
       </Switch>
       <Button choice aria-pressed={props.state === "meanScore"} onClick={() => props.setState("meanScore")}>Mean Score</Button>

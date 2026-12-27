@@ -119,6 +119,7 @@ function EditModeButton(props) {
  * Centered search bar with a button that shows the filters below it
  *
  * @param {Object} props
+ * @param {boolean} [props.noSearch] Only the filters button, with a label
  * @param {HTMLElement} [props.scrollTarget] Passed to the search input
  * @param {boolean} [props.searchFocusShortcut] Ctrl + F focuses the search input
  * @param {boolean} [props.searchAutofocus] Focuses the search input whenever this turns true
@@ -134,12 +135,15 @@ export function DesktopFilters(props) {
   return (
     <div class="desktop-filters">
       <div class="search-row">
-        <FilterSearchInput scrollTarget={props.scrollTarget} focusShortcut={props.searchFocusShortcut} autofocus={props.searchAutofocus} />
+        <Show when={!props.noSearch}>
+          <FilterSearchInput scrollTarget={props.scrollTarget} focusShortcut={props.searchFocusShortcut} autofocus={props.searchAutofocus} />
+        </Show>
         <Show when={props.editModeButton}>
           <EditModeButton editMode={props.editMode} onEditModeChange={props.onEditModeChange} />
         </Show>
-        <button class="filters-button" classList={{ open: filtersOpen() }} onClick={() => setFiltersOpen(open => !open)} aria-expanded={filtersOpen()} aria-label={filtersOpen() ? "Hide filters" : "Show filters"}>
+        <button class="filters-button" classList={{ open: filtersOpen(), labeled: props.noSearch }} onClick={() => setFiltersOpen(open => !open)} aria-expanded={filtersOpen()} aria-label={filtersOpen() ? "Hide filters" : "Show filters"}>
           <FiltersIcon scoped />
+          <Show when={props.noSearch}>Filters</Show>
           <Show when={props.filterCount}>
             <span class="count">{props.filterCount}</span>
           </Show>
@@ -173,6 +177,7 @@ export function MobileSearchBar(props) {
  *
  * @param {Object} props
  * @param {import("solid-js").JSX.Element} props.search
+ * @param {boolean} [props.noSearch] Only the filters button, with a label
  * @param {number} props.filterCount Shown on top of the filters button
  * @param {import("solid-js").JSX.Element} [props.action] Absolutely positioned against the bottom bar
  * @param {boolean} [props.editModeButton] Button next to the search input that toggles edit mode
@@ -188,12 +193,13 @@ export function MobileFilters(props) {
     <>
       <div class="bottom-bar">
         {props.action}
-        {props.search}
+        <Show when={!props.noSearch}>{props.search}</Show>
         <Show when={props.editModeButton}>
           <EditModeButton editMode={props.editMode} onEditModeChange={props.onEditModeChange} />
         </Show>
-        <button class="filters-button" onClick={() => setFiltersOpen(true)} aria-label="Open filters">
+        <button class="filters-button" classList={{ labeled: props.noSearch }} onClick={() => setFiltersOpen(true)} aria-label="Open filters">
           <FiltersIcon scoped />
+          <Show when={props.noSearch}>Filters</Show>
           <Show when={props.filterCount}>
             <span class="count">{props.filterCount}</span>
           </Show>

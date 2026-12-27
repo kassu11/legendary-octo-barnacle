@@ -1,44 +1,30 @@
-onmessage = ({ data: { data, type, cacheKey } }) => {
-  postMessage({ cacheKey, type, stats: calculateStats(data, type) });
+import { createStatsFilter, entryProgress, lengthGroup, lengthGroupNames, maxScores, scoreGroup } from "@/utils/userStatsUtils.js";
+
+// The list data is sent only when it changes. Filter changes send only the filters
+let collection;
+
+onmessage = ({ data: { data, ...request } }) => {
+  if (data) collection = data;
+  postMessage({ ...request, stats: calculateStats(request.type, createStatsFilter(request.filters), request.includeRepeats) });
 }
 
-const scoreBuckets = {
-  POINT_100: score => Math.max(5, Math.round(score / 5) * 5),
-  POINT_10_DECIMAL: score => Math.max(0.5, Math.round(score * 2) / 2),
-};
+const seasonOrder = ["WINTER", "SPRING", "SUMMER", "FALL"];
 
-const animeLengthBuckets = [[1, "1"], [6, "2-6"], [16, "7-16"], [28, "17-28"], [55, "29-55"], [100, "56-100"], [Infinity, "101+"]];
-const mangaLengthBuckets = [[1, "1"], [9, "2-9"], [49, "10-49"], [99, "50-99"], [199, "100-199"], [499, "200-499"], [Infinity, "500+"]];
-
-function createGroup(key, value) {
-  return {
-    [key]: value,
+function addToGroup(groups, key, labels, entry, progress) {
+  const group = groups[key] ??= {
+    ...labels,
     count: 0,
     meanScore: 0,
     minutesWatched: 0,
-    minutesWatchedWithoutRepeats: 0,
     chaptersRead: 0,
-    chaptersReadWithoutRepeats: 0,
     volumesRead: 0,
-    volumesReadWithoutRepeats: 0,
-    mediaIds: [],
     scoreSum: 0,
     scoreCount: 0,
   };
-}
-
-function addToGroup(groups, key, value, entry, progress) {
-  if (value === null || value === undefined) return;
-  groups[value] ??= createGroup(key, value);
-  const group = groups[value];
   group.count++;
-  group.mediaIds.push(entry.media.id);
   group.minutesWatched += progress.minutes;
-  group.minutesWatchedWithoutRepeats += progress.minutesWithoutRepeats;
   group.chaptersRead += progress.chapters;
-  group.chaptersReadWithoutRepeats += progress.chaptersWithoutRepeats;
   group.volumesRead += progress.volumes;
-  group.volumesReadWithoutRepeats += progress.volumesWithoutRepeats;
   if (entry.score > 0) {
     group.scoreSum += entry.score;
     group.scoreCount++;
@@ -55,44 +41,31 @@ function finishGroups(groups, compare) {
   return list.sort(compare);
 }
 
-// Planned entries have no progress, so their totals are the full length of the media
-function entryProgress(entry, isPlanned) {
-  const { media } = entry;
-  const repeat = entry.repeat || 0;
-  const duration = media.duration || 0;
-  const episodes = isPlanned ? media.episodes || 0 : entry.progress || 0;
-  const chapters = isPlanned ? media.chapters || 0 : entry.progress || 0;
-  const volumes = isPlanned ? media.volumes || 0 : entry.progressVolumes || 0;
-  return {
-    episodes: episodes + repeat * (media.episodes || episodes),
-    minutesWithoutRepeats: episodes * duration,
-    minutes: (episodes + repeat * (media.episodes || episodes)) * duration,
-    chaptersWithoutRepeats: chapters,
-    chapters: chapters + repeat * (media.chapters || chapters),
-    volumesWithoutRepeats: volumes,
-    volumes: volumes + repeat * (media.volumes || volumes),
-  };
-}
-
-function calculateStats(collection, type) {
+function calculateStats(type, matchesFilters, includeRepeats) {
   const scoreFormat = collection.user.mediaListOptions.scoreFormat;
-  const scoreBucket = scoreBuckets[scoreFormat] ?? (score => score);
-  const lengthBuckets = type === "anime" ? animeLengthBuckets : mangaLengthBuckets;
+  const maxScore = maxScores[scoreFormat] ?? 10;
 
   const totals = {
     count: 0,
+    plannedCount: 0,
+    scoredCount: 0,
     episodesWatched: 0,
     minutesWatched: 0,
-    minutesWatchedWithoutRepeats: 0,
     chaptersRead: 0,
-    chaptersReadWithoutRepeats: 0,
     volumesRead: 0,
-    volumesReadWithoutRepeats: 0,
+    repeats: 0,
+    repeatedCount: 0,
+    repeatedEpisodes: 0,
+    repeatedMinutes: 0,
+    repeatedChapters: 0,
+    repeatedVolumes: 0,
     meanScore: 0,
     standardDeviation: 0,
+    scoreDelta: 0,
   };
   const scores = [];
-  const groups = { formats: {}, statuses: {}, scores: {}, lengths: {}, releaseYears: {}, startYears: {}, countries: {} };
+  let scoreDeltaSum = 0, scoreDeltaCount = 0;
+  const groups = { formats: {}, statuses: {}, scores: {}, lengths: {}, releaseYears: {}, seasons: {}, startYears: {}, countries: {} };
 
   // Custom lists repeat the entries of the status lists, and entries hidden from the status lists are only in the custom lists
   const countedMediaIds = new Set();
@@ -101,32 +74,46 @@ function calculateStats(collection, type) {
       const { media } = entry;
       if (countedMediaIds.has(media.id)) continue;
       countedMediaIds.add(media.id);
+      if (!matchesFilters(entry)) continue;
 
-      const isPlanned = entry.status === "PLANNING";
-      const progress = entryProgress(entry, isPlanned);
-      addToGroup(groups.statuses, "status", entry.status, entry, progress);
-      if (isPlanned) continue;
+      const progress = entryProgress(entry, includeRepeats);
+      addToGroup(groups.statuses, entry.status, { status: entry.status }, entry, progress);
+      if (entry.status === "PLANNING") {
+        totals.plannedCount++;
+        continue;
+      }
 
       totals.count++;
       totals.episodesWatched += progress.episodes;
       totals.minutesWatched += progress.minutes;
-      totals.minutesWatchedWithoutRepeats += progress.minutesWithoutRepeats;
       totals.chaptersRead += progress.chapters;
-      totals.chaptersReadWithoutRepeats += progress.chaptersWithoutRepeats;
       totals.volumesRead += progress.volumes;
-      totals.volumesReadWithoutRepeats += progress.volumesWithoutRepeats;
+      totals.repeats += progress.repeats;
+      if (progress.repeats) totals.repeatedCount++;
+      totals.repeatedEpisodes += progress.repeatedEpisodes;
+      totals.repeatedMinutes += progress.repeatedMinutes;
+      totals.repeatedChapters += progress.repeatedChapters;
+      totals.repeatedVolumes += progress.repeatedVolumes;
       if (entry.score > 0) {
         scores.push(entry.score);
-        addToGroup(groups.scores, "score", scoreBucket(entry.score), entry, progress);
+        const score = scoreGroup(entry.score, scoreFormat);
+        addToGroup(groups.scores, score, { score }, entry, progress);
+        if (media.averageScore) {
+          scoreDeltaSum += entry.score * 100 / maxScore - media.averageScore;
+          scoreDeltaCount++;
+        }
       }
 
-      const length = type === "anime" ? media.episodes : media.chapters;
-      const lengthBucket = length ? lengthBuckets.find(([max]) => length <= max)[1] : "Unknown";
-      addToGroup(groups.lengths, "length", lengthBucket, entry, progress);
-      addToGroup(groups.formats, "format", media.format, entry, progress);
-      addToGroup(groups.countries, "country", media.countryOfOrigin, entry, progress);
-      addToGroup(groups.releaseYears, "releaseYear", media.startDate?.year, entry, progress);
-      addToGroup(groups.startYears, "startYear", entry.startedAt?.year || entry.completedAt?.year, entry, progress);
+      const length = lengthGroup(media, type);
+      addToGroup(groups.lengths, length, { length }, entry, progress);
+      if (media.format) addToGroup(groups.formats, media.format, { format: media.format }, entry, progress);
+      if (media.countryOfOrigin) addToGroup(groups.countries, media.countryOfOrigin, { country: media.countryOfOrigin }, entry, progress);
+      const releaseYear = media.startDate?.year;
+      if (releaseYear) addToGroup(groups.releaseYears, releaseYear, { year: releaseYear }, entry, progress);
+      const { season, seasonYear } = media;
+      if (season && seasonYear) addToGroup(groups.seasons, season + seasonYear, { year: seasonYear, season }, entry, progress);
+      const startYear = entry.startedAt?.year || entry.completedAt?.year;
+      if (startYear) addToGroup(groups.startYears, startYear, { year: startYear }, entry, progress);
     }
   }
 
@@ -136,20 +123,24 @@ function calculateStats(collection, type) {
     const mean = scoreSum / scores.length;
     let squaredDifferenceSum = 0;
     for (const score of scores) squaredDifferenceSum += (score - mean) ** 2;
+    totals.scoredCount = scores.length;
     totals.meanScore = mean;
     totals.standardDeviation = Math.sqrt(squaredDifferenceSum / scores.length);
   }
+  if (scoreDeltaCount) totals.scoreDelta = scoreDeltaSum / scoreDeltaCount;
 
   const byCount = (a, b) => b.count - a.count;
-  const lengthOrder = Object.fromEntries(lengthBuckets.map(([, label], i) => [label, i]));
+  const byYear = (a, b) => a.year - b.year;
+  const lengthOrder = lengthGroupNames(type);
   return {
     ...totals,
     formats: finishGroups(groups.formats, byCount),
     statuses: finishGroups(groups.statuses, byCount),
     countries: finishGroups(groups.countries, byCount),
     scores: finishGroups(groups.scores, (a, b) => a.score - b.score),
-    lengths: finishGroups(groups.lengths, (a, b) => (lengthOrder[a.length] ?? Infinity) - (lengthOrder[b.length] ?? Infinity)),
-    releaseYears: finishGroups(groups.releaseYears, (a, b) => a.releaseYear - b.releaseYear),
-    startYears: finishGroups(groups.startYears, (a, b) => a.startYear - b.startYear),
+    lengths: finishGroups(groups.lengths, (a, b) => lengthOrder.indexOf(a.length) - lengthOrder.indexOf(b.length)),
+    releaseYears: finishGroups(groups.releaseYears, byYear),
+    seasons: finishGroups(groups.seasons, (a, b) => a.year - b.year || seasonOrder.indexOf(a.season) - seasonOrder.indexOf(b.season)),
+    startYears: finishGroups(groups.startYears, byYear),
   };
 }

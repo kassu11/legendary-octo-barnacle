@@ -93,6 +93,13 @@ export const [userStatsScoreMetric, setUserStatsScoreMetric] = createLocalStorag
 export const [userStatsLengthMetric, setUserStatsLengthMetric] = createLocalStorageSignal("LOB-user-stats-length-metric", "count");
 export const [userStatsReleaseYearMetric, setUserStatsReleaseYearMetric] = createLocalStorageSignal("LOB-user-stats-release-year-metric", "count");
 export const [userStatsStartYearMetric, setUserStatsStartYearMetric] = createLocalStorageSignal("LOB-user-stats-start-year-metric", "count");
+export const [userStatsSeasonMetric, setUserStatsSeasonMetric] = createLocalStorageSignal("LOB-user-stats-season-metric", "count");
+// Field that the progress of manga is counted with: "chaptersRead" or "volumesRead"
+export const [userStatsMangaUnit, setUserStatsMangaUnit] = createLocalStorageSignal("LOB-user-stats-manga-unit", "chaptersRead");
+// Rewatches and rereads are counted in the progress of the stats
+export const [userStatsIncludeRepeats, setUserStatsIncludeRepeats] = createLocalStorageBooleanSignal("LOB-user-stats-include-repeats", true);
+// Small screens show only the main numbers and charts of the stats overview before this is turned on
+export const [userStatsShowMore, setUserStatsShowMore] = createLocalStorageBooleanSignal("LOB-user-stats-show-more", false);
 // { id, name, avatar, color } of the profiles opened after the page load, in the order they are switched
 export const [visitedProfiles, setVisitedProfiles] = createSignal([]);
 // Scrolling down hides the profile switcher when it is not pinned

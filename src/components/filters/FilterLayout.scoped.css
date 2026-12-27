@@ -210,6 +210,20 @@
       height: 1.35em;
     }
 
+    &.labeled {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      aspect-ratio: auto;
+      padding: .6em 1.4em;
+      font-weight: 600;
+
+      .bottom-bar & {
+        flex-grow: 1;
+      }
+    }
+
     .count {
       position: absolute;
       top: -2px;
