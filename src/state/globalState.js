@@ -96,7 +96,7 @@ export const [userStatsStartYearMetric, setUserStatsStartYearMetric] = createLoc
 export const [userStatsSeasonMetric, setUserStatsSeasonMetric] = createLocalStorageSignal("LOB-user-stats-season-metric", "count");
 export const [userStatsMangaUnit, setUserStatsMangaUnit] = createLocalStorageSignal("LOB-user-stats-manga-unit", "chaptersRead");
 export const [userStatsIncludeRepeats, setUserStatsIncludeRepeats] = createLocalStorageBooleanSignal("LOB-user-stats-include-repeats", true);
-// Small screens show only the main numbers and charts of the stats overview before this is turned on
+// Small screens show only the main numbers of the stats overview before this is turned on
 export const [userStatsShowMore, setUserStatsShowMore] = createLocalStorageBooleanSignal("LOB-user-stats-show-more", false);
 // { id, name, avatar, color } of the profiles opened after the page load, in the order they are switched
 export const [visitedProfiles, setVisitedProfiles] = createSignal([]);

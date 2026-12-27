@@ -217,7 +217,7 @@ function StatsOverview(props) {
       <StatsBarChart type={props.type} source={props.source} heading={props.type === localizations.manga ? "Chapter Count" : "Episode Count"} listParam="length" sort={userStatsLengthMetric()} setSort={setUserStatsLengthMetric} data={props.stats.lengths}/>
       <StatsDistributionListsScoped type={props.type} source={props.source} formats={props.stats.formats} statuses={props.stats.statuses} countries={props.stats.countries} />
       <StatsYearLineChartsScoped type={props.type} source={props.source} heading="Release Year" listParam="year" sort={userStatsReleaseYearMetric()} setSort={setUserStatsReleaseYearMetric} data={props.stats.releaseYears}/>
-      <Show when={props.type === "anime" && showExtraStats()}>
+      <Show when={props.type === "anime"}>
         <StatsYearLineChartsScoped type={props.type} source={props.source} heading="Release Season" listParam="seasonYear" sort={userStatsSeasonMetric()} setSort={setUserStatsSeasonMetric} data={props.stats.seasons}/>
       </Show>
       <StatsYearLineChartsScoped type={props.type} source={props.source} heading={props.type === localizations.manga ? "Read Year" : "Watch Year"} listParam="startedYear" sort={userStatsStartYearMetric()} setSort={setUserStatsStartYearMetric} data={props.stats.startYears}/>
