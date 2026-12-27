@@ -96,7 +96,7 @@ export function MediaInfoRecommendations() {
 
   const searchRegex = createMemo(() => fuse(decodeURIComponent(arrayUtils.wrapToArray(searchParams.q).at(-1) || "").trim()));
   const formatValues = createMemo(() => arrayUtils.wrapToArray(searchParams.format));
-  const statusValues = createMemo(() => arrayUtils.wrapToArray(searchParams.status));
+  const statusValues = createMemo(() => accessToken() ? arrayUtils.wrapToArray(searchParams.status) : []);
   const sortValues = createMemo(() => searchParams.sort ? arrayUtils.wrapToArray(searchParams.sort) : [SORT_OPTIONS[0].id]);
 
   const [visibleRecommendations, setVisibleRecommendations] = createSignal([]);
@@ -270,7 +270,7 @@ function RecommendationFilters(props) {
   const { isMobilLarge } = useResponsive();
   const [searchParams] = useSearchParams();
   const totalText = () => props.totalCount + (props.incomplete ? "+" : "");
-  const filterCount = () => arrayUtils.wrapToArray(searchParams.format).length + arrayUtils.wrapToArray(searchParams.status).length;
+  const filterCount = () => arrayUtils.wrapToArray(searchParams.format).length + (props.statusSelect ? arrayUtils.wrapToArray(searchParams.status).length : 0);
 
   return (
     <div class="filters">

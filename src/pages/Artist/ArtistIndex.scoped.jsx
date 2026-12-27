@@ -13,7 +13,7 @@ import { BulletList } from "@/components/ui/BulletList.scoped.jsx";
 import { Link } from "@/components/ui/Link.scoped.jsx";
 import { VirtualGrid } from "@/components/VirtualGrid.scoped";
 import { VirtualList } from "@/components/VirtualList.scoped";
-import { artistPageCardStyle, mediaEditNewerThan, setArtistPageCardStyle, setThemePlayerTrack, themePlayerTrack } from "@/state/globalState.js";
+import { artistPageCardStyle, mediaEditNewerThan, setArtistPageCardStyle, setThemePlayerTrack, themePlayerTrack, token2 } from "@/state/globalState.js";
 import { createPageLoading } from "@/state/pageHeight";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
 import { wrapToArray } from "@/utils/arrayUtils.js";
@@ -170,7 +170,7 @@ function Artist() {
     season: wrapToArray(searchParams.season),
     year: wrapToArray(searchParams.year),
     genre: wrapToArray(searchParams.genre),
-    onList: wrapToArray(searchParams.onList).at(-1),
+    onList: token2() ? wrapToArray(searchParams.onList).at(-1) : undefined,
     nsfw: wrapToArray(searchParams.nsfw).at(-1),
   }));
 

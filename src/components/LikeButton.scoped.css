@@ -37,7 +37,11 @@
     cursor: pointer;
     transition: .15s background-color, .15s color;
 
-    &:hover, &:focus-visible {
+    &[aria-disabled="true"] {
+      cursor: default;
+    }
+
+    &:not([aria-disabled="true"]):is(:hover, :focus-visible) {
       background-color: var(--bg-light);
       color: var(--text);
     }

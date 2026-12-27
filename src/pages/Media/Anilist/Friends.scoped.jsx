@@ -4,6 +4,7 @@ import Status from "./Status";
 import Score from "@/components/media/Score.scoped";
 import { EntryNotesButton } from "@/components/media/EntryNotesButton.scoped.jsx";
 import { SectionHeader } from "@/components/ui/SectionHeader.scoped.jsx";
+import { LoginRequired } from "@/components/LoginRequired.scoped.jsx";
 import { Intersection } from "@/components/utils/Intersection.scoped.jsx";
 import { Tooltip } from "@/components/Tooltip.scoped.jsx";
 import { UserHoverCard } from "@/components/user/UserHoverCard.scoped.jsx";
@@ -11,7 +12,7 @@ import { useMediaInfo } from "@/state/providers";
 import { queries } from "@/api/api.js";
 import { RepeatIcon } from "@/assets/icons.jsx";
 import { createAnilistFetcher, sendAnilistFetcher } from "@/api/fetcherUtils";
-import { authUserData } from "@/state/globalState";
+import { authUserData, token2 } from "@/state/globalState";
 import { createCleanUpAbortController } from "@/utils/abortUtils";
 import "./Friends.scoped.css";
 import { createPageLoading } from "@/state/pageHeight";
@@ -60,6 +61,14 @@ export function FriendsPreview(props) {
 }
 
 export function MediaInfoFriends() {
+  return (
+    <Show when={token2()} fallback={<LoginRequired message="Log in with AniList to see the scores and progress of the users you follow." />}>
+      <FriendsPage />
+    </Show>
+  );
+}
+
+function FriendsPage() {
   const params = useParams();
   const { anilistData } = useMediaInfo();
   const [requestedPage, setRequestedPage] = createSignal(1);

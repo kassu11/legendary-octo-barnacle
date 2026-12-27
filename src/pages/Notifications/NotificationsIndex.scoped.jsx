@@ -3,6 +3,8 @@ import { A, useParams } from "@solidjs/router";
 import "./NotificationsIndex.scoped.css";
 import { signals } from "@/utils/utils.js";
 import { modes } from "@/constants/constants.js";
+import { LoginRequired } from "@/components/LoginRequired.scoped.jsx";
+import { token2 } from "@/state/globalState.js";
 import { NotificationsFeed } from "./NotificationsFeed.scoped.jsx";
 
 const tabs = [
@@ -24,20 +26,22 @@ export default function Notifications() {
     <div class="notification-page">
       <div class="header">
         <h1>Notifications</h1>
-        <Show when={modes.debug}>
+        <Show when={modes.debug && token2()}>
           <button class="debug-toggle" classList={{ off: isDebug() }} aria-pressed={!isDebug()} onClick={() => setIsDebug(s => !s)}>
             Page fetches: {isDebug() ? "off" : "on"}
           </button>
         </Show>
       </div>
-      <ol class="type-tabs" aria-label="Notification type">
-        <For each={tabs}>{tab => (
-          <li>
-            <A scoped class="tab" href={tab.href} end>{tab.label}</A>
-          </li>
-        )}</For>
-      </ol>
-      <NotificationsFeed type={params.type ?? "all"} fetchesDisabled={isDebug()} />
+      <Show when={token2()} fallback={<LoginRequired message="Log in with AniList to see your notifications." />}>
+        <ol class="type-tabs" aria-label="Notification type">
+          <For each={tabs}>{tab => (
+            <li>
+              <A scoped class="tab" href={tab.href} end>{tab.label}</A>
+            </li>
+          )}</For>
+        </ol>
+        <NotificationsFeed type={params.type ?? "all"} fetchesDisabled={isDebug()} />
+      </Show>
     </div>
   );
 }

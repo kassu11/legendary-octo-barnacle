@@ -2,6 +2,7 @@ import { createEffect, createMemo, createSignal, For, on, Show } from "solid-js"
 import { HeartIcon } from "@/assets/icons.jsx";
 import { queries } from "@/api/api.js";
 import { createAnilistFetcher, fetcherToFetch, sendAnilistFetcher } from "@/api/fetcherUtils.js";
+import { token2 } from "@/state/globalState.js";
 import { addApplicationNotification } from "@/state/notifications.js";
 import { createAbortController } from "@/utils/abortUtils.js";
 import { leadingAndTrailingDebounce } from "@/utils/scheduleUtils.js";
@@ -12,7 +13,7 @@ import "./LikeButton.scoped.css";
 const likesController = createAbortController();
 
 /**
- * Like button with the like count. Hovering it shows the users who have liked the item
+ * Like button with the like count. Hovering it shows the users who have liked the item. Only logged in users can like
  *
  * @param {Object} props
  * @param {{ id: number, isLiked: boolean, likeCount: number }} props.item Its like values are updated when the like is saved
@@ -75,7 +76,8 @@ export function LikeButton(props) {
   }, 500);
 
   return (
-    <button data-scope-root class="like-button" aria-pressed={isLiked()} aria-label={"Likes " + likeCount()} onMouseEnter={() => likeCount() && setShowLikeUserList(true)} onClick={() => {
+    <button data-scope-root class="like-button" aria-pressed={isLiked()} aria-disabled={!token2()} aria-label={"Likes " + likeCount()} onMouseEnter={() => likeCount() && setShowLikeUserList(true)} onClick={() => {
+      if (!token2()) return;
       setIsLiked(liked => {
         asserts.assertTruthy(typeof liked === "boolean");
         const change = Number(!liked) * 2 - 1;

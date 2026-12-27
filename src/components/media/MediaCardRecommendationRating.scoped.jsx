@@ -2,6 +2,7 @@ import { createSignal, Show } from "solid-js";
 import "./MediaCardRecommendationRating.scoped.css";
 import { createAnilistFetcher, fetcherToFetch } from "@/api/fetcherUtils";
 import { queries } from "@/api/api";
+import { token2 } from "@/state/globalState";
 import { addApplicationNotification } from "@/state/notifications";
 import { leadingAndTrailingDebounce } from "@/utils/scheduleUtils";
 import { Tooltip } from "@/components/Tooltip.scoped";
@@ -15,7 +16,7 @@ const ratingValue = userRating => {
 };
 
 /**
- * Recommendation rating with like and dislike buttons at the bottom of a media card
+ * Recommendation rating at the bottom of a media card. Logged in users have like and dislike buttons
  * @param {Object} props
  * @param {Object} props.recommendation Anilist recommendation node with id, rating, userRating and mediaRecommendation
  * @param {number} props.mediaId Id of the media the recommendation was made for
@@ -51,16 +52,18 @@ export function MediaCardRecommendationRating(props) {
 
   return (
     <div class="media-card-recommendation-rating">
-      <div class="buttons">
-        <button class="rate-up" classList={{ active: userRating() === "RATE_UP" }} aria-label="Like recommendation" aria-pressed={userRating() === "RATE_UP"} onClick={() => rate("RATE_UP")}>
-          <ThumbUpIcon scoped />
-          <Tooltip placements={["bottom", "top"]}>Like recommendation</Tooltip>
-        </button>
-        <button class="rate-down" classList={{ active: userRating() === "RATE_DOWN" }} aria-label="Dislike recommendation" aria-pressed={userRating() === "RATE_DOWN"} onClick={() => rate("RATE_DOWN")}>
-          <ThumbDownIcon scoped />
-          <Tooltip placements={["bottom", "top"]}>Dislike recommendation</Tooltip>
-        </button>
-      </div>
+      <Show when={token2()}>
+        <div class="buttons">
+          <button class="rate-up" classList={{ active: userRating() === "RATE_UP" }} aria-label="Like recommendation" aria-pressed={userRating() === "RATE_UP"} onClick={() => rate("RATE_UP")}>
+            <ThumbUpIcon scoped />
+            <Tooltip placements={["bottom", "top"]}>Like recommendation</Tooltip>
+          </button>
+          <button class="rate-down" classList={{ active: userRating() === "RATE_DOWN" }} aria-label="Dislike recommendation" aria-pressed={userRating() === "RATE_DOWN"} onClick={() => rate("RATE_DOWN")}>
+            <ThumbDownIcon scoped />
+            <Tooltip placements={["bottom", "top"]}>Dislike recommendation</Tooltip>
+          </button>
+        </div>
+      </Show>
       <span class="rating" classList={{ good: rating() > 0, average: rating() === 0 }}>
         <Show when={rating() > 0}>+</Show>
         {compactNumber(rating())}

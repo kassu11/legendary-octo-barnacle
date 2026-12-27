@@ -58,6 +58,7 @@
 
     .rating {
       --scoped-rating-color: rgb(232,93,117);
+      margin-left: auto;
       padding: 2px 8px;
       border-radius: 6px;
       color: var(--text);

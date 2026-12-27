@@ -317,7 +317,7 @@ export function UserMediaList() {
     setSelectedIds(new Set());
     setPendingScores(new Map());
   };
-  createEffect(on([name, () => params.type], () => {
+  createEffect(on([name, () => params.type, authedUserId], () => {
     setEditMode(false);
     setSelectedIds(new Set());
     setPendingScores(new Map());

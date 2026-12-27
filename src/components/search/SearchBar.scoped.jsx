@@ -30,6 +30,7 @@ import { createCleanUpAbortController } from "@/utils/abortUtils.js";
 import { createAnilistFetcher, sendAnilistFetcher } from "@/api/fetcherUtils.js";
 import { queries } from "@/api/api.js";
 import { createUsersMediaIdsFetch } from "@/hooks/createUsersMediaIdsFetch.js";
+import { token2 } from "@/state/globalState.js";
 import { arrayUtils } from "@/utils/utils.js";
 
 // Anilist doesn't provide descriptions for genres, only for tags
@@ -169,7 +170,9 @@ function SearchFilters(props) {
           excludedUsers={parsedSearchParams().excludedUsers}
           onChange={(users, excludedUsers) => setSearchParams({ user: [...users.map(name => "in-" + name), ...excludedUsers.map(name => "ex-" + name)] }, { replace: true })}
         />
-        <TwoStateToggle name="onList" label="On My List" icon={<OnListIcon />} tooltip="Click once to show only media on your list, twice to hide media on your list" />
+        <Show when={token2()}>
+          <TwoStateToggle name="onList" label="On My List" icon={<OnListIcon />} tooltip="Click once to show only media on your list, twice to hide media on your list" />
+        </Show>
         <TwoStateToggle name="licensed" label="Licensed" icon={<LicensedIcon />} tooltip="Click once to show only officially licensed media, twice to show only unlicensed media" />
       </FilterGroup>
       <FilterGroup title="Content">

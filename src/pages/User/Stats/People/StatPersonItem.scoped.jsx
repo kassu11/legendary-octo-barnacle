@@ -3,6 +3,7 @@ import { Match, Show, Switch } from "solid-js";
 import { SearchIcon } from "@/assets/icons.jsx";
 import { Tooltip } from "@/components/Tooltip.scoped.jsx";
 import { StatGroupCardStats } from "@/pages/User/Stats/Groups/StatGroupCardStats.scoped.jsx";
+import { token2 } from "@/state/globalState.js";
 import { formatTitleToUrl } from "@/utils/formatUtils.js";
 import { StatPersonCards } from "./StatPersonCards.scoped.jsx";
 import "./StatPersonItem.scoped.css";
@@ -12,6 +13,7 @@ const MAX_SCORE = 100;
 
 export function StatPersonItem(props) {
   const staffUrl = () => "/ani/staff/" + props.person.id + "/" + formatTitleToUrl(props.person.name);
+  const searchLabelEnd = () => props.type + (token2() ? " not on the list" : "");
   const share = () => {
     const total = props.metric === "meanScore" ? MAX_SCORE : props.totals[props.metric];
     return props.person[props.metric] / (total || 1) * 100;
@@ -32,9 +34,9 @@ export function StatPersonItem(props) {
             <Tooltip placements={["top", "bottom"]}>{shareLabel()}</Tooltip>
           </p>
         </Show>
-        <A scoped class="search-button" href={staffUrl() + "?type=" + props.type + "&onList=false"} aria-label={"Search " + props.person.name + " " + props.type + " not on the list"}>
+        <A scoped class="search-button" href={staffUrl() + "?type=" + props.type + (token2() ? "&onList=false" : "")} aria-label={"Search " + props.person.name + " " + searchLabelEnd()}>
           <SearchIcon scoped class="search-icon" />
-          <Tooltip placements={["top", "bottom"]}>Search {props.type} not on the list</Tooltip>
+          <Tooltip placements={["top", "bottom"]}>Search {searchLabelEnd()}</Tooltip>
         </A>
       </div>
       <div class="details">

@@ -6,6 +6,7 @@ import { DesktopFilters, FilterGroup, FilterGroups, FilterSearchInput, MobileFil
 import { FilterSelect, SORT_REVERSE_SUFFIX } from "@/components/filters/FilterSelect.scoped.jsx";
 import { ScrollToListStartButton } from "@/components/filters/ScrollToListStartButton.scoped.jsx";
 import { TwoStateToggleButton } from "@/components/filters/TwoStateToggle.scoped.jsx";
+import { token2 } from "@/state/globalState.js";
 import { useResponsive } from "@/state/providers.js";
 import { addClearAllActiveQuery, createActiveQuery, createToggleActiveQueries, createValueActiveQueries, excludableValueActiveQuery } from "@/utils/activeQueryUtils.js";
 import { capitalize, formatMediaFormat } from "@/utils/formatUtils.js";
@@ -110,7 +111,9 @@ function ArtistFilters(props) {
           <FilterSelect param="season" excludable noEscapeCancel each={SEASON_OPTIONS.filter(option => props.counts.season[option.id])} value={props.filters.season} countOf={id => props.counts.season[id] || 0} icon={<SeasonIcon />} button="Season" tooltip="Season the anime started airing. Click once to include, twice to exclude" setSearchParams={props.setSearchParams} />
           <FilterSelect param="year" excludable noEscapeCancel each={yearOptions()} value={props.filters.year} countOf={id => props.counts.year[id] || 0} icon={<YearIcon />} button="Year" tooltip="Year the anime started airing. Click once to include, twice to exclude" setSearchParams={props.setSearchParams} />
           <FilterSelect param="genre" excludable noEscapeCancel each={genreOptions()} loading={props.mediaLoading} value={props.filters.genre} countOf={id => props.counts.genre[id] || 0} icon={<GenreIcon />} button="Genre" tooltip="Anime needs to have all the included genres. Click once to include, twice to exclude" setSearchParams={props.setSearchParams} />
-          <TwoStateToggleButton value={props.filters.onList} icon={<OnListIcon />} label="On My List" tooltip="Click once to show only anime on your list, twice to hide anime on your list" onChange={value => props.setSearchParams({ onList: value })} />
+          <Show when={token2()}>
+            <TwoStateToggleButton value={props.filters.onList} icon={<OnListIcon />} label="On My List" tooltip="Click once to show only anime on your list, twice to hide anime on your list" onChange={value => props.setSearchParams({ onList: value })} />
+          </Show>
         </FilterGroup>
       </FilterGroups>
     </div>

@@ -11,6 +11,7 @@ import { formatMediaStatus } from "@/utils/formatUtils.js";
 import { createValueActiveQueries } from "@/utils/activeQueryUtils.js";
 import { MediaCard } from "@/components/media/MediaCard.scoped.jsx";
 import { MediaRowCard } from "@/components/media/MediaRowCard.scoped.jsx";
+import { LoginRequired } from "@/components/LoginRequired.scoped.jsx";
 import { VirtualGrid } from "@/components/VirtualGrid.scoped.jsx";
 import { VirtualList } from "@/components/VirtualList.scoped.jsx";
 import { FilterSearchInput } from "@/components/filters/FilterLayout.scoped.jsx";
@@ -100,20 +101,22 @@ export function CurrentMediaList() {
         <h1>{title()}</h1>
         <CardStyleToggle cardStyle={currentMediaListCardStyle()} setCardStyle={setCurrentMediaListCardStyle} />
       </div>
-      <div class="search">
-        <FilterSearchInput focusShortcut />
-      </div>
-      <ActiveQueries activeQueries={activeQueries()} />
-      <Show when={entries()}>
-        <Show when={entries().length} fallback={<p class="empty">No entries found</p>}>
-          <Show when={currentMediaListCardStyle() === "rows"} fallback={
-            <VirtualGrid each={entries()}>{entry => (
-              <MediaCard media={entry.media} mediaListEntry={entry} modified={currentMediaData().modified} loading={currentMediaLoading()} coverFadeIn showScore hoverCard showDates showAdult showRepeats showNotes showHaltedStatus showFooter showEpisodesBehind showAdvancedScores scoreFormat={authUserData()?.data.mediaListOptions.scoreFormat} progressIncrement quickActions />
-            )}</VirtualGrid>
-          }>
-            <VirtualList each={entries()}>{entry => (
-              <MediaRowCard type={params.type} showDates showProgress showUserScore scoreFormat={authUserData()?.data.mediaListOptions.scoreFormat} media={entry.media} mediaListEntry={entry} modified={currentMediaData().modified} />
-            )}</VirtualList>
+      <Show when={token2()} fallback={<LoginRequired message={`Log in with AniList to see the ${params.type} you are ${params.type === "anime" ? "watching" : "reading"}.`} />}>
+        <div class="search">
+          <FilterSearchInput focusShortcut />
+        </div>
+        <ActiveQueries activeQueries={activeQueries()} />
+        <Show when={entries()}>
+          <Show when={entries().length} fallback={<p class="empty">No entries found</p>}>
+            <Show when={currentMediaListCardStyle() === "rows"} fallback={
+              <VirtualGrid each={entries()}>{entry => (
+                <MediaCard media={entry.media} mediaListEntry={entry} modified={currentMediaData().modified} loading={currentMediaLoading()} coverFadeIn showScore hoverCard showDates showAdult showRepeats showNotes showHaltedStatus showFooter showEpisodesBehind showAdvancedScores scoreFormat={authUserData()?.data.mediaListOptions.scoreFormat} progressIncrement quickActions />
+              )}</VirtualGrid>
+            }>
+              <VirtualList each={entries()}>{entry => (
+                <MediaRowCard type={params.type} showDates showProgress showUserScore scoreFormat={authUserData()?.data.mediaListOptions.scoreFormat} media={entry.media} mediaListEntry={entry} modified={currentMediaData().modified} />
+              )}</VirtualList>
+            </Show>
           </Show>
         </Show>
       </Show>

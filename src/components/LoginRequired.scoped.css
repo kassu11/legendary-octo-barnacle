@@ -1,0 +1,15 @@
+@layer component {
+  [data-scope-root] {
+    display: grid;
+    justify-items: center;
+    gap: 16px;
+    padding: 2rem 1.5rem;
+    border-radius: 12px;
+    background-color: var(--bg);
+    text-align: center;
+
+    p {
+      color: var(--text-muted);
+    }
+  }
+}

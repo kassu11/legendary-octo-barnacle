@@ -4,7 +4,7 @@ import { createStore, reconcile } from "solid-js/store";
 import { removeDuplicateIgnoreCaseSensitivity, wrapToArray, wrapToSet } from "@/utils/arrayUtils";
 import { translateInternalApiParams } from "@/api/apiTranslations";
 import { getSearchHeaderParams } from "@/utils/searchHeaderUtils";
-import { searchPageGroupBy, searchPageGroupSeasonalBy, searchPageGroupTBABy } from "@/state/globalState";
+import { searchPageGroupBy, searchPageGroupSeasonalBy, searchPageGroupTBABy, token2 } from "@/state/globalState";
 import { MEDIA_GROUPS } from "./mediaGroups";
 
 /**
@@ -24,7 +24,7 @@ export function createParsedSearchParams(options) {
 
     const obj = {
       q: decodeURIComponent(wrapToArray(searchParams.q).at(-1) || ""),
-      onList: wrapToArray(searchParams.onList).at(-1),
+      onList: token2() ? wrapToArray(searchParams.onList).at(-1) : undefined,
       licensed: wrapToArray(searchParams.licensed).at(-1),
       rank: +wrapToArray(searchParams.rank).at(-1),
       source: removeDuplicateIgnoreCaseSensitivity(wrapToArray(searchParams.source).filter(val => translateInternalApiParams.source[val])).sort(),

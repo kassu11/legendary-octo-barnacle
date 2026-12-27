@@ -6,6 +6,7 @@ import { asserts } from "@/utils/utils.js";
 import { Match, Show, Switch, untrack } from "solid-js";
 import { AnilistIcon, HeartIcon, MyAnimeListIcon } from "@/assets/icons.jsx";
 import { createAnilistFetcher, fetcherToFetch } from "@/api/fetcherUtils.js";
+import { token2 } from "@/state/globalState.js";
 import { addApplicationNotification } from "@/state/notifications";
 
 /**
@@ -27,7 +28,7 @@ export function FavouriteToggleOld(props) {
     localChecked = checked
   }, 500);
 
-  const disabled = () => !props.idType || !props.onChange || !props.variableId || !props.mutateCache || !props.idType;
+  const disabled = () => !token2() || !props.idType || !props.onChange || !props.variableId || !props.mutateCache || !props.idType;
 
   return (
     <label class="cp-toggle-favourite-button" classList={{ disabled: disabled() }}>

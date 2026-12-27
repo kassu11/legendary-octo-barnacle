@@ -3,6 +3,7 @@ import "./FavouriteToggle.scoped.css";
 import { HeartIcon } from "@/assets/icons.jsx";
 import { queries } from "@/api/api.js";
 import { createAnilistFetcher, fetcherToFetch } from "@/api/fetcherUtils.js";
+import { token2 } from "@/state/globalState.js";
 import { addApplicationNotification } from "@/state/notifications";
 import { compactNumber } from "@/utils/formatUtils.js";
 import { leadingAndTrailingDebounce } from "@/utils/scheduleUtils.js";
@@ -10,7 +11,7 @@ import { asserts } from "@/utils/utils.js";
 
 /**
  * Favourite heart toggle. Every extra feature is opt-in and off by default.
- * The toggle is only interactive when idType, variableId, onChange and mutateCache are all given.
+ * The toggle is only interactive when the user is logged in, and idType, variableId, onChange and mutateCache are all given.
  *
  * @param {Object} props
  * @param {boolean} [props.checked] Viewer has favourited the entity
@@ -42,7 +43,7 @@ export function FavouriteToggle(props) {
     localChecked = checked;
   }, 500);
 
-  const disabled = () => !local.idType || !local.variableId || !local.onChange || !local.mutateCache;
+  const disabled = () => !token2() || !local.idType || !local.variableId || !local.onChange || !local.mutateCache;
 
   const handleChange = e => {
     if (untrack(disabled)) {

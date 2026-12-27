@@ -12,7 +12,7 @@ import "./UserIndex.scoped.css";
 import { queries } from "@/api/api.js";
 import { createAnilistFetcher, fetcherToFetch, sendAnilistFetcher } from "@/api/fetcherUtils.js";
 import { setFetcherValueToStorage } from "@/utils/storageUtils.js";
-import { authUserData, logoutUser, setVisitedProfiles } from "@/state/globalState.js";
+import { authUserData, logoutUser, setVisitedProfiles, token2 } from "@/state/globalState.js";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
 import { addApplicationNotification } from "@/state/notifications.js";
 import { profileColors } from "@/constants/profileColors.js";
@@ -206,7 +206,7 @@ function Content(props) {
             </Show>
           </ul>
         </div>
-        <Show when={user().id !== authUserData()?.data.id}>
+        <Show when={token2() && user().id !== authUserData()?.data.id}>
           <button
             class="follow"
             classList={{ following: isFollowing(), toggled: followToggled() }}

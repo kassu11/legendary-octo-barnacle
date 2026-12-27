@@ -10,7 +10,7 @@ import { NavigationLink } from "./navigation/NavigationLink.scoped.jsx";
 import { NavigationIconButton } from "./navigation/NavigationIconButton.scoped.jsx";
 import { NotificationsLink } from "./navigation/NotificationsLink.scoped.jsx";
 import { ProfileMenu } from "./navigation/ProfileMenu.scoped.jsx";
-import { LoginButton } from "./navigation/LoginButton.scoped.jsx";
+import { LoginButton } from "@/components/LoginButton.scoped.jsx";
 
 export function MainNavigation() {
   const onBrowseMediaPage = useMatch(useResolvedPath(() => "/ani/browse/media"));

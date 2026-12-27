@@ -3,6 +3,7 @@ import { Show } from "solid-js";
 import { ArrowRightIcon, SearchIcon } from "@/assets/icons.jsx";
 import { Tooltip } from "@/components/Tooltip.scoped.jsx";
 import { statsListUrl } from "@/pages/User/Stats/statsListUrl.js";
+import { token2 } from "@/state/globalState.js";
 import { formatTitleToUrl } from "@/utils/formatUtils.js";
 import { mangaUnitLabel } from "@/utils/userStatsUtils.js";
 import { StatGroupCardStats } from "./StatGroupCardStats.scoped.jsx";
@@ -14,9 +15,10 @@ import { scrollToSubNavigationOnOpen } from "@/hooks/createSubNavigationScroll";
 export function StatGroupItems(props) {
   const listUrl = group => statsListUrl(props.source, { [props.group]: group.name, ...(props.planned && { userStatus: "PLANNING" }) });
   const searchUrl = group => {
-    if (props.group === "studio") return "/ani/studio/" + group.id + "/" + formatTitleToUrl(group.name) + "?onList=false";
-    return "/ani/search/" + props.type + "?onList=false&" + props.group + "=" + encodeURIComponent(group.name);
+    if (props.group === "studio") return "/ani/studio/" + group.id + "/" + formatTitleToUrl(group.name) + (token2() ? "?onList=false" : "");
+    return "/ani/search/" + props.type + (token2() ? "?onList=false&" : "?") + props.group + "=" + encodeURIComponent(group.name);
   };
+  const searchLabelEnd = () => props.type + (token2() ? " not on the list" : "");
   const share = group => {
     if (props.metric === "meanScore") return group.meanScore / (props.maxScore || 1) * 100;
     return group[props.metric] / (props.totals[props.metric] || 1) * 100;
@@ -40,9 +42,9 @@ export function StatGroupItems(props) {
               <Tooltip placements={["top", "bottom"]}>{shareLabel()}</Tooltip>
             </p>
           </Show>
-          <A scoped class="search-button" href={searchUrl(group)} aria-label={"Search " + group.name + " " + props.type + " not on the list"}>
+          <A scoped class="search-button" href={searchUrl(group)} aria-label={"Search " + group.name + " " + searchLabelEnd()}>
             <SearchIcon scoped class="search-icon" />
-            <Tooltip placements={["top", "bottom"]}>Search {props.type} not on the list</Tooltip>
+            <Tooltip placements={["top", "bottom"]}>Search {searchLabelEnd()}</Tooltip>
           </A>
           <A scoped class="header-button" noScroll onClick={e => scrollToSubNavigationOnOpen(e.currentTarget.pathname)} href={listUrl(group)} aria-label="View list">
             <span class="label">View list</span>
