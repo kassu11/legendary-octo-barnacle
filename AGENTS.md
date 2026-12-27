@@ -94,9 +94,10 @@ CSS cascade layers are declared in `src/index.css`: `reset, base, utility, compo
 ### Scroll position
 
 The browser restores the scroll position on back and forward navigation and on reload. The app only makes sure that the page is high enough for it (`src/state/pageHeight.js`):
-- Every navigation gives the page the highest page height of the session as its min-height, and removes it when the content of the page has loaded. Filter changes that replace the url of the same page don't.
+- The height of a page is saved to its history entry when the page is left. Back and forward navigation and reloads give the page that height as its min-height, and remove it when the content of the page has loaded. Pages opened from links don't get a kept height.
+- The height is in the Navigation API state (`navigation.currentEntry.getState()`), not in `history.state`, because the router compares `history.state` when a link is clicked.
 - Every page, and every component that loads the main content of a page, calls `createPageLoading(() => boolean)`. It returns true until the first data (cached or fetched) is shown, and has to turn false also when the request fails. Usually `createPageLoading(() => xLoading() && !xData())`.
-- Don't save list lengths, page heights or scroll positions, and don't render placeholders to keep the page height.
+- Don't save list lengths or scroll positions, don't save page heights anywhere else, and don't render placeholders to keep the page height.
 - Never scroll when a page mounts. Scroll only from a click or an input. Links that open a tab of a profile or media page use `noScroll` with `onClick={e => scrollToSubNavigationOnOpen(e.currentTarget.pathname)}` (`src/hooks/createSubNavigationScroll.js`), which scrolls after the navigation. Scrolling before it would change the position that the browser saves for the page that is left.
 - Virtual lists whose items have different heights keep the measured heights in `getListHeights` (`src/state/listHeights.js`), so the same item is at the restored position.
 

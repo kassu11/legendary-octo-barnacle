@@ -4,7 +4,7 @@ import { InstallPWAInfoPanel } from "@/components/InstallPWAInfoPanel.scoped.jsx
 import { ThemePlayer } from "@/components/ThemePlayer.scoped.jsx";
 import { EditMediaEntriesProvider } from "@/components/media/EditMediaEntriesContext.scoped.jsx";
 import { createEffect, Show } from "solid-js";
-import { useBeforeLeave, useLocation, useNavigate, useParams } from "@solidjs/router";
+import { useBeforeLeave, useIsRouting, useLocation, useNavigate, useParams } from "@solidjs/router";
 import { localizations } from "@/constants/constants";
 import { MainNavigation } from "./MainNavigation.scoped.jsx";
 import { MainFooter } from "./MainFooter.scoped.jsx";
@@ -12,8 +12,8 @@ import { MainLoadingBar } from "./MainLoadingBar.scoped";
 import { ApplicationNotifications } from "./ApplicationNotifications.scoped";
 import { createParsedSearchParams } from "@/components/search/parsedSearchParams";
 import { ParsedSearchParamsContext } from "@/state/providers";
-import { setHistoryNavigation, setOnReloadedView, settingsShowDevBranch } from "@/state/globalState";
-import { keepPageHeight } from "@/state/pageHeight";
+import { historyNavigation, setHistoryNavigation, setOnReloadedView, settingsShowDevBranch } from "@/state/globalState";
+import { releasePageHeight, savePageHeight } from "@/state/pageHeight";
 import { createCleanUpAbortController } from "@/utils/abortUtils";
 
 const portIsOpen = port => fetch("http://localhost:" + port, { signal: AbortSignal.timeout(100) }).then(() => true).catch(() => false);
@@ -24,6 +24,7 @@ function App(props) {
   const controller = createCleanUpAbortController();
   const routerLocation = useLocation();
   const navigate = useNavigate();
+  const isRouting = useIsRouting();
 
   // Links only get their active class when the url has no trailing slash, so it is removed from every url
   createEffect(() => {
@@ -39,11 +40,15 @@ function App(props) {
     window.addEventListener("keydown", debugKeymaps, { signal: controller.signal });
   });
 
+  // A link can be clicked while the height of a restored page is still kept. The opened page doesn't get that height
+  createEffect(() => {
+    if (!isRouting() && !historyNavigation()) releasePageHeight();
+  });
+
   useBeforeLeave(e => {
     // The router gives back and forward navigation as a history delta in place of a url
     setHistoryNavigation(typeof e.to === "number");
-    // Filters replace the url without opening a new page, so the page height isn't kept for them
-    if (!e.options?.replace || new URL(e.to, location.href).pathname !== location.pathname) keepPageHeight();
+    if (!historyNavigation()) savePageHeight();
     // Leaving the reloaded page ends the reload. Redirects like "/" -> "/anime" still count as the reloaded page,
     // but filter changes also use replace, so a replace counts as leaving when the search params change
     if (!e.options?.replace || new URL(e.to, location.href).search !== location.search) setOnReloadedView(false);
