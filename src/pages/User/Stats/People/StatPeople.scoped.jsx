@@ -1,5 +1,5 @@
 import { useParams, useSearchParams } from "@solidjs/router";
-import { createEffect, createMemo, createSignal, Show, untrack } from "solid-js";
+import { createEffect, createMemo, createSignal, Show } from "solid-js";
 import { createStore } from "solid-js/store";
 import { queries } from "@/api/api.js";
 import { createAnilistFetcher, sendAnilistFetcher } from "@/api/fetcherUtils.js";
@@ -83,7 +83,7 @@ export function StatPeople(props) {
           sorted[metric].forEach((person, i) => person.ranks[metric] = i + 1);
         }
         const { count, minutesWatched, chaptersRead } = statistics;
-        setPeopleData({ type, userName: name, userColor: untrack(() => statsUserColor(user())), totals: { count, minutesWatched, chaptersRead }, sorted });
+        setPeopleData({ type, userName: name, userColor: statsUserColor(user()), totals: { count, minutesWatched, chaptersRead }, sorted });
       }
     });
   });

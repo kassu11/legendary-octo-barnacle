@@ -1,7 +1,7 @@
 import { fuse } from "@/utils/stringUtils.js";
 import { COMBINED_LIST } from "@/constants/mediaLists.js";
 import { skipAiredEpisodes } from "@/utils/timeUtils.js";
-import { lengthGroup, maxScores, scoreGroup } from "@/utils/userStatsUtils.js";
+import { lengthGroup, matchesAny, matchesStatsFilters, maxScores, parseTokens, scoreGroup } from "@/utils/userStatsUtils.js";
 
 // The list data is sent only when it changes. Filter changes send only the filters, and the result has the indexes of the entries
 let entries = [];
@@ -17,17 +17,6 @@ onmessage = ({ data: { data, type, ...filtering } }) => {
 
 const tokenFilters = ["format", "status", "countryOfOrigin", "length", "year", "season", "seasonYear", "scoreRange", "startedYear", "completedYear", "genre", "userStatus", "studio", "tag"];
 
-// Excluded values have a "-" prefix
-function parseTokens(tokens) {
-  const parsed = { include: [], exclude: [] };
-  for (const token of tokens) {
-    if (token[0] === "-") parsed.exclude.push(token.slice(1));
-    else parsed.include.push(token);
-  }
-  return parsed;
-}
-
-const matchesAny = ({ include, exclude }, test) => (!include.length || include.some(test)) && !exclude.some(test);
 const matchesAll = ({ include, exclude }, test) => include.every(test) && !exclude.some(test);
 // "true" keeps the entries that match, "false" keeps the ones that don't and any other value doesn't filter
 const matchesToggle = (value, matches) => (value !== "true" && value !== "false") || matches === (value === "true");
@@ -183,16 +172,10 @@ function filter(entry, filterObject) {
     return false;
   }
 
-  if (!matchesAny(filterObject.format, format => format === entry.media.format)) {
+  if (!matchesStatsFilters(entry, filterObject)) {
     return false;
   }
   if (!matchesAny(filterObject.status, status => status === entry.media.status)) {
-    return false;
-  }
-  if (!matchesAny(filterObject.countryOfOrigin, country => country === entry.media.countryOfOrigin)) {
-    return false;
-  }
-  if (!matchesAny(filterObject.year, year => year === String(entry.media.startDate?.year))) {
     return false;
   }
   if (!matchesAny(filterObject.season, season => season === entry.media.season)) {
@@ -215,16 +198,10 @@ function filter(entry, filterObject) {
   if (!matchesAll(filterObject.genre, genre => entry.media.genres.includes(genre))) {
     return false;
   }
-  if (!matchesAny(filterObject.userStatus, status => status === entry.status)) {
-    return false;
-  }
   if (filterObject.mediaIdIn && !filterObject.mediaIdIn.has(entry.media.id)) {
     return false;
   }
   if (filterObject.mediaIdNotIn?.has(entry.media.id)) {
-    return false;
-  }
-  if (!matchesAny(filterObject.startedYear, year => year === String(entry.startedAt?.year || entry.completedAt?.year))) {
     return false;
   }
   if (!matchesAny(filterObject.completedYear, year => year === String(entry.completedAt?.year || entry.startedAt?.year))) {

@@ -1,6 +1,6 @@
 import { useParams, useSearchParams } from "@solidjs/router";
 import { capitalize, numberCommas } from "@/utils/formatUtils.js";
-import { createEffect, createMemo, createSignal, Match, onCleanup, Show, Switch, untrack } from "solid-js";
+import { createEffect, createMemo, createSignal, Match, onCleanup, Show, Switch, useContext } from "solid-js";
 import { setUserStatsReleaseYearMetric, setUserStatsSeasonMetric, setUserStatsShowMore, setUserStatsStartYearMetric, userStatsIncludeRepeats, userStatsMangaUnit, userStatsReleaseYearMetric, userStatsSeasonMetric, userStatsShowMore, userStatsStartYearMetric } from "@/state/globalState.js";
 import { useResponsive, useUser } from "@/state/providers.js";
 import "./UserStatsOverviewIndex.scoped.css";
@@ -22,11 +22,13 @@ import { STATS_FILTER_PARAMS, statsUserColor } from "@/utils/userStatsUtils.js";
 import { ChevronDownIcon } from "@/assets/icons.jsx";
 import { Link } from "@/components/ui/Link.scoped.jsx";
 import { scrollToSubNavigationOnOpen } from "@/hooks/createSubNavigationScroll";
+import { StatsYearsContext } from "@/pages/User/Stats/StatsYearsContext.js";
 import { statsListUrl } from "@/pages/User/Stats/statsListUrl.js";
 
 export function StatsMediaOverview() {
   const params = useParams();
   const { user } = useUser();
+  const { setStartedYears } = useContext(StatsYearsContext);
   const name = createMemo(() => user().name);
 
   const [searchParams] = useSearchParams();
@@ -46,6 +48,7 @@ export function StatsMediaOverview() {
   worker.onmessage = ({ data }) => {
     if (data.cacheKey !== userListFetcher?.cacheKey) return;
     setUserStatsData(data);
+    setStartedYears(data.startedYears);
     setStatsCalculating(false);
   };
 
@@ -73,12 +76,14 @@ export function StatsMediaOverview() {
       },
       setValue: (res, { fetcher: f }) => {
         if (f.cacheKey !== userListFetcher.cacheKey) return;
-        setUserListData({ collection: res.data.data.MediaListCollection, userName, userColor: untrack(() => statsUserColor(user())), type, cacheKey: f.cacheKey });
+        setUserListData({ collection: res.data.data.MediaListCollection, userName, userColor: statsUserColor(user()), type, cacheKey: f.cacheKey });
       }
     });
   });
 
-  const filters = createMemo(() => Object.fromEntries(STATS_FILTER_PARAMS.map(name => [name, arrayUtils.wrapToArray(searchParams[name]).filter(Boolean)])));
+  // The router creates new arrays for the params on every url change, and the string keeps a search from changing the filters
+  const filtersJson = createMemo(() => JSON.stringify(Object.fromEntries(STATS_FILTER_PARAMS.map(name => [name, arrayUtils.wrapToArray(searchParams[name]).filter(Boolean)]))));
+  const filters = createMemo(() => JSON.parse(filtersJson()));
   let sentCollection;
   createEffect(() => {
     if (!userListData()) return;

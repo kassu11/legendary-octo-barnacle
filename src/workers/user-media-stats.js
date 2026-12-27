@@ -1,11 +1,15 @@
-import { createStatsFilter, entryProgress, lengthGroup, lengthGroupNames, maxScores, scoreGroup } from "@/utils/userStatsUtils.js";
+import { entryProgress, lengthGroup, lengthGroupNames, listStartedYears, matchesStatsFilters, maxScores, parseStatsFilters, scoreGroup } from "@/utils/userStatsUtils.js";
 
 // The list data is sent only when it changes. Filter changes send only the filters
 let collection;
+let startedYears;
 
 onmessage = ({ data: { data, ...request } }) => {
-  if (data) collection = data;
-  postMessage({ ...request, stats: calculateStats(request.type, createStatsFilter(request.filters), request.includeRepeats) });
+  if (data) {
+    collection = data;
+    startedYears = listStartedYears(data);
+  }
+  postMessage({ ...request, startedYears, stats: calculateStats(request.type, parseStatsFilters(request.filters), request.includeRepeats) });
 }
 
 const seasonOrder = ["WINTER", "SPRING", "SUMMER", "FALL"];
@@ -41,7 +45,7 @@ function finishGroups(groups, compare) {
   return list.sort(compare);
 }
 
-function calculateStats(type, matchesFilters, includeRepeats) {
+function calculateStats(type, filters, includeRepeats) {
   const scoreFormat = collection.user.mediaListOptions.scoreFormat;
   const maxScore = maxScores[scoreFormat] ?? 10;
 
@@ -55,7 +59,6 @@ function calculateStats(type, matchesFilters, includeRepeats) {
     volumesRead: 0,
     repeats: 0,
     repeatedCount: 0,
-    repeatedEpisodes: 0,
     repeatedMinutes: 0,
     repeatedChapters: 0,
     repeatedVolumes: 0,
@@ -74,7 +77,7 @@ function calculateStats(type, matchesFilters, includeRepeats) {
       const { media } = entry;
       if (countedMediaIds.has(media.id)) continue;
       countedMediaIds.add(media.id);
-      if (!matchesFilters(entry)) continue;
+      if (!matchesStatsFilters(entry, filters)) continue;
 
       const progress = entryProgress(entry, includeRepeats);
       addToGroup(groups.statuses, entry.status, { status: entry.status }, entry, progress);
@@ -90,7 +93,6 @@ function calculateStats(type, matchesFilters, includeRepeats) {
       totals.volumesRead += progress.volumes;
       totals.repeats += progress.repeats;
       if (progress.repeats) totals.repeatedCount++;
-      totals.repeatedEpisodes += progress.repeatedEpisodes;
       totals.repeatedMinutes += progress.repeatedMinutes;
       totals.repeatedChapters += progress.repeatedChapters;
       totals.repeatedVolumes += progress.repeatedVolumes;

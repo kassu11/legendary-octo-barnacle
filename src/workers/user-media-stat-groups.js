@@ -1,13 +1,25 @@
 import { fuse } from "@/utils/stringUtils.js";
+import { entryProgress, listStartedYears, matchesStatsFilters, maxScores, parseStatsFilters } from "@/utils/userStatsUtils.js";
 
-// The group names of the last list, so a search change sends only the search
+// Same limit as the tag filter of the user media list
+const MIN_TAG_RANK = 50;
+
+// The list data is sent only when it changes, and a search change sends only the search
+let collection;
+let startedYears;
 let groupNames = [];
 
-onmessage = ({ data: { entries, maxScore, type, group, requestId, search } }) => {
-  if (!entries) return postMessage({ requestId, matches: searchGroups(search) });
-  const result = calculateGroups(entries, type);
+onmessage = ({ data: { data, search, ...request } }) => {
+  if (data) {
+    collection = data;
+    startedYears = listStartedYears(data);
+  }
+  if (!request.filters) return postMessage({ ...request, matches: searchGroups(search) });
+
+  const result = calculateGroups(request.type, request.group, parseStatsFilters(request.filters), request.includeRepeats);
   groupNames = [...new Set([...result.started.groups, ...result.planned.groups].map(group => group.name))];
-  postMessage({ requestId, type, group, maxScore, ...result, matches: searchGroups(search) });
+  const maxScore = maxScores[collection.user.mediaListOptions.scoreFormat] ?? 10;
+  postMessage({ ...request, startedYears, maxScore, ...result, matches: searchGroups(search) });
 };
 
 function searchGroups(search) {
@@ -42,38 +54,52 @@ function createGroup({ name, id }) {
   };
 }
 
-// The entries have only the fields used here and the groups of the media, the media objects stay in the main thread
-function calculateGroups(entries, type) {
+function mediaGroups(media, group) {
+  switch (group) {
+    case "genre": return media.genres.map(name => ({ name }));
+    case "tag": return media.tags.filter(tag => tag.rank > MIN_TAG_RANK);
+    case "studio": return media.studios.edges.filter(studio => studio.isMain).map(studio => studio.node);
+  }
+}
+
+function calculateGroups(type, group, filters, includeRepeats) {
   const started = createGroupSet();
   const planned = createGroupSet();
   const entryById = new Map();
 
-  for (const entry of entries) {
-    entryById.set(entry.id, entry);
-    const set = entry.status === "PLANNING" ? planned : started;
+  // Custom lists repeat the entries of the status lists, and entries hidden from the status lists are only in the custom lists
+  for (const list of collection.lists) {
+    for (const entry of list.entries) {
+      const { media } = entry;
+      if (entryById.has(media.id)) continue;
+      entryById.set(media.id, entry);
+      if (!matchesStatsFilters(entry, filters)) continue;
 
-    set.totals.count++;
-    set.totals.minutesWatched += entry.minutes;
-    set.totals.chaptersRead += entry.chapters;
-    set.totals.volumesRead += entry.volumes;
+      const set = entry.status === "PLANNING" ? planned : started;
+      const progress = entryProgress(entry, includeRepeats);
+      set.totals.count++;
+      set.totals.minutesWatched += progress.minutes;
+      set.totals.chaptersRead += progress.chapters;
+      set.totals.volumesRead += progress.volumes;
 
-    for (const groupInfo of entry.groups) {
-      const group = set.groups[groupInfo.name] ??= createGroup(groupInfo);
-      group.count++;
-      group.minutesWatched += entry.minutes;
-      group.chaptersRead += entry.chapters;
-      group.volumesRead += entry.volumes;
-      group.mediaIds.push(entry.id);
-      if (entry.score > 0) {
-        group.scoreSum += entry.score;
-        group.scoreCount++;
+      for (const groupInfo of mediaGroups(media, group)) {
+        const mediaGroup = set.groups[groupInfo.name] ??= createGroup(groupInfo);
+        mediaGroup.count++;
+        mediaGroup.minutesWatched += progress.minutes;
+        mediaGroup.chaptersRead += progress.chapters;
+        mediaGroup.volumesRead += progress.volumes;
+        mediaGroup.mediaIds.push(media.id);
+        if (entry.score > 0) {
+          mediaGroup.scoreSum += entry.score;
+          mediaGroup.scoreCount++;
+        }
       }
     }
   }
 
   const byScore = (a, b) => {
     const entryA = entryById.get(a), entryB = entryById.get(b);
-    return entryB.score - entryA.score || entryB.popularity - entryA.popularity;
+    return (entryB.score || 0) - (entryA.score || 0) || (entryB.media.popularity || 0) - (entryA.media.popularity || 0);
   };
   const finishSet = set => {
     const groups = Object.values(set.groups);

@@ -1,5 +1,5 @@
 import { useSearchParams } from "@solidjs/router";
-import { createMemo, Match, Show, Switch } from "solid-js";
+import { createMemo, mapArray, Match, Show, Switch } from "solid-js";
 import { CountryIcon, FormatIcon, OnListIcon, ProgressIcon, RepeatOutlineIcon, SearchIcon, YearIcon } from "@/assets/icons.jsx";
 import { ActiveQueries } from "@/components/filters/ActiveQueries.scoped.jsx";
 import { DesktopFilters, FilterGroup, FilterGroups, FilterSearchInput, MobileFilters, MobileSearchBar } from "@/components/filters/FilterLayout.scoped.jsx";
@@ -27,6 +27,7 @@ const optionDescription = options => id => options.find(option => option.id === 
  * @param {"anime" | "manga"} props.type
  * @param {boolean} [props.noSearch] For pages that have nothing to search
  * @param {boolean} [props.noFilters] For pages with stats that can't be filtered
+ * @param {string[]} [props.startedYears] Years that the entries of the list were started
  * @param {HTMLElement} [props.scrollTarget]
  */
 export function StatsSearchControls(props) {
@@ -34,6 +35,7 @@ export function StatsSearchControls(props) {
   const [searchParams, _setSearchParams] = useSearchParams();
   const setSearchParams = params => _setSearchParams(params, { replace: true });
   const values = name => arrayUtils.wrapToArray(searchParams[name]).filter(Boolean);
+  const startedYearOptions = createMemo(mapArray(() => props.startedYears, year => ({ description: year, id: year })));
   const startedYearLabel = () => props.type === "anime" ? "Watch Year" : "Read Year";
 
   const activeQueries = createMemo(() => {
@@ -48,14 +50,7 @@ export function StatsSearchControls(props) {
     queries.push(...createValueActiveQueries("year",            values("year"),            excludableValueActiveQuery("Release Year",     YearIcon),                                                      setSearchParams));
     queries.push(...createValueActiveQueries("userStatus",      values("userStatus"),      excludableValueActiveQuery("User Status",      OnListIcon,  optionDescription(USER_STATUS_OPTIONS[props.type])), setSearchParams));
     queries.push(...createValueActiveQueries("startedYear",     values("startedYear"),     excludableValueActiveQuery(startedYearLabel(), YearIcon),                                                      setSearchParams));
-    if (!userStatsIncludeRepeats()) {
-      queries.push(createActiveQuery({ description: props.type === "anime" ? "Rewatches not counted" : "Rereads not counted", icon: RepeatOutlineIcon, query: {} }, () => setUserStatsIncludeRepeats(true)));
-    }
-
-    addClearAllActiveQuery(queries, query => {
-      setSearchParams(query);
-      setUserStatsIncludeRepeats(true);
-    });
+    addClearAllActiveQuery(queries, setSearchParams);
     return queries;
   });
 
@@ -99,7 +94,7 @@ export function StatsSearchControls(props) {
           </FilterGroup>
           <FilterGroup title="List entry">
             <FilterSelect param="userStatus" excludable each={USER_STATUS_OPTIONS[props.type]} value={values("userStatus")} icon={<OnListIcon />} button="User Status" tooltip="Status of the entry on this user's list. Click once to include, twice to exclude" setSearchParams={setSearchParams} />
-            <FilterSelect param="startedYear" excludable each={RELEASE_YEAR_OPTIONS} value={values("startedYear")} icon={<YearIcon />} button={startedYearLabel()} tooltip="Year the user started the entry. Click once to include, twice to exclude" setSearchParams={setSearchParams} />
+            <FilterSelect param="startedYear" excludable each={startedYearOptions()} value={values("startedYear")} icon={<YearIcon />} button={startedYearLabel()} tooltip="Year the user started the entry. Click once to include, twice to exclude" setSearchParams={setSearchParams} />
           </FilterGroup>
           <FilterGroup title="Progress" wide>
             <ToggleButton

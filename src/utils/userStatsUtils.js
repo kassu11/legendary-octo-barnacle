@@ -35,7 +35,7 @@ export const scoreGroupOptions = scoreFormat => {
   return options;
 };
 
-// Search params of the stats filters. The media list has the same params
+// The media list has the same search params, so the stats can link to the entries they count
 export const STATS_FILTER_PARAMS = ["format", "userStatus", "countryOfOrigin", "year", "startedYear"];
 
 const filterValues = {
@@ -46,26 +46,38 @@ const filterValues = {
   startedYear: entry => String(entry.startedAt?.year || entry.completedAt?.year),
 };
 
-/**
- * @param {Object<string, string[]>} filters Values by the names of STATS_FILTER_PARAMS. Excluded values have a "-" prefix
- * @returns {(entry: Object) => boolean}
- */
-export function createStatsFilter(filters) {
-  const checks = [];
-  for (const name of STATS_FILTER_PARAMS) {
-    if (!filters[name].length) continue;
-    const included = new Set(), excluded = new Set();
-    for (const token of filters[name]) {
-      if (token[0] === "-") excluded.add(token.slice(1));
-      else included.add(token);
-    }
-    checks.push({ valueOf: filterValues[name], included, excluded });
+// Excluded values have a "-" prefix
+export function parseTokens(tokens) {
+  const parsed = { include: [], exclude: [] };
+  for (const token of tokens) {
+    if (token[0] === "-") parsed.exclude.push(token.slice(1));
+    else parsed.include.push(token);
   }
+  return parsed;
+}
 
-  return entry => checks.every(({ valueOf, included, excluded }) => {
-    const value = valueOf(entry);
-    return (!included.size || included.has(value)) && !excluded.has(value);
-  });
+export const matchesAny = ({ include, exclude }, test) => (!include.length || include.some(test)) && !exclude.some(test);
+
+/**
+ * @param {Object} entry
+ * @param {Object<string, { include: string[], exclude: string[] }>} filters Parsed tokens by the names of STATS_FILTER_PARAMS
+ */
+export const matchesStatsFilters = (entry, filters) => STATS_FILTER_PARAMS.every(name => {
+  const entryValue = filterValues[name](entry);
+  return matchesAny(filters[name], value => value === entryValue);
+});
+
+export const parseStatsFilters = filters => Object.fromEntries(STATS_FILTER_PARAMS.map(name => [name, parseTokens(filters[name])]));
+
+export function listStartedYears(collection) {
+  const years = new Set();
+  for (const list of collection.lists) {
+    for (const entry of list.entries) {
+      const year = entry.startedAt?.year || entry.completedAt?.year;
+      if (year) years.add(year);
+    }
+  }
+  return [...years].sort((a, b) => b - a).map(String);
 }
 
 /**
@@ -92,14 +104,10 @@ export function entryProgress(entry, includeRepeats) {
     chapters: total(chapters),
     volumes: total(volumes),
     repeats: repeat,
-    repeatedEpisodes: episodes.repeated,
     repeatedMinutes: episodes.repeated * duration,
     repeatedChapters: chapters.repeated,
     repeatedVolumes: volumes.repeated,
   };
 }
 
-/**
- * The stats are shown with the color of the user they belong to, also while the profile of the next user is already open
- */
 export const statsUserColor = user => `oklch(from ${profileColors[user.options.profileColor] || user.options.profileColor} clamp(.6, l, .8) c h)`;
