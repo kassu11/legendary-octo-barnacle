@@ -1,10 +1,14 @@
 @layer layout {
   .pg-compare {
+    --scoped-side-width: 32px;
     display: grid;
-    gap: 16px;
-    width: min(100% - 1rem, 140rem);
-    margin-inline: auto;
+    grid-template-columns: minmax(var(--scoped-side-width), 1fr) minmax(0, var(--page-width)) minmax(var(--scoped-side-width), 1fr);
+    row-gap: 16px;
     margin-top: 16px;
+
+    @media (width < 60em) {
+      --scoped-side-width: 8px;
+    }
 
     .pg-compare-body {
       container-type: inline-size;
@@ -38,5 +42,14 @@
         }
       }
     }
+  }
+}
+
+/* The search controls don't have this file's scope. They are in the content column by default.
+   A lower layer and no specificity let the mobile active queries place themselves over the side columns */
+@layer component {
+  /* eslint-disable-next-line local-css/no-unscoped-selector */
+  :where(.pg-compare) > _* {
+    grid-column: 2;
   }
 }

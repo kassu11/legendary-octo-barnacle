@@ -1,6 +1,6 @@
-import { A, useParams, useSearchParams } from "@solidjs/router";
+import { useParams, useSearchParams } from "@solidjs/router";
 import { useAuthentication, useResponsive, useUser, useUserMediaList } from "@/state/providers.js";
-import { createMemo, mapArray, Match, Show, Switch } from "solid-js";
+import { createMemo, mapArray, Show } from "solid-js";
 import { ALL_LISTS, COMBINED_LIST } from "@/constants/mediaLists.js";
 import { TwoStateToggleButton } from "@/components/filters/TwoStateToggle.scoped.jsx";
 import { DesktopFilters, FilterGroup, FilterGroups, FilterSearchInput, MobileFilters } from "@/components/filters/FilterLayout.scoped.jsx";
@@ -35,6 +35,12 @@ const genreOptions = [
   "Action", "Adventure", "Comedy", "Drama", "Ecchi", "Fantasy", "Hentai", "Horror", "Mahou Shoujo", "Mecha",
   "Music", "Mystery", "Psychological", "Romance", "Sci-Fi", "Slice of Life", "Sports", "Supernatural", "Thriller",
 ].map(toOption);
+
+const comparePageParams = [
+  "q", "format", "status", "countryOfOrigin", "year", "studio", "genre", "tag", "isAdult",
+  "userStatus", "startedYear", "completedYear", "score", "startDate", "endDate", "notes", "repeat", "private",
+];
+const sortsMissingFromComparePage = new Set(["progress", "list"]);
 
 function toOption(name) {
   return { description: name, id: name };
@@ -141,18 +147,39 @@ export function SearchControlsScoped(props) {
     return queries;
   });
 
+  const comparedViewerName = () => isOwnProfile() ? undefined : authUserData()?.data?.name;
+  const compareLabel = () => comparedViewerName() ? "Compare with your list" : "Open in compare page";
+  const compareHref = createMemo(() => {
+    const query = new URLSearchParams();
+    query.append("user", user().name);
+    if (comparedViewerName()) query.append("user", comparedViewerName());
+    for (const name of props.listUsers()) query.append("user", name);
+    for (const name of props.excludedListUsers()) query.append("exclude", name);
+
+    for (const name of comparePageParams) {
+      for (const value of arrayUtils.wrapToArray(searchParams[name])) {
+        if (value) query.append(name, value);
+      }
+    }
+    for (const value of arrayUtils.wrapToArray(searchParams.sort)) {
+      const id = value?.endsWith(SORT_REVERSE_SUFFIX) ? value.slice(0, -SORT_REVERSE_SUFFIX.length) : value;
+      if (id && !sortsMissingFromComparePage.has(id)) query.append("sort", value);
+    }
+    return `/compare/${params.type}?${query}`;
+  });
+
   const activeFilterCount = createMemo(() => activeQueries().filter(activeQuery => activeQuery.clearable).length);
 
   return (
     <Show when={isMobilLarge()} fallback={
       <>
-        <DesktopFilters scrollTarget={props.scrollTarget} searchFocusShortcut filterCount={activeFilterCount()} editModeButton={isOwnProfile()} editMode={props.editMode()} onEditModeChange={props.setEditMode}>
+        <DesktopFilters scrollTarget={props.scrollTarget} searchFocusShortcut filterCount={activeFilterCount()} editModeButton={isOwnProfile()} editMode={props.editMode()} onEditModeChange={props.setEditMode} compareHref={compareHref()} compareLabel={compareLabel()}>
           <Filters />
         </DesktopFilters>
         <ActiveQueries activeQueries={activeQueries()} />
       </>
     }>
-      <MobileFilters search={<FilterSearchInput scrollTarget={props.scrollTarget} focusShortcut />} filterCount={activeFilterCount()} action={<ScrollToListStartButton scrollTarget={props.scrollTarget} />} editModeButton={isOwnProfile()} editMode={props.editMode()} onEditModeChange={props.setEditMode}>
+      <MobileFilters search={<FilterSearchInput scrollTarget={props.scrollTarget} focusShortcut />} filterCount={activeFilterCount()} action={<ScrollToListStartButton scrollTarget={props.scrollTarget} />} editModeButton={isOwnProfile()} editMode={props.editMode()} onEditModeChange={props.setEditMode} compareHref={compareHref()} compareLabel={compareLabel()}>
         <ActiveQueries activeQueries={activeQueries()} />
         <Filters />
       </MobileFilters>
@@ -167,14 +194,6 @@ export function SearchControlsScoped(props) {
           <FilterGroup title="General">
             <FilterSelect param="list" radio autoClose defaultValue={ALL_LISTS} each={listOptions()} countOf={id => listCounts().get(id)} value={props.list()} icon={<ListIcon />} button="List" tooltip="Which lists to show, every list separately when none is selected. Hold Ctrl to add a list to the selection, hold Shift or drag to select every list in between" setSearchParams={setSearchParams} />
             <FilterSelect param="sort" sort defaultValue="score" each={sortOptions()} value={props.sort()} icon={<SortIcon />} button="Sort" tooltip="Order of the list. Click a sort again to reverse it, hold Ctrl to sort by multiple fields, hold Shift to add every field in between" setSearchParams={setSearchParams} />
-            <Switch>
-              <Match when={!isOwnProfile() && authUserData()?.data?.name}>
-                <A scoped class="action" href={"/compare/" + params.type + "?user=" + user().name + "&user=" + authUserData().data.name}>Compare with your list</A>
-              </Match>
-              <Match when={true}>
-                <A scoped class="action" href={"/compare/" + params.type + "?user=" + user().name}>Open in compare page</A>
-              </Match>
-            </Switch>
           </FilterGroup>
           {/* Filters that depend on the page are last in their group, so the other filters are always in the same place */}
           <FilterGroup title="Media">

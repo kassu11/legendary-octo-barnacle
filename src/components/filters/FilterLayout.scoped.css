@@ -125,7 +125,7 @@
         width: min(100%, 26rem);
       }
 
-      .filters-button, .edit-mode-button {
+      .filters-button, .edit-mode-button, .page-link {
         cursor: pointer;
         transition: .2s background-color;
 
@@ -171,7 +171,7 @@
     }
   }
 
-  .edit-mode-button {
+  .edit-mode-button, .page-link {
     display: grid;
     place-items: center;
     flex-shrink: 0;

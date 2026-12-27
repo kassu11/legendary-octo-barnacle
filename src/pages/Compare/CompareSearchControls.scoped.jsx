@@ -9,6 +9,7 @@ import { FilterSelect, SORT_REVERSE_SUFFIX } from "@/components/filters/FilterSe
 import { cachedUserInfos } from "@/state/globalState.js";
 import { addClearAllActiveQuery, createActiveQuery, createToggleActiveQueries, createValueActiveQueries, excludableValueActiveQuery } from "@/utils/activeQueryUtils.js";
 import { ANIME_FORMAT_OPTIONS, COUNTRY_OPTIONS, MANGA_FORMAT_OPTIONS, RELEASE_YEAR_OPTIONS, USER_STATUS_OPTIONS } from "@/constants/filterOptions.js";
+import { translateToInternalSearchParams } from "@/api/apiTranslations.js";
 import { arrayUtils } from "@/utils/utils.js";
 import { scrollYBelowNavigation } from "@/utils/scrollUtils.js";
 import { useNavigateAndSearch } from "@/utils/urlUtils.js";
@@ -35,6 +36,33 @@ const typeOptions = [
 
 // Values of these only exist for one of the types
 const typeSpecificSorts = new Set(["episodes", "chapters", "volumes"]);
+
+const searchPageStatuses = {
+  RELEASING: "releasing",
+  FINISHED: "complete",
+  NOT_YET_RELEASED: "not_yet_released",
+  CANCELLED: "cancelled",
+  HIATUS: "hiatus",
+};
+
+// [default direction, reversed]. Sorts that depend on the entries of the compared users don't exist on the search page
+const searchPageSorts = {
+  score:        ["score_desc_plus", "score_plus"],
+  averageScore: ["score_desc_plus", "score_plus"],
+  title:        ["title_romaji", "title_romaji_desc"],
+  episodes:     ["progress_desc_plus", "progress_plus"],
+  chapters:     ["progress_desc_plus", "progress_plus"],
+  volumes:      ["volumes_desc_plus", "volumes_plus"],
+  releaseDate:  ["start_date_desc_plus", "start_date_plus"],
+  popularity:   ["popularity_desc", "popularity"],
+};
+
+// The search page can't exclude these values, so the excluded ones are left out of all the values
+function includedValues(tokens, allValues) {
+  const included = tokens.filter(token => token[0] !== "-");
+  if (included.length || !tokens.length) return included;
+  return allValues.filter(value => !tokens.includes("-" + value));
+}
 
 function toOption(name) {
   return { description: name, id: name };
@@ -139,22 +167,56 @@ export function CompareSearchControls(props) {
     return queries;
   });
 
+  const searchMoreHref = createMemo(() => {
+    const query = new URLSearchParams();
+    const append = (name, values) => values.forEach(value => query.append(name, value));
+
+    append("user", [...props.users(), ...props.excludedUsers()].map(name => "ex-" + name));
+    append("q", arrayUtils.wrapToArray(searchParams.q).filter(Boolean).slice(-1));
+
+    const formats = (params.type === "anime" ? ANIME_FORMAT_OPTIONS : MANGA_FORMAT_OPTIONS).map(option => option.id);
+    append("format", includedValues(props.format(), formats).map(format => translateToInternalSearchParams.format[format]));
+    append("status", includedValues(props.status(), Object.keys(searchPageStatuses)).map(status => searchPageStatuses[status]));
+    append("country", includedValues(props.countryOfOrigin(), COUNTRY_OPTIONS.map(option => option.id)));
+
+    // The search page supports one year or one continuous range
+    const years = props.year().filter(year => year[0] !== "-").map(Number);
+    if (years.length === 1) query.append("year", years[0]);
+    else if (years.length) {
+      query.append("yearGreater", Math.min(...years) - 1);
+      query.append("yearLesser", Math.max(...years) + 1);
+    }
+
+    append("genre", props.genre());
+    append("tag", props.tag());
+    if (props.tag().length) query.append("rank", 50);
+    if (props.isAdult() === "true") query.append("age", "rx");
+
+    for (const value of arrayUtils.wrapToArray(searchParams.sort).filter(Boolean)) {
+      const reversed = value.endsWith(SORT_REVERSE_SUFFIX);
+      const sorts = searchPageSorts[reversed ? value.slice(0, -SORT_REVERSE_SUFFIX.length) : value];
+      if (sorts) query.append("sort", sorts[reversed ? 1 : 0]);
+    }
+    return `/ani/search/${params.type}?${query}`;
+  });
+  const searchMoreLabel = () => `Search for ${params.type} that none of the users have ${params.type === "anime" ? "seen" : "read"}`;
+
   const activeFilterCount = createMemo(() => activeQueries().filter(activeQuery => activeQuery.clearable).length);
 
   return (
     <Show when={isMobilLarge()} fallback={
       <>
-        <DesktopFilters scrollTarget={props.scrollTarget} searchFocusShortcut filterCount={activeFilterCount()}>
+        <DesktopFilters scrollTarget={props.scrollTarget} searchFocusShortcut filterCount={activeFilterCount()} searchMoreHref={searchMoreHref()} searchMoreLabel={searchMoreLabel()}>
           <Filters />
         </DesktopFilters>
         <ActiveQueries activeQueries={activeQueries()} />
       </>
     }>
-      <MobileFilters search={<FilterSearchInput scrollTarget={props.scrollTarget} focusShortcut />} filterCount={activeFilterCount()} action={<ScrollToListStartButton scrollTarget={props.scrollTarget} />}>
+      <MobileFilters search={<FilterSearchInput scrollTarget={props.scrollTarget} focusShortcut />} filterCount={activeFilterCount()} action={<ScrollToListStartButton scrollTarget={props.scrollTarget} />} searchMoreHref={searchMoreHref()} searchMoreLabel={searchMoreLabel()}>
         <ActiveQueries activeQueries={activeQueries()} />
         <Filters />
       </MobileFilters>
-      <ActiveQueries activeQueries={activeQueries()} singleRow />
+      <ActiveQueries activeQueries={activeQueries()} singleRow fullBleed />
     </Show>
   );
 

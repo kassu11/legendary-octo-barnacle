@@ -1,8 +1,8 @@
 import { createEffect, createMemo, createSignal, onCleanup, Show } from "solid-js";
-import { CloseIcon, EditIcon, FiltersIcon, SearchIcon } from "@/assets/icons.jsx";
+import { ArrowLeftRightIcon, CloseIcon, EditIcon, FiltersIcon, GlobeIcon, SearchIcon } from "@/assets/icons.jsx";
 import { Drawer } from "@/components/ui/Drawer.scoped.jsx";
 import { useResponsive } from "@/state/providers.js";
-import { useSearchParams } from "@solidjs/router";
+import { A, useSearchParams } from "@solidjs/router";
 import { scrollYBelowNavigation } from "@/utils/scrollUtils.js";
 import { arrayUtils } from "@/utils/utils.js";
 import { Tooltip } from "@/components/Tooltip.scoped.jsx";
@@ -115,6 +115,25 @@ function EditModeButton(props) {
   );
 }
 
+function PageLinks(props) {
+  return (
+    <>
+      <Show when={props.compareHref}>
+        <A scoped class="page-link" href={props.compareHref} aria-label={props.compareLabel}>
+          <ArrowLeftRightIcon scoped />
+          <Tooltip placements={["bottom", "top"]}>{props.compareLabel}</Tooltip>
+        </A>
+      </Show>
+      <Show when={props.searchMoreHref}>
+        <A scoped class="page-link" href={props.searchMoreHref} aria-label={props.searchMoreLabel}>
+          <GlobeIcon scoped />
+          <Tooltip placements={["bottom", "top"]}>{props.searchMoreLabel}</Tooltip>
+        </A>
+      </Show>
+    </>
+  );
+}
+
 /**
  * Centered search bar with a button that shows the filters below it
  *
@@ -127,6 +146,10 @@ function EditModeButton(props) {
  * @param {boolean} [props.editModeButton] Button next to the search input that toggles edit mode
  * @param {boolean} [props.editMode] Use with editModeButton
  * @param {(enabled: boolean) => void} [props.onEditModeChange] Use with editModeButton
+ * @param {string} [props.compareHref] Link next to the search input to the compare page
+ * @param {string} [props.compareLabel] Use with compareHref
+ * @param {string} [props.searchMoreHref] Link next to the search input to the search page
+ * @param {string} [props.searchMoreLabel] Use with searchMoreHref
  * @param {import("solid-js").JSX.Element} props.children Filters shown when the filters button is toggled on
  */
 export function DesktopFilters(props) {
@@ -141,6 +164,7 @@ export function DesktopFilters(props) {
         <Show when={props.editModeButton}>
           <EditModeButton editMode={props.editMode} onEditModeChange={props.onEditModeChange} />
         </Show>
+        <PageLinks compareHref={props.compareHref} compareLabel={props.compareLabel} searchMoreHref={props.searchMoreHref} searchMoreLabel={props.searchMoreLabel} />
         <button class="filters-button" classList={{ open: filtersOpen(), labeled: props.noSearch }} onClick={() => setFiltersOpen(open => !open)} aria-expanded={filtersOpen()} aria-label={filtersOpen() ? "Hide filters" : "Show filters"}>
           <FiltersIcon scoped />
           <Show when={props.noSearch}>Filters</Show>
@@ -182,6 +206,10 @@ export function MobileSearchBar(props) {
  * @param {boolean} [props.editModeButton] Button next to the search input that toggles edit mode
  * @param {boolean} [props.editMode] Use with editModeButton
  * @param {(enabled: boolean) => void} [props.onEditModeChange] Use with editModeButton
+ * @param {string} [props.compareHref] Link next to the search input to the compare page
+ * @param {string} [props.compareLabel] Use with compareHref
+ * @param {string} [props.searchMoreHref] Link next to the search input to the search page
+ * @param {string} [props.searchMoreLabel] Use with searchMoreHref
  * @param {import("solid-js").JSX.Element} props.children Content of the modal
  */
 export function MobileFilters(props) {
@@ -197,6 +225,7 @@ export function MobileFilters(props) {
         <Show when={props.editModeButton}>
           <EditModeButton editMode={props.editMode} onEditModeChange={props.onEditModeChange} />
         </Show>
+        <PageLinks compareHref={props.compareHref} compareLabel={props.compareLabel} searchMoreHref={props.searchMoreHref} searchMoreLabel={props.searchMoreLabel} />
         <button class="filters-button" classList={{ labeled: !search() }} onClick={() => setFiltersOpen(true)} aria-label="Open filters">
           <FiltersIcon scoped />
           <Show when={!search()}>Filters</Show>

@@ -2,26 +2,4 @@
   .user-list-filters {
     --select-padding: .35em .5em;
   }
-
-  .action {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding: .35em .75em;
-    border: 2px solid var(--bg-light);
-    border-radius: 4px;
-    background-color: var(--bg);
-    color: var(--text);
-    font-weight: 600;
-    text-align: center;
-    text-decoration: none;
-    transition: .2s border-color, .2s background-color;
-
-    &:hover, &:focus-visible {
-      outline: none;
-      border-color: var(--light-blue-400);
-      background-color: color-mix(in oklab, var(--bg), var(--light-blue-400) 25%);
-    }
-  }
 }
