@@ -2,22 +2,20 @@ import { Button } from "@/components/ui/Button.scoped.jsx";
 import { createHover, HoverPortal } from "@/hooks/createHover";
 import { MediaHoverCard } from "./media/MediaHoverCard.scoped";
 import { UserHoverCard } from "./user/UserHoverCard.scoped.jsx";
-import { Switch, Show, Match, createSignal, mergeProps, For, createEffect, createMemo, on } from "solid-js";
+import { Switch, Show, Match, createSignal, mergeProps } from "solid-js";
 import { Markdown, StrictMarkdown } from "./Markdown.scoped.jsx";
 import "./Activity.scoped.css";
-import { leadingAndTrailingDebounce } from "@/utils/scheduleUtils.js";
 import { capitalize, mediaUrl } from "@/utils/formatUtils.js";
 import { A } from "@solidjs/router";
 import { Tooltip } from "./Tooltip.scoped";
+import { LikeButton } from "./LikeButton.scoped.jsx";
 import { queries } from "@/api/api.js";
-import { asserts } from "@/utils/utils.js";
 import { CreatedAt } from "./CreatedAt.jsx";
-import { createAnilistFetcher, fetcherToFetch, sendAnilistFetcher } from "@/api/fetcherUtils.js";
+import { createAnilistFetcher, fetcherToFetch } from "@/api/fetcherUtils.js";
 import { addApplicationNotification } from "@/state/notifications";
-import { createAbortController } from "@/utils/abortUtils.js";
 import { addDeletedActivityId, authedUserId, setMediaPageAnilistData } from "@/state/globalState.js";
 import { deleteFetcherValueFromStorage } from "@/utils/storageUtils.js";
-import { ArrowRightIcon, CommentIcon, HeartIcon, TrashIcon } from "@/assets/icons.jsx";
+import { ArrowRightIcon, CommentIcon, TrashIcon } from "@/assets/icons.jsx";
 
 function ActivityMediaLink(props) {
   const hover = createHover({ placements: ["right-start", "left-start", "bottom", "top"], offset: 12 });
@@ -129,62 +127,7 @@ export function ActivityCard(props) {
   );
 }
 
-const activityLikesController = createAbortController();
 function ActivityActions(props) {
-  const [isLiked, setIsLiked] = createSignal(props.activity.isLiked);
-  const [likeCount, setLikeCount] = createSignal(props.activity.likeCount);
-  const [showActivityLikeUserList, setShowActivityLikeUserList] = createSignal(false, { equals: false });
-
-  const [activityLikesData, setActivityLikesData] = createSignal(undefined, { equals: false });
-  const activityId = createMemo(() => props.activity.id);
-  let activityLikesFetcher;
-  createEffect(() => {
-    const id = activityId();
-    if (!id || !showActivityLikeUserList()) return;
-
-    const signal = activityLikesController.abortAndRenew();
-
-    activityLikesFetcher = createAnilistFetcher(queries.anilistGetActivityLikes, { id, type: "ACTIVITY" }, signal);
-
-    sendAnilistFetcher(activityLikesFetcher, {
-      name: "Anilist activity likes",
-      onFetch: () => activityLikesController.disable(),
-      setValue: (res, { fetcher: f }) => {
-        if (f.cacheKey === activityLikesFetcher.cacheKey) setActivityLikesData(res.data.data.Page);
-      }
-    });
-  });
-
-  let serverIsLiked = props.activity.isLiked;
-  createEffect(on(() => props.activity, activity => {
-    const hasUnsavedLike = isLiked() !== serverIsLiked;
-    if (hasUnsavedLike) return;
-    serverIsLiked = activity.isLiked;
-    setIsLiked(activity.isLiked);
-    setLikeCount(activity.likeCount);
-  }, { defer: true }));
-
-  const triggerLikeToggle = leadingAndTrailingDebounce(async (id, liked) => {
-    if (liked !== serverIsLiked) {
-      const fetcher = createAnilistFetcher(queries.anilistMutateToggleLike, { id, type: "ACTIVITY" }, AbortSignal.timeout(30_000));
-      const res = await fetcherToFetch(fetcher);
-      if (res.status === 200) {
-        const json = await res.json();
-        props.activity.likeCount = json.data.ToggleLike.likeCount;
-        props.activity.isLiked = json.data.ToggleLike.isLiked;
-        props.mutateCache(data => data);
-        // This only triggers if cache had old like data in which case we want to update the visuals
-        if (serverIsLiked === json.data.ToggleLike.isLiked) {
-          setLikeCount(json.data.ToggleLike.likeCount);
-          setIsLiked(json.data.ToggleLike.isLiked);
-        }
-        serverIsLiked = liked;
-      } else {
-        addApplicationNotification({ type: "error", message: "Liking activity failed", duration: 30_000 });
-      }
-    }
-  }, 500);
-
   return (
     <>
       <A scoped class="action" href={"/activity/" + props.activity.id} aria-label={"Replies " + props.activity.replyCount}>
@@ -192,30 +135,7 @@ function ActivityActions(props) {
         <Show when={props.activity.replyCount}>{props.activity.replyCount}</Show>
         <Tooltip placements={["bottom", "top"]}>Replies</Tooltip>
       </A>
-      <button class="action like" aria-pressed={isLiked()} aria-label={"Likes " + likeCount()} onMouseEnter={() => likeCount() && setShowActivityLikeUserList(true)} onClick={() => {
-        setIsLiked(liked => {
-          asserts.assertTruthy(typeof liked === "boolean");
-          const change = Number(!liked) * 2 - 1;
-          setLikeCount(v => v + change);
-          triggerLikeToggle(props.activity.id, !liked);
-          return !liked;
-        });
-      }}>
-        <HeartIcon scoped class="icon" />
-        <Show when={likeCount()}>{likeCount()}</Show>
-        <Show when={showActivityLikeUserList() && activityLikesData()?.likes.length}>
-          <Tooltip placements={["left", "right", "bottom"]}>
-            <ol class="activity-like-list">
-              <For each={activityLikesData().likes}>{user => (
-                <li>
-                  <img src={user.avatar.large} alt="" />
-                  {user.name}
-                </li>
-              )}</For>
-            </ol>
-          </Tooltip>
-        </Show>
-      </button>
+      <LikeButton type="ACTIVITY" item={props.activity} mutateCache={props.mutateCache} />
       <DeleteActivityButton onDelete={props.onDelete} activity={props.activity} />
     </>
   );

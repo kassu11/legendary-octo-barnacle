@@ -1,30 +1,24 @@
-import { Link } from "@/components/ui/Link.scoped.jsx";
 import { useParams } from "@solidjs/router";
-import {  createEffect, createSignal, For, Show, } from "solid-js";
+import { createEffect, createSignal, For, Show } from "solid-js";
 import "./ActivityIndex.scoped.css";
 import { ActivityEditor } from "@/components/ActivityEditor.scoped.jsx";
 import { ActivityCard } from "@/components/Activity.scoped.jsx";
-import { Markdown } from "@/components/Markdown.scoped.jsx";
-import { CreatedAt } from "@/components/CreatedAt.jsx";
-import { UserHoverCard } from "@/components/user/UserHoverCard.scoped.jsx";
+import { ActivityReply } from "./ActivityReply.scoped.jsx";
 import { createAnilistFetcher, sendAnilistFetcher } from "@/api/fetcherUtils.js";
 import { queries } from "@/api/api.js";
-import { createTimer } from "@/hooks/createTimer.js";
-import { formatMSToString } from "@/utils/timeUtils.js";
 import { createCleanUpAbortController } from "@/utils/abortUtils";
 import { authedUserId, fetchLinkedEntries } from "@/state/globalState.js";
-import { deleteFetcherValueFromStorage } from "@/utils/storageUtils.js";
+import { deleteFetcherValueFromStorage, setFetcherValueToStorage } from "@/utils/storageUtils.js";
 import { createPageLoading } from "@/state/pageHeight";
 
 export function ActivityPage() {
   const params = useParams();
 
-  const [activityTime, startActivityTimer, stopActivityTimer] = createTimer();
   const [activityData, setActivityData] = createSignal(undefined, { equals: false });
   const [activityLoading, setActivityLoading] = createSignal(false);
   createPageLoading(() => activityLoading() && !activityData());
   const activityController = createCleanUpAbortController();
-  let activityFetcher;
+  let activityFetcher, activityResponse;
   createEffect(() => {
     const signal = activityController.abortAndRenew();
 
@@ -33,28 +27,22 @@ export function ActivityPage() {
     sendAnilistFetcher(activityFetcher, {
       name: "Anilist activity",
       onFetch: () => activityController.disable(),
-      onStart: () => {
-        startActivityTimer();
-        setActivityLoading(true);
-      },
-      onStop: time => {
-        stopActivityTimer(time);
-        setActivityLoading(false);
-      },
+      onStart: () => setActivityLoading(true),
+      onStop: () => setActivityLoading(false),
       setValue: (res, { fetcher: f }) => {
         if (f.cacheKey !== activityFetcher.cacheKey) return;
         fetchLinkedEntries([res.data.data.Activity.text ?? res.data.data.Activity.message]);
+        activityResponse = res;
         setActivityData(res.data.data.Activity);
       }
     });
   });
 
-  const [repliesTime, startRepliesTimer, stopRepliesTimer] = createTimer();
   const [repliesData, setRepliesData] = createSignal(undefined, { equals: false });
   const [repliesLoading, setRepliesLoading] = createSignal(false);
   createPageLoading(() => repliesLoading() && !repliesData());
   const repliesController = createCleanUpAbortController();
-  let repliesFetcher;
+  let repliesFetcher, repliesResponse;
   createEffect(() => {
     const signal = repliesController.abortAndRenew();
 
@@ -63,17 +51,12 @@ export function ActivityPage() {
     sendAnilistFetcher(repliesFetcher, {
       name: "Anilist replies",
       onFetch: () => repliesController.disable(),
-      onStart: () => {
-        startRepliesTimer();
-        setRepliesLoading(true);
-      },
-      onStop: time => {
-        stopRepliesTimer(time);
-        setRepliesLoading(false);
-      },
+      onStart: () => setRepliesLoading(true),
+      onStop: () => setRepliesLoading(false),
       setValue: (res, { fetcher: f }) => {
         if (f.cacheKey !== repliesFetcher.cacheKey) return;
         fetchLinkedEntries(res.data.data.Page.activityReplies.map(reply => reply.text));
+        repliesResponse = res;
         setRepliesData(res.data.data.Page);
       }
     });
@@ -92,40 +75,47 @@ export function ActivityPage() {
     if (repliesData()) setRepliesData(page => ({ ...page, activityReplies: [...page.activityReplies, reply] }));
   };
 
+  const saveActivityCache = () => {
+    activityResponse.data.data.Activity = activityData();
+    setFetcherValueToStorage(activityResponse);
+  };
+
+  const saveRepliesCache = () => {
+    repliesResponse.data.data.Page = repliesData();
+    setFetcherValueToStorage(repliesResponse);
+  };
+
   document.title = "Activity - LOB";
 
   return (
     <div class="activity-page">
-      {formatMSToString(activityTime())}
+      <h1>Activity</h1>
       <Show when={isDeleted()}>
-        <p>This activity has been deleted</p>
+        <p class="empty">This activity has been deleted</p>
       </Show>
       <Show when={activityData() && !isDeleted()}>
-        <ActivityCard activity={activityData()} mutateCache={(e) => console.log("mutate", e)} onDelete={setDeletedId} />
-        <Show when={authedUserId()}>
-          <ActivityEditor label="Write a reply" replyTo={activityData().id} onPublish={showPublishedReply} />
-        </Show>
-      </Show>
-      {formatMSToString(repliesTime())}
-      <Show when={repliesData() && !isDeleted()}>
-        <For each={repliesData().activityReplies}>{reply => (
-          <div class="activity-message-card">
-            <div class="header">
-              <div class="message-card-profile-header">
-                <img class="profile" src={reply.user.avatar.large} alt="Profile" />
-                <Link href={"/user/" + reply.user.name}>
-                  {reply.user.name}
-                  <UserHoverCard user={reply.user} />
-                </Link>
-              </div>
-              <CreatedAt createdAt={reply.createdAt} />
-            </div>
-            <div class="content">
-              <Markdown text={reply.text} />
-            </div>
-          </div>
-        )}</For>
+        <ActivityCard activity={activityData()} mutateCache={saveActivityCache} onDelete={setDeletedId} />
+        <section class="replies">
+          <h2>
+            Replies
+            <Show when={activityData().replyCount}>
+              {" "}<span class="count">{activityData().replyCount}</span>
+            </Show>
+          </h2>
+          <Show when={authedUserId()}>
+            <ActivityEditor label="Write a reply" replyTo={activityData().id} onPublish={showPublishedReply} />
+          </Show>
+          <Show when={repliesData()}>
+            <ol class="reply-list">
+              <For each={repliesData().activityReplies} fallback={<li class="empty">No replies yet</li>}>{reply => (
+                <li>
+                  <ActivityReply reply={reply} mutateCache={saveRepliesCache} />
+                </li>
+              )}</For>
+            </ol>
+          </Show>
+        </section>
       </Show>
     </div>
-  )
+  );
 }

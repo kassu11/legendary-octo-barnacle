@@ -1,0 +1,65 @@
+@layer layout {
+  [data-scope-root] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    padding: 10px 12px 8px;
+    border-radius: 8px;
+    background-color: var(--bg);
+    box-shadow: 0 3px 8px #0000009e;
+    overflow: clip;
+
+    .profile-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      max-width: 100%;
+      color: var(--text);
+      font-weight: 600;
+      text-decoration: none;
+
+      &:hover .name, &:focus-visible .name {
+        text-decoration: underline;
+      }
+
+      .avatar {
+        flex: none;
+        width: 2rem;
+        height: 2rem;
+        border-radius: 6px;
+        object-fit: cover;
+      }
+
+      .name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
+
+    .content {
+      overflow-wrap: anywhere;
+      /* Inherited by the markdown HTML, which can't be scoped */
+      white-space: break-spaces;
+
+      /* eslint-disable-next-line local-css/no-unscoped-selector */
+      _* {
+        overflow-wrap: anywhere;
+        white-space: break-spaces;
+      }
+    }
+
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+
+      .created-at {
+        color: var(--text-muted);
+        font-size: var(--fs-300);
+      }
+    }
+  }
+}
