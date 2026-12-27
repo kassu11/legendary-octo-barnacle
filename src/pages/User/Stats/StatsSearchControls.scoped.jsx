@@ -9,59 +9,16 @@ import { ToggleButton } from "@/components/filters/TwoStateToggle.scoped.jsx";
 import { setUserStatsIncludeRepeats, setUserStatsMangaUnit, userStatsIncludeRepeats, userStatsMangaUnit } from "@/state/globalState.js";
 import { useResponsive } from "@/state/providers.js";
 import { addClearAllActiveQuery, createActiveQuery, createValueActiveQueries, excludableValueActiveQuery } from "@/utils/activeQueryUtils.js";
+import { ANIME_FORMAT_OPTIONS, COUNTRY_OPTIONS, MANGA_FORMAT_OPTIONS, RELEASE_YEAR_OPTIONS, USER_STATUS_OPTIONS } from "@/constants/filterOptions.js";
 import { arrayUtils } from "@/utils/utils.js";
 import "./StatsSearchControls.scoped.css";
 
-const formatOptions = {
-  anime: [
-    { description: "Movie",       id: "MOVIE"    },
-    { description: "Music",       id: "MUSIC"    },
-    { description: "ONA",         id: "ONA"      },
-    { description: "OVA",         id: "OVA"      },
-    { description: "Special",     id: "SPECIAL"  },
-    { description: "TV",          id: "TV"       },
-    { description: "TV Short",    id: "TV_SHORT" },
-  ],
-  manga: [
-    { description: "Light Novel", id: "NOVEL"    },
-    { description: "Manga",       id: "MANGA"    },
-    { description: "One-shot",    id: "ONE_SHOT" },
-  ],
-};
-
-const userStatusOptions = {
-  anime: [
-    { description: "Completed",   id: "COMPLETED" },
-    { description: "Watching",    id: "CURRENT"   },
-    { description: "Dropped",     id: "DROPPED"   },
-    { description: "Paused",      id: "PAUSED"    },
-    { description: "Planning",    id: "PLANNING"  },
-    { description: "Rewatching",  id: "REPEATING" },
-  ],
-  manga: [
-    { description: "Completed",   id: "COMPLETED" },
-    { description: "Reading",     id: "CURRENT"   },
-    { description: "Dropped",     id: "DROPPED"   },
-    { description: "Paused",      id: "PAUSED"    },
-    { description: "Planning",    id: "PLANNING"  },
-    { description: "Rereading",   id: "REPEATING" },
-  ],
-};
-
-const countryOptions = [
-  { description: "China",         id: "CN" },
-  { description: "Japan",         id: "JP" },
-  { description: "South Korea",   id: "KR" },
-  { description: "Taiwan",        id: "TW" },
-];
+const formatOptions = { anime: ANIME_FORMAT_OPTIONS, manga: MANGA_FORMAT_OPTIONS };
 
 const mangaUnitOptions = [
   { description: "Chapters",      id: "chaptersRead" },
   { description: "Volumes",       id: "volumesRead"  },
 ];
-
-const yearOptions = [];
-for (let year = new Date().getFullYear() + 2; year >= 1930; year--) yearOptions.push({ description: String(year), id: String(year) });
 
 const optionDescription = options => id => options.find(option => option.id === id)?.description ?? id;
 
@@ -87,9 +44,9 @@ export function StatsSearchControls(props) {
     if (props.noFilters) return queries;
 
     queries.push(...createValueActiveQueries("format",          values("format"),          excludableValueActiveQuery("Format",           FormatIcon,  optionDescription(formatOptions[props.type])),     setSearchParams));
-    queries.push(...createValueActiveQueries("countryOfOrigin", values("countryOfOrigin"), excludableValueActiveQuery("Country",          CountryIcon, optionDescription(countryOptions)),                setSearchParams));
+    queries.push(...createValueActiveQueries("countryOfOrigin", values("countryOfOrigin"), excludableValueActiveQuery("Country",          CountryIcon, optionDescription(COUNTRY_OPTIONS)),                setSearchParams));
     queries.push(...createValueActiveQueries("year",            values("year"),            excludableValueActiveQuery("Release Year",     YearIcon),                                                      setSearchParams));
-    queries.push(...createValueActiveQueries("userStatus",      values("userStatus"),      excludableValueActiveQuery("User Status",      OnListIcon,  optionDescription(userStatusOptions[props.type])), setSearchParams));
+    queries.push(...createValueActiveQueries("userStatus",      values("userStatus"),      excludableValueActiveQuery("User Status",      OnListIcon,  optionDescription(USER_STATUS_OPTIONS[props.type])), setSearchParams));
     queries.push(...createValueActiveQueries("startedYear",     values("startedYear"),     excludableValueActiveQuery(startedYearLabel(), YearIcon),                                                      setSearchParams));
     if (!userStatsIncludeRepeats()) {
       queries.push(createActiveQuery({ description: props.type === "anime" ? "Rewatches not counted" : "Rereads not counted", icon: RepeatOutlineIcon, query: {} }, () => setUserStatsIncludeRepeats(true)));
@@ -137,12 +94,12 @@ export function StatsSearchControls(props) {
         <FilterGroups>
           <FilterGroup title="Media">
             <FilterSelect param="format" excludable each={formatOptions[props.type]} value={values("format")} icon={<FormatIcon />} button="Format" tooltip="Format of the media. Click once to include, twice to exclude" setSearchParams={setSearchParams} />
-            <FilterSelect param="countryOfOrigin" excludable each={countryOptions} value={values("countryOfOrigin")} icon={<CountryIcon />} button="Country" tooltip="Country of origin. Click once to include, twice to exclude" setSearchParams={setSearchParams} />
-            <FilterSelect param="year" excludable each={yearOptions} value={values("year")} icon={<YearIcon />} button="Release Year" tooltip="Year the media started releasing. Click once to include, twice to exclude" setSearchParams={setSearchParams} />
+            <FilterSelect param="countryOfOrigin" excludable each={COUNTRY_OPTIONS} value={values("countryOfOrigin")} icon={<CountryIcon />} button="Country" tooltip="Country of origin. Click once to include, twice to exclude" setSearchParams={setSearchParams} />
+            <FilterSelect param="year" excludable each={RELEASE_YEAR_OPTIONS} value={values("year")} icon={<YearIcon />} button="Release Year" tooltip="Year the media started releasing. Click once to include, twice to exclude" setSearchParams={setSearchParams} />
           </FilterGroup>
           <FilterGroup title="List entry">
-            <FilterSelect param="userStatus" excludable each={userStatusOptions[props.type]} value={values("userStatus")} icon={<OnListIcon />} button="User Status" tooltip="Status of the entry on this user's list. Click once to include, twice to exclude" setSearchParams={setSearchParams} />
-            <FilterSelect param="startedYear" excludable each={yearOptions} value={values("startedYear")} icon={<YearIcon />} button={startedYearLabel()} tooltip="Year the user started the entry. Click once to include, twice to exclude" setSearchParams={setSearchParams} />
+            <FilterSelect param="userStatus" excludable each={USER_STATUS_OPTIONS[props.type]} value={values("userStatus")} icon={<OnListIcon />} button="User Status" tooltip="Status of the entry on this user's list. Click once to include, twice to exclude" setSearchParams={setSearchParams} />
+            <FilterSelect param="startedYear" excludable each={RELEASE_YEAR_OPTIONS} value={values("startedYear")} icon={<YearIcon />} button={startedYearLabel()} tooltip="Year the user started the entry. Click once to include, twice to exclude" setSearchParams={setSearchParams} />
           </FilterGroup>
           <FilterGroup title="Progress" wide>
             <ToggleButton

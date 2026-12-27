@@ -8,6 +8,7 @@ import { ScrollToListStartButton } from "@/components/filters/ScrollToListStartB
 import { ActiveQueries } from "@/components/filters/ActiveQueries.scoped.jsx";
 import { addClearAllActiveQuery, createActiveQuery, createToggleActiveQueries, createValueActiveQueries, excludableValueActiveQuery } from "@/utils/activeQueryUtils.js";
 import { FilterSelect, SORT_REVERSE_SUFFIX } from "@/components/filters/FilterSelect.scoped.jsx";
+import { ANIME_FORMAT_OPTIONS, COUNTRY_OPTIONS, MANGA_FORMAT_OPTIONS, RELEASE_YEAR_OPTIONS, USER_STATUS_OPTIONS } from "@/constants/filterOptions.js";
 import { arrayUtils } from "@/utils/utils.js";
 import { scrollYBelowNavigation } from "@/utils/scrollUtils.js";
 import { AgeIcon, CountryIcon, FormatIcon, GenreIcon, OnListIcon, SearchIcon, SortIcon, StatusIcon, TypeIcon, YearIcon } from "@/assets/icons.jsx";
@@ -20,18 +21,7 @@ export const relationTexts = {
 };
 
 // Adaptations and sources are usually of the other media type, so both are listed and only the formats of the relations are shown
-const formatOptions = [
-  { description: "Movie",            id: "MOVIE"    },
-  { description: "Music",            id: "MUSIC"    },
-  { description: "ONA",              id: "ONA"      },
-  { description: "OVA",              id: "OVA"      },
-  { description: "Special",          id: "SPECIAL"  },
-  { description: "TV",               id: "TV"       },
-  { description: "TV Short",         id: "TV_SHORT" },
-  { description: "Light Novel",      id: "NOVEL"    },
-  { description: "Manga",            id: "MANGA"    },
-  { description: "One-shot",         id: "ONE_SHOT" },
-];
+const formatOptions = [...ANIME_FORMAT_OPTIONS, ...MANGA_FORMAT_OPTIONS];
 
 // Cancelled relations are never shown
 const statusOptions = [
@@ -44,13 +34,6 @@ const genreOptions = [
   "Action", "Adventure", "Comedy", "Drama", "Ecchi", "Fantasy", "Hentai", "Horror", "Mahou Shoujo", "Mecha",
   "Music", "Mystery", "Psychological", "Romance", "Sci-Fi", "Slice of Life", "Sports", "Supernatural", "Thriller",
 ].map(toOption);
-
-const countryOptions = [
-  { description: "China",            id: "CN" },
-  { description: "Japan",            id: "JP" },
-  { description: "South Korea",      id: "KR" },
-  { description: "Taiwan",           id: "TW" },
-];
 
 // Status of the entry on the list that the adaptation or source is related to. Every entry the user hasn't given up on by default
 export const LIST_STATUS_DEFAULT = ["COMPLETED", "CURRENT", "PAUSED", "PLANNING", "REPEATING"];
@@ -68,9 +51,6 @@ const sortOptions = [
   { description: "Release Date",     id: "releaseDate",  type: "numeric"    },
   { description: "Title",            id: "title",        type: "alphabetic" },
 ];
-
-const yearOptions = [];
-for (let year = new Date().getFullYear() + 2; year >= 1930; year--) yearOptions.push(toOption("" + year));
 
 function toOption(name) {
   return { description: name, id: name };
@@ -107,15 +87,6 @@ export function AdaptationSearchControls(props) {
     setSearchParams({ listStatus: !tokens.length ? ANY_LIST_STATUS : isDefault ? undefined : tokens });
   };
 
-  const userStatusOptions = createMemo(() => [
-    { description: "Completed",                                          id: "COMPLETED" },
-    { description: params.type === "anime" ? "Watching" : "Reading",     id: "CURRENT"   },
-    { description: "Dropped",                                            id: "DROPPED"   },
-    { description: "Paused",                                             id: "PAUSED"    },
-    { description: "Planning",                                           id: "PLANNING"  },
-    { description: params.type === "anime" ? "Rewatching" : "Rereading", id: "REPEATING" },
-  ]);
-
   // Selected formats stay in the options, so they can still be removed after the relations change
   const shownFormatOptions = createMemo(() => formatOptions.filter(option => props.formats?.includes(option.id) || props.format().some(token => token === option.id || token === "-" + option.id)));
 
@@ -134,12 +105,12 @@ export function AdaptationSearchControls(props) {
 
     // Removing the status query returns the filter to its defaults
     if (arrayUtils.wrapToArray(searchParams.listStatus).filter(Boolean).length) {
-      const statuses = props.listStatus().map(token => token[0] === "-" ? "not " + optionDescription(userStatusOptions())(token.slice(1)) : optionDescription(userStatusOptions())(token));
+      const statuses = props.listStatus().map(token => token[0] === "-" ? "not " + optionDescription(USER_STATUS_OPTIONS[params.type])(token.slice(1)) : optionDescription(USER_STATUS_OPTIONS[params.type])(token));
       queries.push(createActiveQuery({ description: texts().statusButton + ": " + (statuses.join(", ") || "Any status"), icon: OnListIcon, query: { listStatus: undefined } }, setSearchParams));
     }
     queries.push(...createValueActiveQueries ("format",          props.format(),          excludableValueActiveQuery("Format",  FormatIcon,  optionDescription(formatOptions)),  setSearchParams));
     queries.push(...createValueActiveQueries ("status",          props.status(),          excludableValueActiveQuery("Status",  StatusIcon,  optionDescription(statusOptions)),  setSearchParams));
-    queries.push(...createValueActiveQueries ("countryOfOrigin", props.countryOfOrigin(), excludableValueActiveQuery("Country", CountryIcon, optionDescription(countryOptions)), setSearchParams));
+    queries.push(...createValueActiveQueries ("countryOfOrigin", props.countryOfOrigin(), excludableValueActiveQuery("Country", CountryIcon, optionDescription(COUNTRY_OPTIONS)), setSearchParams));
     queries.push(...createValueActiveQueries ("year",            props.year(),            excludableValueActiveQuery("Year",    YearIcon),                                         setSearchParams));
     queries.push(...createValueActiveQueries ("genre",           props.genre(),           excludableValueActiveQuery("Genre",   GenreIcon),                                        setSearchParams));
     queries.push(...createToggleActiveQueries("isAdult",         props.isAdult(),         { included: "R-18", excluded: "Not R-18", icon: AgeIcon },                               setSearchParams));
@@ -174,13 +145,13 @@ export function AdaptationSearchControls(props) {
           <FilterGroup title="General">
             <FilterSelect radio autoClose param="type" noEscapeCancel each={typeOptions} value={[params.type]} onPick={changeType} icon={<TypeIcon />} button="Type" tooltip={`${texts().title} of the user's anime or manga list`} />
             <FilterSelect param="sort" sort defaultValue="averageScore" each={sortOptions} value={props.sort()} icon={<SortIcon />} button="Sort" tooltip="Order of the media. Click a sort again to reverse it, hold Ctrl to sort by multiple fields, hold Shift to add every field in between" setSearchParams={setSearchParams} />
-            <FilterSelect param="listStatus" excludable each={userStatusOptions()} value={props.listStatus()} icon={<OnListIcon />} button={texts().statusButton} tooltip={`Show ${texts().title.toLowerCase()} of the entries with these statuses on the list, every status except dropped by default. Click once to include, twice to exclude`} setSearchParams={setListStatusParam} />
+            <FilterSelect param="listStatus" excludable each={USER_STATUS_OPTIONS[params.type]} value={props.listStatus()} icon={<OnListIcon />} button={texts().statusButton} tooltip={`Show ${texts().title.toLowerCase()} of the entries with these statuses on the list, every status except dropped by default. Click once to include, twice to exclude`} setSearchParams={setListStatusParam} />
           </FilterGroup>
           <FilterGroup title="Media">
             <FilterSelect param="format"          excludable each={ shownFormatOptions() } loading={ !props.formats } value={ props.format() } icon={ <FormatIcon /> } button="Format" tooltip="How the media was released, e.g. TV series or manga. Click once to include, twice to exclude" setSearchParams={ setSearchParams } />
             <FilterSelect param="status"          excludable each={ statusOptions  } value={ props.status()          } icon={ <StatusIcon />  } button="Status"  tooltip="Current release status of the media. Click once to include, twice to exclude" setSearchParams={ setSearchParams } />
-            <FilterSelect param="countryOfOrigin" excludable each={ countryOptions } value={ props.countryOfOrigin() } icon={ <CountryIcon /> } button="Country" tooltip="Country of origin. Click once to include, twice to exclude"                   setSearchParams={ setSearchParams } />
-            <FilterSelect param="year"            excludable each={ yearOptions    } value={ props.year()            } icon={ <YearIcon />    } button="Year"    tooltip="Year the media started releasing. Click once to include, twice to exclude"    setSearchParams={ setSearchParams } />
+            <FilterSelect param="countryOfOrigin" excludable each={ COUNTRY_OPTIONS } value={ props.countryOfOrigin() } icon={ <CountryIcon /> } button="Country" tooltip="Country of origin. Click once to include, twice to exclude"                   setSearchParams={ setSearchParams } />
+            <FilterSelect param="year"            excludable each={ RELEASE_YEAR_OPTIONS } value={ props.year()            } icon={ <YearIcon />    } button="Year"    tooltip="Year the media started releasing. Click once to include, twice to exclude"    setSearchParams={ setSearchParams } />
           </FilterGroup>
           <FilterGroup title="Content">
             <FilterSelect param="genre" excludable each={genreOptions} value={props.genre()} icon={<GenreIcon />} button="Genre" tooltip="Media needs to have all the included genres. Click once to include, twice to exclude" setSearchParams={setSearchParams} />

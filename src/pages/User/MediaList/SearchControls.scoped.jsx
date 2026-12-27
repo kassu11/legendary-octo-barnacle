@@ -8,6 +8,7 @@ import { ScrollToListStartButton } from "@/components/filters/ScrollToListStartB
 import { ActiveQueries } from "@/components/filters/ActiveQueries.scoped.jsx";
 import { addClearAllActiveQuery, createActiveQuery, createToggleActiveQueries, createValueActiveQueries, excludableValueActiveQuery } from "@/utils/activeQueryUtils.js";
 import { FilterSelect, SORT_REVERSE_SUFFIX } from "@/components/filters/FilterSelect.scoped.jsx";
+import { ANIME_FORMAT_OPTIONS, COUNTRY_OPTIONS, MANGA_FORMAT_OPTIONS, RELEASE_YEAR_OPTIONS, USER_STATUS_OPTIONS } from "@/constants/filterOptions.js";
 import { arrayUtils } from "@/utils/utils.js";
 import { scrollYBelowNavigation } from "@/utils/scrollUtils.js";
 import { AgeIcon, BehindIcon, ChartIcon, CountryIcon, EndDateIcon, FormatIcon, GenreIcon, LengthIcon, ListIcon, NotesIcon, OnListIcon, PrivateIcon, ProgressIcon as TagIcon, RepeatOutlineIcon, ScoreIcon, SearchIcon, SeasonIcon, SortIcon, StartDateIcon, StatusIcon, StudioIcon, TagsIcon, UnfinishedIcon, UsersIcon, YearIcon } from "@/assets/icons.jsx";
@@ -15,22 +16,6 @@ import { MediaUsersSelect } from "@/components/search/inputs/MediaUsersSelect.sc
 import { usersMediaIds } from "@/state/globalState.js";
 import { lengthGroupNames, scoreGroupOptions } from "@/utils/userStatsUtils.js";
 import "./SearchControls.scoped.css";
-
-const animeFormatOptions = [
-  { description: "Movie",            id: "MOVIE"    },
-  { description: "Music",            id: "MUSIC"    },
-  { description: "ONA",              id: "ONA"      },
-  { description: "OVA",              id: "OVA"      },
-  { description: "Special",          id: "SPECIAL"  },
-  { description: "TV",               id: "TV"       },
-  { description: "TV Short",         id: "TV_SHORT" },
-];
-
-const mangaFormatOptions = [
-  { description: "Light Novel",      id: "NOVEL"    },
-  { description: "Manga",            id: "MANGA"    },
-  { description: "One-shot",         id: "ONE_SHOT" },
-];
 
 const statusOptions = [
   { description: "Releasing",        id: "RELEASING"        },
@@ -50,16 +35,6 @@ const genreOptions = [
   "Action", "Adventure", "Comedy", "Drama", "Ecchi", "Fantasy", "Hentai", "Horror", "Mahou Shoujo", "Mecha",
   "Music", "Mystery", "Psychological", "Romance", "Sci-Fi", "Slice of Life", "Sports", "Supernatural", "Thriller",
 ].map(toOption);
-
-const countryOptions = [
-  { description: "China",            id: "CN" },
-  { description: "Japan",            id: "JP" },
-  { description: "South Korea",      id: "KR" },
-  { description: "Taiwan",           id: "TW" },
-];
-
-const yearOptions = [];
-for (let year = new Date().getFullYear() + 2; year >= 1930; year--) yearOptions.push(toOption("" + year));
 
 function toOption(name) {
   return { description: name, id: name };
@@ -87,15 +62,6 @@ export function SearchControlsScoped(props) {
     // The mobile search and filters are reachable from anywhere on the page, so the results could be off the screen
     if (isMobilLarge()) window.scrollTo(0, scrollYBelowNavigation(props.scrollTarget));
   };
-
-  const userStatusOptions = createMemo(() => [
-    { description: "Completed",                                          id: "COMPLETED" },
-    { description: params.type === "anime" ? "Watching" : "Reading",     id: "CURRENT"   },
-    { description: "Dropped",                                            id: "DROPPED"   },
-    { description: "Paused",                                             id: "PAUSED"    },
-    { description: "Planning",                                           id: "PLANNING"  },
-    { description: params.type === "anime" ? "Rewatching" : "Rereading", id: "REPEATING" },
-  ]);
 
   const lengthOptions = createMemo(() => lengthGroupNames(params.type).map(toOption));
   const scoreOptions = createMemo(() => scoreGroupOptions(user().mediaListOptions.scoreFormat));
@@ -141,9 +107,9 @@ export function SearchControlsScoped(props) {
       return { description: "Sort: " + optionDescription(sortOptions())(id) + (reversed ? " (reversed)" : ""), icon: SortIcon };
     }, setSearchParams));
 
-    queries.push(...createValueActiveQueries ("format",          props.format(),             excludableValueActiveQuery("Format",      FormatIcon,  optionDescription(params.type === "anime" ? animeFormatOptions : mangaFormatOptions)), setSearchParams));
+    queries.push(...createValueActiveQueries ("format",          props.format(),             excludableValueActiveQuery("Format",      FormatIcon,  optionDescription(params.type === "anime" ? ANIME_FORMAT_OPTIONS : MANGA_FORMAT_OPTIONS)), setSearchParams));
     queries.push(...createValueActiveQueries ("status",          props.status(),             excludableValueActiveQuery("Status",      StatusIcon,  optionDescription(statusOptions)),       setSearchParams));
-    queries.push(...createValueActiveQueries ("countryOfOrigin", props.countryOfOrigin(),    excludableValueActiveQuery("Country",     CountryIcon, optionDescription(countryOptions)),      setSearchParams));
+    queries.push(...createValueActiveQueries ("countryOfOrigin", props.countryOfOrigin(),    excludableValueActiveQuery("Country",     CountryIcon, optionDescription(COUNTRY_OPTIONS)),      setSearchParams));
     queries.push(...createValueActiveQueries ("year",            props.year(),               excludableValueActiveQuery("Year",        YearIcon),                                            setSearchParams));
     queries.push(...createValueActiveQueries ("season",          props.season(),             excludableValueActiveQuery("Season",      SeasonIcon,  optionDescription(seasonOptions)),       setSearchParams));
     queries.push(...createValueActiveQueries ("seasonYear",      props.seasonYear(),         excludableValueActiveQuery("Season Year", YearIcon),                                            setSearchParams));
@@ -152,7 +118,7 @@ export function SearchControlsScoped(props) {
     queries.push(...createValueActiveQueries ("genre",           props.genre(),              excludableValueActiveQuery("Genre",       GenreIcon),                                           setSearchParams));
     queries.push(...createValueActiveQueries ("tag",             props.tag(),                excludableValueActiveQuery("Tag",         TagsIcon),                                            setSearchParams));
     queries.push(...createToggleActiveQueries("isAdult",         props.isAdult(),            { included: "R-18", excluded: "Not R-18", icon: AgeIcon },                                      setSearchParams));
-    queries.push(...createValueActiveQueries ("userStatus",      props.userStatus(),         excludableValueActiveQuery("User Status", OnListIcon,  optionDescription(userStatusOptions())), setSearchParams));
+    queries.push(...createValueActiveQueries ("userStatus",      props.userStatus(),         excludableValueActiveQuery("User Status", OnListIcon,  optionDescription(USER_STATUS_OPTIONS[params.type])), setSearchParams));
     queries.push(...createValueActiveQueries ("scoreRange",      props.scoreRange(),         excludableValueActiveQuery("Score",       ScoreIcon,   optionDescription(scoreOptions())),      setSearchParams));
     queries.push(...createValueActiveQueries ("startedYear",     props.startedYear(),        excludableValueActiveQuery("Start Year",  YearIcon),                                            setSearchParams));
     queries.push(...createValueActiveQueries ("completedYear",   props.completedYear(),      excludableValueActiveQuery("End Year",    YearIcon),                                            setSearchParams));
@@ -212,14 +178,14 @@ export function SearchControlsScoped(props) {
           </FilterGroup>
           {/* Filters that depend on the page are last in their group, so the other filters are always in the same place */}
           <FilterGroup title="Media">
-            <FilterSelect   param="format"          excludable each={ params.type === "anime" ? animeFormatOptions : mangaFormatOptions } value={ props.format() } icon={ <FormatIcon /> } button="Format" tooltip={`How the media was released, e.g. ${params.type === "anime" ? "TV series or movie" : "manga or light novel"}. Click once to include, twice to exclude`} setSearchParams={ setSearchParams } />
+            <FilterSelect   param="format"          excludable each={ params.type === "anime" ? ANIME_FORMAT_OPTIONS : MANGA_FORMAT_OPTIONS } value={ props.format() } icon={ <FormatIcon /> } button="Format" tooltip={`How the media was released, e.g. ${params.type === "anime" ? "TV series or movie" : "manga or light novel"}. Click once to include, twice to exclude`} setSearchParams={ setSearchParams } />
             <FilterSelect   param="status"          excludable each={ statusOptions       } value={ props.status()          } icon={ <StatusIcon />  } button="Status"      tooltip="Current release status of the media. Click once to include, twice to exclude"                                               setSearchParams={ setSearchParams } />
-            <FilterSelect   param="countryOfOrigin" excludable each={ countryOptions      } value={ props.countryOfOrigin() } icon={ <CountryIcon /> } button="Country"     tooltip="Country of origin. Click once to include, twice to exclude"                                                                 setSearchParams={ setSearchParams } />
-            <FilterSelect   param="year"            excludable each={ yearOptions         } value={ props.year()            } icon={ <YearIcon />    } button="Year"        tooltip="Year the media started releasing. Click once to include, twice to exclude"                                                  setSearchParams={ setSearchParams } />
+            <FilterSelect   param="countryOfOrigin" excludable each={ COUNTRY_OPTIONS } value={ props.countryOfOrigin() } icon={ <CountryIcon /> } button="Country"     tooltip="Country of origin. Click once to include, twice to exclude"                                                                 setSearchParams={ setSearchParams } />
+            <FilterSelect   param="year"            excludable each={ RELEASE_YEAR_OPTIONS } value={ props.year()            } icon={ <YearIcon />    } button="Year"        tooltip="Year the media started releasing. Click once to include, twice to exclude"                                                  setSearchParams={ setSearchParams } />
             <FilterSelect   param="length"          excludable each={ lengthOptions()     } value={ props.length()          } icon={ <LengthIcon />  } button={ lengthLabel() } tooltip={`Total ${params.type === "anime" ? "episodes" : "chapters"} of the media. Click once to include, twice to exclude`}   setSearchParams={ setSearchParams } />
             <Show when={params.type === "anime"}>
               <FilterSelect param="season"          excludable each={ seasonOptions       } value={ props.season()          } icon={ <SeasonIcon />  } button="Season"      tooltip="Season the anime started airing. Click once to include, twice to exclude"                                                   setSearchParams={ setSearchParams } />
-              <FilterSelect param="seasonYear"      excludable each={ yearOptions         } value={ props.seasonYear()      } icon={ <YearIcon />    } button="Season Year" tooltip="Year of the airing season. Winter anime can start airing already in the December of the previous year. Click once to include, twice to exclude" setSearchParams={ setSearchParams } />
+              <FilterSelect param="seasonYear"      excludable each={ RELEASE_YEAR_OPTIONS } value={ props.seasonYear()      } icon={ <YearIcon />    } button="Season Year" tooltip="Year of the airing season. Winter anime can start airing already in the December of the previous year. Click once to include, twice to exclude" setSearchParams={ setSearchParams } />
               <FilterSelect param="studio"          excludable each={ studioOptions()     } value={ props.studio()          } icon={ <StudioIcon />  } button="Studio"      tooltip="Main studio of the media. Click once to include, twice to exclude"                                                          setSearchParams={ setSearchParams } />
             </Show>
           </FilterGroup>
@@ -229,7 +195,7 @@ export function SearchControlsScoped(props) {
             <ListToggle     param="isAdult"                                                 value={ props.isAdult()         } icon={ <AgeIcon />     } label="R-18"         tooltip="Click once to show only R-18 media, twice to hide R-18 media" />
           </FilterGroup>
           <FilterGroup title="List entry">
-            <FilterSelect   param="userStatus"      excludable each={ userStatusOptions()    } value={ props.userStatus()    } icon={ <OnListIcon /> } button="User Status" tooltip="Status of the entry on this user's list. Click once to include, twice to exclude"                                          setSearchParams={ setSearchParams } />
+            <FilterSelect   param="userStatus"      excludable each={ USER_STATUS_OPTIONS[params.type] } value={ props.userStatus()    } icon={ <OnListIcon /> } button="User Status" tooltip="Status of the entry on this user's list. Click once to include, twice to exclude"                                          setSearchParams={ setSearchParams } />
             <FilterSelect   param="scoreRange"      excludable each={ scoreOptions()         } value={ props.scoreRange()    } icon={ <ScoreIcon />  } button="Score"       tooltip="Score the user gave to the entry. Click once to include, twice to exclude"                                                 setSearchParams={ setSearchParams } />
             <FilterSelect   param="startedYear"     excludable each={ startedYearOptions()   } value={ props.startedYear()   } icon={ <YearIcon />   } button="Start Year"  tooltip="Year the user started the entry. Click once to include, twice to exclude"                                                  setSearchParams={ setSearchParams } />
             <FilterSelect   param="completedYear"   excludable each={ completedYearOptions() } value={ props.completedYear() } icon={ <YearIcon />   } button="End Year"    tooltip="Year the user completed the entry. Click once to include, twice to exclude"                                                setSearchParams={ setSearchParams } />

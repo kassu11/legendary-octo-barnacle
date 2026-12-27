@@ -8,6 +8,7 @@ import { ScrollToListStartButton } from "@/components/filters/ScrollToListStartB
 import { ActiveQueries } from "@/components/filters/ActiveQueries.scoped.jsx";
 import { addClearAllActiveQuery, createActiveQuery, createToggleActiveQueries, createValueActiveQueries, excludableValueActiveQuery } from "@/utils/activeQueryUtils.js";
 import { FilterSelect, SORT_REVERSE_SUFFIX } from "@/components/filters/FilterSelect.scoped.jsx";
+import { ANIME_FORMAT_OPTIONS, COUNTRY_OPTIONS, MANGA_FORMAT_OPTIONS, RELEASE_YEAR_OPTIONS, USER_STATUS_OPTIONS } from "@/constants/filterOptions.js";
 import { arrayUtils } from "@/utils/utils.js";
 import { scrollYBelowNavigation } from "@/utils/scrollUtils.js";
 import { AgeIcon, CountryIcon, FormatIcon, GenreIcon, ListIcon, OnListIcon, SearchIcon, SortIcon, StatusIcon, TypeIcon, YearIcon } from "@/assets/icons.jsx";
@@ -15,18 +16,7 @@ import "./SequelSearchControls.scoped.css";
 import { scrollToSubNavigationOnOpen } from "@/hooks/createSubNavigationScroll";
 
 // Relations can have a format of the other media type, so both are listed and only the formats of the relations are shown
-const formatOptions = [
-  { description: "Movie",            id: "MOVIE"    },
-  { description: "Music",            id: "MUSIC"    },
-  { description: "ONA",              id: "ONA"      },
-  { description: "OVA",              id: "OVA"      },
-  { description: "Special",          id: "SPECIAL"  },
-  { description: "TV",               id: "TV"       },
-  { description: "TV Short",         id: "TV_SHORT" },
-  { description: "Light Novel",      id: "NOVEL"    },
-  { description: "Manga",            id: "MANGA"    },
-  { description: "One-shot",         id: "ONE_SHOT" },
-];
+const formatOptions = [...ANIME_FORMAT_OPTIONS, ...MANGA_FORMAT_OPTIONS];
 
 // Cancelled relations are never shown
 const statusOptions = [
@@ -39,13 +29,6 @@ const genreOptions = [
   "Action", "Adventure", "Comedy", "Drama", "Ecchi", "Fantasy", "Hentai", "Horror", "Mahou Shoujo", "Mecha",
   "Music", "Mystery", "Psychological", "Romance", "Sci-Fi", "Slice of Life", "Sports", "Supernatural", "Thriller",
 ].map(toOption);
-
-const countryOptions = [
-  { description: "China",            id: "CN" },
-  { description: "Japan",            id: "JP" },
-  { description: "South Korea",      id: "KR" },
-  { description: "Taiwan",           id: "TW" },
-];
 
 // Status of the entry on the list that the sequel or prequel is related to.
 // Sequels are for the entries the user has finished, prequels for every entry the user hasn't given up on
@@ -73,9 +56,6 @@ const sortOptions = [
   { description: "Release Date",     id: "releaseDate",  type: "numeric"    },
   { description: "Title",            id: "title",        type: "alphabetic" },
 ];
-
-const yearOptions = [];
-for (let year = new Date().getFullYear() + 2; year >= 1930; year--) yearOptions.push(toOption("" + year));
 
 function toOption(name) {
   return { description: name, id: name };
@@ -107,15 +87,6 @@ export function SequelSearchControls(props) {
     setSearchParams({ [param]: !tokens.length ? ANY_STATUS : isDefault ? undefined : tokens });
   };
 
-  const userStatusOptions = createMemo(() => [
-    { description: "Completed",                                          id: "COMPLETED" },
-    { description: params.type === "anime" ? "Watching" : "Reading",     id: "CURRENT"   },
-    { description: "Dropped",                                            id: "DROPPED"   },
-    { description: "Paused",                                             id: "PAUSED"    },
-    { description: "Planning",                                           id: "PLANNING"  },
-    { description: params.type === "anime" ? "Rewatching" : "Rereading", id: "REPEATING" },
-  ]);
-
   // Selected formats stay in the options, so they can still be removed after the relations change
   const shownFormatOptions = createMemo(() => formatOptions.filter(option => props.formats?.includes(option.id) || props.format().some(token => token === option.id || token === "-" + option.id)));
 
@@ -136,7 +107,7 @@ export function SequelSearchControls(props) {
     // One query per status filter, removing it returns the filter to its defaults
     const statusQuery = (param, label, tokens) => {
       if (!arrayUtils.wrapToArray(searchParams[param]).filter(Boolean).length) return;
-      const statuses = tokens.map(token => token[0] === "-" ? "not " + optionDescription(userStatusOptions())(token.slice(1)) : optionDescription(userStatusOptions())(token));
+      const statuses = tokens.map(token => token[0] === "-" ? "not " + optionDescription(USER_STATUS_OPTIONS[params.type])(token.slice(1)) : optionDescription(USER_STATUS_OPTIONS[params.type])(token));
       queries.push(createActiveQuery({ description: label + ": " + (statuses.join(", ") || "Any status"), icon: OnListIcon, query: { [param]: undefined } }, setSearchParams));
     };
     statusQuery("sequelStatus", "Sequels of", props.sequelStatus());
@@ -145,7 +116,7 @@ export function SequelSearchControls(props) {
     queries.push(...createToggleActiveQueries("planning",        props.planning(),        { included: "Planning", excluded: "Not planning", icon: OnListIcon },                             setSearchParams));
     queries.push(...createValueActiveQueries ("format",          props.format(),          excludableValueActiveQuery("Format",      FormatIcon,    optionDescription(formatOptions)),       setSearchParams));
     queries.push(...createValueActiveQueries ("status",          props.status(),          excludableValueActiveQuery("Status",      StatusIcon,    optionDescription(statusOptions)),       setSearchParams));
-    queries.push(...createValueActiveQueries ("countryOfOrigin", props.countryOfOrigin(), excludableValueActiveQuery("Country",     CountryIcon,   optionDescription(countryOptions)),      setSearchParams));
+    queries.push(...createValueActiveQueries ("countryOfOrigin", props.countryOfOrigin(), excludableValueActiveQuery("Country",     CountryIcon,   optionDescription(COUNTRY_OPTIONS)),      setSearchParams));
     queries.push(...createValueActiveQueries ("year",            props.year(),            excludableValueActiveQuery("Year",        YearIcon),                                              setSearchParams));
     queries.push(...createValueActiveQueries ("genre",           props.genre(),           excludableValueActiveQuery("Genre",       GenreIcon),                                             setSearchParams));
     queries.push(...createToggleActiveQueries("isAdult",         props.isAdult(),         { included: "R-18", excluded: "Not R-18", icon: AgeIcon },                                        setSearchParams));
@@ -184,10 +155,10 @@ export function SequelSearchControls(props) {
           </FilterGroup>
           <FilterGroup title="Relation">
             <Show when={props.list().includes(ALL_RELATIONS) || props.list().includes("SEQUEL")}>
-              <FilterSelect param="sequelStatus" excludable each={userStatusOptions()} value={props.sequelStatus()} icon={<OnListIcon />} button="Sequels of" tooltip={`Show sequels of the entries with these statuses on the list, completed and ${params.type === "anime" ? "rewatching" : "rereading"} entries by default. Click once to include, twice to exclude`} setSearchParams={setStatusParam("sequelStatus", SEQUEL_STATUS_DEFAULT)} />
+              <FilterSelect param="sequelStatus" excludable each={USER_STATUS_OPTIONS[params.type]} value={props.sequelStatus()} icon={<OnListIcon />} button="Sequels of" tooltip={`Show sequels of the entries with these statuses on the list, completed and ${params.type === "anime" ? "rewatching" : "rereading"} entries by default. Click once to include, twice to exclude`} setSearchParams={setStatusParam("sequelStatus", SEQUEL_STATUS_DEFAULT)} />
             </Show>
             <Show when={props.list().includes(ALL_RELATIONS) || props.list().includes("PREQUEL")}>
-              <FilterSelect param="prequelStatus" excludable each={userStatusOptions()} value={props.prequelStatus()} icon={<OnListIcon />} button="Prequels of" tooltip="Show prequels of the entries with these statuses on the list, every status except dropped by default. Click once to include, twice to exclude" setSearchParams={setStatusParam("prequelStatus", PREQUEL_STATUS_DEFAULT)} />
+              <FilterSelect param="prequelStatus" excludable each={USER_STATUS_OPTIONS[params.type]} value={props.prequelStatus()} icon={<OnListIcon />} button="Prequels of" tooltip="Show prequels of the entries with these statuses on the list, every status except dropped by default. Click once to include, twice to exclude" setSearchParams={setStatusParam("prequelStatus", PREQUEL_STATUS_DEFAULT)} />
             </Show>
             <ToggleButton checked={props.matchFormat() === "true"} icon={<FormatIcon />} label="Same format" tooltip="Show only relations with the same format as the entry on the list. Movies are always shown" onChange={() => setSearchParams({ matchFormat: props.matchFormat() === "true" ? undefined : "true" })} />
             <TwoStateToggleButton value={props.planning()} icon={<OnListIcon />} label="Planning" tooltip="Click once to show only media that is on the planning list, twice to hide it" onChange={value => setSearchParams({ planning: value })} />
@@ -195,8 +166,8 @@ export function SequelSearchControls(props) {
           <FilterGroup title="Media">
             <FilterSelect param="format"          excludable each={ shownFormatOptions() } loading={ !props.formats } value={ props.format() } icon={ <FormatIcon /> } button="Format" tooltip={`How the media was released, e.g. ${params.type === "anime" ? "TV series or movie" : "manga or light novel"}. Click once to include, twice to exclude`} setSearchParams={ setSearchParams } />
             <FilterSelect param="status"          excludable each={ statusOptions  } value={ props.status()          } icon={ <StatusIcon />  } button="Status"  tooltip="Current release status of the media. Click once to include, twice to exclude" setSearchParams={ setSearchParams } />
-            <FilterSelect param="countryOfOrigin" excludable each={ countryOptions } value={ props.countryOfOrigin() } icon={ <CountryIcon /> } button="Country" tooltip="Country of origin. Click once to include, twice to exclude"                   setSearchParams={ setSearchParams } />
-            <FilterSelect param="year"            excludable each={ yearOptions    } value={ props.year()            } icon={ <YearIcon />    } button="Year"    tooltip="Year the media started releasing. Click once to include, twice to exclude"    setSearchParams={ setSearchParams } />
+            <FilterSelect param="countryOfOrigin" excludable each={ COUNTRY_OPTIONS } value={ props.countryOfOrigin() } icon={ <CountryIcon /> } button="Country" tooltip="Country of origin. Click once to include, twice to exclude"                   setSearchParams={ setSearchParams } />
+            <FilterSelect param="year"            excludable each={ RELEASE_YEAR_OPTIONS } value={ props.year()            } icon={ <YearIcon />    } button="Year"    tooltip="Year the media started releasing. Click once to include, twice to exclude"    setSearchParams={ setSearchParams } />
           </FilterGroup>
           <FilterGroup title="Content">
             <FilterSelect param="genre" excludable each={genreOptions} value={props.genre()} icon={<GenreIcon />} button="Genre" tooltip="Media needs to have all the included genres. Click once to include, twice to exclude" setSearchParams={setSearchParams} />
