@@ -39,7 +39,7 @@ export function MediaUsersCard(props) {
             <img class="banner" src={local.media.bannerImage} alt="" />
           </Show>
           <div class="cover">
-            <MediaCard {...cover} media={local.media} mediaListEntry={local.combinedEntry} showRepeats={badges.showRepeats} footerTotal otherUsersEntry ignoreGlobalEdits hideTitle />
+            <MediaCard {...cover} media={local.media} mediaListEntry={local.combinedEntry} showRepeats={badges.showRepeats} footerTotal otherUsersEntry fetchListEntry ignoreGlobalEdits hideTitle />
           </div>
           <div class="content">
             <p class="title line-clamp">{local.media.title.userPreferred}</p>

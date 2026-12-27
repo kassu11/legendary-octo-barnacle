@@ -352,7 +352,7 @@ export function MediaSearchResults(props) {
                     preventZoomIn.add(media.id);
 
                     return (
-                      <MediaCard scoped class="media-card" showScore showStatus showHaltedStatus showAdult={showAdult()} quickActions hoverCard cardZoomIn={animate} coverFadeIn={animate} loading={media?.tabTime < tabTime} media={media} modified={media?.modified} rank={mediaRanks()[index()]} characterRole={media && props.characterRoles?.get(media.id)} voiceActorLanguages={props.voiceActorLanguages} staffRole={media && props.staffRoles?.get(media.id)} data-fetch-index={media?.tabTime < tabTime || media === LOADER ? index() : undefined} />
+                      <MediaCard scoped class="media-card" showScore showStatus showHaltedStatus showAdult={showAdult()} quickActions fetchListEntry hoverCard cardZoomIn={animate} coverFadeIn={animate} loading={media?.tabTime < tabTime} media={media} modified={media?.modified} rank={mediaRanks()[index()]} characterRole={media && props.characterRoles?.get(media.id)} voiceActorLanguages={props.voiceActorLanguages} staffRole={media && props.staffRoles?.get(media.id)} data-fetch-index={media?.tabTime < tabTime || media === LOADER ? index() : undefined} />
                     );
                   }}</VirtualGrid>
                 }>
@@ -360,7 +360,7 @@ export function MediaSearchResults(props) {
                     const index = () => mediaIndices()[i()];
 
                     return (
-                      <MediaRowCard scoped class="row-card" showStatus showType type={props.type} loading={media?.tabTime < tabTime} media={media} modified={media?.modified} rank={mediaRanks()[index()]} characterRole={media && props.characterRoles?.get(media.id)} voiceActorLanguages={props.voiceActorLanguages} staffRole={media && props.staffRoles?.get(media.id)} data-fetch-index={media?.tabTime < tabTime || media === LOADER ? index() : undefined} />
+                      <MediaRowCard fetchListEntry scoped class="row-card" showStatus showType type={props.type} loading={media?.tabTime < tabTime} media={media} modified={media?.modified} rank={mediaRanks()[index()]} characterRole={media && props.characterRoles?.get(media.id)} voiceActorLanguages={props.voiceActorLanguages} staffRole={media && props.staffRoles?.get(media.id)} data-fetch-index={media?.tabTime < tabTime || media === LOADER ? index() : undefined} />
                     );
                   }}</VirtualList>
                 </Show>

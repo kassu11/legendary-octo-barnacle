@@ -32,6 +32,7 @@ import { CheckIcon } from "@/assets/icons.jsx";
  * @param {boolean} [props.showStatus] Users list status icon next to the title
  * @param {boolean} [props.ignoreGlobalEdits] Shows mediaListEntry as given, without the session edits. For lists that already include the edits
  * @param {boolean} [props.quickActions] Edit and list status buttons when hovering the card
+ * @param {boolean} [props.fetchListEntry] Quick actions fetch the viewers list entry before setting the media to completed. Required when the list entry of the media can be missing or has only some of the fields
  * @param {boolean} [props.otherUsersEntry] mediaListEntry belongs to another user, so the quick actions edit the viewers own entry instead
  * @param {boolean} [props.showFooter] Users list progress and score at the bottom of the cover
  * @param {boolean} [props.hideFooterScore] Leaves the users score out of the footer, showing only the progress
@@ -63,7 +64,7 @@ import { CheckIcon } from "@/assets/icons.jsx";
  * @param {boolean} [props.selected] Use with selectable
  */
 export function MediaCard(props) {
-  const [badges, local, scoping] = splitProps(props, ["showAdult", "showRepeats", "showNotes", "showAdvancedScores", "showHaltedStatus"], ["media", "mediaListEntry", "modified", "coverFadeIn", "loading", "cardZoomIn", "rank", "showScore", "showScoreDelta", "showStatus", "showFooter", "hideFooterScore", "footerTotal", "scoreFormat", "progressIncrement", "afterProgressMutation", "onProgressIncrement", "ignoreGlobalEdits", "showEpisodesBehind", "quickActions", "otherUsersEntry", "afterMutation", "afterDelete", "hoverCard", "onHoverOpen", "showDates", "characterRole", "voiceActorLanguages", "staffRole", "recommendation", "recommendationMediaId", "afterRecommendationRating", "relationType", "hideTitle", "selectable", "selected", "children", "class"]);
+  const [badges, local, scoping] = splitProps(props, ["showAdult", "showRepeats", "showNotes", "showAdvancedScores", "showHaltedStatus"], ["media", "mediaListEntry", "modified", "coverFadeIn", "loading", "cardZoomIn", "rank", "showScore", "showScoreDelta", "showStatus", "showFooter", "hideFooterScore", "footerTotal", "scoreFormat", "progressIncrement", "afterProgressMutation", "onProgressIncrement", "ignoreGlobalEdits", "showEpisodesBehind", "quickActions", "fetchListEntry", "otherUsersEntry", "afterMutation", "afterDelete", "hoverCard", "onHoverOpen", "showDates", "characterRole", "voiceActorLanguages", "staffRole", "recommendation", "recommendationMediaId", "afterRecommendationRating", "relationType", "hideTitle", "selectable", "selected", "children", "class"]);
 
   // We don't want these to be reactive, because if they switch between animation, the animation will stop
   const { cardZoomIn } = local;
@@ -178,7 +179,7 @@ export function MediaCard(props) {
         </Show>
         <Show when={local.quickActions && !local.selectable && hover.isActionsOpen()}>
           <div class="actions">
-            <MediaQuickActions scoped class="media-quick-actions" media={local.media} mediaListEntry={quickActionsEntry()} status={quickActionsEntry()?.status} afterMutation={quickActionsAfterMutation()} afterDelete={quickActionsAfterDelete()} />
+            <MediaQuickActions scoped class="media-quick-actions" media={local.media} mediaListEntry={quickActionsEntry()} status={quickActionsEntry()?.status} fetchListEntry={local.fetchListEntry} afterMutation={quickActionsAfterMutation()} afterDelete={quickActionsAfterDelete()} />
           </div>
         </Show>
         {/* Score is its own badge group, so it stays in the top right while the other badges wrap next to it */}

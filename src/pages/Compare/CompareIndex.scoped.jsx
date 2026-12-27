@@ -255,12 +255,12 @@ export default function ComparePage() {
               </Match>
               <Match when={comparePageCardStyle() === "cards"}>
                 <VirtualGrid each={shownMedia()}>{media => (
-                  <MediaCard showScore showAdult showHaltedStatus showFooter footerTotal hoverCard quickActions otherUsersEntry ignoreGlobalEdits media={media} mediaListEntry={media && { score: media.score }} />
+                  <MediaCard showScore showAdult showHaltedStatus showFooter footerTotal hoverCard quickActions otherUsersEntry fetchListEntry ignoreGlobalEdits media={media} mediaListEntry={media && { score: media.score }} />
                 )}</VirtualGrid>
               </Match>
               <Match when={comparePageCardStyle() === "rows"}>
                 <VirtualList cacheKey={`compare-${params.type}-${comparedUsers().join()}`} each={shownMedia()}>{media => (
-                  <MediaRowCard type={params.type} showUserScore otherUsersEntry ignoreGlobalEdits media={media} mediaListEntry={media && { score: media.score }} />
+                  <MediaRowCard type={params.type} showUserScore otherUsersEntry fetchListEntry ignoreGlobalEdits media={media} mediaListEntry={media && { score: media.score }} />
                 )}</VirtualList>
               </Match>
             </Switch>

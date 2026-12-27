@@ -337,7 +337,7 @@ function Artist() {
                           <div class="cover">
                             <Switch fallback={<AnimeThemesCover anime={anime} />}>
                               <Match when={mediaOf(anime)}>
-                                <MediaCard media={mediaOf(anime)} modified={mediaData().modified} hideTitle coverFadeIn showAdult showScore quickActions hoverCard />
+                                <MediaCard media={mediaOf(anime)} modified={mediaData().modified} hideTitle coverFadeIn showAdult showScore quickActions fetchListEntry hoverCard />
                               </Match>
                               <Match when={anime.anilistId && mediaLoading()}>
                                 <div class="placeholder" />
@@ -378,12 +378,12 @@ function Artist() {
                   </Match>
                   <Match when={artistPageCardStyle() === "cards"}>
                     <VirtualGrid each={mediaAnimes().shown}>{anime => (
-                      <MediaCard media={mediaOf(anime)} modified={mediaData()?.modified} coverFadeIn showScore showStatus showHaltedStatus showAdult quickActions hoverCard />
+                      <MediaCard media={mediaOf(anime)} modified={mediaData()?.modified} coverFadeIn showScore showStatus showHaltedStatus showAdult quickActions fetchListEntry hoverCard />
                     )}</VirtualGrid>
                   </Match>
                   <Match when={artistPageCardStyle() === "rows"}>
                     <VirtualList cacheKey={`artist-${params.name}`} each={mediaAnimes().shown}>{anime => (
-                      <MediaRowCard media={mediaOf(anime)} modified={mediaData()?.modified} showStatus showType />
+                      <MediaRowCard fetchListEntry media={mediaOf(anime)} modified={mediaData()?.modified} showStatus showType />
                     )}</VirtualList>
                   </Match>
                 </Switch>

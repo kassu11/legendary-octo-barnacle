@@ -242,6 +242,7 @@ export function MediaInfoRecommendations() {
               showStatus
               showHaltedStatus
               quickActions
+              fetchListEntry
               hoverCard
               recommendation={entry}
               recommendationMediaId={mediaId()}

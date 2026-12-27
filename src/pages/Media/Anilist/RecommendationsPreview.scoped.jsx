@@ -20,6 +20,7 @@ export function RecommendationsPreview(props) {
                 showStatus
                 showHaltedStatus
                 quickActions
+                fetchListEntry
                 hoverCard
                 recommendation={node}
                 recommendationMediaId={props.mediaId}

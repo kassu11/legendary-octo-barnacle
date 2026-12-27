@@ -21,6 +21,7 @@ import "./MediaRowCard.scoped.css";
  * @param {boolean} [props.ignoreGlobalEdits] Shows mediaListEntry as given, without the session edits. For lists that already include the edits
  * @param {boolean} [props.showStatus] Users list status icon next to the title
  * @param {boolean} [props.otherUsersEntry] mediaListEntry belongs to another user, so the quick actions edit the viewers own entry instead
+ * @param {boolean} [props.fetchListEntry] Quick actions fetch the viewers list entry before setting the media to completed. Required when the list entry of the media can be missing or has only some of the fields
  * @param {Function} [props.afterMutation] Called with the saved list entry after the media has been edited through the quick actions
  * @param {Function} [props.afterDelete] Called after the list entry has been deleted through the quick actions
  * @param {number} [props.rank] Rank shown on the left side of the card
@@ -40,12 +41,12 @@ import "./MediaRowCard.scoped.css";
  * @param {boolean} [props.selected] Use with selectable
  */
 export function MediaRowCard(props) {
-  const [local, scoping] = splitProps(props, ["media", "mediaListEntry", "modified", "ignoreGlobalEdits", "showStatus", "otherUsersEntry", "afterMutation", "afterDelete", "rank", "type", "loading", "subgrid", "class", "characterRole", "voiceActorLanguages", "staffRole", "showDates", "onHoverOpen", "showProgress", "showType", "showUserScore", "scoreFormat", "selectable", "selected"]);
+  const [local, scoping] = splitProps(props, ["media", "mediaListEntry", "modified", "ignoreGlobalEdits", "showStatus", "otherUsersEntry", "fetchListEntry", "afterMutation", "afterDelete", "rank", "type", "loading", "subgrid", "class", "characterRole", "voiceActorLanguages", "staffRole", "showDates", "onHoverOpen", "showProgress", "showType", "showUserScore", "scoreFormat", "selectable", "selected"]);
 
   return (
     <div {...scoping} data-scope-root classList={{ "media-row-card": !local.class, [local.class]: !!local.class, "subgrid": local.subgrid, "loading": local.loading, "selectable": local.selectable, "selected": local.selected }}>
       <Show when={local.media}>
-        <MediaRowCardContent media={local.media} mediaListEntry={local.mediaListEntry} modified={local.modified} ignoreGlobalEdits={local.ignoreGlobalEdits} showStatus={local.showStatus} otherUsersEntry={local.otherUsersEntry} afterMutation={local.afterMutation} afterDelete={local.afterDelete} rank={local.rank} type={local.type} loading={local.loading} characterRole={local.characterRole} voiceActorLanguages={local.voiceActorLanguages} staffRole={local.staffRole} showDates={local.showDates} onHoverOpen={local.onHoverOpen} showProgress={local.showProgress} showType={local.showType} showUserScore={local.showUserScore} scoreFormat={local.scoreFormat} selectable={local.selectable} />
+        <MediaRowCardContent media={local.media} mediaListEntry={local.mediaListEntry} modified={local.modified} ignoreGlobalEdits={local.ignoreGlobalEdits} showStatus={local.showStatus} otherUsersEntry={local.otherUsersEntry} fetchListEntry={local.fetchListEntry} afterMutation={local.afterMutation} afterDelete={local.afterDelete} rank={local.rank} type={local.type} loading={local.loading} characterRole={local.characterRole} voiceActorLanguages={local.voiceActorLanguages} staffRole={local.staffRole} showDates={local.showDates} onHoverOpen={local.onHoverOpen} showProgress={local.showProgress} showType={local.showType} showUserScore={local.showUserScore} scoreFormat={local.scoreFormat} selectable={local.selectable} />
       </Show>
     </div>
   );
@@ -213,7 +214,7 @@ function MediaRowCardContent(props) {
         </div>
         <Show when={hover.isActionsOpen() && !props.selectable}>
           <div class="quick-actions">
-            <MediaQuickActions horizontal media={props.media} mediaListEntry={quickActionsEntry()} status={quickActionsEntry()?.status} afterMutation={quickActionsAfterMutation()} afterDelete={quickActionsAfterDelete()} />
+            <MediaQuickActions horizontal media={props.media} mediaListEntry={quickActionsEntry()} status={quickActionsEntry()?.status} fetchListEntry={props.fetchListEntry} afterMutation={quickActionsAfterMutation()} afterDelete={quickActionsAfterDelete()} />
           </div>
         </Show>
       </div>

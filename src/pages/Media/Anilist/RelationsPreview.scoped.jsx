@@ -25,6 +25,7 @@ export function RelationsPreview(props) {
                 showStatus
                 showHaltedStatus
                 quickActions
+                fetchListEntry
                 hoverCard
               />
             )}</For>

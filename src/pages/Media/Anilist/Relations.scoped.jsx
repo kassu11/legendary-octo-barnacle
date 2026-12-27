@@ -161,6 +161,7 @@ export function MediaInfoRelations() {
                   showStatus
                   showHaltedStatus
                   quickActions
+                  fetchListEntry
                   hoverCard
                 />
               </li>
