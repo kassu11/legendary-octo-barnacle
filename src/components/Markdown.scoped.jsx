@@ -54,6 +54,7 @@ const elements = {
   center: (_, children) => <div class="align-center">{children}</div>,
   blockquote: (_, children) => <blockquote>{children}</blockquote>,
   pre: (_, children) => <pre>{children}</pre>,
+  codeCenter: (_, children) => <span class="code-center">{children}</span>,
   hr: () => <hr />,
   br: () => <br />,
 

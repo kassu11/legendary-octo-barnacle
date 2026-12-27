@@ -115,6 +115,19 @@ function tagAt(text, start) {
   return { name, closing: match[1] === "/", values, end: start + match[0].length };
 }
 
+// AniList centers text between ~~~ marks also inside of code blocks, and profiles depend on it
+function parseCodeBlock(code) {
+  const nodes = [];
+  let position = 0;
+  for (const { 0: match, 1: centered, index } of code.matchAll(/(?:(?<![^\n]) +)?~~~([^]*?)~~~(?: *(?:\n|$))?/g)) {
+    if (index > position) nodes.push(code.slice(position, index));
+    if (centered.trim()) nodes.push({ type: "codeCenter", children: [centered.trim()] });
+    position = index + match.length;
+  }
+  if (position < code.length) nodes.push(code.slice(position));
+  return nodes;
+}
+
 function createTagNode(name, values) {
   const [, type, attributes] = tags.get(name);
   const node = { type, children: [] };
@@ -391,7 +404,7 @@ export function parseLooseMarkdown(source, singleLineBreaks = true) {
   };
   const appendRawBlock = () => {
     while (rawBlock.lines.at(-1)?.trim() === "") rawBlock.lines.pop();
-    blockParent(stack).children.push({ type: "pre", children: [restoreSpoilerMarks(rawBlock.lines.join("\n"))] });
+    blockParent(stack).children.push({ type: "pre", children: parseCodeBlock(restoreSpoilerMarks(rawBlock.lines.join("\n"))) });
     rawBlock = null;
   };
   const openBlock = (mark, type, entry) => {
