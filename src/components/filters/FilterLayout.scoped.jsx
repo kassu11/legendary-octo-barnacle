@@ -1,4 +1,4 @@
-import { createEffect, createSignal, onCleanup, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, onCleanup, Show } from "solid-js";
 import { CloseIcon, EditIcon, FiltersIcon, SearchIcon } from "@/assets/icons.jsx";
 import { Drawer } from "@/components/ui/Drawer.scoped.jsx";
 import { useResponsive } from "@/state/providers.js";
@@ -176,8 +176,7 @@ export function MobileSearchBar(props) {
  * Search bar fixed to the bottom of the screen, with a button that opens the filters inside a modal
  *
  * @param {Object} props
- * @param {import("solid-js").JSX.Element} props.search
- * @param {boolean} [props.noSearch] Only the filters button, with a label
+ * @param {import("solid-js").JSX.Element} [props.search] The filters button has a label when there is no search
  * @param {number} props.filterCount Shown on top of the filters button
  * @param {import("solid-js").JSX.Element} [props.action] Absolutely positioned against the bottom bar
  * @param {boolean} [props.editModeButton] Button next to the search input that toggles edit mode
@@ -187,19 +186,20 @@ export function MobileSearchBar(props) {
  */
 export function MobileFilters(props) {
   const [filtersOpen, setFiltersOpen] = createSignal(false);
+  const search = createMemo(() => props.search);
   const closeFilters = () => setFiltersOpen(false);
 
   return (
     <>
       <div class="bottom-bar">
         {props.action}
-        <Show when={!props.noSearch}>{props.search}</Show>
+        {search()}
         <Show when={props.editModeButton}>
           <EditModeButton editMode={props.editMode} onEditModeChange={props.onEditModeChange} />
         </Show>
-        <button class="filters-button" classList={{ labeled: props.noSearch }} onClick={() => setFiltersOpen(true)} aria-label="Open filters">
+        <button class="filters-button" classList={{ labeled: !search() }} onClick={() => setFiltersOpen(true)} aria-label="Open filters">
           <FiltersIcon scoped />
-          <Show when={props.noSearch}>Filters</Show>
+          <Show when={!search()}>Filters</Show>
           <Show when={props.filterCount}>
             <span class="count">{props.filterCount}</span>
           </Show>

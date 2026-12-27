@@ -1,9 +1,11 @@
 import { Button, ButtonGroup } from "@/components/ui/Button.scoped.jsx";
 import { Match, Show, Switch } from "solid-js";
+import { mangaUnitLabel } from "@/utils/userStatsUtils.js";
 
 /**
  * @param {Object} props
  * @param {"chaptersRead" | "volumesRead"} [props.mangaUnit="chaptersRead"]
+ * @param {boolean} [props.hideMeanScore]
  */
 export function SortHeaderButtons(props) {
   return (
@@ -19,10 +21,12 @@ export function SortHeaderButtons(props) {
           <Button choice aria-pressed={props.state === "progress"} onClick={() => props.setState("progress")}>Hours Watched</Button>
         </Match>
         <Match when={props.type === "manga"}>
-          <Button choice aria-pressed={props.state === "progress"} onClick={() => props.setState("progress")}>{props.mangaUnit === "volumesRead" ? "Volumes Read" : "Chapters Read"}</Button>
+          <Button choice aria-pressed={props.state === "progress"} onClick={() => props.setState("progress")}>{mangaUnitLabel(props.mangaUnit)} Read</Button>
         </Match>
       </Switch>
-      <Button choice aria-pressed={props.state === "meanScore"} onClick={() => props.setState("meanScore")}>Mean Score</Button>
+      <Show when={!props.hideMeanScore}>
+        <Button choice aria-pressed={props.state === "meanScore"} onClick={() => props.setState("meanScore")}>Mean Score</Button>
+      </Show>
       <Show when={props.planned}>
         <Button choice aria-pressed={props.state === "planned"} onClick={() => props.setState("planned")}>Planned</Button>
       </Show>

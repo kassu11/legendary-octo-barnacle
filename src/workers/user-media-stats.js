@@ -99,7 +99,7 @@ function calculateStats(type, filters, includeRepeats) {
       if (entry.score > 0) {
         scores.push(entry.score);
         const score = scoreGroup(entry.score, scoreFormat);
-        addToGroup(groups.scores, score, { score }, entry, progress);
+        addToGroup(groups.scores, score, { label: score }, entry, progress);
         if (media.averageScore) {
           scoreDeltaSum += entry.score * 100 / maxScore - media.averageScore;
           scoreDeltaCount++;
@@ -107,7 +107,7 @@ function calculateStats(type, filters, includeRepeats) {
       }
 
       const length = lengthGroup(media, type);
-      addToGroup(groups.lengths, length, { length }, entry, progress);
+      addToGroup(groups.lengths, length, { label: length }, entry, progress);
       if (media.format) addToGroup(groups.formats, media.format, { format: media.format }, entry, progress);
       if (media.countryOfOrigin) addToGroup(groups.countries, media.countryOfOrigin, { country: media.countryOfOrigin }, entry, progress);
       const releaseYear = media.startDate?.year;
@@ -139,8 +139,8 @@ function calculateStats(type, filters, includeRepeats) {
     formats: finishGroups(groups.formats, byCount),
     statuses: finishGroups(groups.statuses, byCount),
     countries: finishGroups(groups.countries, byCount),
-    scores: finishGroups(groups.scores, (a, b) => a.score - b.score),
-    lengths: finishGroups(groups.lengths, (a, b) => lengthOrder.indexOf(a.length) - lengthOrder.indexOf(b.length)),
+    scores: finishGroups(groups.scores, (a, b) => a.label - b.label),
+    lengths: finishGroups(groups.lengths, (a, b) => lengthOrder.indexOf(a.label) - lengthOrder.indexOf(b.label)),
     releaseYears: finishGroups(groups.releaseYears, byYear),
     seasons: finishGroups(groups.seasons, (a, b) => a.year - b.year || seasonOrder.indexOf(a.season) - seasonOrder.indexOf(b.season)),
     startYears: finishGroups(groups.startYears, byYear),

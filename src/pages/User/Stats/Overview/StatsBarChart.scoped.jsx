@@ -3,15 +3,22 @@ import { createMemo, For, Show } from "solid-js";
 import { DraggableScrollContainerScoped } from "./DraggableScrollContainer.scoped.jsx";
 import { numberCommas } from "@/utils/formatUtils.js";
 import { SortHeaderButtons } from "@/pages/User/Stats/SortHeaderButtons.scoped.jsx";
-import { setUserStatsLengthMetric, userStatsLengthMetric, userStatsMangaUnit } from "@/state/globalState.js";
+import { userStatsMangaUnit } from "@/state/globalState.js";
 import { statsListUrl } from "@/pages/User/Stats/statsListUrl.js";
 import { scrollToSubNavigationOnOpen } from "@/hooks/createSubNavigationScroll";
-import "./StatsEpisodeCountBars.scoped.css";
+import "./StatsBarChart.scoped.css";
 
-export function StatsEpisodeCountBarsScoped(props) {
+/**
+ * @param {Object} props
+ * @param {Object} props.source What the stats were calculated from, see statsListUrl
+ * @param {string} props.listParam Search param of the media list that filters by the label of the bar
+ * @param {boolean} [props.hideMeanScore]
+ * @param {{ label: string | number }[]} props.data
+ */
+export function StatsBarChart(props) {
   const metric = () => {
-    if (userStatsLengthMetric() === "progress") return props.type === "anime" ? "minutesWatched" : userStatsMangaUnit();
-    return userStatsLengthMetric();
+    if (props.sort === "progress") return props.type === "anime" ? "minutesWatched" : userStatsMangaUnit();
+    return props.sort;
   };
   // A click that ends a drag is prevented
   const openList = e => {
@@ -25,15 +32,15 @@ export function StatsEpisodeCountBarsScoped(props) {
         <div class="section-header">
           <h2>{props.heading}</h2>
           <div class="settings">
-            <SortHeaderButtons type={props.type} mangaUnit={userStatsMangaUnit()} state={userStatsLengthMetric()} setState={setUserStatsLengthMetric} />
+            <SortHeaderButtons type={props.type} mangaUnit={userStatsMangaUnit()} hideMeanScore={props.hideMeanScore} state={props.sort} setState={props.setSort} />
           </div>
         </div>
         <DraggableScrollContainerScoped bars>
           <ol>
             <For each={props.data}>{stat => (
               <li>
-                <A scoped noScroll draggable={false} class="bar-link" href={statsListUrl(props.source, { length: stat.length })} onClick={openList}>
-                  <p>{stat.length}</p>
+                <A scoped noScroll draggable={false} class="bar-link" href={statsListUrl(props.source, { [props.listParam]: stat.label })} onClick={openList}>
+                  <p>{stat.label}</p>
                   <div style={{height: `${stat[metric()] / (max() || 1) * 85}%`}}></div>
                   <p>
                     <Show when={metric() === "minutesWatched"} fallback={numberCommas(stat[metric()])}>

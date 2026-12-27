@@ -1,12 +1,11 @@
 import { useParams, useSearchParams } from "@solidjs/router";
 import { capitalize, numberCommas } from "@/utils/formatUtils.js";
 import { createEffect, createMemo, createSignal, Match, onCleanup, Show, Switch, useContext } from "solid-js";
-import { setUserStatsReleaseYearMetric, setUserStatsSeasonMetric, setUserStatsShowMore, setUserStatsStartYearMetric, userStatsIncludeRepeats, userStatsMangaUnit, userStatsReleaseYearMetric, userStatsSeasonMetric, userStatsShowMore, userStatsStartYearMetric } from "@/state/globalState.js";
+import { setUserStatsLengthMetric, setUserStatsReleaseYearMetric, setUserStatsScoreMetric, setUserStatsSeasonMetric, setUserStatsShowMore, setUserStatsStartYearMetric, userStatsIncludeRepeats, userStatsLengthMetric, userStatsMangaUnit, userStatsReleaseYearMetric, userStatsScoreMetric, userStatsSeasonMetric, userStatsShowMore, userStatsStartYearMetric } from "@/state/globalState.js";
 import { useResponsive, useUser } from "@/state/providers.js";
 import "./UserStatsOverviewIndex.scoped.css";
 import { StatsDistributionListsScoped } from "./StatsDistributionLists.scoped.jsx";
-import { StatsScoreDistributionBarsScoped } from "./StatsScoreDistributionBars.scoped.jsx";
-import { StatsEpisodeCountBarsScoped } from "./StatsEpisodeCountBars.scoped.jsx";
+import { StatsBarChart } from "./StatsBarChart.scoped.jsx";
 import { StatsYearLineChartsScoped } from "./StatsYearLineCharts.scoped.jsx";
 import { createAnilistFetcher, sendAnilistFetcher } from "@/api/fetcherUtils.js";
 import { queries } from "@/api/api.js";
@@ -18,7 +17,7 @@ import { LoaderCircle } from "@/components/LoaderCircle.scoped.jsx";
 import { createPageLoading } from "@/state/pageHeight";
 import { createDelayedLoading } from "@/hooks/createDelayedLoading.js";
 import { arrayUtils } from "@/utils/utils.js";
-import { STATS_FILTER_PARAMS, statsUserColor } from "@/utils/userStatsUtils.js";
+import { mangaUnitLabel, STATS_FILTER_PARAMS, statsUserColor } from "@/utils/userStatsUtils.js";
 import { ChevronDownIcon } from "@/assets/icons.jsx";
 import { Link } from "@/components/ui/Link.scoped.jsx";
 import { scrollToSubNavigationOnOpen } from "@/hooks/createSubNavigationScroll";
@@ -41,7 +40,6 @@ export function StatsMediaOverview() {
   const [statsCalculating, setStatsCalculating] = createSignal(false);
   const statsOutdated = () => userStatsData()?.type !== params.type || userStatsData().userName.toLowerCase() !== params.name.toLowerCase();
   createPageLoading(() => statsCalculating() || (userListLoading() && statsOutdated()));
-  // A list that failed to load has no stats and isn't loading
   const loaderVisible = createDelayedLoading(() => statsOutdated() && (!!userStatsData() || userListLoading() || statsCalculating()));
   const userListController = createCleanUpAbortController();
   let userListFetcher;
@@ -160,13 +158,9 @@ function StatsOverview(props) {
                 <dt>Days Rewatched</dt>
                 <dd class="value">{days(props.stats.repeatedMinutes)}</dd>
               </Match>
-              <Match when={userStatsMangaUnit() === "volumesRead"}>
-                <dt>Volumes Reread</dt>
-                <dd class="value">{numberCommas(props.stats.repeatedVolumes)}</dd>
-              </Match>
-              <Match when={true}>
-                <dt>Chapters Reread</dt>
-                <dd class="value">{numberCommas(props.stats.repeatedChapters)}</dd>
+              <Match when={props.type === "manga"}>
+                <dt>{mangaUnitLabel(userStatsMangaUnit())} Reread</dt>
+                <dd class="value">{numberCommas(userStatsMangaUnit() === "volumesRead" ? props.stats.repeatedVolumes : props.stats.repeatedChapters)}</dd>
               </Match>
             </Switch>
           </div>
@@ -207,7 +201,7 @@ function StatsOverview(props) {
               <dd class="value">{days(planning()?.minutesWatched)}</dd>
             </Match>
             <Match when={props.type === "manga"}>
-              <dt>{userStatsMangaUnit() === "volumesRead" ? "Volumes Planned" : "Chapters Planned"}</dt>
+              <dt>{mangaUnitLabel(userStatsMangaUnit())} Planned</dt>
               <dd class="value">{numberCommas(planning()?.[userStatsMangaUnit()] || 0)}</dd>
             </Match>
           </Switch>
@@ -219,8 +213,8 @@ function StatsOverview(props) {
           <Show when={userStatsShowMore()} fallback="More">Less</Show>
         </button>
       </Show>
-      <StatsScoreDistributionBarsScoped type={props.type} source={props.source} data={props.stats.scores}/>
-      <StatsEpisodeCountBarsScoped type={props.type} source={props.source} heading={props.type === localizations.manga ? "Chapter Count" : "Episode Count"} data={props.stats.lengths}/>
+      <StatsBarChart type={props.type} source={props.source} heading="Score Distributions" listParam="scoreRange" hideMeanScore sort={userStatsScoreMetric()} setSort={setUserStatsScoreMetric} data={props.stats.scores}/>
+      <StatsBarChart type={props.type} source={props.source} heading={props.type === localizations.manga ? "Chapter Count" : "Episode Count"} listParam="length" sort={userStatsLengthMetric()} setSort={setUserStatsLengthMetric} data={props.stats.lengths}/>
       <StatsDistributionListsScoped type={props.type} source={props.source} formats={props.stats.formats} statuses={props.stats.statuses} countries={props.stats.countries} />
       <StatsYearLineChartsScoped type={props.type} source={props.source} heading="Release Year" listParam="year" sort={userStatsReleaseYearMetric()} setSort={setUserStatsReleaseYearMetric} data={props.stats.releaseYears}/>
       <Show when={props.type === "anime" && showExtraStats()}>

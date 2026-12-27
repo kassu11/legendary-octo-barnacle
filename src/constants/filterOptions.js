@@ -42,3 +42,8 @@ export const USER_STATUS_OPTIONS = {
 
 export const RELEASE_YEAR_OPTIONS = [];
 for (let year = new Date().getFullYear() + 2; year >= 1930; year--) RELEASE_YEAR_OPTIONS.push({ description: String(year), id: String(year) });
+
+export const MANGA_UNIT_OPTIONS = [
+  { description: "Chapters",      id: "chaptersRead" },
+  { description: "Volumes",       id: "volumesRead"  },
+];

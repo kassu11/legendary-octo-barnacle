@@ -4,6 +4,7 @@ import { ArrowRightIcon, SearchIcon } from "@/assets/icons.jsx";
 import { Tooltip } from "@/components/Tooltip.scoped.jsx";
 import { statsListUrl } from "@/pages/User/Stats/statsListUrl.js";
 import { formatTitleToUrl } from "@/utils/formatUtils.js";
+import { mangaUnitLabel } from "@/utils/userStatsUtils.js";
 import { StatGroupCardStats } from "./StatGroupCardStats.scoped.jsx";
 import { StatGroupMediaCards } from "./StatGroupMediaCards.scoped.jsx";
 import { StatGroupVirtualGrid } from "./StatGroupVirtualGrid.scoped.jsx";
@@ -23,7 +24,7 @@ export function StatGroupItems(props) {
   const shareLabel = () => {
     if (props.metric === "count") return "Of all " + (props.planned ? "planned" : props.type === "anime" ? "watched" : "read") + " " + props.type;
     if (props.type === "anime") return props.planned ? "Of all planned watch time" : "Of all watch time";
-    const unit = props.mangaUnit === "volumesRead" ? "volumes" : "chapters";
+    const unit = mangaUnitLabel(props.mangaUnit).toLowerCase();
     return props.planned ? "Of all planned " + unit : "Of all " + unit + " read";
   };
 

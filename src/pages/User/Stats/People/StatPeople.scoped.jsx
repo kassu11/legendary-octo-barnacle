@@ -38,7 +38,6 @@ export function StatPeople(props) {
   const [peopleLoading, setPeopleLoading] = createSignal(false);
   const peopleOutdated = () => peopleData()?.type !== props.type || peopleData().userName.toLowerCase() !== params.name.toLowerCase();
   createPageLoading(() => peopleLoading() && peopleOutdated());
-  // People that failed to load have no data and aren't loading
   const loaderVisible = createDelayedLoading(() => peopleOutdated() && (!!peopleData() || peopleLoading()));
   const peopleController = createCleanUpAbortController();
   let peopleFetcher;

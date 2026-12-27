@@ -34,7 +34,6 @@ export function StatGroups(props) {
   const [groupsCalculating, setGroupsCalculating] = createSignal(false);
   const groupsOutdated = () => userGroupsData()?.type !== params.type || userGroupsData().userName.toLowerCase() !== params.name.toLowerCase();
   createPageLoading(() => groupsCalculating() || (userListLoading() && groupsOutdated()));
-  // A list that failed to load has no groups and isn't loading
   const loaderVisible = createDelayedLoading(() => groupsOutdated() && (!!userGroupsData() || userListLoading() || groupsCalculating()));
   const userListController = createCleanUpAbortController();
   let userListFetcher;
@@ -61,7 +60,6 @@ export function StatGroups(props) {
     const previousCacheKey = userListFetcher?.cacheKey;
     userListFetcher = createAnilistFetcher(queries.anilistUserMediaList, { userName, type: type.toUpperCase() }, signal);
     const fetcher = userListFetcher;
-    // Results of the previous list are ignored
     if (previousCacheKey !== userListFetcher.cacheKey) {
       requestId++;
       setUserListData(undefined);

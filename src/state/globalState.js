@@ -94,9 +94,7 @@ export const [userStatsLengthMetric, setUserStatsLengthMetric] = createLocalStor
 export const [userStatsReleaseYearMetric, setUserStatsReleaseYearMetric] = createLocalStorageSignal("LOB-user-stats-release-year-metric", "count");
 export const [userStatsStartYearMetric, setUserStatsStartYearMetric] = createLocalStorageSignal("LOB-user-stats-start-year-metric", "count");
 export const [userStatsSeasonMetric, setUserStatsSeasonMetric] = createLocalStorageSignal("LOB-user-stats-season-metric", "count");
-// Field that the progress of manga is counted with: "chaptersRead" or "volumesRead"
 export const [userStatsMangaUnit, setUserStatsMangaUnit] = createLocalStorageSignal("LOB-user-stats-manga-unit", "chaptersRead");
-// Rewatches and rereads are counted in the progress of the stats
 export const [userStatsIncludeRepeats, setUserStatsIncludeRepeats] = createLocalStorageBooleanSignal("LOB-user-stats-include-repeats", true);
 // Small screens show only the main numbers and charts of the stats overview before this is turned on
 export const [userStatsShowMore, setUserStatsShowMore] = createLocalStorageBooleanSignal("LOB-user-stats-show-more", false);

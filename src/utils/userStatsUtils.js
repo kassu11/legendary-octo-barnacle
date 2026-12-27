@@ -2,6 +2,8 @@ import { profileColors } from "@/constants/profileColors.js";
 
 export const maxScores = { POINT_100: 100, POINT_10_DECIMAL: 10, POINT_10: 10, POINT_5: 5, POINT_3: 3 };
 
+export const mangaUnitLabel = mangaUnit => mangaUnit === "volumesRead" ? "Volumes" : "Chapters";
+
 // The score and length groups of the stats charts. The media list filters by the same groups, so the charts can link to it
 const lengthGroups = {
   anime: [[1, "1"], [6, "2-6"], [16, "7-16"], [28, "17-28"], [55, "29-55"], [100, "56-100"], [Infinity, "101+"]],

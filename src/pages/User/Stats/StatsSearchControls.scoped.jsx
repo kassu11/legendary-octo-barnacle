@@ -9,16 +9,11 @@ import { ToggleButton } from "@/components/filters/TwoStateToggle.scoped.jsx";
 import { setUserStatsIncludeRepeats, setUserStatsMangaUnit, userStatsIncludeRepeats, userStatsMangaUnit } from "@/state/globalState.js";
 import { useResponsive } from "@/state/providers.js";
 import { addClearAllActiveQuery, createActiveQuery, createValueActiveQueries, excludableValueActiveQuery } from "@/utils/activeQueryUtils.js";
-import { ANIME_FORMAT_OPTIONS, COUNTRY_OPTIONS, MANGA_FORMAT_OPTIONS, RELEASE_YEAR_OPTIONS, USER_STATUS_OPTIONS } from "@/constants/filterOptions.js";
+import { ANIME_FORMAT_OPTIONS, COUNTRY_OPTIONS, MANGA_FORMAT_OPTIONS, MANGA_UNIT_OPTIONS, RELEASE_YEAR_OPTIONS, USER_STATUS_OPTIONS } from "@/constants/filterOptions.js";
 import { arrayUtils } from "@/utils/utils.js";
 import "./StatsSearchControls.scoped.css";
 
 const formatOptions = { anime: ANIME_FORMAT_OPTIONS, manga: MANGA_FORMAT_OPTIONS };
-
-const mangaUnitOptions = [
-  { description: "Chapters",      id: "chaptersRead" },
-  { description: "Volumes",       id: "volumesRead"  },
-];
 
 const optionDescription = options => id => options.find(option => option.id === id)?.description ?? id;
 
@@ -68,7 +63,7 @@ export function StatsSearchControls(props) {
           </div>
         </Match>
         <Match when={isMobilLarge()}>
-          <MobileFilters noSearch={props.noSearch} search={<FilterSearchInput scrollTarget={props.scrollTarget} focusShortcut />} filterCount={activeFilterCount()} action={<ScrollToListStartButton scrollTarget={props.scrollTarget} />}>
+          <MobileFilters search={props.noSearch ? undefined : <FilterSearchInput scrollTarget={props.scrollTarget} focusShortcut />} filterCount={activeFilterCount()} action={<ScrollToListStartButton scrollTarget={props.scrollTarget} />}>
             <ActiveQueries activeQueries={activeQueries()} />
             <Filters />
           </MobileFilters>
@@ -105,7 +100,7 @@ export function StatsSearchControls(props) {
               onChange={() => setUserStatsIncludeRepeats(!userStatsIncludeRepeats())}
             />
             <Show when={props.type === "manga"}>
-              <FilterSelect param="mangaUnit" radio autoClose noEscapeCancel localValue each={mangaUnitOptions} value={[userStatsMangaUnit()]} onPick={setUserStatsMangaUnit} icon={<ProgressIcon />} button="Unit" tooltip="Count the read progress in chapters or volumes" />
+              <FilterSelect param="mangaUnit" radio autoClose noEscapeCancel localValue each={MANGA_UNIT_OPTIONS} value={[userStatsMangaUnit()]} onPick={setUserStatsMangaUnit} icon={<ProgressIcon />} button="Unit" tooltip="Count the read progress in chapters or volumes" />
             </Show>
           </FilterGroup>
         </FilterGroups>

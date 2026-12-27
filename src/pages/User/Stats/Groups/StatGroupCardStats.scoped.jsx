@@ -1,4 +1,5 @@
 import { numberCommas } from "@/utils/formatUtils.js";
+import { mangaUnitLabel } from "@/utils/userStatsUtils.js";
 import { Match, Show, Switch } from "solid-js";
 import "./StatGroupCardStats.scoped.css";
 
@@ -35,7 +36,7 @@ export function StatGroupCardStats(props) {
             <dd class="value">{(props.group.minutesWatched / 60 / 24).toFixed(1)}</dd>
           </Match>
           <Match when={props.type === "manga"}>
-            <dt>{props.mangaUnit === "volumesRead" ? "Volumes" : "Chapters"} {props.planned ? "Planned" : "Read"}</dt>
+            <dt>{mangaUnitLabel(props.mangaUnit)} {props.planned ? "Planned" : "Read"}</dt>
             <dd class="value">{numberCommas(props.group[props.mangaUnit ?? "chaptersRead"])}</dd>
           </Match>
         </Switch>

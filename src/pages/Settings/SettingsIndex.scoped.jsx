@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/Button.scoped.jsx";
 import { FilterSelect } from "@/components/filters/FilterSelect.scoped.jsx";
 import { ToggleButton } from "@/components/filters/TwoStateToggle.scoped.jsx";
 import { ChartIcon, ExternalLinkIcon, GitBranchIcon, HeartOutlineIcon, GroupIcon, LanguageIcon, LayoutGridIcon, PinIcon, PlayerMediumIcon, ProgressIcon, RepeatOutlineIcon, SeasonIcon, SortIcon, StartDateIcon, EditIcon, TvOutlineIcon } from "@/assets/icons.jsx";
+import { MANGA_UNIT_OPTIONS } from "@/constants/filterOptions.js";
 import { useAuthentication } from "@/state/providers";
 import { addApplicationNotification } from "@/state/notifications";
 import { clearIndexedDBStore } from "@/utils/indexedDBUtils";
@@ -85,11 +86,6 @@ const SCORE_METRIC_OPTIONS = [
 const CHART_METRIC_OPTIONS = [
   ...SCORE_METRIC_OPTIONS,
   { id: "meanScore", description: "Mean score" },
-];
-
-const MANGA_UNIT_OPTIONS = [
-  { id: "chaptersRead", description: "Chapters" },
-  { id: "volumesRead", description: "Volumes" },
 ];
 
 const STATS_SORT_OPTIONS = [
