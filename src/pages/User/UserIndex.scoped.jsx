@@ -1,6 +1,6 @@
 import { Link } from "@/components/ui/Link.scoped.jsx";
-import { useMatch, useParams, useResolvedPath } from "@solidjs/router";
-import { createEffect, createRenderEffect, createSignal, Match, on, Show, Switch } from "solid-js";
+import { useLocation, useMatch, useParams, useResolvedPath } from "@solidjs/router";
+import { createEffect, createMemo, createRenderEffect, createSignal, Match, on, Show, Switch } from "solid-js";
 import { formatTimeToDate } from "@/utils/formatUtils.js";
 import { UserContext, useUser } from "@/state/providers.js";
 import { UserNavigation } from "./UserNavigation.scoped.jsx";
@@ -30,7 +30,8 @@ export function User(props) {
   const [loading, setLoading] = createSignal(false);
   const [userData, setUserData] = createSignal(undefined, { equals: false });
   const [userError, setUserError] = createSignal();
-  createPageLoading(() => loading() && userData()?.data.data.User.name !== params.name);
+  const isOtherProfile = () => userData()?.data.data.User.name.toLowerCase() !== params.name.toLowerCase();
+  createPageLoading(() => loading() && isOtherProfile());
   const userController = createCleanUpAbortController();
   let userFetcher;
   createRenderEffect(() => {
@@ -72,6 +73,12 @@ export function User(props) {
     });
   });
 
+  const location = useLocation();
+  const subPath = () => location.pathname.slice(__BASE__.length).split("/").slice(3).join("/");
+  const shownSubPath = createMemo(previous => userData() && isOtherProfile() ? previous : subPath());
+  // The overview and the stats stay rendered until the data of the next profile replaces them. The other tabs start from an empty page
+  const keepsPreviousProfile = () => /^(\w+\/stats\/.+)?$/.test(subPath()) && subPath() === shownSubPath();
+
   const following = (status) => {
     setUserData(res => {
       res.data.data.User.isFollowing = status;
@@ -86,7 +93,7 @@ export function User(props) {
         <Match when={userError()}>
           <UserUnavailable reason={userError().reason} message={userError().message} userName={params.name} />
         </Match>
-        <Match when={userData() && (!loading() || userData().data.data.User.name === params.name)}>
+        <Match when={userData() && (!loading() || !isOtherProfile() || keepsPreviousProfile())}>
           <Content>
             {props.children}
           </Content>
@@ -98,6 +105,7 @@ export function User(props) {
 }
 
 function Content(props) {
+  const params = useParams();
   const { user, following } = useUser();
   const [isFollowing, setIsFollowing] = createSignal(user().isFollowing);
   const [followLoading, setFollowLoading] = createSignal(false);
@@ -126,7 +134,7 @@ function Content(props) {
   };
 
   let navigationElement;
-  const overviewMatch = useMatch(useResolvedPath(() => "/user/" + user().name));
+  const overviewMatch = useMatch(useResolvedPath(() => "/user/" + params.name));
   createSubNavigationScroll(() => navigationElement, () => !!overviewMatch());
   let viewElement;
   const subPageSwitch = createQuickSwitch({
@@ -154,6 +162,7 @@ function Content(props) {
   return (
     <div
       class="user-page"
+      classList={{ outdated: user().name.toLowerCase() !== params.name.toLowerCase() }}
       style={{ "--user-profile-color": profileColors[user().options.profileColor] || user().options.profileColor }}
       onTouchStart={subPageSwitch.onTouchStart}
       onTouchEnd={subPageSwitch.onTouchEnd}
@@ -210,7 +219,7 @@ function Content(props) {
       </div>
       <div class="navigation" ref={elem => navigationElement = elem}>
         <div class="navigation-content">
-          <UserNavigation userName={user().name} />
+          <UserNavigation userName={params.name} />
         </div>
       </div>
       <div class="view" ref={elem => viewElement = elem}>

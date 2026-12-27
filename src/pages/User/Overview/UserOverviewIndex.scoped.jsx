@@ -1,3 +1,4 @@
+import { useParams } from "@solidjs/router";
 import { createMemo, Show } from "solid-js";
 import "./UserOverviewIndex.scoped.css";
 import { useUser } from "@/state/providers.js";
@@ -11,12 +12,13 @@ import { UserActivityReel } from "./UserActivityReel.scoped.jsx";
 import { UserAbout } from "./UserAbout.scoped.jsx";
 
 export function Overview() {
+  const params = useParams();
   const { user, userModified } = useUser();
   const userId = createMemo(() => user().id);
   const favouritesUrl = () => "/user/" + user().name + "/favourites";
 
   return (
-    <div class="user-profile-overview-body">
+    <div class="user-profile-overview-body" classList={{ outdated: user().name.toLowerCase() !== params.name.toLowerCase() }}>
       <div class="user-info-container">
         <div class="summary">
           <ActivityHistoryScoped history={user().stats?.activityHistory || []} />

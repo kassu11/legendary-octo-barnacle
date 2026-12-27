@@ -25,6 +25,16 @@
       gap: var(--scoped-row-gap) .75rem;
     }
 
+    :is(.banner, .profile) {
+      transition: opacity .2s;
+    }
+
+    /* The previous profile while the next one is loading. Fast loads don't show it */
+    &.outdated :is(.banner, .profile) {
+      opacity: .5;
+      transition-delay: .3s;
+    }
+
     .banner {
       grid-area: banner;
       grid-column: 1 / -1;

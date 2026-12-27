@@ -4,10 +4,17 @@
     grid-template-columns: minmax(min(28rem, 100%), 2fr) minmax(0, 3fr);
     gap: 1.5rem 2rem;
     align-items: start;
+    transition: opacity .2s;
 
     @media (width < 65em) {
       grid-template-columns: minmax(0, 1fr);
       gap: 1.5rem;
+    }
+
+    /* The previous profile while the next one is loading. Fast loads don't show it */
+    &.outdated {
+      opacity: .5;
+      transition-delay: .3s;
     }
 
     &:has(> .user-info-container > .summary:empty + .favourites:empty) {
