@@ -44,7 +44,11 @@ export function User(props) {
       name: "Anilist user info",
       onFetch: () => userController.disable(),
       onError: async (res, { fetcher: f }) => {
-        if (!res || Error.isError(res) || f.cacheKey !== userFetcher.cacheKey) return;
+        if (f.cacheKey !== userFetcher.cacheKey || f[1].signal.aborted) return;
+        if (!res || Error.isError(res)) {
+          if (isOtherProfile()) setUserError({ reason: "error", message: navigator.onLine ? "The request failed." : "You are offline." });
+          return;
+        }
         const { errors } = await res.json().catch(() => ({}));
         const error = errors?.[0];
         if (error?.message === "Invalid token") {
@@ -76,8 +80,11 @@ export function User(props) {
   const location = useLocation();
   const subPath = () => location.pathname.slice(__BASE__.length).split("/").slice(3).join("/");
   const shownSubPath = createMemo(previous => userData() && isOtherProfile() ? previous : subPath());
-  // The overview and the stats stay rendered until the data of the next profile replaces them. The other tabs start from an empty page
-  const keepsPreviousProfile = () => /^(\w+\/stats\/.+)?$/.test(subPath()) && subPath() === shownSubPath();
+  // The overview and stats of two profiles can be compared, so they stay rendered and keep the scroll position when the profile changes
+  const overviewMatch = useMatch(useResolvedPath(() => "/user/:name"));
+  const statsMatch = useMatch(useResolvedPath(() => "/user/:name/:type/stats/:page"));
+  const isComparableTab = () => !!overviewMatch() || !!statsMatch();
+  const keepsPreviousProfile = () => isComparableTab() && subPath() === shownSubPath();
 
   const following = (status) => {
     setUserData(res => {
@@ -99,7 +106,7 @@ export function User(props) {
           </Content>
         </Match>
       </Switch>
-      <ProfileSwitcher userName={params.name} />
+      <ProfileSwitcher userName={params.name} keepScroll={isComparableTab()} />
     </UserContext.Provider>
   )
 }

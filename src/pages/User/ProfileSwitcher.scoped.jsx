@@ -15,6 +15,7 @@ const HIDE_SCROLL_DISTANCE = 200;
  * Floating button that shows the open profile and switches to the same page of the next visited profile. Holding it opens the list of the visited profiles.
  * @param {Object} props
  * @param {string} props.userName Name of the open profile from the url
+ * @param {boolean} [props.keepScroll] The next profile opens at the same scroll position instead of the start of the tab
  */
 export function ProfileSwitcher(props) {
   const currentIndex = createMemo(() => visitedProfiles().findIndex(profile => profile.name.toLowerCase() === props.userName.toLowerCase()));
@@ -26,7 +27,7 @@ export function ProfileSwitcher(props) {
 
   return (
     <Show when={nextProfile()}>
-      <SwitcherControls currentProfile={visitedProfiles()[currentIndex()]} nextProfile={nextProfile()} currentIndex={currentIndex()} />
+      <SwitcherControls currentProfile={visitedProfiles()[currentIndex()]} nextProfile={nextProfile()} currentIndex={currentIndex()} keepScroll={props.keepScroll} />
     </Show>
   );
 }
@@ -46,10 +47,8 @@ function SwitcherControls(props) {
     return ["/user", profile.name, ...subPath].join("/") + location.search + location.hash;
   };
 
-  // The overview and stats of the profiles are compared at the same scroll position, the other tabs are lists that start from the top
-  const showListStart = url => {
-    const { pathname } = new URL(url, window.location.href);
-    if (/\/user\/[^/]+\/(?!\w+\/stats)/.test(pathname)) scrollToSubNavigationOnOpen(pathname);
+  const scrollToTabStart = url => {
+    if (!props.keepScroll) scrollToSubNavigationOnOpen(new URL(url, window.location.href).pathname);
   };
 
   let holdTimeout;
@@ -79,7 +78,7 @@ function SwitcherControls(props) {
     if (openedByHold && e.detail) return;
     if (open()) return setOpen(false);
     const url = profileUrl(props.nextProfile);
-    showListStart(__BASE__ + url);
+    scrollToTabStart(__BASE__ + url);
     navigate(url, { replace: true, scroll: false });
   };
 
@@ -226,7 +225,7 @@ function SwitcherControls(props) {
               </button>
               <A scoped replace noScroll draggable={false} class="profile" href={profileUrl(profile)} aria-current={index() === props.currentIndex ? "true" : undefined} onClick={e => {
                 setOpen(false);
-                showListStart(e.currentTarget.href);
+                scrollToTabStart(e.currentTarget.href);
               }}>
                 <img src={profile.avatar} alt="" draggable={false} />
                 <span class="name">{profile.name}</span>
