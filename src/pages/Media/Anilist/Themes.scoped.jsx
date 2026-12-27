@@ -22,6 +22,8 @@ const performerNames = theme => {
 
 export function ThemesPreview(props) {
   const [themeData, setThemeData] = createSignal(undefined, { equals: false });
+  const [themeLoading, setThemeLoading] = createSignal(false);
+  createPageLoading(() => themeLoading() && themeData() === undefined);
 
   const controller = createCleanUpAbortController();
   let fetcher;
@@ -31,6 +33,8 @@ export function ThemesPreview(props) {
     sendAnimeThemesFetcher(fetcher, {
       name: "Themes preview",
       onFetch: () => controller.disable(),
+      onStart: () => setThemeLoading(true),
+      onStop: () => setThemeLoading(false),
       setValue: (res, { fetcher: f }) => {
         if (f.cacheKey === fetcher.cacheKey) setThemeData(res.data.data.filterAnimeByExternalSite[0] ?? null);
       },

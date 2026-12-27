@@ -23,6 +23,8 @@ export function FriendsPreview(props) {
   const params = useParams();
   const { anilistData, mediaListEntry } = useMediaInfo();
   const [friendsData, setFriendsData] = createSignal();
+  const [friendsLoading, setFriendsLoading] = createSignal(false);
+  createPageLoading(() => friendsLoading() && !friendsData());
 
   const mediaId = () => anilistData()?.data.data.Media.id ?? params.id;
 
@@ -37,6 +39,8 @@ export function FriendsPreview(props) {
     sendAnilistFetcher(fetcher, {
       name: "Anilist friends",
       onFetch: () => controller.disable(),
+      onStart: () => setFriendsLoading(true),
+      onStop: () => setFriendsLoading(false),
       setValue: (res, { fetcher: f }) => {
         if (f.cacheKey === fetcher.cacheKey) setFriendsData(res.data.data.Page);
       }

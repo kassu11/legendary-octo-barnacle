@@ -55,7 +55,15 @@ export function MediaInfoContent(props) {
   if (params.id != mediaPageAnilistData()?.data.data.Media.id) setMediaPageAnilistData(undefined);
   onCleanup(() => setMediaPageAnilistData(undefined));
 
-  createPageLoading(() => loading() && mediaPageAnilistData()?.data.data.Media.id != params.id);
+  // Links to other media set the data before the navigation. Showing it already then would change the height of the page
+  // that is left, and the browser would save the wrong scroll position for it
+  const shownMediaData = createMemo(previous => {
+    const media = mediaPageAnilistData()?.data.data.Media;
+    const urlId = searchParams.isMalId == null ? media?.id : media?.idMal;
+    return !media || urlId == params.id ? mediaPageAnilistData() : previous;
+  }, undefined, { equals: false });
+
+  createPageLoading(() => loading() && shownMediaData()?.data.data.Media.id != params.id);
   const controller = createCleanUpAbortController();
   let fetcher;
   createEffect(() => {
@@ -84,18 +92,18 @@ export function MediaInfoContent(props) {
   }
 
   const mediaListEntry = createMemo(() => {
-    const media = mediaPageAnilistData()?.data.data.Media;
-    const editedEntry = mediaEditNewerThan(media?.id, mediaPageAnilistData()?.modified);
+    const media = shownMediaData()?.data.data.Media;
+    const editedEntry = mediaEditNewerThan(media?.id, shownMediaData()?.modified);
     return editedEntry === undefined ? media?.mediaListEntry : editedEntry;
   });
 
-  createRenderEffect(on(mediaPageAnilistData, apiResponse => {
+  createRenderEffect(on(shownMediaData, apiResponse => {
     setIsFavourite(apiResponse?.data.data.Media?.isFavourite ?? false);
   }));
 
   const [_jikanData, setJikanData] = createSignal(undefined, { equals: false });
   const jikanData = createMemo(() => {
-    if (mediaPageAnilistData()?.data.data.Media.id == params.id && mediaPageAnilistData()?.data.data.Media.idMal === _jikanData()?.data.data.mal_id) {
+    if (shownMediaData()?.data.data.Media.id == params.id && shownMediaData()?.data.data.Media.idMal === _jikanData()?.data.data.mal_id) {
       return _jikanData();
     }
     return undefined
@@ -103,9 +111,9 @@ export function MediaInfoContent(props) {
   const jikanController = createCleanUpAbortController();
   let jikanFetcher;
   createEffect(() => {
-    if (mediaPageAnilistData()?.data.data.Media.type.toLowerCase() !== params.type) return;
-    if (mediaPageAnilistData()?.data.data.Media.id != params.id) return;
-    const id = mediaPageAnilistData()?.data.data.Media.idMal;
+    if (shownMediaData()?.data.data.Media.type.toLowerCase() !== params.type) return;
+    if (shownMediaData()?.data.data.Media.id != params.id) return;
+    const id = shownMediaData()?.data.data.Media.idMal;
     if (!id) return;
 
     const signal = jikanController.abortAndRenew();
@@ -132,11 +140,11 @@ export function MediaInfoContent(props) {
   };
 
   createRenderEffect(() => {
-    if (!mediaPageAnilistData()) return;
+    if (!shownMediaData()) return;
     if (params.sub) {
-      document.title = `${mediaPageAnilistData().data.data.Media.title.userPreferred} - ${params.sub} - LOB`;
+      document.title = `${shownMediaData().data.data.Media.title.userPreferred} - ${params.sub} - LOB`;
     } else {
-      document.title = `${mediaPageAnilistData().data.data.Media.title.userPreferred} - LOB`;
+      document.title = `${shownMediaData().data.data.Media.title.userPreferred} - LOB`;
     }
   });
 
@@ -150,7 +158,7 @@ export function MediaInfoContent(props) {
 
       function findTypeAndPreventDefault(type) {
         e.preventDefault();
-        return mediaPageAnilistData()?.data.data.Media?.relations?.edges?.find(relation => relation?.relationType === type)?.node;
+        return shownMediaData()?.data.data.Media?.relations?.edges?.find(relation => relation?.relationType === type)?.node;
       }
 
       if ((e.key === "l" && !e.ctrlKey) || (e.key === "ArrowRight" && e.ctrlKey)) {
@@ -167,8 +175,8 @@ export function MediaInfoContent(props) {
   });
 
   const mutateBothFavourite = (isFavourite, variables) => {
-    const id = variables[mediaPageAnilistData()?.data.data.Media?.type] ?? null;
-    if (mediaPageAnilistData()?.data.data.Media?.id === id) {
+    const id = variables[shownMediaData()?.data.data.Media?.type] ?? null;
+    if (shownMediaData()?.data.data.Media?.id === id) {
       setIsFavourite(isFavourite);
       mutateBothAnilistData(api => {
         api.data.data.Media.isFavourite = isFavourite;
@@ -210,7 +218,7 @@ export function MediaInfoContent(props) {
   };
 
   const pickRelation = relationType => {
-    const media = mediaPageAnilistData()?.data.data.Media;
+    const media = shownMediaData()?.data.data.Media;
     let candidates = [];
     for (const edge of media?.relations?.edges || []) {
       if (edge.relationType === relationType) candidates.push(edge.node);
@@ -251,7 +259,7 @@ export function MediaInfoContent(props) {
   });
 
   const updateMediaListEntry = entry => {
-    if (mediaPageAnilistData()?.data.data.Media?.id === entry?.media.id) {
+    if (shownMediaData()?.data.data.Media?.id === entry?.media.id) {
       mutateBothAnilistData(api => {
         api.data.data.Media.mediaListEntry = entry;
         return api;
@@ -261,8 +269,8 @@ export function MediaInfoContent(props) {
 
   return (
     <ErrorBoundary fallback="Media page error">
-      <MediaInfoContext.Provider value={{ anilistData: mediaPageAnilistData, mediaListEntry, mutateBothAnilistData, jikanData }}>
-        <MediaBanner scoped class="media-banner" src={mediaPageAnilistData()?.data.data.Media?.bannerImage} loading={loading()} />
+      <MediaInfoContext.Provider value={{ anilistData: shownMediaData, mediaListEntry, mutateBothAnilistData, jikanData }}>
+        <MediaBanner scoped class="media-banner" src={shownMediaData()?.data.data.Media?.bannerImage} loading={loading()} />
         <div
           class="media-page"
           ref={elem => pageElement = elem}
@@ -282,21 +290,21 @@ export function MediaInfoContent(props) {
         >
           <aside class="side">
             <div class="cover">
-              <Show when={mediaPageAnilistData()?.data.data.Media?.coverImage.extraLarge}>
-                <img src={mediaPageAnilistData().data.data.Media.coverImage.extraLarge} alt="Cover" />
+              <Show when={shownMediaData()?.data.data.Media?.coverImage.extraLarge}>
+                <img src={shownMediaData().data.data.Media.coverImage.extraLarge} alt="Cover" />
               </Show>
             </div>
             <div class="actions">
-              <Show when={mediaPageAnilistData()}>
+              <Show when={shownMediaData()}>
                 <Show when={accessToken()}>
                   <ListEntryQuickEdit
-                    media={mediaPageAnilistData().data.data.Media}
+                    media={shownMediaData().data.data.Media}
                     entry={mediaListEntry()}
                     scoreOnly={!!params.sub && narrowLayout()}
                     scoreFormat={authUserData()?.data.mediaListOptions.scoreFormat}
                     afterMutation={updateMediaListEntry}
                     onEdit={() => {
-                      openEditor(mediaPageAnilistData()?.data.data.Media, {
+                      openEditor(shownMediaData()?.data.data.Media, {
                         setIsFavourite: mutateBothFavourite,
                         mutateMedia: updateMediaListEntry,
                       });
@@ -304,12 +312,12 @@ export function MediaInfoContent(props) {
                   />
                 </Show>
                 <div class="shortcuts">
-                  <MediaPageApiSwitcher media={mediaPageAnilistData().data.data.Media} />
-                  <Trailer id={mediaPageAnilistData().data.data.Media.trailer?.id} site={mediaPageAnilistData().data.data.Media.trailer?.site} />
+                  <MediaPageApiSwitcher media={shownMediaData().data.data.Media} />
+                  <Trailer id={shownMediaData().data.data.Media.trailer?.id} site={shownMediaData().data.data.Media.trailer?.site} />
                 </div>
               </Show>
             </div>
-            <Show when={mediaPageAnilistData()?.data.data.Media}>{media => (
+            <Show when={shownMediaData()?.data.data.Media}>{media => (
               <>
                 <div class="details">
                   <ExtraInfo media={media()} loading={loading()} />
@@ -331,11 +339,11 @@ export function MediaInfoContent(props) {
               <AnilistMediaInfo />
             </div>
             <div class="genres">
-              <MediaGenres genres={mediaPageAnilistData()?.data.data.Media?.genres} type={mediaPageAnilistData()?.data.data.Media?.type} isAdult={mediaPageAnilistData()?.data.data.Media?.isAdult} />
+              <MediaGenres genres={shownMediaData()?.data.data.Media?.genres} type={shownMediaData()?.data.data.Media?.type} isAdult={shownMediaData()?.data.data.Media?.isAdult} />
             </div>
           </div>
           <div class="navigation" ref={elem => navigationElement = elem}>
-            <Show when={mediaPageAnilistData()?.data.data.Media}>{media => (
+            <Show when={shownMediaData()?.data.data.Media}>{media => (
               <MediaNavigation
                 media={media()}
                 sub={params.sub}
@@ -348,14 +356,14 @@ export function MediaInfoContent(props) {
           </div>
           <Show when={!params.sub}>
             <MediaStats
-              media={mediaPageAnilistData()?.data.data.Media}
+              media={shownMediaData()?.data.data.Media}
               jikanMedia={jikanData()?.data.data}
               favourite={isFavourite()}
               onFavouriteChange={accessToken() ? setIsFavourite : undefined}
               mutateFavourite={mutateBothFavourite}
             />
             <div class="description">
-              <ExpandableDescription text={mediaPageAnilistData()?.data.data.Media?.description} loading={!mediaPageAnilistData()} />
+              <ExpandableDescription text={shownMediaData()?.data.data.Media?.description} loading={!shownMediaData()} />
             </div>
           </Show>
           <div class="view">
