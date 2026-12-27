@@ -1,3 +1,4 @@
+import { Navigate } from "@solidjs/router";
 import { Show } from "solid-js";
 import "./HomeIndex.scoped.css";
 import { useAuthentication } from "@/state/providers.js";
@@ -10,11 +11,13 @@ export function Home() {
   document.title = "Home - LOB";
 
   return (
-    <Show when={authUserData()}>
-      <div class="pg-home">
-        <CurrentWatchingMediaScoped token={accessToken()} userId={authUserData().data.id} />
-        <Activity token={accessToken()} />
-      </div>
+    <Show when={accessToken()} fallback={<Navigate href="/ani/browse/media" />}>
+      <Show when={authUserData()}>
+        <div class="pg-home">
+          <CurrentWatchingMediaScoped token={accessToken()} userId={authUserData().data.id} />
+          <Activity token={accessToken()} />
+        </div>
+      </Show>
     </Show>
   )
 }
