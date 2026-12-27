@@ -4,8 +4,9 @@ import "./VirtualGrid.scoped.css";
 // Only renders the rows near the viewport, the height of the other rows is filled with padding
 // Grids outside the viewport render no rows at all, so pages with many grids (like the user media lists) only render the visible ones
 // Children get the entry and its index in the whole each list
+// Rows are as high as the media covers. The wide prop gives wide columns and rows of --wide-row-height instead
 export function VirtualGrid(props) {
-  const [local, scoping] = splitProps(props, ["each", "children", "class"]);
+  const [local, scoping] = splitProps(props, ["each", "children", "wide", "class"]);
   let ref;
   // The padding only changes the grid height, so the grid can measure its own columns and row height
   const [grid, setGrid] = createSignal({ columns: 1, rowHeight: 0, rowGap: 0 }, { equals: (a, b) => a.columns === b.columns && a.rowHeight === b.rowHeight && a.rowGap === b.rowGap });
@@ -26,7 +27,8 @@ export function VirtualGrid(props) {
     const style = getComputedStyle(ref);
     const tracks = style.gridTemplateColumns.split(" ");
     const rowGap = parseFloat(style.rowGap);
-    setGrid({ columns: tracks.length, rowHeight: parseFloat(tracks[0]) * 8 / 5.5 + rowGap, rowGap });
+    const contentHeight = local.wide ? parseFloat(style.gridAutoRows) : parseFloat(tracks[0]) * 8 / 5.5;
+    setGrid({ columns: tracks.length, rowHeight: contentHeight + rowGap, rowGap });
   };
 
   const updateViewport = () => {
@@ -52,7 +54,7 @@ export function VirtualGrid(props) {
   });
 
   return (
-    <div {...scoping} data-scope-root ref={elem => ref = elem} classList={{ "virtual-grid": !local.class, [local.class]: !!local.class }} style={{
+    <div {...scoping} data-scope-root ref={elem => ref = elem} classList={{ "virtual-grid": !local.class, [local.class]: !!local.class, "wide": local.wide }} style={{
       "padding-top": `${paddingTop()}px`,
       "padding-bottom": `${paddingBottom()}px`,
     }}>

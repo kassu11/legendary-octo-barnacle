@@ -1,35 +1,34 @@
-import { Link } from "@/components/ui/Link.scoped.jsx";
-import { A, useParams, useSearchParams } from "@solidjs/router";
-import { batch, createEffect, createMemo, createSignal, For, mapArray, Match, onCleanup, onMount, Show, Switch } from "solid-js";
-import { createStore } from "solid-js/store";
-import { CompareMediaListContext, useCompareMediaList } from "@/state/providers.js";
-import { LoaderCircle } from "@/components/LoaderCircle.scoped.jsx";
-import { BulletList } from "@/components/ui/BulletList.scoped.jsx";
-import { Tooltip } from "@/components/Tooltip.scoped";
-import { setCachedUserInfos } from "@/state/globalState.js";
+import { useParams, useSearchParams } from "@solidjs/router";
+import { batch, createEffect, createMemo, createSignal, mapArray, Match, onCleanup, Show, Switch } from "solid-js";
+import { unwrap } from "solid-js/store";
+import { authedUserId, authUserData, comparePageCardStyle, globalEdits, mediaEditNewerThan, setCachedUserInfos, setComparePageCardStyle } from "@/state/globalState.js";
 import CompareMediaListWorker from "@/workers/compare-media-list.js?worker";
-import { capitalize, formatMediaFormat, formatUsersMediaStatus, languageFromCountry, mediaUrl } from "@/utils/formatUtils.js";
 import "./CompareIndex.scoped.css";
-import Score from "@/components/media/Score.scoped.jsx";
-import { RepeatIcon, StarIcon } from "@/assets/icons.jsx";
 import { queries } from "@/api/api.js";
-import { translateToInternalSearchParams } from "@/api/apiTranslations.js";
 import { arrayUtils, numberUtils } from "@/utils/utils.js";
+import { capitalize } from "@/utils/formatUtils.js";
 import { createAnilistFetcher, sendAnilistFetcher } from "@/api/fetcherUtils.js";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
 import { debouncer } from "@/utils/scheduleUtils.js";
 import { addApplicationNotification } from "@/state/notifications.js";
+import { MediaCard } from "@/components/media/MediaCard.scoped.jsx";
+import { MediaRowCard } from "@/components/media/MediaRowCard.scoped.jsx";
+import { MediaUsersCard } from "@/components/media/MediaUsersCard.scoped.jsx";
+import { CardStyleToggle } from "@/components/search/CardStyleToggle.scoped.jsx";
+import { VirtualGrid } from "@/components/VirtualGrid.scoped.jsx";
+import { VirtualList } from "@/components/VirtualList.scoped.jsx";
 import { CompareSearchControls } from "./CompareSearchControls.scoped.jsx";
 import { createPageLoading } from "@/state/pageHeight";
+
+const SKELETON_CARDS = Array(20).fill(undefined);
 
 export default function ComparePage() {
   const [searchParams, _setSearchParams] = useSearchParams();
   const params = useParams();
-  const [users, storeUsers] = createStore({});
-  // Lists by type and lowercase user name
+  // { collection, modified } by type and lowercase user name
   const [userListsData, setUserListsData] = createSignal({ anime: {}, manga: {} }, { equals: false });
+  const [userListsLoading, setUserListsLoading] = createSignal(0);
   const [listData, setListData] = createSignal(undefined);
-  const [compareMediaList, setCompareMediaList] = createSignal([]);
   const [loading, setLoading] = createSignal(true);
 
   const setSearchParams = options => {
@@ -82,6 +81,8 @@ export default function ComparePage() {
         name: "Anilist user media list",
         sessionCache: false,
         onFetch: () => userListController.disable(),
+        onStart: () => setUserListsLoading(count => count + 1),
+        onStop: () => setUserListsLoading(count => count - 1),
         onError: async res => {
           if (!res || Error.isError(res)) return;
           const { errors } = await res.json().catch(() => ({}));
@@ -100,9 +101,8 @@ export default function ComparePage() {
           const collection = res.data.data.MediaListCollection;
           const { id, name, avatar } = collection.user;
           batch(() => {
-            storeUsers(name, collection.user);
             setUserListsData(data => {
-              data[type][userName] = collection;
+              data[type][userName] = { collection, modified: res.modified };
               return data;
             });
             setCachedUserInfos(infos => {
@@ -115,7 +115,50 @@ export default function ComparePage() {
     });
   }));
 
-  createPageLoading(() => loading() || fetchedUserNames().some(name => !userListsData()[params.type][name]));
+  const contentLoading = () => loading() || (userListsLoading() > 0 && fetchedUserNames().some(name => !userListsData()[params.type][name]));
+  createPageLoading(contentLoading);
+
+  // The session edits of the viewer are applied on top of the cached list, so the cards show the edits without a refetch
+  const viewerCollection = createMemo(() => {
+    const viewerList = userListsData()[params.type][authUserData()?.data.name.toLowerCase()];
+    if (!viewerList || viewerList.collection.user.id !== authedUserId()) return;
+    const { collection, modified } = viewerList;
+
+    const listedIds = new Set();
+    const lists = [];
+    for (const list of collection.lists) {
+      const entries = [];
+      for (const entry of list.entries) {
+        const edit = mediaEditNewerThan(entry.media?.id, modified);
+        if (edit === undefined) {
+          entries.push(entry);
+          continue;
+        }
+        listedIds.add(entry.media.id);
+        if (edit) entries.push({ ...entry, ...unwrap(edit), media: entry.media });
+      }
+      lists.push({ ...list, entries });
+    }
+
+    const addedEntries = [];
+    for (const mediaId in globalEdits.media) {
+      const edit = mediaEditNewerThan(mediaId, modified);
+      if (edit?.media?.type === params.type.toUpperCase() && !listedIds.has(+mediaId)) addedEntries.push({ ...unwrap(edit) });
+    }
+    lists.push({ entries: addedEntries });
+
+    return { ...collection, lists };
+  });
+
+  const loadedCollections = names => {
+    const collections = [];
+    for (const name of names) {
+      const collection = userListsData()[params.type][name.toLowerCase()]?.collection;
+      if (!collection) continue;
+      collections.push(collection.user.id === viewerCollection()?.user.id ? viewerCollection() : collection);
+    }
+    return collections;
+  };
 
   let worker;
   const postToWorker = debouncer(postObject => {
@@ -125,7 +168,6 @@ export default function ComparePage() {
       batch(() => {
         setLoading(false);
         setListData(message.data);
-        setCompareMediaList(message.data.entries);
       });
     };
   });
@@ -133,14 +175,10 @@ export default function ComparePage() {
   createEffect(() => {
     if (!window.Worker) return;
 
-    const lists = userListsData()[params.type];
-    const includedLists = comparedUsers().map(name => lists[name.toLowerCase()]).filter(Boolean);
-    const excludedLists = excludedUsers().map(name => lists[name.toLowerCase()]).filter(Boolean);
-
     setLoading(true);
     postToWorker(100, {
-      includedLists,
-      excludedLists,
+      includedLists: loadedCollections(comparedUsers()),
+      excludedLists: loadedCollections(excludedUsers()),
       usersNeeded: usersNeeded(),
       search: search(),
       format: format(),
@@ -170,212 +208,65 @@ export default function ComparePage() {
 
   createEffect(() => document.title = `Compare ${params.type} - LOB`);
 
+  const mediaList = () => listData()?.entries ?? [];
+  const shownMedia = () => !mediaList().length && comparedUsers().length && contentLoading() ? SKELETON_CARDS : mediaList();
   const [contentTarget, setContentTarget] = createSignal();
 
   return (
-    <CompareMediaListContext.Provider value={{ compareMediaList, users, loading }}>
-      <div class="pg-compare">
-        <CompareSearchControls
-          listData={listData}
-          scrollTarget={contentTarget()}
-          setSearchParams={setSearchParams}
-          users={comparedUsers}
-          excludedUsers={excludedUsers}
-          usersNeeded={usersNeeded}
-          format={format}
-          status={status}
-          genre={genre}
-          countryOfOrigin={countryOfOrigin}
-          isAdult={isAdult}
-          year={year}
-          startedYear={startedYear}
-          completedYear={completedYear}
-          privateFilter={privateFilter}
-          notesFilter={notesFilter}
-          rewatchedFilter={rewatchedFilter}
-          startDateFilter={startDateFilter}
-          endDateFilter={endDateFilter}
-          scoreFilter={scoreFilter}
-          sort={sort}
-          userStatus={userStatus}
-          studio={studio}
-          tag={tag}
-        />
-        <div ref={setContentTarget} class="pg-compare-body">
-          <CompareMediaListContent hasUsers={comparedUsers().length > 0} />
+    <div class="pg-compare">
+      <CompareSearchControls
+        listData={listData}
+        scrollTarget={contentTarget()}
+        setSearchParams={setSearchParams}
+        users={comparedUsers}
+        excludedUsers={excludedUsers}
+        usersNeeded={usersNeeded}
+        format={format}
+        status={status}
+        genre={genre}
+        countryOfOrigin={countryOfOrigin}
+        isAdult={isAdult}
+        year={year}
+        startedYear={startedYear}
+        completedYear={completedYear}
+        privateFilter={privateFilter}
+        notesFilter={notesFilter}
+        rewatchedFilter={rewatchedFilter}
+        startDateFilter={startDateFilter}
+        endDateFilter={endDateFilter}
+        scoreFilter={scoreFilter}
+        sort={sort}
+        userStatus={userStatus}
+        studio={studio}
+        tag={tag}
+      />
+      <div ref={setContentTarget} class="pg-compare-body">
+        <div class="list-header">
+          <h1>{capitalize(params.type)} <span class="count">{mediaList().length}</span></h1>
+          <CardStyleToggle users cardStyle={comparePageCardStyle()} setCardStyle={setComparePageCardStyle} />
         </div>
-      </div>
-    </CompareMediaListContext.Provider>
-  );
-}
-
-function CompareMediaListContent(props) {
-  const { compareMediaList, loading } = useCompareMediaList();
-  const params = useParams();
-
-  return (
-    <>
-      <h1>Total {params.type} {compareMediaList().length}</h1>
-      <ol class="pg-compare-content" classList={{loading: loading()}}>
-        <LoaderCircle scoped class="loader-circle" />
-        <Show when={compareMediaList()} keyed>
-          <ContentPage />
+        <Show when={shownMedia().length} fallback={<p>{comparedUsers().length ? `No ${params.type} found` : "No users selected"}</p>}>
+          <div class="results" classList={{ loading: loading() }} style={{ "--compared-users": comparedUsers().length }}>
+            <Switch>
+              <Match when={comparePageCardStyle() === "users"}>
+                <VirtualGrid wide each={shownMedia()}>{media => (
+                  <MediaUsersCard showScore showAdult showHaltedStatus showFooter hoverCard quickActions showRepeats showNotes showAdvancedScores media={media} userEntries={media?.mediaEntries} combinedEntry={media && { score: media.score, repeat: media.repeat }} />
+                )}</VirtualGrid>
+              </Match>
+              <Match when={comparePageCardStyle() === "cards"}>
+                <VirtualGrid each={shownMedia()}>{media => (
+                  <MediaCard showScore showAdult showHaltedStatus showFooter footerTotal hoverCard quickActions otherUsersEntry ignoreGlobalEdits media={media} mediaListEntry={media && { score: media.score }} />
+                )}</VirtualGrid>
+              </Match>
+              <Match when={comparePageCardStyle() === "rows"}>
+                <VirtualList cacheKey={`compare-${params.type}-${comparedUsers().join()}`} each={shownMedia()}>{media => (
+                  <MediaRowCard type={params.type} showUserScore otherUsersEntry ignoreGlobalEdits media={media} mediaListEntry={media && { score: media.score }} />
+                )}</VirtualList>
+              </Match>
+            </Switch>
+          </div>
         </Show>
-      </ol>
-      <Show when={compareMediaList().length === 0}>
-        <Switch fallback="No content">
-          <Match when={loading()}>Loading content</Match>
-          <Match when={!props.hasUsers}>No users selected</Match>
-        </Switch>
-      </Show>
-    </>
-  );
-}
-
-const [cardsVisibility, storeCardsVisibility] = createStore([]);
-function ContentPage() {
-  const { compareMediaList, users } = useCompareMediaList();
-  const params = useParams();
-  const observerList = [];
-  function observe(target) {
-    observerList.push(target);
-  }
-
-  onMount(() => {
-    observerList.forEach(elem => intersectionObserver.observe(elem));
-  });
-
-  onCleanup(() => {
-    intersectionObserver.disconnect();
-  });
-
-  const options = { rootMargin: "500px" }
-  const callback = (entries) => {
-    for (const entry of entries) {
-      storeCardsVisibility(entry.target.dataset.index, entry.isIntersecting);
-    }
-  };
-
-  const intersectionObserver = new IntersectionObserver(callback, options);
-
-  return (
-    <For each={compareMediaList()}>{(media, i) => (
-      <li ref={observe} attr:data-index={i()} class="pg-compare-media-card" style={{"--color": media.coverImage.color}}>
-        <div class="wrapper">
-          <Show when={cardsVisibility[i()]}>
-            <Show when={media.bannerImage}>
-              <img src={media.bannerImage} loading="lazy" class="bg" inert alt="Background banner" />
-            </Show>
-            <div class="cover-wrapper" href={mediaUrl(media)}>
-              <div class="header">
-                <Show when={media.repeat}>
-                  <div class="cp-card-repeat">
-                    <Tooltip placements={["right", "left", "bottom"]}>Compined {params.type === "anime" ? "rewatches" : "rereads"} {media.repeat}</Tooltip>
-                    {media.repeat}
-                    <RepeatIcon scoped />
-                  </div>
-                </Show>
-                <div class="average-score">
-                  <Tooltip placements={["right", "left", "bottom"]}>Global average score</Tooltip>
-                  <StarIcon scoped /> {(media.averageScore / 10) || "N/A"}
-                </div>
-              </div>
-              <A scoped class="cover-link" href={mediaUrl(media)}>
-                <img class="cover" loading="lazy" src={media.coverImage.large} alt="Media cover" />
-              </A>
-              <Show when={media.episodes || media.chapters || media.volumes || media.score}>
-                <div class="footer">
-                  <span>
-                    <Switch>
-                      <Match when={params.type === "anime"}>
-                        <Show when={media.episodes}>Ep {media.episodes}</Show>
-                      </Match>
-                      <Match when={params.type === "manga"}>
-                        <Show when={media.chapters}>Ch {media.chapters}</Show><br />
-                        <Show when={media.volumes}>Vol {media.volumes}</Show>
-                      </Match>
-                    </Switch>
-                  </span>
-                  <Show when={media.score}>
-                    <span>
-                      {Math.round(media.score * 100) / 100}
-                      <Tooltip placements={["right", "left", "bottom"]}>Users average score</Tooltip>
-                    </span>
-                  </Show>
-                </div>
-              </Show>
-            </div>
-            <div class="pg-compare-card-content">
-              <p class="title line-clamp">{media.title.userPreferred}</p>
-              <ol class="pg-compare-media-users">
-                <For each={media.mediaEntries}>{user => (
-                  <li>
-                    <A scoped href={ "/user/" + user.name } class="name">
-                      <img class="profile" src={users[user.name].avatar.large} alt="Profile picture" />
-                      {user.name}
-                    </A>
-                    <Show when={user.status !== "COMPLETED"}>
-                      <span class="status">{formatUsersMediaStatus(user.status, params.type)}</span>
-                    </Show>
-                    <Show when={user.repeat}>
-                      <div class="cp-card-repeat">
-                        {user.repeat}
-                        <RepeatIcon scoped />
-                      </div>
-                    </Show>
-                    <Score scoped class="score" score={user.score} format={users[user.name].mediaListOptions.scoreFormat || "POINT_10_DECIMAL"} />
-                  </li>
-                )}</For>
-              </ol>
-              <BulletList scoped class="facts">
-                <Show when={translateToInternalSearchParams.format[media.format]}>{formatApiValue => (
-                  <li>
-                    <Switch>
-                      <Match when={media.countryOfOrigin !== "JP"}> 
-                        <Link href={"/ani/search/" + media.type.toLowerCase() + "?format=" + formatApiValue() + "&country=" + media.countryOfOrigin}>
-                          {formatMediaFormat(media.format)} ({languageFromCountry(media.countryOfOrigin)})
-                        </Link>
-                      </Match>
-                      <Match when={media.countryOfOrigin === "JP"}> 
-                        <Link href={"/ani/search/" + media.type.toLowerCase() + "?format=" + formatApiValue()}>
-                          {formatMediaFormat(media.format)}
-                        </Link>
-                      </Match>
-                    </Switch>
-                  </li>
-                )}</Show>
-                <li>
-                  <Switch>
-                    <Match when={params.type === "manga"}>
-                      <Switch>
-                        <Match when={media.startDate?.year}>
-                          <Link href={"/ani/search/manga?year=" + media.startDate.year}>{media.startDate.year}</Link>
-                        </Match>
-                        <Match when={media.startDate?.year == null}>
-                          <Link href="/ani/search/manga/tba">TBA</Link>
-                        </Match>
-                      </Switch>
-                    </Match>
-                    <Match when={params.type === "anime"}>
-                      <Switch>
-                        <Match when={media.seasonYear && media.season}>
-                          <Link href={"/ani/search/anime/" + media.season.toLowerCase() + "-" + media.seasonYear}>{capitalize(media.season)} {media.seasonYear}</Link>
-                        </Match>
-                        <Match when={media.startDate?.year}>
-                          <Link href={"/ani/search/anime?year=" + media.startDate.year}>{media.startDate.year}</Link>
-                        </Match>
-                        <Match when={media.startDate?.year == null}>
-                          <Link href="/ani/search/anime/tba">TBA</Link>
-                        </Match>
-                      </Switch>
-                    </Match>
-                  </Switch>
-                </li>
-              </BulletList>
-            </div>
-          </Show>
-        </div>
-      </li>
-    )}</For>
+      </div>
+    </div>
   );
 }

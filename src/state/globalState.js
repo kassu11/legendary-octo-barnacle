@@ -79,6 +79,8 @@ export const [userMediaListCardStyle, setUserMediaListCardStyle] = createLocalSt
 export const [currentMediaListCardStyle, setCurrentMediaListCardStyle] = createLocalStorageSignal("LOB-current-media-list-card-style", "cards");
 // "themes", "cards" or "rows"
 export const [artistPageCardStyle, setArtistPageCardStyle] = createLocalStorageSignal("LOB-artist-card-style", "themes");
+// "users", "cards" or "rows"
+export const [comparePageCardStyle, setComparePageCardStyle] = createLocalStorageSignal("LOB-compare-card-style", "users");
 // Favourites tab that opens when the favourites url has no type. The last opened tab is saved here
 export const [userFavouritesType, setUserFavouritesType] = createLocalStorageSignal("LOB-user-favourites-type", "anime");
 // Stats page that opens from the profile navigation. The last opened media type and stats page are saved here

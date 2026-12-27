@@ -1,0 +1,174 @@
+@layer component {
+  [data-scope-root] {
+    /* The users move below the cover when the card is narrow */
+    container-type: inline-size;
+    height: 100%;
+
+    /* Card can only be empty, when no media data was passed, so this is empty skeleton card */
+    &:empty {
+      border-radius: 8px;
+      background: repeating-linear-gradient(45deg, var(--bg-dark), var(--bg) 100px);
+      background-size: calc(100px / sin(45deg));
+      animation: move-gradient 2s infinite;
+      pointer-events: none;
+    }
+
+    .wrapper {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      grid-template-columns: 10.3125rem minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr);
+      gap: 16px;
+      height: 100%;
+      padding: .5rem;
+      border-radius: 8px;
+      background-color: color-mix(in oklch, var(--bg), var(--media-background-color, color-mix(in oklab, var(--bg-light), var(--text) 20%)) 30%);
+
+      @container (width < 32rem) {
+        grid-template-columns: 8.25rem minmax(0, 1fr);
+        grid-template-rows: 12rem minmax(0, 1fr);
+        gap: .75rem 12px;
+      }
+
+      .banner {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: inherit;
+        opacity: .7;
+        filter: brightness(.5) grayscale(.5);
+        transition: filter .5s, opacity .5s;
+
+        @container (width < 32rem) {
+          height: 13rem;
+          border-radius: 8px 8px 0 0;
+        }
+
+        .wrapper:has(.cover:hover) & {
+          opacity: .8;
+          filter: brightness(.9) grayscale(.1);
+        }
+      }
+
+      .content {
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        gap: 8px;
+
+        @container (width < 32rem) {
+          display: contents;
+        }
+
+        .title {
+          font-size: var(--fs-500);
+          font-weight: 600;
+          text-shadow: 0 0 5px black;
+          --line-clamp: 2;
+
+          @container (width < 32rem) {
+            grid-area: 1 / 2;
+            align-self: start;
+            --line-clamp: 4;
+          }
+        }
+
+        .users {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) auto auto;
+          align-content: start;
+          gap: .25rem 8px;
+          padding: 0;
+          list-style: none;
+          overflow-y: auto;
+
+          @container (width < 32rem) {
+            grid-area: 2 / 1 / auto / -1;
+          }
+
+          li {
+            display: grid;
+            grid-template-columns: subgrid;
+            grid-column: 1 / -1;
+            align-items: center;
+            height: 2.25rem;
+
+            .user {
+              display: flex;
+              align-items: center;
+              gap: 8px;
+              min-width: 0;
+              color: inherit;
+              text-decoration: none;
+              text-shadow: 0 0 3px black;
+
+              .avatar {
+                width: 2rem;
+                height: 2rem;
+                flex-shrink: 0;
+                object-fit: cover;
+                border-radius: 4px;
+              }
+
+              .identity {
+                display: grid;
+                min-width: 0;
+                line-height: 1.2;
+
+                .name {
+                  overflow: hidden;
+                  text-overflow: ellipsis;
+                  white-space: nowrap;
+                  font-weight: 500;
+                }
+
+                .status {
+                  font-size: var(--fs-200);
+                  color: var(--text-muted);
+                }
+              }
+            }
+
+            .badges {
+              grid-column: 2;
+              flex-wrap: nowrap;
+              justify-content: flex-end;
+              font-size: var(--fs-300);
+            }
+
+            .score {
+              grid-column: 3;
+              justify-self: end;
+            }
+          }
+        }
+
+        .facts {
+          justify-content: flex-end;
+          font-size: var(--fs-500);
+          font-weight: 600;
+          color: var(--text-muted);
+          overflow-clip-margin: 6px;
+
+          @container (width < 32rem) {
+            grid-area: 1 / 2;
+            align-self: end;
+            font-size: var(--fs-400);
+          }
+        }
+      }
+    }
+  }
+
+  @keyframes move-gradient {
+    0% {
+      background-position-x: 0px;
+    }
+    80%, 100% {
+      background-position-x: calc(-800px * sin(45deg));
+    }
+  }
+}

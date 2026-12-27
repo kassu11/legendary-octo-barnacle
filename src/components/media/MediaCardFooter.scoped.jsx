@@ -15,36 +15,41 @@ import { PlusIcon } from "@/assets/icons.jsx";
  * @param {Object} props.media Anilist media
  * @param {Object} props.entry Users media list entry
  * @param {boolean} [props.hideScore] Leaves the score out, showing only the progress
+ * @param {boolean} [props.showTotal] Shows the episode, chapter or volume count of the media instead of the progress. Nothing is rendered when the count and the score are missing
  * @param {string} [props.scoreFormat] Score format of the entry owner, defaults to POINT_10_DECIMAL
  * @param {boolean} [props.progressIncrement] Makes the progress a button that increases it by one
  * @param {Function} [props.afterProgressMutation] Called with the saved list entry after the progress has been increased
  * @param {Function} [props.onProgressChange] Called with the progress key and new value right when the progress is increased, before it is saved
  */
 export function MediaCardFooter(props) {
-  const [local, scoping] = splitProps(props, ["media", "entry", "hideScore", "scoreFormat", "progressIncrement", "afterProgressMutation", "onProgressChange", "class"]);
+  const [local, scoping] = splitProps(props, ["media", "entry", "hideScore", "showTotal", "scoreFormat", "progressIncrement", "afterProgressMutation", "onProgressChange", "class"]);
+
+  const total = () => local.media.type === "MANGA" ? (local.media.format === "NOVEL" ? local.media.volumes : local.media.chapters) : local.media.episodes;
 
   return (
-    <div {...scoping} data-scope-root classList={{ "media-card-footer": !local.class, [local.class]: !!local.class }}>
-      <p>
-        <Switch>
-          <Match when={local.media.type === "ANIME" && local.media.format === "MOVIE"}>
-            <ProgressInfo {...local} label="Movie" progressKey="progress" maxProgressKey="episodes" />
-          </Match>
-          <Match when={local.media.type === "ANIME"}>
-            <ProgressInfo {...local} label="Ep" progressKey="progress" maxProgressKey="episodes" />
-          </Match>
-          <Match when={local.media.type === "MANGA" && local.media.format === "NOVEL"}>
-            <ProgressInfo {...local} label="Vol" progressKey="progressVolumes" maxProgressKey="volumes" />
-          </Match>
-          <Match when={local.media.type === "MANGA"}>
-            <ProgressInfo {...local} label="Ch" progressKey="progress" maxProgressKey="chapters" />
-          </Match>
-        </Switch>
-      </p>
-      <Show when={!local.hideScore}>
-        <Score highlight score={local.entry.score} format={local.scoreFormat || "POINT_10_DECIMAL"} />
-      </Show>
-    </div>
+    <Show when={!local.showTotal || total() || local.entry.score}>
+      <div {...scoping} data-scope-root classList={{ "media-card-footer": !local.class, [local.class]: !!local.class }}>
+        <p>
+          <Switch>
+            <Match when={local.media.type === "ANIME" && local.media.format === "MOVIE"}>
+              <ProgressInfo {...local} label="Movie" progressKey="progress" maxProgressKey="episodes" />
+            </Match>
+            <Match when={local.media.type === "ANIME"}>
+              <ProgressInfo {...local} label="Ep" progressKey="progress" maxProgressKey="episodes" />
+            </Match>
+            <Match when={local.media.type === "MANGA" && local.media.format === "NOVEL"}>
+              <ProgressInfo {...local} label="Vol" progressKey="progressVolumes" maxProgressKey="volumes" />
+            </Match>
+            <Match when={local.media.type === "MANGA"}>
+              <ProgressInfo {...local} label="Ch" progressKey="progress" maxProgressKey="chapters" />
+            </Match>
+          </Switch>
+        </p>
+        <Show when={!local.hideScore}>
+          <Score highlight score={local.entry.score} format={local.scoreFormat || "POINT_10_DECIMAL"} />
+        </Show>
+      </div>
+    </Show>
   );
 }
 
@@ -86,25 +91,32 @@ function ProgressInfo(props) {
   );
 
   return (
-    <Show when={canIncrement()} fallback={<span class="progress">{props.label}{countText()}</span>}>
-      <button
-        class="progress increment"
-        aria-label={`Increase progress, ${props.label} ${count()}`}
-        onClick={e => {
-          e.preventDefault();
-          const progress = Math.min(max() || count() + 1, count() + 1);
-          latestClickedProgress = progress;
-          setCount(progress);
-          props.onProgressChange?.(props.progressKey, progress);
-          saveProgress(progress);
-        }}
-      >
-        <span class="label">
-          <span class="text">{props.label}</span>
-          <PlusIcon scoped class="plus" />
-        </span>
-        {countText()}
-      </button>
-    </Show>
+    <Switch fallback={<span class="progress">{props.label}{countText()}</span>}>
+      <Match when={props.showTotal}>
+        <Show when={max()}>
+          <span class="progress">{props.label}<Show when={props.label !== "Movie" || max() !== 1}> {max()}</Show></span>
+        </Show>
+      </Match>
+      <Match when={canIncrement()}>
+        <button
+          class="progress increment"
+          aria-label={`Increase progress, ${props.label} ${count()}`}
+          onClick={e => {
+            e.preventDefault();
+            const progress = Math.min(max() || count() + 1, count() + 1);
+            latestClickedProgress = progress;
+            setCount(progress);
+            props.onProgressChange?.(props.progressKey, progress);
+            saveProgress(progress);
+          }}
+        >
+          <span class="label">
+            <span class="text">{props.label}</span>
+            <PlusIcon scoped class="plus" />
+          </span>
+          {countText()}
+        </button>
+      </Match>
+    </Switch>
   );
 }

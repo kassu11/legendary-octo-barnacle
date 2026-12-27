@@ -71,7 +71,8 @@ function compareMediaLists(includedLists, excludedLists, usersNeeded, options) {
 
         const media = mediaById[id] ??= { ...entry.media, mediaEntries: {} };
         delete entry.media;
-        entry.name = userName;
+        entry.user = listData.user;
+        entry.scoreOutOf10 = entry.score * 10 / maxScore;
         entry.scoreDelta = entry.score && media.averageScore ? entry.score * 100 / maxScore - media.averageScore : null;
         media.mediaEntries[userName] = entry;
       }
@@ -83,11 +84,11 @@ function compareMediaLists(includedLists, excludedLists, usersNeeded, options) {
     media.mediaEntries = Object.values(media.mediaEntries);
     if (media.mediaEntries.length < usersNeeded) continue;
 
-    media.mediaEntries.sort((a, b) => b.score - a.score);
+    media.mediaEntries.sort((a, b) => b.scoreOutOf10 - a.scoreOutOf10);
     let scoreCount = 0, scoreTotal = 0, scoreDeltaCount = 0, scoreDeltaTotal = 0, repeatTotal = 0;
     for (const entry of media.mediaEntries) {
       if (entry.score > 0) {
-        scoreTotal += entry.score;
+        scoreTotal += entry.scoreOutOf10;
         scoreCount++;
       }
       if (entry.scoreDelta !== null) {
@@ -100,7 +101,8 @@ function compareMediaLists(includedLists, excludedLists, usersNeeded, options) {
       media.completedAt = laterDate(media.completedAt, entry.completedAt);
     }
 
-    media.score = scoreTotal / scoreCount;
+    // The users can have different score formats, so the average is always out of 10
+    media.score = scoreCount ? Math.round(scoreTotal / scoreCount * 100) / 100 : 0;
     media.scoreDelta = scoreDeltaCount ? scoreDeltaTotal / scoreDeltaCount : null;
     media.users = media.mediaEntries.length;
     media.repeat = repeatTotal;

@@ -10,6 +10,7 @@ import { addApplicationNotification } from "@/state/notifications";
 import { clearIndexedDBStore } from "@/utils/indexedDBUtils";
 import {
   cachedUserInfos,
+  comparePageCardStyle,
   currentMediaListCardStyle,
   profileSwitcherPinned,
   searchPageCardStyle,
@@ -17,6 +18,7 @@ import {
   searchPageGroupSeasonalBy,
   searchPageGroupTBABy,
   setCachedUserInfos,
+  setComparePageCardStyle,
   setCurrentMediaListCardStyle,
   setProfileSwitcherPinned,
   setSearchPageCardStyle,
@@ -64,6 +66,11 @@ import "./SettingsIndex.scoped.css";
 const CARD_STYLE_OPTIONS = [
   { id: "cards", description: "Cards" },
   { id: "rows", description: "Rows" },
+];
+
+const COMPARE_CARD_STYLE_OPTIONS = [
+  { id: "users", description: "Users" },
+  ...CARD_STYLE_OPTIONS,
 ];
 
 const GROUP_BY_OPTIONS = [
@@ -189,6 +196,7 @@ export function SettingsPage() {
           <FilterSelect radio autoClose param="searchCardStyle" noEscapeCancel tooltip="Card style on the search, character, staff and studio pages" each={CARD_STYLE_OPTIONS} value={[searchPageCardStyle()]} onPick={setSearchPageCardStyle} icon={<LayoutGridIcon />} button="Search Pages" />
           <FilterSelect radio autoClose param="userListCardStyle" noEscapeCancel tooltip="Card style on the anime and manga lists of users" each={CARD_STYLE_OPTIONS} value={[userMediaListCardStyle()]} onPick={setUserMediaListCardStyle} icon={<LayoutGridIcon />} button="User Lists" />
           <FilterSelect radio autoClose param="currentListCardStyle" noEscapeCancel tooltip="Card style of your current anime and manga on the home page" each={CARD_STYLE_OPTIONS} value={[currentMediaListCardStyle()]} onPick={setCurrentMediaListCardStyle} icon={<LayoutGridIcon />} button="Home Lists" />
+          <FilterSelect radio autoClose param="compareCardStyle" noEscapeCancel tooltip="Card style on the compare page" each={COMPARE_CARD_STYLE_OPTIONS} value={[comparePageCardStyle()]} onPick={setComparePageCardStyle} icon={<LayoutGridIcon />} button="Compare Page" />
         </div>
       </section>
 
