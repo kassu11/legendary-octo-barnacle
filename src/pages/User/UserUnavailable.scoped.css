@@ -1,9 +1,10 @@
 @layer layout {
   [data-scope-root] {
+    grid-column: body;
     display: grid;
     place-items: center;
     min-height: 70vh;
-    padding: 2rem 16px;
+    padding-block: 2rem;
 
     .card {
       display: grid;

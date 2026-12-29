@@ -4,12 +4,13 @@ import { GridReelAutoFill } from "@/components/ui/GridReelAutoFill.scoped.jsx";
 import { SectionHeader } from "@/components/ui/SectionHeader.scoped.jsx";
 import { useMediaInfo } from "@/state/providers.js";
 import "./Watch.scoped.css";
+import { PageMessage } from "@/components/PageMessage.scoped.jsx";
 
 export function WatchPreview(props) {
   return (
     <Show when={props.streamingEpisodes?.length}>
       <section class="watch-preview">
-        <SectionHeader subNavigation href={props.href} title="Episodes" />
+        <SectionHeader scoped class="section-header" subNavigation href={props.href} title="Episodes" />
         <GridReelAutoFill scoped class="grid-reel-auto-fill">
           <For each={props.streamingEpisodes}>{episode => (
             <Episode episode={episode} />
@@ -26,7 +27,7 @@ export function MediaInfoWatch() {
   const streamingLinks = createMemo(() => media()?.externalLinks?.filter(link => link.type === "STREAMING" && !link.isDisabled) || []);
 
   return (
-    <ErrorBoundary fallback="Watch page error">
+    <ErrorBoundary fallback={<PageMessage>Watch page error</PageMessage>}>
       <div class="watch-page">
         <Show when={streamingLinks().length}>
           <section class="services">

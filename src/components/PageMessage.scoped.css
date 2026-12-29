@@ -1,0 +1,5 @@
+@layer component {
+  .page-message {
+    grid-column: body;
+  }
+}

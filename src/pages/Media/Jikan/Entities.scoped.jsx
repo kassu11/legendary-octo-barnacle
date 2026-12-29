@@ -19,6 +19,7 @@ import { fuse } from "@/utils/stringUtils.js";
 import { arrayUtils } from "@/utils/utils.js";
 import { compareCharacterRelevance, compareStaffRelevance, mangaStaff } from "./entityRelevance.js";
 import "./Entities.scoped.css";
+import { PageMessage } from "@/components/PageMessage.scoped.jsx";
 
 const RELEVANCE_SORT = { id: "relevance", description: "Relevance", type: "order" };
 const NAME_SORT = { id: "name", description: "Name", type: "alphabetic" };
@@ -141,7 +142,7 @@ export function MediaInfoCharactersJikan() {
   const totalCount = () => charactersData()?.length || 0;
 
   return (
-    <ErrorBoundary fallback="Characters page error">
+    <ErrorBoundary fallback={<PageMessage>Characters page error</PageMessage>}>
       <div class="entities-page">
         <section class="entities-list" ref={setPageSection}>
           <EntityFilters
@@ -252,7 +253,7 @@ export function MediaInfoStaffJikan() {
   const [pageSection, setPageSection] = createSignal();
 
   return (
-    <ErrorBoundary fallback="Staff page error">
+    <ErrorBoundary fallback={<PageMessage>Staff page error</PageMessage>}>
       <div class="entities-page">
         <section class="entities-list" ref={setPageSection}>
           <EntityFilters

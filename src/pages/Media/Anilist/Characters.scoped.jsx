@@ -3,6 +3,7 @@ import { createEffect, createSignal, ErrorBoundary, For, mergeProps, Show } from
 import "./Characters.scoped.css";
 import { A } from "@solidjs/router";
 import { formatTitleToUrl, languageFromCountry } from "@/utils/formatUtils";
+import { PageMessage } from "@/components/PageMessage.scoped.jsx";
 
 const countryOfOriginToLanguage = (characters, country) => {
   const language = languageFromCountry(country);
@@ -24,7 +25,7 @@ function Characters(props) {
   });
 
   return (
-    <ErrorBoundary fallback="Characters error">
+    <ErrorBoundary fallback={<PageMessage>Characters error</PageMessage>}>
       <Show when={merged.characters.length}>
         <div class="character-container">
           <SectionHeader subNavigation href="characters" title="Characters" />

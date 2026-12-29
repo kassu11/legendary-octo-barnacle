@@ -3,15 +3,10 @@
     display: flex;
     gap: 6px;
     min-height: 1.9rem;
-    padding: 0;
+    padding: 0 var(--bleed-padding);
     list-style: none;
     overflow-x: auto;
     scrollbar-width: none;
-
-    @media (width < 50em) {
-      margin-inline: -.75rem;
-      padding-inline: .75rem;
-    }
 
     li {
       flex: none;

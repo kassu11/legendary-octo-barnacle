@@ -1,5 +1,6 @@
 @layer component {
   [data-scope-root] {
+    grid-column: body;
     display: grid;
     align-items: start;
     gap: 1rem;

@@ -34,6 +34,7 @@ import useMediaQuery from "@/hooks/useMediaQuery.js";
 import { createQuickSwitch } from "@/hooks/createQuickSwitch.js";
 import { createPageLoading } from "@/state/pageHeight";
 import { createSubNavigationScroll } from "@/hooks/createSubNavigationScroll";
+import { PageMessage } from "@/components/PageMessage.scoped.jsx";
 
 const animeSubPages = new Set(["episodes", "themes"]);
 
@@ -269,7 +270,7 @@ export function MediaInfoContent(props) {
   };
 
   return (
-    <ErrorBoundary fallback="Media page error">
+    <ErrorBoundary fallback={<PageMessage>Media page error</PageMessage>}>
       <MediaInfoContext.Provider value={{ anilistData: shownMediaData, mediaListEntry, mutateBothAnilistData, jikanData }}>
         <MediaBanner scoped class="media-banner" src={shownMediaData()?.data.data.Media?.bannerImage} loading={loading()} />
         <div
@@ -432,7 +433,7 @@ export function MediaInfoHome() {
   const { anilistData, mutateBothAnilistData } = useMediaInfo();
 
   return (
-    <ErrorBoundary fallback="Media page home content error">
+    <ErrorBoundary fallback={<PageMessage>Media page home content error</PageMessage>}>
       <Show when={anilistData()?.data.data.Media}>
         <RelationsPreview relations={anilistData().data.data.Media.relations} modified={anilistData().modified} href={mediaUrl(anilistData().data.data.Media) + "/relations"} />
         <Characters characters={anilistData().data.data.Media.characterPreview?.edges} countryOfOrigin={anilistData().data.data.Media.countryOfOrigin} isAdult={anilistData().data.data.Media.isAdult} />

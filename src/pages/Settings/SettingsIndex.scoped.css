@@ -1,7 +1,9 @@
 @layer layout {
   .settings-page {
-    width: min(100% - 2rem, 48rem);
-    margin: 32px auto 64px;
+    grid-column: body;
+    justify-self: center;
+    width: min(100%, 48rem);
+    margin-block: 32px 64px;
     display: grid;
     gap: 32px;
 

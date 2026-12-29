@@ -8,6 +8,7 @@ import { useMediaInfo, useResponsive } from "@/state/providers.js";
 import { formatMediaFormat, formatRelationType } from "@/utils/formatUtils.js";
 import { arrayUtils } from "@/utils/utils.js";
 import "./Relations.scoped.css";
+import { PageMessage } from "@/components/PageMessage.scoped.jsx";
 
 const RELATION_ORDER = ["PREQUEL", "SEQUEL", "PARENT", "SOURCE", "ADAPTATION", "SIDE_STORY", "SPIN_OFF", "ALTERNATIVE", "SUMMARY", "COMPILATION", "CONTAINS", "CHARACTER", "SAME_UNIVERSE", "OTHER"];
 const RELATION_OPTIONS = RELATION_ORDER.map(id => ({ id, description: formatRelationType(id) }));
@@ -122,7 +123,7 @@ export function MediaInfoRelations() {
   const totalCount = () => anilistData()?.data.data.Media.relations?.edges.length || 0;
 
   return (
-    <ErrorBoundary fallback="Relations error">
+    <ErrorBoundary fallback={<PageMessage>Relations error</PageMessage>}>
       <section class="relations-page" ref={setPage}>
         <div class="filters">
           <div class="header">

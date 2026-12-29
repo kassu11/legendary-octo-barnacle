@@ -1,5 +1,6 @@
 @layer layout {
   .recommendations-page {
+    grid-column: body;
     display: grid;
     gap: 6px;
 

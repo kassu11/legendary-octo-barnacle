@@ -21,6 +21,7 @@ import { malPersonName, malStaffUrl } from "@/utils/malUtils.js";
 import { fuse } from "@/utils/stringUtils.js";
 import { DEFAULT_SORT, EntityMobileActiveQueries, EntitySearchControls } from "./EntitySearchControls.scoped.jsx";
 import "./EntityPage.scoped.css";
+import { PageMessage } from "@/components/PageMessage.scoped.jsx";
 
 const LOADERS = Array(20).fill(0);
 
@@ -193,7 +194,7 @@ export function EntityPage(props) {
   const modifiedOf = entry => malMedia().get(entry.key)?.modified;
 
   return (
-    <ErrorBoundary fallback="MyAnimeList page has crashed">
+    <ErrorBoundary fallback={<PageMessage>MyAnimeList page has crashed</PageMessage>}>
       <EntitySearchControls
         typeSelect={props.typeSelect}
         characterFilters={props.characterFilters}
@@ -229,9 +230,11 @@ export function EntityPage(props) {
         </Show>
 
         <Show when={token2() && (props.entries || props.loading || props.loaded)}>
-          <Show when={statusCounts().total} fallback={<div class="status-progress-loader" />}>
-            <MediaStatusProgress alwaysShow counts={statusCounts()} missingLabel={anilistLoading() ? "Loading" : "No AniList data"} type={props.typeSelect ? "media" : "anime"} />
-          </Show>
+          <div class="status-progress">
+            <Show when={statusCounts().total} fallback={<div class="status-progress-loader" />}>
+              <MediaStatusProgress alwaysShow counts={statusCounts()} missingLabel={anilistLoading() ? "Loading" : "No AniList data"} type={props.typeSelect ? "media" : "anime"} />
+            </Show>
+          </div>
         </Show>
 
         <EntityMobileActiveQueries filters={filters()} characterFilters={props.characterFilters} />

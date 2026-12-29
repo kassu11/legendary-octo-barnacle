@@ -3,12 +3,13 @@ import { ErrorBoundary, For, Show } from "solid-js";
 import "./StaffPreview.scoped.css";
 import { A } from "@solidjs/router";
 import { formatTitleToUrl } from "@/utils/formatUtils.js";
+import { PageMessage } from "@/components/PageMessage.scoped.jsx";
 
 export function StaffPreview(props) {
   return (
-    <ErrorBoundary fallback="Anilist staff preview error">
+    <ErrorBoundary fallback={<PageMessage>Anilist staff preview error</PageMessage>}>
       <Show when={props.staff}>
-        <div>
+        <div class="staff-preview">
           <SectionHeader subNavigation href="staff" title="Staff" />
           <ol>
             <For each={props.staff}>{staff => (

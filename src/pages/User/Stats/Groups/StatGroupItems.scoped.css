@@ -2,12 +2,17 @@
   .item {
     container: group-item / inline-size;
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    --bleed-padding: 12px;
+    grid-template-columns: var(--bleed-padding) [body-start] minmax(0, 1fr) [body-end] var(--bleed-padding);
     align-content: start;
-    gap: 12px;
-    padding: 12px;
+    row-gap: 12px;
+    padding-block: 12px;
     border-radius: 8px;
     background-color: var(--bg);
+
+    .header, .stats {
+      grid-column: body;
+    }
 
     .header {
       display: flex;

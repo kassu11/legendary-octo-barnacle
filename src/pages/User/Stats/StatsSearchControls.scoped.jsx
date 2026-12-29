@@ -69,12 +69,14 @@ export function StatsSearchControls(props) {
           </MobileFilters>
         </Match>
         <Match when={true}>
-          <DesktopFilters noSearch={props.noSearch} scrollTarget={props.scrollTarget} searchFocusShortcut filterCount={activeFilterCount()}>
-            <Filters />
-          </DesktopFilters>
+          <div class="filters">
+            <DesktopFilters noSearch={props.noSearch} scrollTarget={props.scrollTarget} searchFocusShortcut filterCount={activeFilterCount()}>
+              <Filters />
+            </DesktopFilters>
+          </div>
         </Match>
       </Switch>
-      <ActiveQueries activeQueries={activeQueries()} singleRow={isMobilLarge()} fullBleed={isMobilLarge()} />
+      <ActiveQueries activeQueries={activeQueries()} singleRow={isMobilLarge()} />
     </>
   );
 

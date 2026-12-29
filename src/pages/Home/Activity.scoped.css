@@ -1,4 +1,5 @@
 .feed {
+  grid-column: body;
   min-width: 0;
 
   header {

@@ -15,6 +15,7 @@ import { MediaSearchResults } from "@/components/search/MediaSearchResults.scope
 import { createAnilistMediaQueryVariables } from "@/components/search/mediaSearchVariables";
 import { createParsedSearchParams } from "@/components/search/parsedSearchParams";
 import { MediaStatusProgress } from "@/components/media/MediaStatusProgress.scoped";
+import { PageMessage } from "@/components/PageMessage.scoped.jsx";
 
 // AniList has no studio filter for the media search, so all the media ids of the studio are fetched first and the search is done inside them.
 // Studio media pages have only 25 entries and their lastPage is capped, so pages are fetched in batches until there is no next page
@@ -126,7 +127,7 @@ export function Studio() {
   };
 
   return (
-    <ErrorBoundary fallback="Studio page has crashed">
+    <ErrorBoundary fallback={<PageMessage>Studio page has crashed</PageMessage>}>
       <ParsedSearchParamsContext.Provider value={parsedSearchParams}>
         <SearchBar />
         <div class="studio-page">
@@ -148,15 +149,19 @@ export function Studio() {
             </div>
           </div>
 
-          <MediaStatusProgress counts={statusCounts()} type="anime" />
+          <div class="status-progress">
+            <MediaStatusProgress counts={statusCounts()} type="anime" />
+          </div>
 
           <Show when={isMobilLarge()}>
             <div class="mobile-active-queries">
-              <SearchActiveQueries singleRow fullBleed />
+              <SearchActiveQueries singleRow />
             </div>
           </Show>
 
-          <MediaSearchResults variables={anilistVariables()} type="anime" />
+          <div class="results">
+            <MediaSearchResults variables={anilistVariables()} type="anime" />
+          </div>
         </div>
       </ParsedSearchParamsContext.Provider>
     </ErrorBoundary>

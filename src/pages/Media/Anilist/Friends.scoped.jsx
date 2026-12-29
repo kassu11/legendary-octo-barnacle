@@ -16,6 +16,7 @@ import { authUserData, token2 } from "@/state/globalState";
 import { createCleanUpAbortController } from "@/utils/abortUtils";
 import "./Friends.scoped.css";
 import { createPageLoading } from "@/state/pageHeight";
+import { PageMessage } from "@/components/PageMessage.scoped.jsx";
 
 const PREVIEW_COUNT = 8;
 const PAGE_SIZE = 50;
@@ -49,7 +50,7 @@ export function FriendsPreview(props) {
   });
 
   return (
-    <ErrorBoundary fallback="Friends error">
+    <ErrorBoundary fallback={<PageMessage>Friends error</PageMessage>}>
       <Show when={(friendsData()?.mediaList.length || mediaListEntry()) && anilistData() && authUserData()}>
         <section class="friends-preview">
           <SectionHeader subNavigation href={props.href} title="Friends" />
@@ -133,7 +134,7 @@ function FriendsPage() {
   const hasNextPage = () => friendsData().at(-1)?.pageInfo.hasNextPage && friendsData().length === requestedPage();
 
   return (
-    <ErrorBoundary fallback="Friends page error">
+    <ErrorBoundary fallback={<PageMessage>Friends page error</PageMessage>}>
       <section class="friends-page">
         <div class="header">
           <h2>Friends</h2>

@@ -1,5 +1,6 @@
 @layer layout {
   .entities-page {
+    grid-column: body;
     display: grid;
     gap: 1rem;
 

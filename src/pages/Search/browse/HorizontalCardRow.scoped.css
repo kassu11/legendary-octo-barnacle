@@ -1,10 +1,6 @@
 @layer layout {
   .section-header {
-    padding-inline: max(32px, (100% - var(--page-width)) / 2);
-
-    @media (width <= 48em) {
-      padding-inline: 8px;
-    }
+    padding-inline: var(--bleed-padding);
   }
 
   .grid-reel-auto-fill {
@@ -15,14 +11,13 @@
     --spill-ratio: 0;
     /* Fits 7 columns at the full browse page width */
     --column-width: 10rem;
-    --padding-inline: max(32px, (100% - var(--page-width)) / 2);
+    --padding-inline: var(--bleed-padding);
     --gap: 16px;
     --line-clamp: 2;
     overflow-y: clip;
     scrollbar-width: none;
 
     @media (width <= 48em) {
-      --padding-inline: 8px;
       --spill-ratio: .05;
     }
 

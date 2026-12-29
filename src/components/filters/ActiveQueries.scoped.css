@@ -1,6 +1,12 @@
 @layer component {
   [data-scope-root] {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+
     ul {
+      grid-column: body;
+      min-width: 0;
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
@@ -20,18 +26,6 @@
         li {
           flex-shrink: 0;
         }
-      }
-    }
-
-    /* The chips start in the content column, and the scrolling row reaches the side columns */
-    &.full-bleed {
-      grid-column: 1 / -1;
-      display: grid;
-      grid-template-columns: subgrid;
-
-      ul {
-        grid-column: 2;
-        min-width: 0;
       }
     }
 

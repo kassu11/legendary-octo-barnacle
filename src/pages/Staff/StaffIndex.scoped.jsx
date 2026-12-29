@@ -20,6 +20,7 @@ import { createParsedSearchParams } from "@/components/search/parsedSearchParams
 import { MediaStatusProgress } from "@/components/media/MediaStatusProgress.scoped";
 import { MEDIA_TYPES } from "@/constants/pageTypes.js";
 import { createPageLoading } from "@/state/pageHeight";
+import { PageMessage } from "@/components/PageMessage.scoped.jsx";
 
 // Character fields make the voice acting pages heavier, so fewer pages fit under the AniList query complexity limit
 const VOICE_ACTING_PAGES_PER_FETCH = 8;
@@ -219,7 +220,7 @@ export function Staff() {
   };
 
   return (
-    <ErrorBoundary fallback="Staff page has crashed">
+    <ErrorBoundary fallback={<PageMessage>Staff page has crashed</PageMessage>}>
       <ParsedSearchParamsContext.Provider value={parsedSearchParams}>
         <SearchBar typeSelect typeSearchParam staffFilters roleCounts={roleCounts()} />
         <div class="staff-page">
@@ -289,15 +290,19 @@ export function Staff() {
             </div>
           </Show>
 
-          <MediaStatusProgress counts={statusCounts()} type="media" />
+          <div class="status-progress">
+            <MediaStatusProgress counts={statusCounts()} type="media" />
+          </div>
 
           <Show when={isMobilLarge()}>
             <div class="mobile-active-queries">
-              <SearchActiveQueries singleRow fullBleed />
+              <SearchActiveQueries singleRow />
             </div>
           </Show>
 
-          <MediaSearchResults variables={anilistVariables()} type={mediaType()} staffRoles={staffRoles()} />
+          <div class="results">
+            <MediaSearchResults variables={anilistVariables()} type={mediaType()} staffRoles={staffRoles()} />
+          </div>
         </div>
       </ParsedSearchParamsContext.Provider>
     </ErrorBoundary>

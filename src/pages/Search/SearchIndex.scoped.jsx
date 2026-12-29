@@ -19,6 +19,7 @@ import { createCleanUpAbortController } from "@/utils/abortUtils";
 import { BrowsePage } from "./browse/BrowsePage.scoped";
 import { createQuickSwitch } from "@/hooks/createQuickSwitch";
 import { createPageLoading } from "@/state/pageHeight";
+import { PageMessage } from "@/components/PageMessage.scoped.jsx";
 
 export function SearchPage() {
   const params = useParams();
@@ -91,7 +92,7 @@ export function SearchPage() {
   const seasonSwitch = createQuickSwitch({
     keyboard: true,
     acceptSwipe: () => !!seasonLink(1),
-    slideElements: () => [...pageElement.querySelectorAll(":scope > .page-header > h1, :scope > .search-results")],
+    slideElements: () => [...pageElement.querySelectorAll(":scope > .page-header > h1, :scope > .results > .search-results")],
     target: direction => {
       const link = seasonLink(direction);
       return link && (() => link.click());
@@ -99,18 +100,22 @@ export function SearchPage() {
   });
 
   return (
-    <ErrorBoundary fallback="Search page has crashed">
+    <ErrorBoundary fallback={<PageMessage>Search page has crashed</PageMessage>}>
       <SearchBar typeSelect cardStyleToggle={!isMobilLarge() && !pageTitle()} focusSearch={location.state?.focusSearch} />
       <Switch>
         <Match when={params.mode === "browse" && error()?.errors}>
-          <h2>Bad request error: </h2>
-          <For each={error().errors}>{({ message }) => (
-            <p>{message}</p>
-          )}</For>
+          <div class="error">
+            <h2>Bad request error: </h2>
+            <For each={error().errors}>{({ message }) => (
+              <p>{message}</p>
+            )}</For>
+          </div>
         </Match>
         <Match when={params.mode === "browse" && error()}>
-          <h2>Internal error</h2>
-          <p>{error()}</p>
+          <div class="error">
+            <h2>Internal error</h2>
+            <p>{error()}</p>
+          </div>
         </Match>
         {/* Data is type browse, so display all the fields */}
         <Match when={params.mode === "browse"}>
@@ -132,21 +137,25 @@ export function SearchPage() {
 
             <Show when={isMobilLarge()}>
               <div class="mobile-active-queries">
-                <SearchActiveQueries singleRow fullBleed cardStyleToggle={!pageTitle()} />
+                <SearchActiveQueries singleRow cardStyleToggle={!pageTitle()} />
               </div>
             </Show>
 
             <Show when={parsedSearchParams().seasonPage}>
-              <SeasonControls />
+              <div class="season">
+                <SeasonControls />
+              </div>
             </Show>
 
-            <MediaSearchResults
-              variables={anilistVariables()}
-              jikanVariables={jikanVariables()}
-              type={params.type}
-              ranked={params.header === "top" || params.header === "popular"}
-              debounceInitialFetch={cameFromBrowse && parsedSearchParams().q?.length === 1}
-            />
+            <div class="results">
+              <MediaSearchResults
+                variables={anilistVariables()}
+                jikanVariables={jikanVariables()}
+                type={params.type}
+                ranked={params.header === "top" || params.header === "popular"}
+                debounceInitialFetch={cameFromBrowse && parsedSearchParams().q?.length === 1}
+              />
+            </div>
           </div>
         </Match>
       </Switch>

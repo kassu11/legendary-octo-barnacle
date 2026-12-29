@@ -52,6 +52,16 @@ This is the main thing to understand before touching UI code:
 
 CSS cascade layers are declared in `src/index.css`: `reset, base, utility, component, layout`. `src/index.css` holds only the reset, the design tokens, the base element styles, the `[data-status]` color mapping and the two utility classes. Don't add other classes to it. Scoped files usually wrap their rules in `@layer layout` or `@layer component`. Design tokens (colors, `--fs-*` font sizes, etc.) live in `src/index.css` `:root`. CSS uses native nesting; nest media/container queries inside the selector they affect.
 
+### Page grid
+
+`<main id="page-content">` (`src/app/App.scoped.css`) is a grid with side padding columns and a `body` column in the middle. It is the only place that sets the page width.
+- Every direct child of the page grid must set `grid-column`. Without it, the child lands in the narrow left padding column. Use `grid-column: body` for normal content.
+- A page or component that bleeds to the screen edges uses `grid-column: 1 / -1; display: grid; grid-template-columns: subgrid`, and its own children use `body` or `1 / -1`. Every element between the page grid and a bleeding element must do the same. Use `row-gap` on these, not `gap`, because a column gap makes the columns narrower.
+- A page with extra columns puts them inside its `[body-start]` and `[body-end]` lines (see `src/pages/Media/Anilist/MediaAnilistIndex.scoped.css`).
+- Horizontal scrollers can't take their side padding from the grid. They use `padding-inline: var(--bleed-padding)`. A parent that isn't full width sets `--bleed-padding: 0px`, in the same rule that changes its grid.
+- Use `PageMessage` (`src/components/PageMessage.scoped.jsx`) for plain text in the page grid, such as `ErrorBoundary` fallbacks.
+- Don't use negative margins, `100vw` or unscoped selectors for page width or bleed.
+
 ### Data fetching (`src/api`)
 
 - GraphQL queries are `.graphql` files in `src/api/queries/`, re-exported from `src/api/queries.js` and used as `queries.<name>` (via `import { queries } from "@/api/api"`). A Vite plugin minifies them, sorting fields, at load time. New queries need to be added to `queries.js`.

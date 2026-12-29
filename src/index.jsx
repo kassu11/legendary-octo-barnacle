@@ -48,6 +48,7 @@ import { SettingsPage } from "./pages/Settings/SettingsIndex.scoped";
 import { SearchPage } from "./pages/Search/SearchIndex.scoped";
 import { UserSequels } from "./pages/User/Sequels/UserSequelsIndex.scoped";
 import { UserAdaptations } from "./pages/User/Adaptations/UserAdaptationsIndex.scoped.jsx";
+import { PageMessage } from "./components/PageMessage.scoped.jsx";
 import { isSearchHeaderForType } from "./utils/searchHeaderUtils";
 
 const root = document.getElementById("root")
@@ -166,7 +167,7 @@ render(
             <Route path="/socials/:socialType?" component={Socials} />
 
           </Route>
-          <Route path="*404" component={() => <div>Not fould 404</div>} />
+          <Route path="*404" component={() => <PageMessage>Page not found (404)</PageMessage>} />
         </Router>
       </ResponsiveProvider>
     </AuthenticationProvider>

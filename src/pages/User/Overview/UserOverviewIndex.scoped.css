@@ -1,5 +1,7 @@
 @layer layout {
   .user-profile-overview-body {
+    --bleed-padding: 0px;
+    grid-column: body;
     display: grid;
     grid-template-columns: minmax(min(28rem, 100%), 2fr) minmax(0, 3fr);
     gap: 1.5rem 2rem;
@@ -7,8 +9,10 @@
     transition: opacity .2s;
 
     @media (width < 65em) {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 1.5rem;
+      --bleed-padding: var(--page-padding);
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+      gap: 1.5rem 0;
     }
 
     /* The previous profile while the next one is loading. Fast loads don't show it */
@@ -18,7 +22,9 @@
     }
 
     &:has(> .user-info-container > .summary:empty + .favourites:empty) {
-      grid-template-columns: minmax(0, 1fr);
+      @media (width >= 65em) {
+        grid-template-columns: minmax(0, 1fr);
+      }
 
       .user-info-container {
         display: none;
@@ -39,6 +45,10 @@
         gap: 1.5rem;
         min-width: 0;
 
+        @media (width < 65em) {
+          grid-column: body;
+        }
+
         &:empty {
           display: none;
         }
@@ -54,6 +64,7 @@
         }
 
         @media (width < 65em) {
+          grid-column: 1 / -1;
           order: 1;
         }
       }
@@ -72,6 +83,10 @@
         display: grid;
         gap: 1rem;
 
+        @media (width < 65em) {
+          grid-column: body;
+        }
+
         &:empty {
           display: none;
         }
@@ -86,6 +101,10 @@
         flex-wrap: wrap;
         gap: 1rem;
 
+        @media (width < 65em) {
+          grid-column: body;
+        }
+
         &:empty {
           display: none;
         }
@@ -95,6 +114,7 @@
         min-width: 0;
 
         @media (width < 65em) {
+          grid-column: body;
           order: 2;
         }
       }

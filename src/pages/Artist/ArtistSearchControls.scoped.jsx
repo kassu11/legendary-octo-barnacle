@@ -76,9 +76,11 @@ export function ArtistSearchControls(props) {
     <div class="artist-search-controls">
       <Show when={isMobilLarge()} fallback={
         <>
-          <DesktopFilters scrollTarget={props.scrollTarget} searchFocusShortcut filterCount={activeFilterCount()}>
-            <ArtistFilters filters={props.filters} counts={props.counts} mediaLoading={props.mediaLoading} setSearchParams={setSearchParams} />
-          </DesktopFilters>
+          <div class="filters">
+            <DesktopFilters scrollTarget={props.scrollTarget} searchFocusShortcut filterCount={activeFilterCount()}>
+              <ArtistFilters filters={props.filters} counts={props.counts} mediaLoading={props.mediaLoading} setSearchParams={setSearchParams} />
+            </DesktopFilters>
+          </div>
           <ActiveQueries activeQueries={activeQueries()} />
         </>
       }>
@@ -86,9 +88,7 @@ export function ArtistSearchControls(props) {
           <ActiveQueries activeQueries={activeQueries()} />
           <ArtistFilters filters={props.filters} counts={props.counts} mediaLoading={props.mediaLoading} setSearchParams={setSearchParams} />
         </MobileFilters>
-        <div class="mobile-active-queries">
-          <ActiveQueries activeQueries={activeQueries()} singleRow fullBleed />
-        </div>
+        <ActiveQueries activeQueries={activeQueries()} singleRow />
       </Show>
     </div>
   );

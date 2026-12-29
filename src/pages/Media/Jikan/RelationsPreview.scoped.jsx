@@ -4,6 +4,7 @@ import { GridReelAutoFill } from "@/components/ui/GridReelAutoFill.scoped.jsx";
 import { SectionHeader } from "@/components/ui/SectionHeader.scoped.jsx";
 import { sortRelations } from "./Relations.scoped.jsx";
 import "./RelationsPreview.scoped.css";
+import { PageMessage } from "@/components/PageMessage.scoped.jsx";
 
 const PREVIEW_COUNT = 12;
 const LOADERS = Array(PREVIEW_COUNT).fill(0);
@@ -19,10 +20,10 @@ export function RelationsPreviewJikan(props) {
   const relations = createMemo(() => sortRelations([...props.relations], props.relationMedia).slice(0, PREVIEW_COUNT));
 
   return (
-    <ErrorBoundary fallback="Relations preview error">
+    <ErrorBoundary fallback={<PageMessage>Relations preview error</PageMessage>}>
       <Show when={relations().length || props.loading}>
         <section class="relations-preview">
-          <SectionHeader subNavigation href={props.href} title="Relations" />
+          <SectionHeader scoped class="section-header" subNavigation href={props.href} title="Relations" />
           <GridReelAutoFill scoped class="grid-reel-auto-fill">
             <For each={relations()} fallback={<For each={LOADERS}>{() => <MediaCard />}</For>}>{relation => (
               <MediaCard

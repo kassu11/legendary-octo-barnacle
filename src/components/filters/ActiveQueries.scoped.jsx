@@ -5,17 +5,16 @@ import { CloseIcon } from "@/assets/icons.jsx";
 import { Tooltip } from "@/components/Tooltip.scoped.jsx";
 
 /**
- * Removable chips of the active search params
+ * Removable chips of the active search params. Spans every column of the parent grid, and the chips start in its body column
  *
  * @param {Object} props
  * @param {import("@/utils/activeQueryUtils.js").ActiveQuery[]} props.activeQueries
  * @param {boolean} [props.singleRow] Scrolls horizontally instead of wrapping to many rows
- * @param {boolean} [props.fullBleed] Spans every column of a subgrid parent, with the chips starting in the middle column. Scrolls to the edges of the page on single row
  */
 export function ActiveQueries(props) {
   return (
     <Show when={props.activeQueries.length}>
-      <div class="active-queries" classList={{ "single-row": props.singleRow, "full-bleed": props.fullBleed }} data-scope-root>
+      <div class="active-queries" classList={{ "single-row": props.singleRow }} data-scope-root>
         <ul>
           <For each={props.activeQueries}>{activeQuery => (
             <li>

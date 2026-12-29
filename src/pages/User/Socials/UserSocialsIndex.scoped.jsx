@@ -19,30 +19,28 @@ export function Socials() {
 
   return (
     <div class="user-profile-socials">
-      <div class="header">
-        <nav class="social-types" aria-label="Social types">
-          <ul>
-            <For each={SOCIAL_TYPES}>{social => (
-              <li>
-                <A
-                  scoped
-                  class="type-link"
-                  noScroll
-                  classList={{ selected: selected().id === social.id }}
-                  href={"/user/" + user().name + "/socials/" + social.id}
-                >
-                  {social.description}
-                </A>
-              </li>
-            )}</For>
-          </ul>
-        </nav>
-        <Show when={modes.debug}>
-          <button class="debug-toggle" classList={{ off: isDebug() }} aria-pressed={!isDebug()} onClick={() => setIsDebug(s => !s)}>
-            Page fetches: {isDebug() ? "off" : "on"}
-          </button>
-        </Show>
-      </div>
+      <nav class="social-types" aria-label="Social types">
+        <ul>
+          <For each={SOCIAL_TYPES}>{social => (
+            <li>
+              <A
+                scoped
+                class="type-link"
+                noScroll
+                classList={{ selected: selected().id === social.id }}
+                href={"/user/" + user().name + "/socials/" + social.id}
+              >
+                {social.description}
+              </A>
+            </li>
+          )}</For>
+        </ul>
+      </nav>
+      <Show when={modes.debug}>
+        <button class="debug-toggle" classList={{ off: isDebug() }} aria-pressed={!isDebug()} onClick={() => setIsDebug(s => !s)}>
+          Page fetches: {isDebug() ? "off" : "on"}
+        </button>
+      </Show>
       <Show when={selected().id + user().id} keyed>
         <SocialUserList type={selected().id} userId={user().id} fetchesDisabled={isDebug()} />
       </Show>

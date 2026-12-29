@@ -130,9 +130,11 @@ export function SequelSearchControls(props) {
   return (
     <Show when={isMobilLarge()} fallback={
       <>
-        <DesktopFilters scrollTarget={props.scrollTarget} searchFocusShortcut filterCount={activeFilterCount()}>
-          <Filters />
-        </DesktopFilters>
+        <div class="filters">
+          <DesktopFilters scrollTarget={props.scrollTarget} searchFocusShortcut filterCount={activeFilterCount()}>
+            <Filters />
+          </DesktopFilters>
+        </div>
         <ActiveQueries activeQueries={activeQueries()} />
       </>
     }>
@@ -140,7 +142,7 @@ export function SequelSearchControls(props) {
         <ActiveQueries activeQueries={activeQueries()} />
         <Filters />
       </MobileFilters>
-      <ActiveQueries activeQueries={activeQueries()} singleRow fullBleed />
+      <ActiveQueries activeQueries={activeQueries()} singleRow />
     </Show>
   );
 

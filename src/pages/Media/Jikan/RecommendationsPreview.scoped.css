@@ -1,10 +1,15 @@
 @layer layout {
   .recommendations-preview {
+    grid-column: 1 / -1;
     min-width: 0;
+
+    .section-header {
+      padding-inline: var(--bleed-padding);
+    }
 
     .grid-reel-auto-fill {
       --column-width: 9rem;
-      --padding-inline: 0px;
+      --padding-inline: var(--bleed-padding);
       --spill-ratio: 0;
       --gap: 16px;
       --line-clamp: 2;
@@ -14,11 +19,6 @@
       padding-bottom: 3.5rem;
       overflow-y: clip;
       scrollbar-width: none;
-
-      @media (width < 50em) {
-        --padding-inline: .75rem;
-        margin-inline: -.75rem;
-      }
 
       @media (width < 40em) {
         --column-width: 7rem;

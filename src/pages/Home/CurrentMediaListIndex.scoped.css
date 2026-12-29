@@ -1,10 +1,9 @@
 @layer layout {
   .current-media-list {
-    max-width: min(100% - 1rem, var(--page-width));
-    margin-inline: auto;
+    grid-column: body;
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
+    grid-template-columns: subgrid;
+    row-gap: 16px;
 
     .header {
       display: flex;

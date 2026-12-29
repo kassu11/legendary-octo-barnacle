@@ -11,6 +11,7 @@ import { historyNavigation, setThemePlayerTrack, themePlayerTrack } from "@/stat
 import { createPageLoading } from "@/state/pageHeight";
 import { useMediaInfo } from "@/state/providers.js";
 import "./Themes.scoped.css";
+import { PageMessage } from "@/components/PageMessage.scoped.jsx";
 
 const PREVIEW_LOADERS = Array(6).fill(0);
 const groupTitles = { OP: "Openings", ED: "Endings", IN: "Insert songs" };
@@ -54,10 +55,10 @@ export function ThemesPreviewJikan(props) {
   });
 
   return (
-    <ErrorBoundary fallback="Themes preview error">
+    <ErrorBoundary fallback={<PageMessage>Themes preview error</PageMessage>}>
       <Show when={themeData() === undefined ? props.loaders && themeLoading() : themeData()?.themes.length}>
         <section class="themes-preview">
-          <SectionHeader subNavigation href={props.href} title="Themes" />
+          <SectionHeader scoped class="section-header" subNavigation href={props.href} title="Themes" />
           <GridReelAutoFill scoped class="grid-reel-auto-fill">
             <For each={themeData()?.themes} fallback={<For each={PREVIEW_LOADERS}>{() => <div class="theme-card loader" />}</For>}>{theme => (
               <A scoped class="theme-card" href={props.href + "?theme=" + encodeURIComponent(theme.slug) + "#" + encodeURIComponent(theme.slug)}>
@@ -150,7 +151,7 @@ export function MediaInfoThemesJikan() {
   };
 
   return (
-    <ErrorBoundary fallback="Themes page error">
+    <ErrorBoundary fallback={<PageMessage>Themes page error</PageMessage>}>
       <div class="themes-page">
         <Switch>
           <Match when={groups().length}>

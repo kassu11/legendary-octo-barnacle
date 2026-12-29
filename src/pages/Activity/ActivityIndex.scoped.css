@@ -1,11 +1,6 @@
 @layer layout {
   .activity-page {
-    margin-inline: auto;
-    width: min(100% - 64px, var(--page-width));
-
-    @media (width < 60em) {
-      width: min(100% - 16px, var(--page-width));
-    }
+    grid-column: body;
 
     h1 {
       margin-bottom: 1rem;

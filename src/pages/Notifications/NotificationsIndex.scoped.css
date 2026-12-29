@@ -1,9 +1,10 @@
 @layer layout {
   .notification-page {
+    grid-column: body;
+    justify-self: center;
     display: grid;
     gap: 16px;
-    width: min(100% - 32px, 50rem);
-    margin-inline: auto;
+    width: min(100%, 50rem);
     padding-block: 16px;
 
     .header {

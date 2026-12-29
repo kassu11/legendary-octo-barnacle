@@ -1,10 +1,12 @@
 @layer layout {
   .friends-preview {
+    grid-column: body;
     display: grid;
     gap: 12px;
   }
 
   .friends-page {
+    grid-column: body;
     display: grid;
     gap: 6px;
 

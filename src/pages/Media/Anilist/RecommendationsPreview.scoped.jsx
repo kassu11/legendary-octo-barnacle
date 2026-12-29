@@ -8,7 +8,7 @@ export function RecommendationsPreview(props) {
   return (
     <Show when={props.recommendations?.nodes.length > 0}>
       <section class="recommendations-preview">
-        <SectionHeader subNavigation href={props.href} title="Recommendations" />
+        <SectionHeader scoped class="section-header" subNavigation href={props.href} title="Recommendations" />
         <GridReelAutoFill scoped class="grid-reel-auto-fill">
           <For each={props.recommendations.nodes}>{(node, i) => (
             <Show when={node.mediaRecommendation}>

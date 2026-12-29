@@ -1,5 +1,6 @@
 @layer layout {
   .relations-page {
+    grid-column: body;
     display: grid;
     gap: 16px;
 

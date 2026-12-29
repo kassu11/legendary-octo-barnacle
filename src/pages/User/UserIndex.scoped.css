@@ -7,22 +7,17 @@
     --scoped-avatar-width: 8rem;
     --user-page-scroll-margin: calc(var(--scoped-navigation-height) + var(--scoped-row-gap));
     --user-color: oklch(from var(--user-profile-color, var(--light-blue-400)) clamp(.6, l, .8) c h);
+    grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, var(--page-width)) minmax(0, 1fr);
+    grid-template-columns: subgrid;
     grid-template-rows: auto auto auto 1fr;
-    grid-template-areas:
-      "lpad banner     rpad"
-      "lpad profile    rpad"
-      "lpad navigation rpad"
-      "lpad view       rpad";
-    gap: var(--scoped-row-gap);
+    row-gap: var(--scoped-row-gap);
     overflow-x: clip;
 
     @media (width < 50em) {
       --scoped-overlap: 2.5rem;
       --scoped-banner-height: clamp(8rem, 35vw, 12rem);
       --scoped-avatar-width: 5rem;
-      gap: var(--scoped-row-gap) .75rem;
     }
 
     :is(.banner, .profile) {
@@ -36,7 +31,6 @@
     }
 
     .banner {
-      grid-area: banner;
       grid-column: 1 / -1;
       position: relative;
       height: var(--scoped-banner-height);
@@ -67,7 +61,7 @@
     }
 
     .profile {
-      grid-area: profile;
+      grid-column: body;
       position: relative;
       display: grid;
       grid-template-columns: var(--scoped-avatar-width) minmax(0, 1fr) auto;
@@ -245,7 +239,6 @@
     }
 
     .navigation {
-      grid-area: navigation;
       grid-column: 1 / -1;
       position: sticky;
       top: 0;
@@ -257,14 +250,12 @@
       backdrop-filter: blur(16px);
 
       .navigation-content {
-        grid-column: 2;
+        grid-column: body;
         min-width: 0;
       }
     }
 
-    /* Subgrid, so the pages can place full width elements in the side columns */
     .view {
-      grid-area: view;
       grid-column: 1 / -1;
       display: grid;
       grid-template-columns: subgrid;
@@ -299,14 +290,5 @@
     to {
       background-position: 0 0, 200% 0;
     }
-  }
-}
-
-/* The pages come from the router, so they don't have this file's scope. They are in the content column by default.
-   A lower layer and no specificity let the pages place themselves over the side columns */
-@layer component {
-  /* eslint-disable-next-line local-css/no-unscoped-selector */
-  :where(.user-page .view) > _* {
-    grid-column: 2;
   }
 }

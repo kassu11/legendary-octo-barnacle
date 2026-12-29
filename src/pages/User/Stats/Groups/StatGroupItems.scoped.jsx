@@ -51,7 +51,9 @@ export function StatGroupItems(props) {
             <ArrowRightIcon scoped class="icon" />
           </A>
         </div>
-        <StatGroupCardStats type={props.type} mangaUnit={props.mangaUnit} group={group} totalCount={props.totals.count} planned={props.planned} />
+        <div class="stats">
+          <StatGroupCardStats type={props.type} mangaUnit={props.mangaUnit} group={group} totalCount={props.totals.count} planned={props.planned} />
+        </div>
         <StatGroupMediaCards type={props.type} media={group.media} modified={props.modified} />
       </div>
     )}</StatGroupVirtualGrid>

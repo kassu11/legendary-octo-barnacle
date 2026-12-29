@@ -1,14 +1,12 @@
 @layer layout {
   .search-bar {
-    margin-inline: auto;
+    grid-column: body;
     display: grid;
     gap: 16px;
-    width: min(100% - 64px, var(--page-width));
     margin-top: 8px;
     margin-bottom: 16px;
 
     &.mobile {
-      width: min(100% - 16px, var(--page-width));
       margin-bottom: 8px;
     }
   }

@@ -9,6 +9,7 @@ import { createPageLoading } from "@/state/pageHeight";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
 import { malMediaKey } from "@/utils/malUtils.js";
 import "./RecommendationsPreview.scoped.css";
+import { PageMessage } from "@/components/PageMessage.scoped.jsx";
 
 const PREVIEW_COUNT = 12;
 const LOADERS = Array(PREVIEW_COUNT).fill(0);
@@ -54,10 +55,10 @@ export function RecommendationsPreviewJikan(props) {
   const [recommendationMedia] = createMalMedia(recommendations);
 
   return (
-    <ErrorBoundary fallback="Recommendations preview error">
+    <ErrorBoundary fallback={<PageMessage>Recommendations preview error</PageMessage>}>
       <Show when={recommendations() ? recommendations().length : recommendationsLoading()}>
         <section class="recommendations-preview">
-          <SectionHeader subNavigation href={props.href} title="Recommendations" />
+          <SectionHeader scoped class="section-header" subNavigation href={props.href} title="Recommendations" />
           <GridReelAutoFill scoped class="grid-reel-auto-fill">
             <For each={recommendations()} fallback={<For each={LOADERS}>{() => <MediaCard />}</For>}>{recommendation => (
               <MediaCard

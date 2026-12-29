@@ -111,7 +111,7 @@ export function EntityMobileActiveQueries(props) {
   return (
     <Show when={isMobilLarge()}>
       <div class="mobile-active-queries">
-        <ActiveQueries activeQueries={activeQueries()} singleRow fullBleed />
+        <ActiveQueries activeQueries={activeQueries()} singleRow />
       </div>
     </Show>
   );

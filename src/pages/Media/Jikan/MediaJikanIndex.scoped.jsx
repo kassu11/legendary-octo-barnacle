@@ -34,6 +34,7 @@ import { StaffPreviewJikan } from "./StaffPreview.scoped.jsx";
 import { TagsJikan } from "./Tags.scoped.jsx";
 import { ThemesPreviewJikan } from "./Themes.scoped.jsx";
 import "./MediaJikanIndex.scoped.css";
+import { PageMessage } from "@/components/PageMessage.scoped.jsx";
 
 const animeSubPages = new Set(["episodes", "themes"]);
 const SOCIAL_SITES = /twitter\.com|\/\/x\.com|youtube\.com|instagram\.com|facebook\.com|tiktok\.com/;
@@ -294,7 +295,7 @@ export function MediaInfoWrapperJikan(props) {
   const hasEpisodes = () => jikanMedia().type === "ANIME" && (jikanMedia().episodes !== 1 || jikanData().data.data.streaming?.length > 0);
 
   return (
-    <ErrorBoundary fallback="MyAnimeList media page error">
+    <ErrorBoundary fallback={<PageMessage>MyAnimeList media page error</PageMessage>}>
       <MediaInfoContext.Provider value={{ anilistData, mediaListEntry, mutateBothAnilistData, jikanData, jikanLoading, jikanMedia, relations, relationMedia, relationDetailsLoading }}>
         <MediaBanner scoped class="media-banner" src={anilistMedia()?.bannerImage} loading={jikanLoading()} />
         <div
@@ -468,7 +469,7 @@ export function MediaInfoHomeJikan() {
   };
 
   return (
-    <ErrorBoundary fallback="MyAnimeList media page home content error">
+    <ErrorBoundary fallback={<PageMessage>MyAnimeList media page home content error</PageMessage>}>
       <Show when={jikanData()}>
         <RelationsPreviewJikan relations={relations()} relationMedia={relationMedia()} loading={jikanLoading() && !jikanData().data.data.relations} href={href() + "/relations"} />
         <CharactersPreview id={id()} type={type()} href={href() + "/characters"} />

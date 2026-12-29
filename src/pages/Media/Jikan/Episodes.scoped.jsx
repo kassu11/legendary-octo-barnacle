@@ -11,6 +11,7 @@ import { useMediaInfo } from "@/state/providers.js";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
 import { formatTimeToDate } from "@/utils/formatUtils.js";
 import "./Episodes.scoped.css";
+import { PageMessage } from "@/components/PageMessage.scoped.jsx";
 
 const PREVIEW_COUNT = 12;
 const LOADERS = Array(PREVIEW_COUNT).fill(0);
@@ -49,7 +50,7 @@ export function EpisodesPreview(props) {
   return (
     <Show when={episodesData() ? episodesData().length : props.loaders && episodesLoading()}>
       <section class="episodes-preview">
-        <SectionHeader subNavigation href={props.href} title="Episodes" />
+        <SectionHeader scoped class="section-header" subNavigation href={props.href} title="Episodes" />
         <GridReelAutoFill scoped class="grid-reel-auto-fill">
           <For each={episodesData()} fallback={<For each={LOADERS}>{() => <EpisodeLoader />}</For>}>{episode => (
             <Episode episode={episode} />
@@ -103,7 +104,7 @@ export function MediaInfoEpisodesJikan() {
   });
 
   return (
-    <ErrorBoundary fallback="Episodes page error">
+    <ErrorBoundary fallback={<PageMessage>Episodes page error</PageMessage>}>
       <div class="episodes-page">
         <Show when={jikanData()?.data.data.streaming?.length}>
           <section class="services">

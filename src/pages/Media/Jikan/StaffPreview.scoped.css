@@ -1,4 +1,8 @@
 @layer layout {
+  .staff-preview {
+    grid-column: body;
+  }
+
   ol {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));

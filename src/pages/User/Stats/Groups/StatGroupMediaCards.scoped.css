@@ -1,13 +1,13 @@
 @layer layout {
   [data-scope-root] {
     container-type: inline-size;
-    margin-inline: -12px;
+    grid-column: 1 / -1;
 
     .grid-reel-auto-fill {
       --column-width: 5.25rem;
       --max-column-count: 4.3;
       --spill-ratio: .3;
-      --padding-inline: 12px;
+      --padding-inline: var(--bleed-padding);
       margin-block: -12px;
       padding-block: 12px;
       scrollbar-width: none;

@@ -24,6 +24,7 @@ import { StaffRoleSelect } from "@/components/search/inputs/StaffRoleSelect.jsx"
 import { VoiceActorLanguageSelect } from "@/components/search/inputs/VoiceActorLanguageSelect.jsx";
 import { SortIcon, SourceIcon } from "@/assets/icons.jsx";
 import { createPageLoading } from "@/state/pageHeight";
+import { PageMessage } from "@/components/PageMessage.scoped.jsx";
 
 const ANILIST_PAGE_SIZE = 25;
 
@@ -125,7 +126,7 @@ function Characters(props) {
   const idMal = () => anilistData()?.data.data.Media.idMal;
 
   return (
-    <ErrorBoundary fallback="Characters page error">
+    <ErrorBoundary fallback={<PageMessage>Characters page error</PageMessage>}>
       <div class="entities-page">
         <Show when={searchParams.source === "mal"} fallback={<CharactersReel idMal={idMal()} type={props.type} />}>
           <Show when={idMal()} fallback={<NoMalEntry loaded={!!anilistData()} />}>
@@ -143,7 +144,7 @@ function Staff(props) {
   const idMal = () => props.malSource ? anilistData()?.data.data.Media.idMal : undefined;
 
   return (
-    <ErrorBoundary fallback="Staff page error">
+    <ErrorBoundary fallback={<PageMessage>Staff page error</PageMessage>}>
       <div class="entities-page">
         <Show when={props.malSource && searchParams.source === "mal"} fallback={<AnilistStaff idMal={idMal()} />}>
           <Show when={idMal()} fallback={<NoMalEntry loaded={!!anilistData()} />}>

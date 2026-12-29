@@ -8,6 +8,7 @@ import { createCleanUpAbortController } from "@/utils/abortUtils.js";
 import { malPersonName, malStaffUrl } from "@/utils/malUtils.js";
 import { compareStaffRelevance, mangaStaff } from "./entityRelevance.js";
 import "./StaffPreview.scoped.css";
+import { PageMessage } from "@/components/PageMessage.scoped.jsx";
 
 const PREVIEW_COUNT = 8;
 const LOADERS = Array(PREVIEW_COUNT).fill(0);
@@ -52,9 +53,9 @@ export function StaffPreviewJikan(props) {
   });
 
   return (
-    <ErrorBoundary fallback="MyAnimeList staff preview error">
+    <ErrorBoundary fallback={<PageMessage>MyAnimeList staff preview error</PageMessage>}>
       <Show when={staff() ? staff().length : staffLoading()}>
-        <div>
+        <div class="staff-preview">
           <SectionHeader subNavigation href={props.href} title="Staff" />
           <ol>
             <For each={staff()} fallback={<For each={props.type === "manga" ? props.authors : LOADERS}>{() => <li class="loader" />}</For>}>{({ person, positions }) => (

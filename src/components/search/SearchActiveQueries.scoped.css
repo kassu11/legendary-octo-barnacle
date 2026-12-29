@@ -1,5 +1,6 @@
 @layer layout {
   .active-queries-row {
+    grid-column: 1 / -1;
     display: flex;
     align-items: center;
     gap: 16px;
@@ -7,6 +8,8 @@
     .queries {
       flex: 1;
       min-width: 0;
+      display: grid;
+      grid-template-columns: [body-start] minmax(0, 1fr) [body-end];
     }
 
     .toolbar {
@@ -14,32 +17,20 @@
       flex-shrink: 0;
     }
 
-    /* Queries fade out under the toolbar instead of being cut off at the gap */
+    /* The queries start from the edge of the page, and fade out under the toolbar instead of being cut off at the gap */
     &.single-row {
       gap: 0;
 
       .queries {
+        grid-template-columns: var(--page-padding) [body-start] minmax(0, 1fr) [body-end];
         padding-right: 16px;
       }
 
       .toolbar {
         position: relative;
+        margin-right: var(--page-padding);
         box-shadow: -16px 0 16px var(--bg-dark);
         clip-path: inset(0 0 0 -32px);
-      }
-    }
-
-    /* The queries start from the edge of the page, and the toolbar stays inside the side margin */
-    &.full-bleed {
-      grid-column: 1 / -1;
-
-      .queries {
-        display: grid;
-        grid-template-columns: 8px minmax(0, 1fr) 0;
-      }
-
-      .toolbar {
-        margin-right: 8px;
       }
     }
   }

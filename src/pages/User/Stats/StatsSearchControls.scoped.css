@@ -1,7 +1,12 @@
 @layer layout {
   .search {
+    grid-column: body;
     width: min(100%, 26rem);
     justify-self: center;
+  }
+
+  .filters {
+    grid-column: body;
   }
 
   .stats-filters {

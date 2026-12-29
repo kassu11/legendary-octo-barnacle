@@ -3,14 +3,18 @@
     display: grid;
     gap: 16px;
     min-width: 0;
+    grid-column: 1 / -1;
+
+    @media (width >= 40em) {
+      --bleed-padding: 0px;
+      grid-column: body;
+    }
 
     section {
       min-width: 0;
 
       .section-header {
-        @media (width < 40em) {
-          padding-inline: 8px;
-        }
+        padding-inline: var(--bleed-padding);
       }
 
       .grid-reel-auto-fill {
@@ -20,7 +24,7 @@
         padding-bottom: 3rem;
         --spill-ratio: 0;
         --column-width: 7.5rem;
-        --padding-inline: 0px;
+        --padding-inline: var(--bleed-padding);
         --gap: 16px;
         --line-clamp: 2;
         overflow-y: clip;
@@ -30,7 +34,6 @@
           --gap: 8px;
           --column-width: 6.5rem;
           --spill-ratio: 0.1;
-          --padding-inline: 8px;
         }
       }
     }

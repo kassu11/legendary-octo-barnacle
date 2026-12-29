@@ -1,18 +1,23 @@
 @layer layout {
-  .search-page {
-    margin-inline: auto;
-    width: min(100% - 64px, var(--page-width));
+  .error {
+    grid-column: body;
+  }
 
-    @media (width < 60em) {
-      width: min(100% - 16px, var(--page-width));
+  .search-page {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+
+    .season, .results {
+      grid-column: body;
     }
 
     &.sliding {
       overflow-x: clip;
-      overflow-clip-margin: 8px;
     }
 
     .page-header {
+      grid-column: body;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -25,11 +30,11 @@
       }
     }
 
-    /* The scrolling row reaches the edges of the screen over the side margins of the page */
     .mobile-active-queries {
+      grid-column: 1 / -1;
       display: grid;
-      grid-template-columns: 8px minmax(0, 1fr) 8px;
-      margin: 0 -8px 1rem;
+      grid-template-columns: subgrid;
+      margin-bottom: 1rem;
 
       &:empty {
         display: none;

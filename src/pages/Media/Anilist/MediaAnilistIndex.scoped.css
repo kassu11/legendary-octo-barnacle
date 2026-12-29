@@ -1,5 +1,6 @@
 @layer layout {
   .media-banner {
+    grid-column: 1 / -1;
     --media-page-banner-height: 18rem;
 
     @media (width < 50em) {
@@ -9,55 +10,60 @@
 
   .media-page {
     --scoped-overlap: 8rem;
+    --bleed-padding: 0px;
     position: relative;
+    grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 14rem minmax(0, calc(var(--page-width) - 16rem)) minmax(0, 1fr);
+    grid-template-columns:
+      minmax(var(--page-padding), 1fr)
+      [body-start] 14rem 2rem minmax(0, calc(var(--page-width) - 16rem)) [body-end]
+      minmax(var(--page-padding), 1fr);
     grid-template-rows: auto auto auto auto 1fr;
     grid-template-areas:
-      "lpad side title       rpad"
-      "lpad side navigation  rpad"
-      "lpad side stats       rpad"
-      "lpad side description rpad"
-      "lpad side view        rpad";
-    gap: 1rem 2rem;
+      "lpad side . title       rpad"
+      "lpad side . navigation  rpad"
+      "lpad side . stats       rpad"
+      "lpad side . description rpad"
+      "lpad side . view        rpad";
+    row-gap: 1rem;
     margin-top: calc(var(--scoped-overlap) * -1);
     overflow-x: clip;
     transition: opacity .2s;
 
     @media (width < 50em) {
       --scoped-overlap: 4.5rem;
-      grid-template-columns: minmax(0, 1fr) 7.5rem minmax(0, 60rem) minmax(0, 1fr);
+      --bleed-padding: var(--page-padding);
+      grid-template-columns: var(--page-padding) [body-start] 7.5rem .75rem minmax(0, 1fr) [body-end] var(--page-padding);
       grid-template-rows: none;
       grid-template-areas:
-        "lpad cover       title       rpad"
-        "lpad genres      genres      rpad"
-        "lpad navigation  navigation  rpad"
-        "lpad stats       stats       rpad"
-        "lpad actions     actions     rpad"
-        "lpad description description rpad"
-        "lpad details     details     rpad"
-        "lpad tags        tags        rpad"
-        "lpad view        view        rpad"
-        "lpad rankings    rankings    rpad"
-        "lpad links       links       rpad";
-      gap: 1rem .75rem;
+        "lpad cover       .           title       rpad"
+        "lpad genres      genres      genres      rpad"
+        "lpad navigation  navigation  navigation  rpad"
+        "lpad stats       stats       stats       rpad"
+        "lpad actions     actions     actions     rpad"
+        "lpad description description description rpad"
+        "lpad details     details     details     rpad"
+        "lpad tags        tags        tags        rpad"
+        "lpad view        view        view        rpad"
+        "lpad rankings    rankings    rankings    rpad"
+        "lpad links       links       links       rpad";
       padding-bottom: 5rem;
     }
 
     &.sub-page {
       grid-template-rows: auto auto 1fr;
       grid-template-areas:
-        "lpad side title      rpad"
-        "lpad side navigation rpad"
-        "lpad side view       rpad";
+        "lpad side . title      rpad"
+        "lpad side . navigation rpad"
+        "lpad side . view       rpad";
 
       @media (width < 50em) {
         grid-template-rows: none;
         grid-template-areas:
-          "lpad cover      title      rpad"
-          "lpad genres     genres     rpad"
-          "lpad navigation navigation rpad"
-          "lpad view       view       rpad";
+          "lpad cover      .          title      rpad"
+          "lpad genres     genres     genres     rpad"
+          "lpad navigation navigation navigation rpad"
+          "lpad view       view       view       rpad";
       }
 
       .side {
@@ -174,6 +180,7 @@
 
         @media (width < 50em) {
           grid-area: genres;
+          grid-column: 1 / -1;
         }
       }
     }
@@ -283,10 +290,16 @@
     .view {
       grid-area: view;
       display: grid;
-      gap: 1.5rem;
+      grid-template-columns: [body-start] minmax(0, 1fr) [body-end];
+      row-gap: 1.5rem;
       align-content: start;
       min-width: 0;
       min-height: 100vh;
+
+      @media (width < 50em) {
+        grid-column: 1 / -1;
+        grid-template-columns: subgrid;
+      }
     }
   }
 }

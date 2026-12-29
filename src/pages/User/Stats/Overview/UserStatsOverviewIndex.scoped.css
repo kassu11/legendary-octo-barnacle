@@ -1,7 +1,8 @@
 @layer layout {
   .overview-container {
+    grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: subgrid;
 
     .loader-circle {
       position: absolute;
@@ -29,12 +30,14 @@
 
   .overview {
     transition: opacity .2s;
+    grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2rem;
+    grid-template-columns: subgrid;
+    row-gap: 2rem;
   }
 
   .stats {
+    grid-column: body;
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 8px;
@@ -105,6 +108,7 @@
   }
 
   .more {
+    grid-column: body;
     display: flex;
     align-items: center;
     justify-self: start;

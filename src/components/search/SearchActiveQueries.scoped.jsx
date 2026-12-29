@@ -121,7 +121,6 @@ export function useActiveSearchQueries() {
 /**
  * @param {Object} props
  * @param {boolean} [props.singleRow] Scrolls horizontally instead of wrapping to many rows
- * @param {boolean} [props.fullBleed] Reaches the edges of the page over its 8px side margins. The parent has to be a grid with the margins as the side columns
  * @param {boolean} [props.cardStyleToggle] Shows the card style toggle at the end of the row
  */
 export function SearchActiveQueries(props) {
@@ -130,10 +129,10 @@ export function SearchActiveQueries(props) {
 
   // The card style toggle is shown on the same row as the active queries, when the search page doesn't have a header
   return (
-    <Show when={props.cardStyleToggle} fallback={<ActiveQueries activeQueries={activeQueries()} singleRow={props.singleRow} fullBleed={props.fullBleed} />}>
-      <div class="active-queries-row" classList={{ "single-row": props.singleRow, "full-bleed": props.fullBleed }}>
+    <Show when={props.cardStyleToggle} fallback={<ActiveQueries activeQueries={activeQueries()} singleRow={props.singleRow} />}>
+      <div class="active-queries-row" classList={{ "single-row": props.singleRow }}>
         <div class="queries">
-          <ActiveQueries activeQueries={activeQueries()} singleRow={props.singleRow} fullBleed={props.fullBleed} />
+          <ActiveQueries activeQueries={activeQueries()} singleRow={props.singleRow} />
         </div>
         <Show when={params.mode === "search"}>
           <div class="toolbar">

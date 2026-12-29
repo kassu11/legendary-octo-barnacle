@@ -8,6 +8,7 @@ import { createCleanUpAbortController } from "@/utils/abortUtils.js";
 import { malCharacterUrl, malPersonName, malStaffUrl } from "@/utils/malUtils.js";
 import { compareCharacterRelevance } from "./entityRelevance.js";
 import "./Characters.scoped.css";
+import { PageMessage } from "@/components/PageMessage.scoped.jsx";
 
 const PREVIEW_COUNT = 6;
 const LOADERS = Array(PREVIEW_COUNT).fill(0);
@@ -46,7 +47,7 @@ export function CharactersPreview(props) {
   const characters = createMemo(() => charactersData()?.toSorted(compareCharacterRelevance).slice(0, PREVIEW_COUNT));
 
   return (
-    <ErrorBoundary fallback="Characters error">
+    <ErrorBoundary fallback={<PageMessage>Characters error</PageMessage>}>
       <Show when={characters() ? characters().length : charactersLoading()}>
         <div class="character-container">
           <SectionHeader subNavigation href={props.href} title="Characters" />

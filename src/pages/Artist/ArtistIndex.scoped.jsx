@@ -21,6 +21,7 @@ import { capitalize, formatMediaFormat, formatTitleToUrl } from "@/utils/formatU
 import { fuse } from "@/utils/stringUtils.js";
 import { ArtistSearchControls } from "./ArtistSearchControls.scoped.jsx";
 import "./ArtistIndex.scoped.css";
+import { PageMessage } from "@/components/PageMessage.scoped.jsx";
 
 const SEASON_ORDER = { WINTER: 0, SPRING: 1, SUMMER: 2, FALL: 3 };
 const THEME_TYPE_ORDER = { OP: 0, ED: 1, IN: 2 };
@@ -305,101 +306,103 @@ function Artist() {
   };
 
   return (
-    <ErrorBoundary fallback="Artist page has crashed">
+    <ErrorBoundary fallback={<PageMessage>Artist page has crashed</PageMessage>}>
       <div class="artist-page">
         <ArtistSearchControls filters={filters()} counts={filterCounts()} mediaLoading={mediaLoading()} scrollTarget={themeList()} />
-        <Switch>
-          <Match when={artistData()}>
-            <ArtistHeader artist={artistData()} themeCount={themeCounts().total} animeCount={animes().length} activeYears={activeYears()} />
-            <MediaStatusProgress counts={statusCounts()} type="anime" />
-            <section class="themes" ref={setThemeList}>
-              <div class="themes-header">
-                <Show when={artistPageCardStyle() === "themes"} fallback={<h2>Anime <span class="count">{mediaAnimes().shown.length}</span></h2>}>
-                  <h2>Themes <span class="count">{themeCounts().visible}</span></h2>
-                </Show>
-                <div class="toolbar">
-                  <CardStyleToggle themes cardStyle={artistPageCardStyle()} setCardStyle={setArtistPageCardStyle} />
+        <div class="body">
+          <Switch>
+            <Match when={artistData()}>
+              <ArtistHeader artist={artistData()} themeCount={themeCounts().total} animeCount={animes().length} activeYears={activeYears()} />
+              <MediaStatusProgress counts={statusCounts()} type="anime" />
+              <section class="themes" ref={setThemeList}>
+                <div class="themes-header">
+                  <Show when={artistPageCardStyle() === "themes"} fallback={<h2>Anime <span class="count">{mediaAnimes().shown.length}</span></h2>}>
+                    <h2>Themes <span class="count">{themeCounts().visible}</span></h2>
+                  </Show>
+                  <div class="toolbar">
+                    <CardStyleToggle themes cardStyle={artistPageCardStyle()} setCardStyle={setArtistPageCardStyle} />
+                  </div>
                 </div>
-              </div>
-              <Show when={visibleAnimes().length} fallback={
-                <p class="empty">
-                  <Switch fallback="No themes match the filters.">
-                    <Match when={!themeCounts().total}>No themes found.</Match>
-                    <Match when={mediaLoading() && !mediaData()}>Loading anime</Match>
-                  </Switch>
-                </p>
-              }>
-                <Switch>
-                  <Match when={artistPageCardStyle() === "themes"}>
-                    <ol class="animes">
-                      <For each={visibleAnimes()}>{anime => (
-                        <li>
-                          <div class="cover">
-                            <Switch fallback={<AnimeThemesCover anime={anime} />}>
-                              <Match when={mediaOf(anime)}>
-                                <MediaCard media={mediaOf(anime)} modified={mediaData().modified} hideTitle coverFadeIn showAdult showScore quickActions fetchListEntry hoverCard />
-                              </Match>
-                              <Match when={anime.anilistId && mediaLoading()}>
-                                <div class="placeholder" />
-                              </Match>
-                            </Switch>
-                          </div>
-                          <div class="content">
-                            <div class="anime-info">
-                              <h3>
-                                <Show when={listEntryOf(anime)?.status}>
-                                  <span class="status">
-                                    <MediaStatusIcon status={listEntryOf(anime).status} />
-                                  </span>
-                                </Show>
-                                <Show when={mediaUrlOf(anime)} fallback={titleOf(anime)}>
-                                  <Link href={mediaUrlOf(anime)}>{titleOf(anime)}</Link>
-                                </Show>
-                              </h3>
-                              <BulletList>
-                                <li>{formatMediaFormat(anime.format)}</li>
-                                <li>{[capitalize(anime.season), anime.year].filter(Boolean).join(" ")}</li>
-                              </BulletList>
+                <Show when={visibleAnimes().length} fallback={
+                  <p class="empty">
+                    <Switch fallback="No themes match the filters.">
+                      <Match when={!themeCounts().total}>No themes found.</Match>
+                      <Match when={mediaLoading() && !mediaData()}>Loading anime</Match>
+                    </Switch>
+                  </p>
+                }>
+                  <Switch>
+                    <Match when={artistPageCardStyle() === "themes"}>
+                      <ol class="animes">
+                        <For each={visibleAnimes()}>{anime => (
+                          <li>
+                            <div class="cover">
+                              <Switch fallback={<AnimeThemesCover anime={anime} />}>
+                                <Match when={mediaOf(anime)}>
+                                  <MediaCard media={mediaOf(anime)} modified={mediaData().modified} hideTitle coverFadeIn showAdult showScore quickActions fetchListEntry hoverCard />
+                                </Match>
+                                <Match when={anime.anilistId && mediaLoading()}>
+                                  <div class="placeholder" />
+                                </Match>
+                              </Switch>
                             </div>
-                            <For each={visibleThemes().get(anime)}>{({ theme, credits }) => (
-                              <ThemeCard
-                                theme={theme}
-                                href={"https://animethemes.moe/anime/" + anime.slug + "/" + theme.slug}
-                                mainArtist={artistData()?.slug}
-                                credits={credits}
-                                playingLink={themePlayerTrack()?.video.link}
-                                onPlay={video => play(theme, video)}
-                              />
-                            )}</For>
-                          </div>
-                        </li>
-                      )}</For>
-                    </ol>
-                  </Match>
-                  <Match when={artistPageCardStyle() === "cards"}>
-                    <VirtualGrid each={mediaAnimes().shown}>{anime => (
-                      <MediaCard media={mediaOf(anime)} modified={mediaData()?.modified} coverFadeIn showScore showStatus showHaltedStatus showAdult quickActions fetchListEntry hoverCard />
-                    )}</VirtualGrid>
-                  </Match>
-                  <Match when={artistPageCardStyle() === "rows"}>
-                    <VirtualList cacheKey={`artist-${params.name}`} each={mediaAnimes().shown}>{anime => (
-                      <MediaRowCard fetchListEntry media={mediaOf(anime)} modified={mediaData()?.modified} showStatus showType />
-                    )}</VirtualList>
-                  </Match>
-                </Switch>
-                <Show when={artistPageCardStyle() !== "themes" && mediaAnimes().missing}>
-                  <p class="empty">{mediaAnimes().missing} anime could not be found on AniList. Use the themes style to see {mediaAnimes().missing === 1 ? "it" : "them"}.</p>
+                            <div class="content">
+                              <div class="anime-info">
+                                <h3>
+                                  <Show when={listEntryOf(anime)?.status}>
+                                    <span class="status">
+                                      <MediaStatusIcon status={listEntryOf(anime).status} />
+                                    </span>
+                                  </Show>
+                                  <Show when={mediaUrlOf(anime)} fallback={titleOf(anime)}>
+                                    <Link href={mediaUrlOf(anime)}>{titleOf(anime)}</Link>
+                                  </Show>
+                                </h3>
+                                <BulletList>
+                                  <li>{formatMediaFormat(anime.format)}</li>
+                                  <li>{[capitalize(anime.season), anime.year].filter(Boolean).join(" ")}</li>
+                                </BulletList>
+                              </div>
+                              <For each={visibleThemes().get(anime)}>{({ theme, credits }) => (
+                                <ThemeCard
+                                  theme={theme}
+                                  href={"https://animethemes.moe/anime/" + anime.slug + "/" + theme.slug}
+                                  mainArtist={artistData()?.slug}
+                                  credits={credits}
+                                  playingLink={themePlayerTrack()?.video.link}
+                                  onPlay={video => play(theme, video)}
+                                />
+                              )}</For>
+                            </div>
+                          </li>
+                        )}</For>
+                      </ol>
+                    </Match>
+                    <Match when={artistPageCardStyle() === "cards"}>
+                      <VirtualGrid each={mediaAnimes().shown}>{anime => (
+                        <MediaCard media={mediaOf(anime)} modified={mediaData()?.modified} coverFadeIn showScore showStatus showHaltedStatus showAdult quickActions fetchListEntry hoverCard />
+                      )}</VirtualGrid>
+                    </Match>
+                    <Match when={artistPageCardStyle() === "rows"}>
+                      <VirtualList cacheKey={`artist-${params.name}`} each={mediaAnimes().shown}>{anime => (
+                        <MediaRowCard fetchListEntry media={mediaOf(anime)} modified={mediaData()?.modified} showStatus showType />
+                      )}</VirtualList>
+                    </Match>
+                  </Switch>
+                  <Show when={artistPageCardStyle() !== "themes" && mediaAnimes().missing}>
+                    <p class="empty">{mediaAnimes().missing} anime could not be found on AniList. Use the themes style to see {mediaAnimes().missing === 1 ? "it" : "them"}.</p>
+                  </Show>
                 </Show>
-              </Show>
-            </section>
-          </Match>
-          <Match when={artistLoading()}>
-            <p class="empty">Loading artist</p>
-          </Match>
-          <Match when={artistData() === null}>
-            <p class="empty">Artist not found.</p>
-          </Match>
-        </Switch>
+              </section>
+            </Match>
+            <Match when={artistLoading()}>
+              <p class="empty">Loading artist</p>
+            </Match>
+            <Match when={artistData() === null}>
+              <p class="empty">Artist not found.</p>
+            </Match>
+          </Switch>
+        </div>
       </div>
     </ErrorBoundary>
   );

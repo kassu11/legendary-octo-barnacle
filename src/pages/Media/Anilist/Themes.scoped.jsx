@@ -10,6 +10,7 @@ import { createCleanUpAbortController } from "@/utils/abortUtils.js";
 import { historyNavigation, setThemePlayerTrack, themePlayerTrack } from "@/state/globalState.js";
 import "./Themes.scoped.css";
 import { createPageLoading } from "@/state/pageHeight";
+import { PageMessage } from "@/components/PageMessage.scoped.jsx";
 
 const groupTitles = { OP: "Openings", ED: "Endings", IN: "Insert songs" };
 
@@ -42,10 +43,10 @@ export function ThemesPreview(props) {
   });
 
   return (
-    <ErrorBoundary fallback="Themes preview error">
+    <ErrorBoundary fallback={<PageMessage>Themes preview error</PageMessage>}>
       <Show when={themeData()?.themes.length}>
         <section class="themes-preview">
-          <SectionHeader subNavigation href={props.href} title="Themes" />
+          <SectionHeader scoped class="section-header" subNavigation href={props.href} title="Themes" />
           <GridReelAutoFill scoped class="grid-reel-auto-fill">
             <For each={themeData().themes}>{theme => (
               <A scoped class="theme-card" href={props.href + "?theme=" + encodeURIComponent(theme.slug) + "#" + encodeURIComponent(theme.slug)}>
@@ -129,7 +130,7 @@ export function MediaInfoThemes() {
   };
 
   return (
-    <ErrorBoundary fallback="Themes page error">
+    <ErrorBoundary fallback={<PageMessage>Themes page error</PageMessage>}>
       <div class="themes-page">
         <Switch>
           <Match when={groups().length}>
