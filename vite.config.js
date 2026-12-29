@@ -69,7 +69,13 @@ export default defineConfig({
   base: __BASE__ + (branch !== "main" ? "/branches/" + branch : ""),
   build: {
     chunkSizeWarningLimit: 1000,
-    cssTarget: ["es2024"]
+    target: "es2024",
+    minify: "terser",
+    // Sequences and inlined variables make the raw size smaller, but the gzip size larger
+    terserOptions: {
+      ecma: 2020,
+      compress: { passes: 2, sequences: false, reduce_vars: false },
+    },
   },
   css: {
     devSourcemap: true,

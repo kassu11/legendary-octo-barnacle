@@ -1,4 +1,4 @@
-import { createHash } from "crypto";
+const scopeIds = new Map();
 
 export default function solidJsScopedStyling() {
   return {
@@ -294,13 +294,13 @@ export const transform = (src, id, warn = console.warn) => {
 };
 
 // Replace the "--scoped" prefix of css variable names with the file hash
-// --scoped-color becomes --9f86d081-color
+// --scoped-color becomes --_5k-color
 const scopeCssVariables = (src, hash) => src.replace(/(?<![\w-])--scoped/g, `--${hash}`);
 
 // Replace the root marker attribute with a file specific attribute
-// <div data-scope-root> becomes <div data-k-9f86d081-root> and [data-scope-root] becomes [data-k-9f86d081-root]
+// <div data-scope-root> becomes <div _5k_> and [data-scope-root] becomes [_5k_]
 // The class of the root stays free to be replaced by the parent, and the parent's CSS can't reach the child's root marker
-const scopeRootMarker = (src, marker, hash) => src.replaceAll(marker, marker.replace("data-scope-root", `data-k-${hash}-root`));
+const scopeRootMarker = (src, marker, hash) => src.replaceAll(marker, marker.replace("data-scope-root", `${hash}_`));
 
 const lineNumber = (src, index) => src.substring(0, index).split("\n").length;
 
@@ -320,8 +320,11 @@ const equalsforwards = (string, string2, index) => {
 
 const removeFileType = filePath => filePath.replace(/\.[^.]+$/, "");
 
-function hashString(filePath) {
-  return createHash("sha256").update(filePath).digest("hex").substring(0, 8);
+// Every file gets the next free number, so two files can't share an id
+// The ids are only stable while the process runs
+function scopeIdFromPath(filePath) {
+  if (!scopeIds.has(filePath)) scopeIds.set(filePath, "_" + scopeIds.size.toString(36));
+  return scopeIds.get(filePath);
 }
 
 function localDataAttributeFromHash(hash) {
@@ -329,9 +332,7 @@ function localDataAttributeFromHash(hash) {
   //   return "data-vite-dev-path=\"" + hash + "\"";
   // }
 
-  // First remove .jsx .tsx etc.
-  // Then remove .scoped
-  return "data-k-" + hash;
+  return hash;
 }
 
 function localHashFromFilePath(filePath) {
@@ -341,5 +342,5 @@ function localHashFromFilePath(filePath) {
 
   // First remove .jsx .tsx etc.
   // Then remove .scoped
-  return hashString(removeFileType(removeFileType(filePath)));
+  return scopeIdFromPath(removeFileType(removeFileType(filePath)));
 }
