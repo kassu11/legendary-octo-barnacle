@@ -33,7 +33,8 @@
 
         /* The users of a narrow card are below the cover, and more than four users scroll inside the card */
         @container (width < 32rem) {
-          --wide-row-height: calc(13.5rem + min(var(--compared-users), 4) * 2.5rem);
+          /* Keep 2.5rem first. The build changes "* 2.5rem" to "/ .4rem", which is invalid CSS */
+          --wide-row-height: calc(13.5rem + 2.5rem * min(var(--compared-users), 4));
         }
 
         &.loading {
