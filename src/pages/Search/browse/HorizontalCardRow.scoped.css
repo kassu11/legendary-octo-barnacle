@@ -17,7 +17,7 @@
     overflow-y: clip;
     scrollbar-width: none;
 
-    @media (width <= 48em) {
+    @media (width <= 70em) {
       --spill-ratio: .05;
     }
 
