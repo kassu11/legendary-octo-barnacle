@@ -52,7 +52,7 @@ export function StatsSearchControls(props) {
   const activeFilterCount = createMemo(() => activeQueries().filter(activeQuery => activeQuery.clearable).length);
 
   return (
-    <div class="stats-search-controls" classList={{ empty: isMobilLarge() && !activeQueries().length }}>
+    <>
       <Switch>
         <Match when={props.noFilters && isMobilLarge()}>
           <MobileSearchBar scrollTarget={props.scrollTarget} focusShortcut />
@@ -74,8 +74,8 @@ export function StatsSearchControls(props) {
           </DesktopFilters>
         </Match>
       </Switch>
-      <ActiveQueries activeQueries={activeQueries()} singleRow={isMobilLarge()} />
-    </div>
+      <ActiveQueries activeQueries={activeQueries()} singleRow={isMobilLarge()} fullBleed={isMobilLarge()} />
+    </>
   );
 
   function Filters() {

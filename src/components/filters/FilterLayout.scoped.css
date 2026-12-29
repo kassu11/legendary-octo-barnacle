@@ -158,7 +158,6 @@
     background-color: color-mix(in oklab, var(--bg-dark), transparent 10%);
     border-top: 1px solid color-mix(in oklab, var(--text) 8%, transparent);
     backdrop-filter: blur(16px);
-    box-shadow: 0 -4px 16px var(--shadow-light);
 
     .search-input {
       flex-grow: 1;
@@ -242,6 +241,7 @@
   }
 
   .modal-content {
+    --select-padding: .35em .5em;
     display: grid;
     gap: 24px;
     padding: 16px;
