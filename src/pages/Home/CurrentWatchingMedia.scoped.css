@@ -3,11 +3,11 @@
     display: grid;
     gap: 16px;
     min-width: 0;
-    grid-column: 1 / -1;
+    grid-column: body;
 
-    @media (width >= 40em) {
-      --bleed-padding: 0px;
-      grid-column: body;
+    @media (width < 40em) {
+      --bleed-padding: var(--page-padding);
+      grid-column: full;
     }
 
     section {

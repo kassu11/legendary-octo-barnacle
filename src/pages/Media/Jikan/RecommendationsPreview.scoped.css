@@ -1,6 +1,6 @@
 @layer layout {
   .recommendations-preview {
-    grid-column: 1 / -1;
+    grid-column: full;
     min-width: 0;
 
     .section-header {

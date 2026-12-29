@@ -1,6 +1,6 @@
 @layer layout {
   .section-header {
-    padding-inline: var(--bleed-padding);
+    padding-inline: var(--page-gutter);
   }
 
   .grid-reel-auto-fill {
@@ -11,7 +11,7 @@
     --spill-ratio: 0;
     /* Fits 7 columns at the full browse page width */
     --column-width: 10rem;
-    --padding-inline: var(--bleed-padding);
+    --padding-inline: var(--page-gutter);
     --gap: 16px;
     --line-clamp: 2;
     overflow-y: clip;

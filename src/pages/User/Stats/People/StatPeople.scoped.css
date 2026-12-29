@@ -1,6 +1,6 @@
 @layer layout {
   .people-container {
-    grid-column: 1 / -1;
+    grid-column: full;
     display: grid;
     grid-template-columns: subgrid;
 
@@ -29,7 +29,7 @@
 
     .people {
       transition: opacity .2s;
-      grid-column: 1 / -1;
+      grid-column: full;
       display: grid;
       grid-template-columns: subgrid;
       row-gap: 1rem;
@@ -43,7 +43,7 @@
         gap: 8px;
 
         @media (width < 40em) {
-          grid-column: 1 / -1;
+          grid-column: full;
           display: grid;
           grid-template-columns: subgrid;
           gap: 8px 0;
@@ -64,11 +64,11 @@
           min-width: 0;
 
           @media (width < 40em) {
-            grid-column: 1 / -1;
+            grid-column: full;
             display: grid;
             grid-auto-columns: max-content;
             grid-auto-flow: column;
-            padding-inline: var(--bleed-padding);
+            padding-inline: var(--page-padding);
             overflow-x: auto;
             scrollbar-width: none;
           }

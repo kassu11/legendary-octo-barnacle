@@ -9,7 +9,7 @@
     scrollbar-color: transparent var(--scoped-footer);
 
     @media (width < 40em) {
-      grid-column: 1 / -1;
+      grid-column: full;
       border-radius: 0;
     }
 
@@ -27,7 +27,7 @@
     padding: 12px 12px 0;
 
     @media (width < 40em) {
-      padding-inline: var(--bleed-padding);
+      padding-inline: var(--page-padding);
     }
   }
 }

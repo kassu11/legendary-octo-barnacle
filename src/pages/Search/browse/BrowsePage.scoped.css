@@ -1,6 +1,6 @@
 @layer layout {
   .browse-page {
-    grid-column: 1 / -1;
+    grid-column: full;
     display: grid;
     gap: 16px;
     margin-bottom: 6rem;

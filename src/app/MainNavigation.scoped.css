@@ -3,6 +3,8 @@
     /* Shared with the components inside src/app/navigation */
     --nav-accent: linear-gradient(135deg, var(--crimson-400), var(--red-400));
 
+    display: grid;
+    grid-template-columns: var(--page-columns);
     position: sticky;
     top: 0;
     z-index: 100;
@@ -22,8 +24,7 @@
       align-items: center;
       gap: 24px;
       height: 100%;
-      width: min(var(--page-width), 100% - 16px);
-      margin-inline: auto;
+      grid-column: body;
 
       @media (width < 640px) {
         gap: 8px;

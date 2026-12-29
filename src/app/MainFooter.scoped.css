@@ -1,7 +1,9 @@
 @layer layout {
   .main-footer {
+    display: grid;
+    grid-template-columns: var(--page-columns);
     margin-top: 32px;
-    padding: 32px 8px 16px;
+    padding-block: 32px 16px;
     background-color: var(--shadow-light);
     /* For example search bar adds padding to body, this makes sure the footer color fills to the bottom */
     box-shadow: 0 200px var(--shadow-light);
@@ -12,9 +14,7 @@
       display: grid;
       grid-template-columns: 2fr repeat(3, 1fr);
       gap: 32px;
-      width: min(100% - 16px, 80rem);
-      margin-inline: auto;
-      padding: 0 32px;
+      grid-column: body;
     }
 
     .name, .title {
@@ -71,7 +71,6 @@
   @media (width < 48rem) {
     .main-footer .content {
       grid-template-columns: repeat(2, 1fr);
-      padding: 0;
 
       .about {
         grid-column: 1 / -1;

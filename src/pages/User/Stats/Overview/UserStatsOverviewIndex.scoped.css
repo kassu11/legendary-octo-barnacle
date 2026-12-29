@@ -1,6 +1,6 @@
 @layer layout {
   .overview-container {
-    grid-column: 1 / -1;
+    grid-column: full;
     display: grid;
     grid-template-columns: subgrid;
 
@@ -30,7 +30,7 @@
 
   .overview {
     transition: opacity .2s;
-    grid-column: 1 / -1;
+    grid-column: full;
     display: grid;
     grid-template-columns: subgrid;
     row-gap: 2rem;

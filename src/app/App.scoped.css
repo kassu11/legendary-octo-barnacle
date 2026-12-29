@@ -1,10 +1,7 @@
 @layer layout {
   #page-content {
     display: grid;
-    grid-template-columns:
-      minmax(var(--page-padding), 1fr)
-      [body-start] minmax(0, var(--page-width)) [body-end]
-      minmax(var(--page-padding), 1fr);
+    grid-template-columns: var(--page-columns);
     align-content: start;
     min-height: max(100vh, var(--kept-page-height, 0px));
   }

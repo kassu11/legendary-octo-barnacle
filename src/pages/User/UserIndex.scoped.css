@@ -7,7 +7,7 @@
     --scoped-avatar-width: 8rem;
     --user-page-scroll-margin: calc(var(--scoped-navigation-height) + var(--scoped-row-gap));
     --user-color: oklch(from var(--user-profile-color, var(--light-blue-400)) clamp(.6, l, .8) c h);
-    grid-column: 1 / -1;
+    grid-column: full;
     display: grid;
     grid-template-columns: subgrid;
     grid-template-rows: auto auto auto 1fr;
@@ -31,7 +31,7 @@
     }
 
     .banner {
-      grid-column: 1 / -1;
+      grid-column: full;
       position: relative;
       height: var(--scoped-banner-height);
       background:
@@ -239,7 +239,7 @@
     }
 
     .navigation {
-      grid-column: 1 / -1;
+      grid-column: full;
       position: sticky;
       top: 0;
       z-index: 2;
@@ -256,7 +256,7 @@
     }
 
     .view {
-      grid-column: 1 / -1;
+      grid-column: full;
       display: grid;
       grid-template-columns: subgrid;
       align-content: start;

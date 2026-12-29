@@ -1,6 +1,6 @@
 @layer layout {
   .staff-page {
-    grid-column: 1 / -1;
+    grid-column: full;
     display: grid;
     grid-template-columns: subgrid;
 
@@ -90,7 +90,7 @@
     }
 
     .mobile-active-queries {
-      grid-column: 1 / -1;
+      grid-column: full;
       display: grid;
       grid-template-columns: subgrid;
       margin-bottom: 1rem;

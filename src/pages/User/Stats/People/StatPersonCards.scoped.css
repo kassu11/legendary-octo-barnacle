@@ -1,7 +1,7 @@
 @layer layout {
   [data-scope-root] {
     container-type: inline-size;
-    grid-column: 1 / -1;
+    grid-column: full;
 
     .grid-reel-auto-fill {
       --column-width: 5.25rem;

@@ -3,7 +3,7 @@
     container: group-item / inline-size;
     display: grid;
     --bleed-padding: 12px;
-    grid-template-columns: var(--bleed-padding) [body-start] minmax(0, 1fr) [body-end] var(--bleed-padding);
+    grid-template-columns: [full-start] var(--bleed-padding) [body-start] minmax(0, 1fr) [body-end] var(--bleed-padding) [full-end];
     align-content: start;
     row-gap: 12px;
     padding-block: 12px;

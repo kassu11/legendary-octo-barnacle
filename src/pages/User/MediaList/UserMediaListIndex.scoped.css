@@ -1,6 +1,6 @@
 @layer layout {
   .user-profile-media-list-body {
-    grid-column: 1 / -1;
+    grid-column: full;
     display: grid;
     grid-template-columns: subgrid;
     row-gap: 8px;

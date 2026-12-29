@@ -1,6 +1,5 @@
 @layer layout {
   .user-profile-overview-body {
-    --bleed-padding: 0px;
     grid-column: body;
     display: grid;
     grid-template-columns: minmax(min(28rem, 100%), 2fr) minmax(0, 3fr);
@@ -10,7 +9,7 @@
 
     @media (width < 65em) {
       --bleed-padding: var(--page-padding);
-      grid-column: 1 / -1;
+      grid-column: full;
       grid-template-columns: subgrid;
       gap: 1.5rem 0;
     }
@@ -64,7 +63,7 @@
         }
 
         @media (width < 65em) {
-          grid-column: 1 / -1;
+          grid-column: full;
           order: 1;
         }
       }

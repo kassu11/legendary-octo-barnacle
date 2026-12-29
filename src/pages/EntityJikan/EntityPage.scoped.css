@@ -1,6 +1,6 @@
 @layer layout {
   .entity-page {
-    grid-column: 1 / -1;
+    grid-column: full;
     display: grid;
     grid-template-columns: subgrid;
 

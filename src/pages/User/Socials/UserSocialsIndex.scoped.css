@@ -1,19 +1,19 @@
 @layer layout {
   .user-profile-socials {
     scroll-margin-top: var(--user-page-scroll-margin);
-    grid-column: 1 / -1;
+    grid-column: full;
     display: grid;
     grid-template-columns: subgrid;
     row-gap: 1rem;
 
     .social-types {
-      grid-column: 1 / -1;
+      grid-column: full;
 
       ul {
         display: flex;
         gap: 6px;
-        padding: 0 var(--bleed-padding);
-        scroll-padding-inline: var(--bleed-padding);
+        padding: 0 var(--page-gutter);
+        scroll-padding-inline: var(--page-gutter);
         list-style: none;
         overflow-x: auto;
         scrollbar-width: none;

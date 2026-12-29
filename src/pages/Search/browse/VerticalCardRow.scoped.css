@@ -4,7 +4,7 @@
     gap: 16px;
 
     .section-header {
-      padding-inline: var(--bleed-padding);
+      padding-inline: var(--page-gutter);
     }
 
     .vertical-search-card-row {
@@ -13,7 +13,7 @@
       gap: 16px;
       /* Row cards switch to their narrow layout by this container */
       container-type: inline-size;
-      padding-inline: var(--bleed-padding);
+      padding-inline: var(--page-gutter);
 
       .vertical-search-card {
         display: grid;

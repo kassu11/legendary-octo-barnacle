@@ -1,6 +1,6 @@
 @layer layout {
   .media-banner {
-    grid-column: 1 / -1;
+    grid-column: full;
     --media-page-banner-height: 18rem;
 
     @media (width < 50em) {
@@ -10,14 +10,15 @@
 
   .media-page {
     --scoped-overlap: 8rem;
-    --bleed-padding: 0px;
+    --scoped-sidebar-width: 14rem;
+    --scoped-sidebar-gap: 2rem;
     position: relative;
-    grid-column: 1 / -1;
+    grid-column: full;
     display: grid;
     grid-template-columns:
-      minmax(var(--page-padding), 1fr)
-      [body-start] 14rem 2rem minmax(0, calc(var(--page-width) - 16rem)) [body-end]
-      minmax(var(--page-padding), 1fr);
+      [full-start] var(--page-gutter)
+      [body-start] var(--scoped-sidebar-width) var(--scoped-sidebar-gap) minmax(0, 1fr) [body-end]
+      var(--page-gutter) [full-end];
     grid-template-rows: auto auto auto auto 1fr;
     grid-template-areas:
       "lpad side . title       rpad"
@@ -33,7 +34,8 @@
     @media (width < 50em) {
       --scoped-overlap: 4.5rem;
       --bleed-padding: var(--page-padding);
-      grid-template-columns: var(--page-padding) [body-start] 7.5rem .75rem minmax(0, 1fr) [body-end] var(--page-padding);
+      --scoped-sidebar-width: 7.5rem;
+      --scoped-sidebar-gap: .75rem;
       grid-template-rows: none;
       grid-template-areas:
         "lpad cover       .           title       rpad"
@@ -187,7 +189,7 @@
 
         @media (width < 50em) {
           grid-area: genres;
-          grid-column: 1 / -1;
+          grid-column: full;
         }
       }
     }
@@ -292,7 +294,7 @@
       z-index: 2;
       min-height: 2.9rem;
       background-color: var(--bg-dark);
-      grid-column: 1/-1;
+      grid-column: full;
       background-color: color-mix(in oklab, var(--bg-dark) 75%, transparent);
       backdrop-filter: blur(16px);
     }
@@ -300,14 +302,14 @@
     .view {
       grid-area: view;
       display: grid;
-      grid-template-columns: [body-start] minmax(0, 1fr) [body-end];
+      grid-template-columns: [full-start body-start] minmax(0, 1fr) [body-end full-end];
       row-gap: 1.5rem;
       align-content: start;
       min-width: 0;
       min-height: 100vh;
 
       @media (width < 50em) {
-        grid-column: 1 / -1;
+        grid-column: full;
         grid-template-columns: subgrid;
       }
     }

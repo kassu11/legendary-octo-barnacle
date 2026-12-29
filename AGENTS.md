@@ -54,11 +54,11 @@ CSS cascade layers are declared in `src/index.css`: `reset, base, utility, compo
 
 ### Page grid
 
-`<main id="page-content">` (`src/app/App.scoped.css`) is a grid with side padding columns and a `body` column in the middle. It is the only place that sets the page width.
-- Every direct child of the page grid must set `grid-column`. Without it, the child lands in the narrow left padding column. Use `grid-column: body` for normal content.
-- A page or component that bleeds to the screen edges uses `grid-column: 1 / -1; display: grid; grid-template-columns: subgrid`, and its own children use `body` or `1 / -1`. Every element between the page grid and a bleeding element must do the same. Use `row-gap` on these, not `gap`, because a column gap makes the columns narrower.
-- A page with extra columns puts them inside its `[body-start]` and `[body-end]` lines (see `src/pages/Media/Anilist/MediaAnilistIndex.scoped.css`).
-- Horizontal scrollers can't take their side padding from the grid. They use `padding-inline: var(--bleed-padding)`. A parent that isn't full width sets `--bleed-padding: 0px`, in the same rule that changes its grid.
+The page, navigation and footer share `--page-columns` from `src/index.css`. The `body` column is centered between two `--page-gutter` tracks. The `full` span includes both gutters.
+- Direct children of `#page-content` default to `grid-column: body` in the base layer. Inside subgrids, explicitly place children in `body` or `full`.
+- A full-width wrapper that passes the page grid to its children uses `grid-column: full; display: grid; grid-template-columns: subgrid`. Use `row-gap` to preserve the column spacing.
+- Pages with extra columns keep the same gutter tracks and named lines (see `src/pages/Media/Anilist/MediaAnilistIndex.scoped.css`).
+- Scrollers that always span the page use `var(--page-gutter)` for inline padding. For responsive reels, `--bleed-padding` defaults to `0px`. Set it to `var(--page-padding)` where the layout switches to full width below the page width cap.
 - Use `PageMessage` (`src/components/PageMessage.scoped.jsx`) for plain text in the page grid, such as `ErrorBoundary` fallbacks.
 - Don't use negative margins, `100vw` or unscoped selectors for page width or bleed.
 

@@ -1,6 +1,6 @@
 @layer layout {
   section {
-    grid-column: 1 / -1;
+    grid-column: full;
     display: grid;
     grid-template-columns: subgrid;
     row-gap: 8px;
@@ -14,7 +14,7 @@
       gap: 8px;
 
       @media (width < 40em) {
-        grid-column: 1 / -1;
+        grid-column: full;
         display: grid;
         grid-template-columns: subgrid;
         gap: 8px 0;
@@ -32,10 +32,10 @@
         min-width: 0;
 
         @media (width < 40em) {
-          grid-column: 1 / -1;
+          grid-column: full;
           display: grid;
           grid-template-columns: max-content;
-          padding-inline: var(--bleed-padding);
+          padding-inline: var(--page-padding);
           overflow-x: auto;
           scrollbar-width: none;
         }

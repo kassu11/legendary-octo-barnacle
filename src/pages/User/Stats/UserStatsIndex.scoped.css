@@ -1,7 +1,7 @@
 @layer layout {
   .user-profile-stats-page {
     scroll-margin-top: var(--user-page-scroll-margin);
-    grid-column: 1 / -1;
+    grid-column: full;
     display: grid;
     position: relative;
     grid-template-columns: subgrid;
@@ -15,7 +15,7 @@
       gap: 12px;
 
       @media (width < 40em) {
-        grid-column: 1 / -1;
+        grid-column: full;
         display: grid;
         grid-template-columns: subgrid;
         gap: 12px 0;
@@ -71,9 +71,9 @@
         scrollbar-width: none;
 
         @media (width < 40em) {
-          grid-column: 1 / -1;
-          padding: 0 var(--bleed-padding);
-          scroll-padding-inline: var(--bleed-padding);
+          grid-column: full;
+          padding: 0 var(--page-padding);
+          scroll-padding-inline: var(--page-padding);
         }
 
         .page-link {
@@ -103,7 +103,7 @@
 
     .content {
       scroll-margin-top: var(--user-page-scroll-margin);
-      grid-column: 1 / -1;
+      grid-column: full;
       display: grid;
       grid-template-columns: subgrid;
     }
