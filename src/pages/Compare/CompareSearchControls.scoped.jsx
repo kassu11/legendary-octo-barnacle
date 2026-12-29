@@ -11,7 +11,7 @@ import { addClearAllActiveQuery, createActiveQuery, createToggleActiveQueries, c
 import { ANIME_FORMAT_OPTIONS, COUNTRY_OPTIONS, MANGA_FORMAT_OPTIONS, RELEASE_YEAR_OPTIONS, USER_STATUS_OPTIONS } from "@/constants/filterOptions.js";
 import { translateToInternalSearchParams } from "@/api/apiTranslations.js";
 import { arrayUtils } from "@/utils/utils.js";
-import { scrollYBelowNavigation } from "@/utils/scrollUtils.js";
+import { scrollToResults } from "@/hooks/scrollToResults";
 import { useNavigateAndSearch } from "@/utils/urlUtils.js";
 import { AgeIcon, CountryIcon, EndDateIcon, FormatIcon, GenreIcon, NotesIcon, OnListIcon, PrivateIcon, ProgressIcon as TagIcon, RepeatOutlineIcon, ScoreIcon, SearchIcon, SortIcon, StartDateIcon, StatusIcon, StudioIcon, TagsIcon, TypeIcon, UsersIcon, YearIcon } from "@/assets/icons.jsx";
 import { CompareUsersSelect } from "./CompareUsersSelect.scoped.jsx";
@@ -78,7 +78,7 @@ export function CompareSearchControls(props) {
   const setSearchParams = options => {
     props.setSearchParams(options);
     // The mobile search and filters are reachable from anywhere on the page, so the results could be off the screen
-    if (isMobilLarge()) window.scrollTo(0, scrollYBelowNavigation(props.scrollTarget));
+    if (isMobilLarge()) scrollToResults(props.scrollTarget);
   };
 
   const changeType = type => {

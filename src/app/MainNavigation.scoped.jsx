@@ -3,7 +3,7 @@ import { useMatch, useResolvedPath } from "@solidjs/router";
 import "./MainNavigation.scoped.css";
 import { queries } from "@/api/api";
 import { createAnilistFetcher, sendAnilistFetcher } from "@/api/fetcherUtils";
-import { authUserData, mainNavigationHidden, setAuthUserData, setMainNavigationHidden, token2 } from "@/state/globalState";
+import { authUserData, mainNavigationHidden, mainNavigationScroll, setAuthUserData, setMainNavigationHidden, token2 } from "@/state/globalState";
 import { BookOutlineIcon, HomeIcon, SearchIcon, SettingsIcon, TvOutlineIcon } from "@/assets/icons.jsx";
 import { NavigationBrand } from "./navigation/NavigationBrand.scoped.jsx";
 import { NavigationLink } from "./navigation/NavigationLink.scoped.jsx";
@@ -17,7 +17,12 @@ export function MainNavigation() {
   let lastScrollY = window.scrollY;
 
   const onScroll = () => {
-    setMainNavigationHidden(window.scrollY > lastScrollY);
+    const scrolledUp = window.scrollY < lastScrollY;
+    // The browser moves the page up when the page gets shorter, for example when a search has fewer results
+    const pageGotShorter = scrolledUp && window.scrollY >= document.documentElement.scrollHeight - window.innerHeight - 1;
+    const keep = mainNavigationScroll.keepOnNextScroll || pageGotShorter;
+    mainNavigationScroll.keepOnNextScroll = false;
+    setMainNavigationHidden(keep ? mainNavigationHidden() : window.scrollY > lastScrollY);
     lastScrollY = window.scrollY;
   };
   window.addEventListener("scroll", onScroll, { passive: true });

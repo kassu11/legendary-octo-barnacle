@@ -3,6 +3,7 @@ import { ArrowLeftRightIcon, CloseIcon, EditIcon, FiltersIcon, GlobeIcon, Search
 import { Drawer } from "@/components/ui/Drawer.scoped.jsx";
 import { useResponsive } from "@/state/providers.js";
 import { A, useSearchParams } from "@solidjs/router";
+import { scrollToResults } from "@/hooks/scrollToResults";
 import { scrollYBelowNavigation } from "@/utils/scrollUtils.js";
 import { arrayUtils } from "@/utils/utils.js";
 import { Tooltip } from "@/components/Tooltip.scoped.jsx";
@@ -75,8 +76,7 @@ export function FilterSearchInput(props) {
     timeout = setTimeout(() => replace = false, props.debounce ?? 400);
     // The results could be off the screen, for example when using the mobile search bar
     // Only searching scrolls, so going back and forward in history keeps the scroll position
-    const targetY = scrollYBelowNavigation(props.scrollTarget);
-    if (window.scrollY > targetY) window.scrollTo(0, targetY);
+    if (window.scrollY > scrollYBelowNavigation(props.scrollTarget)) scrollToResults(props.scrollTarget);
   };
   const handleKeyDown = e => {
     // Close the mobile keyboard when search is pressed

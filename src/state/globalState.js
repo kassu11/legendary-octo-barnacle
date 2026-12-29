@@ -64,7 +64,11 @@ export const authedUserId = createRoot(() => createMemo(() => authUserData()?.da
 export const [mainLoadingCount, setMainLoadingCount] = createSignal(0);
 const [mainNavigationHiddenSignal, setMainNavigationHiddenSignal] = createSignal(false);
 export const mainNavigationHidden = mainNavigationHiddenSignal;
-export const setMainNavigationHidden = hidden => setMainNavigationHiddenSignal(hidden && window.scrollY > 200);
+// The page has an empty space for the main navigation at its top, so it can't stay hidden there
+const MAIN_NAVIGATION_HEIGHT = 48;
+export const setMainNavigationHidden = hidden => setMainNavigationHiddenSignal(wasHidden => hidden && window.scrollY > (wasHidden ? MAIN_NAVIGATION_HEIGHT : 200));
+// Set keepOnNextScroll before a scroll that should leave the main navigation visible or hidden, as it was
+export const mainNavigationScroll = { keepOnNextScroll: false };
 export const [mediaPageAnilistData, setMediaPageAnilistData] = createSignal(undefined, { equals: false });
 // The AniList media page clears its data when it is left, so the last data is kept for the MyAnimeList page of the same media
 let lastMediaPageAnilistData;

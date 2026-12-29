@@ -10,7 +10,7 @@ import { addClearAllActiveQuery, createActiveQuery, createToggleActiveQueries, c
 import { FilterSelect, SORT_REVERSE_SUFFIX } from "@/components/filters/FilterSelect.scoped.jsx";
 import { ANIME_FORMAT_OPTIONS, COUNTRY_OPTIONS, MANGA_FORMAT_OPTIONS, RELEASE_YEAR_OPTIONS, USER_STATUS_OPTIONS } from "@/constants/filterOptions.js";
 import { arrayUtils } from "@/utils/utils.js";
-import { scrollYBelowNavigation } from "@/utils/scrollUtils.js";
+import { scrollToResults } from "@/hooks/scrollToResults";
 import { AgeIcon, BehindIcon, ChartIcon, CountryIcon, EndDateIcon, FormatIcon, GenreIcon, LengthIcon, ListIcon, NotesIcon, OnListIcon, PrivateIcon, ProgressIcon as TagIcon, RepeatOutlineIcon, ScoreIcon, SearchIcon, SeasonIcon, SortIcon, StartDateIcon, StatusIcon, StudioIcon, TagsIcon, UnfinishedIcon, UsersIcon, YearIcon } from "@/assets/icons.jsx";
 import { MediaUsersSelect } from "@/components/search/inputs/MediaUsersSelect.scoped.jsx";
 import { usersMediaIds } from "@/state/globalState.js";
@@ -66,7 +66,7 @@ export function SearchControlsScoped(props) {
   const setSearchParams = options => {
     props.setSearchParams(options);
     // The mobile search and filters are reachable from anywhere on the page, so the results could be off the screen
-    if (isMobilLarge()) window.scrollTo(0, scrollYBelowNavigation(props.scrollTarget));
+    if (isMobilLarge()) scrollToResults(props.scrollTarget);
   };
 
   const lengthOptions = createMemo(() => lengthGroupNames(params.type).map(toOption));

@@ -10,7 +10,7 @@ import { token2 } from "@/state/globalState.js";
 import { useResponsive } from "@/state/providers.js";
 import { addClearAllActiveQuery, createActiveQuery, createToggleActiveQueries, createValueActiveQueries, excludableValueActiveQuery } from "@/utils/activeQueryUtils.js";
 import { capitalize, formatMediaFormat } from "@/utils/formatUtils.js";
-import { scrollYBelowNavigation } from "@/utils/scrollUtils.js";
+import { scrollToResults } from "@/hooks/scrollToResults";
 import "./ArtistSearchControls.scoped.css";
 
 const SORT_OPTIONS = [
@@ -43,7 +43,7 @@ export function ArtistSearchControls(props) {
   const setSearchParams = params => {
     setUrlSearchParams(params, { replace: true });
     // The mobile filters are reachable from anywhere on the page, so the results could be off the screen
-    if (isMobilLarge()) window.scrollTo(0, scrollYBelowNavigation(props.scrollTarget));
+    if (isMobilLarge()) scrollToResults(props.scrollTarget);
   };
 
   const activeQueries = createMemo(() => {

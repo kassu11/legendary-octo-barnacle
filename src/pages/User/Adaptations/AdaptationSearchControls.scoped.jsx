@@ -10,7 +10,7 @@ import { addClearAllActiveQuery, createActiveQuery, createToggleActiveQueries, c
 import { FilterSelect, SORT_REVERSE_SUFFIX } from "@/components/filters/FilterSelect.scoped.jsx";
 import { ANIME_FORMAT_OPTIONS, COUNTRY_OPTIONS, MANGA_FORMAT_OPTIONS, RELEASE_YEAR_OPTIONS, USER_STATUS_OPTIONS } from "@/constants/filterOptions.js";
 import { arrayUtils } from "@/utils/utils.js";
-import { scrollYBelowNavigation } from "@/utils/scrollUtils.js";
+import { scrollToResults } from "@/hooks/scrollToResults";
 import { AgeIcon, CountryIcon, FormatIcon, GenreIcon, OnListIcon, SearchIcon, SortIcon, StatusIcon, TypeIcon, YearIcon } from "@/assets/icons.jsx";
 import "./AdaptationSearchControls.scoped.css";
 import { scrollToSubNavigationOnOpen } from "@/hooks/createSubNavigationScroll";
@@ -70,7 +70,7 @@ export function AdaptationSearchControls(props) {
   const setSearchParams = options => {
     props.setSearchParams(options);
     // The mobile search and filters are reachable from anywhere on the page, so the results could be off the screen
-    if (isMobilLarge()) window.scrollTo(0, scrollYBelowNavigation(props.scrollTarget));
+    if (isMobilLarge()) scrollToResults(props.scrollTarget);
   };
 
   const changeType = type => {
