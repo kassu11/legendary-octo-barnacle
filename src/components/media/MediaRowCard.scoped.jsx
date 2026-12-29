@@ -1,6 +1,7 @@
 import { A } from "@solidjs/router";
 import { createEffect, createMemo, For, Match, on, Show, splitProps, Switch } from "solid-js";
 import { capitalize, formatMediaDuration, formatMediaFormat, formatMediaStatus, mediaUrl, numberCommas } from "@/utils/formatUtils.js";
+import { malMediaUrl } from "@/utils/malUtils.js";
 import { CheckIcon, StarIcon } from "@/assets/icons.jsx";
 import EmojiByScore from "@/components/EmojiByScore.scoped.jsx";
 import { createHover, HoverPortal } from "@/hooks/createHover";
@@ -9,7 +10,7 @@ import { MediaQuickActions } from "@/components/media/MediaQuickActions.scoped.j
 import { MediaStatusIcon } from "@/components/media/MediaStatusIcon.scoped.jsx";
 import { MediaRowCardCharacterRole } from "@/components/media/MediaRowCardCharacterRole.scoped.jsx";
 import { MediaRowCardStaffRole } from "@/components/media/MediaRowCardStaffRole.scoped.jsx";
-import { globalEdits, mediaEditNewerThan, setMediaPageAnilistData } from "@/state/globalState.js";
+import { globalEdits, mediaEditNewerThan, setMediaPageAnilistData, setMediaPageMalPreload } from "@/state/globalState.js";
 import "./MediaRowCard.scoped.css";
 
 /**
@@ -37,16 +38,17 @@ import "./MediaRowCard.scoped.css";
  * @param {boolean} [props.showType] Media type (format) above the episode, chapter and volume counts
  * @param {boolean} [props.showUserScore] Users list score in place of the media type, takes its place when both are set
  * @param {string} [props.scoreFormat] Score format of the list entry owner used by showUserScore, defaults to POINT_10_DECIMAL
+ * @param {boolean} [props.malLinks] Links go to the MyAnimeList pages. For media made with malMediaToAnilist
  * @param {boolean} [props.selectable] Card is clicked as a whole for selecting it, links and quick actions are disabled
  * @param {boolean} [props.selected] Use with selectable
  */
 export function MediaRowCard(props) {
-  const [local, scoping] = splitProps(props, ["media", "mediaListEntry", "modified", "ignoreGlobalEdits", "showStatus", "otherUsersEntry", "fetchListEntry", "afterMutation", "afterDelete", "rank", "type", "loading", "subgrid", "class", "characterRole", "voiceActorLanguages", "staffRole", "showDates", "onHoverOpen", "showProgress", "showType", "showUserScore", "scoreFormat", "selectable", "selected"]);
+  const [local, scoping] = splitProps(props, ["media", "mediaListEntry", "modified", "ignoreGlobalEdits", "showStatus", "otherUsersEntry", "fetchListEntry", "afterMutation", "afterDelete", "rank", "type", "loading", "subgrid", "class", "characterRole", "voiceActorLanguages", "staffRole", "showDates", "onHoverOpen", "showProgress", "showType", "showUserScore", "scoreFormat", "malLinks", "selectable", "selected"]);
 
   return (
     <div {...scoping} data-scope-root classList={{ "media-row-card": !local.class, [local.class]: !!local.class, "subgrid": local.subgrid, "loading": local.loading, "selectable": local.selectable, "selected": local.selected }}>
       <Show when={local.media}>
-        <MediaRowCardContent media={local.media} mediaListEntry={local.mediaListEntry} modified={local.modified} ignoreGlobalEdits={local.ignoreGlobalEdits} showStatus={local.showStatus} otherUsersEntry={local.otherUsersEntry} fetchListEntry={local.fetchListEntry} afterMutation={local.afterMutation} afterDelete={local.afterDelete} rank={local.rank} type={local.type} loading={local.loading} characterRole={local.characterRole} voiceActorLanguages={local.voiceActorLanguages} staffRole={local.staffRole} showDates={local.showDates} onHoverOpen={local.onHoverOpen} showProgress={local.showProgress} showType={local.showType} showUserScore={local.showUserScore} scoreFormat={local.scoreFormat} selectable={local.selectable} />
+        <MediaRowCardContent media={local.media} mediaListEntry={local.mediaListEntry} modified={local.modified} ignoreGlobalEdits={local.ignoreGlobalEdits} showStatus={local.showStatus} otherUsersEntry={local.otherUsersEntry} fetchListEntry={local.fetchListEntry} afterMutation={local.afterMutation} afterDelete={local.afterDelete} rank={local.rank} type={local.type} loading={local.loading} characterRole={local.characterRole} voiceActorLanguages={local.voiceActorLanguages} staffRole={local.staffRole} showDates={local.showDates} onHoverOpen={local.onHoverOpen} showProgress={local.showProgress} showType={local.showType} showUserScore={local.showUserScore} scoreFormat={local.scoreFormat} malLinks={local.malLinks} selectable={local.selectable} />
       </Show>
     </div>
   );
@@ -87,8 +89,11 @@ function MediaRowCardContent(props) {
   const quickActionsAfterMutation = () => props.otherUsersEntry ? undefined : props.afterMutation;
   const quickActionsAfterDelete = () => props.otherUsersEntry ? undefined : props.afterDelete;
 
+  const mediaHref = () => props.malLinks ? malMediaUrl(props.media) : mediaUrl(props.media);
+
   const handleClick = () => {
-    setMediaPageAnilistData({ data: { data: { Media: props.media } } });
+    if (props.malLinks) setMediaPageMalPreload(props.media);
+    else setMediaPageAnilistData({ data: { data: { Media: props.media } } });
   };
 
   return (
@@ -109,7 +114,7 @@ function MediaRowCardContent(props) {
           <img src={props.media.coverImage?.large} class="cover" alt="Cover." />
         </div>
         <div class="content clamp">
-          <A scoped href={mediaUrl(props.media)} class="title line-clamp" onClick={handleClick}>
+          <A scoped href={mediaHref()} class="title line-clamp" onClick={handleClick}>
             <Show when={status()}>
               <span class="status-icon">
                 <MediaStatusIcon status={status()} />
@@ -128,7 +133,7 @@ function MediaRowCardContent(props) {
             <MediaRowCardCharacterRole edge={props.characterRole} languages={props.voiceActorLanguages} media={props.media} />
           </Show>
           <Show when={props.staffRole}>
-            <MediaRowCardStaffRole role={props.staffRole} media={props.media} />
+            <MediaRowCardStaffRole role={props.staffRole} media={props.media} malLinks={props.malLinks} />
           </Show>
         </div>
         <div class="info">
@@ -212,7 +217,7 @@ function MediaRowCardContent(props) {
             <p>{formatMediaStatus(props.media.status)}</p>
           </div>
         </div>
-        <Show when={hover.isActionsOpen() && !props.selectable}>
+        <Show when={hover.isActionsOpen() && !props.selectable && props.media.id}>
           <div class="quick-actions">
             <MediaQuickActions horizontal media={props.media} mediaListEntry={quickActionsEntry()} status={quickActionsEntry()?.status} fetchListEntry={props.fetchListEntry} afterMutation={quickActionsAfterMutation()} afterDelete={quickActionsAfterDelete()} />
           </div>

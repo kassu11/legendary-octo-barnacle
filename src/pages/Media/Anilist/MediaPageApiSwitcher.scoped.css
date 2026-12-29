@@ -1,45 +1,90 @@
 @layer component {
   .api-switcher {
     display: flex;
-    flex-wrap: wrap;
     gap: 8px;
 
     @media (width < 50em) {
       flex: 2 1 auto;
     }
 
-    a {
+    nav {
+      display: grid;
+      flex: 1;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 8px;
+      background-color: var(--bg);
+
+      @media (width < 50em) {
+        border-radius: 999px;
+      }
+    }
+
+    .view {
       display: flex;
-      flex: 1 0 auto;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 6px 10px;
-      border-radius: 8px;
-      background-color: var(--bg);
-      color: var(--text);
+      padding: 4px 8px;
+      border-radius: 5px;
+      color: var(--text-muted);
       font-size: var(--fs-300);
       font-weight: 600;
       white-space: nowrap;
       text-decoration: none;
-      transition: background-color .15s;
+      transition: background-color .15s, color .15s;
 
       @media (width < 50em) {
         border-radius: 999px;
       }
 
-      &:hover, &:focus-visible {
+      &:is(a):is(:hover, :focus-visible) {
         background-color: var(--bg-light);
+        color: var(--text);
+      }
+
+      &.selected {
+        background-color: color-mix(in oklab, var(--light-blue-400), var(--bg) 55%);
+        color: white;
+      }
+
+      &.unavailable {
+        opacity: .4;
+      }
+
+      .anilist-logo {
+        flex: none;
+        height: 1rem;
+      }
+
+      .mal-logo {
+        flex: none;
+        height: .9rem;
+      }
+    }
+
+    .external {
+      display: grid;
+      flex: none;
+      place-items: center;
+      padding-inline: 10px;
+      border-radius: 8px;
+      background-color: var(--bg);
+      color: var(--text-muted);
+      transition: background-color .15s, color .15s;
+
+      @media (width < 50em) {
+        border-radius: 999px;
+      }
+
+      &:is(:hover, :focus-visible) {
+        background-color: var(--bg-light);
+        color: var(--text);
       }
 
       svg {
-        flex: none;
-        height: 1.25rem;
-      }
-
-      .external-icon {
-        height: .8rem;
-        color: var(--text-muted);
+        height: .9rem;
       }
     }
   }

@@ -1,5 +1,6 @@
 @layer component {
   .media-status-progress {
+    --scoped-missing-pattern: repeating-linear-gradient(-45deg, oklab(.5 0 0) 0 3px, oklab(.38 0 0) 3px 6px);
     margin-bottom: 1rem;
 
     .bar {
@@ -11,6 +12,10 @@
 
       .segment {
         background-color: var(--status-color);
+
+        &.missing {
+          background: var(--scoped-missing-pattern);
+        }
       }
     }
 
@@ -28,6 +33,13 @@
         display: flex;
         align-items: center;
         gap: 6px;
+
+        .missing-swatch {
+          width: 1em;
+          height: 1em;
+          border-radius: 3px;
+          background: var(--scoped-missing-pattern);
+        }
 
         .status-label {
           @media (width < 50em) {

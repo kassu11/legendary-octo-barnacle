@@ -1,0 +1,69 @@
+.character-container {
+  .characters {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+    gap: 8px;
+    margin-top: 12px;
+    padding: 0;
+    list-style: none;
+
+    .character {
+      background-color: var(--bg);
+      border-radius: 8px;
+      box-shadow: 0 3px 8px #00000030;
+      overflow: clip;
+      transition: background-color .2s;
+      display: flex;
+      gap: .5rem;
+      color: var(--text);
+      overflow-wrap: anywhere;
+
+      &:is(:hover, :focus-within) {
+        background-color: var(--bg-light);
+      }
+
+      &.loader {
+        min-height: 5rem;
+        pointer-events: none;
+      }
+
+      .character-left, .character-right {
+        width: 100%;
+        min-width: 0;
+        color: inherit;
+        text-decoration: none;
+        outline-offset: -2px;
+        display: grid;
+        gap: .5rem;
+
+        img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          aspect-ratio: 3.5/5;
+        }
+
+        .content {
+          padding-block: .5rem;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+
+          p:last-child {
+            color: var(--text-muted);
+            font-size: var(--fs-300);
+          }
+        }
+      }
+
+      .character-left {
+        grid-template-columns: 3.5rem minmax(0, 1fr);
+      }
+
+      .character-right {
+        grid-template-columns: minmax(0, 1fr) 3.5rem;
+        text-align: right;
+      }
+    }
+  }
+}

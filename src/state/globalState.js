@@ -1,4 +1,4 @@
-import { batch, createEffect, createMemo, createRoot, createSignal, untrack } from "solid-js";
+import { batch, createEffect, createMemo, createRenderEffect, createRoot, createSignal, untrack } from "solid-js";
 import { createLocalStorageBooleanSignal, createLocalStorageJsonSignal, createLocalStorageSignal } from "@/utils/localStorageUtils";
 import { deleteIndexDBValue, setIndexedDBValue } from "@/utils/indexedDBUtils";
 import { createOneTimeSessionStorageJsonSignal, createOneTimeSessionStorageSignal, getOrInsertSessionStorageInt, getSessionStorageJson, setSessionStorageJson } from "@/utils/sessionStorageUtils";
@@ -14,8 +14,6 @@ sessionStorage.removeItem("LOB-reloaded");
 const pageLoadType = performance.getEntriesByType("navigation")[0]?.type;
 export const [historyNavigation, setHistoryNavigation] = createSignal(pageLoadType === "reload" || pageLoadType === "back_forward");
 window.addEventListener("popstate", () => setHistoryNavigation(true));
-
-export const [mediaWithMalId, storeMediaWithMalId] = createStore({});
 
 // Markdown shows AniList links as cards that read this store. The entries are empty while they are loading, and undefined when they aren't found
 export const [linkedEntries, storeLinkedEntries] = createStore({ media: {}, character: {}, staff: {}, studio: {} });
@@ -68,6 +66,12 @@ const [mainNavigationHiddenSignal, setMainNavigationHiddenSignal] = createSignal
 export const mainNavigationHidden = mainNavigationHiddenSignal;
 export const setMainNavigationHidden = hidden => setMainNavigationHiddenSignal(hidden && window.scrollY > 200);
 export const [mediaPageAnilistData, setMediaPageAnilistData] = createSignal(undefined, { equals: false });
+// The AniList media page clears its data when it is left, so the last data is kept for the MyAnimeList page of the same media
+let lastMediaPageAnilistData;
+createRoot(() => createRenderEffect(() => lastMediaPageAnilistData = mediaPageAnilistData() ?? lastMediaPageAnilistData));
+export const getLastMediaPageAnilistData = () => lastMediaPageAnilistData;
+// Media made with malMediaToAnilist. Links to the MyAnimeList media page set it, so the page shows it before its own data has loaded
+export const [mediaPageMalPreload, setMediaPageMalPreload] = createSignal();
 
 // "none", "format", "season" or "year"
 export const [searchPageGroupBy, setSearchPageGroupBy] = createLocalStorageSignal("LOB-group-by", "none");

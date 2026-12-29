@@ -132,7 +132,7 @@ export function SearchPage() {
 
             <Show when={isMobilLarge()}>
               <div class="mobile-active-queries">
-                <SearchActiveQueries singleRow cardStyleToggle={!pageTitle()} />
+                <SearchActiveQueries singleRow fullBleed cardStyleToggle={!pageTitle()} />
               </div>
             </Show>
 

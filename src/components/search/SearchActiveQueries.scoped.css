@@ -28,5 +28,19 @@
         clip-path: inset(0 0 0 -32px);
       }
     }
+
+    /* The queries start from the edge of the page, and the toolbar stays inside the side margin */
+    &.full-bleed {
+      grid-column: 1 / -1;
+
+      .queries {
+        display: grid;
+        grid-template-columns: 8px minmax(0, 1fr) 0;
+      }
+
+      .toolbar {
+        margin-right: 8px;
+      }
+    }
   }
 }

@@ -24,10 +24,15 @@ import { Studio as AnilistStudio } from "./pages/Studio/StudioIndex.scoped.jsx";
 import { ActivityPage } from "./pages/Activity/ActivityIndex.scoped.jsx";
 import ComparePage from "./pages/Compare/CompareIndex.scoped.jsx";
 import { MediaInfoHomeJikan, MediaInfoWrapperJikan } from "./pages/Media/Jikan/MediaJikanIndex.scoped.jsx";
-import { MediaInfoCharactersJikan } from "./pages/Media/Jikan/MediaJikanCharactersIndex.scoped.jsx";
-import { MediaInfoStaffJikan } from "./pages/Media/Jikan/MediaJikanStaffIndex.scoped.jsx";
-import { CharacterJikanScoped } from "./pages/CharacterJikan/CharacterJikanIndex.scoped.jsx";
-import { StaffJikan } from "./pages/StaffJikan/StaffJikanIndex.scoped.jsx";
+import { MediaInfoCharactersJikan, MediaInfoStaffJikan } from "./pages/Media/Jikan/Entities.scoped.jsx";
+import { MediaInfoRelationsJikan } from "./pages/Media/Jikan/Relations.scoped.jsx";
+import { MediaInfoRecommendationsJikan } from "./pages/Media/Jikan/Recommendations.scoped.jsx";
+import { MediaInfoEpisodesJikan } from "./pages/Media/Jikan/Episodes.scoped.jsx";
+import { MediaInfoThemesJikan } from "./pages/Media/Jikan/Themes.scoped.jsx";
+import { MediaInfoFriendsJikan } from "./pages/Media/Jikan/FriendsJikan.jsx";
+import { CharacterJikan } from "./pages/EntityJikan/CharacterJikan.jsx";
+import { StaffJikan } from "./pages/EntityJikan/StaffJikan.jsx";
+import { StudioJikan } from "./pages/EntityJikan/StudioJikan.jsx";
 import { Overview } from "./pages/User/Overview/UserOverviewIndex.scoped.jsx";
 import { UserMediaList } from "./pages/User/MediaList/UserMediaListIndex.scoped.jsx";
 import { IndexFavouriteScoped } from "./pages/User/Favourites/UserFavouritesIndex.scoped.jsx";
@@ -87,9 +92,9 @@ render(
               <Route path="/" matchFilters={{ ...idFilter, sub: "studio" }} component={AnilistStudio} />
             </Route>
             <Route path="/:sub/:id/:name?" matchFilters={{ api: "mal" }}>
-              <Route path="/" matchFilters={{ ...idFilter, sub: "character" }} component={CharacterJikanScoped} />
+              <Route path="/" matchFilters={{ ...idFilter, sub: "character" }} component={CharacterJikan} />
               <Route path="/" matchFilters={{ ...idFilter, sub: "staff" }} component={StaffJikan} />
-              {/* <Route path="/" matchFilters={{ ...idFilter, sub: "studio" }} component={Studio} /> */}
+              <Route path="/" matchFilters={{ ...idFilter, sub: "studio" }} component={StudioJikan} />
             </Route>
           </Route>
           <Route path="/:type/:id/:name?" matchFilters={{ ...idFilter, type: ["anime", "manga"] }} component={MediaPageRedirect} />
@@ -115,7 +120,12 @@ render(
               <Route path="/" matchFilters={{ type: ["anime", "manga"] }} component={MediaInfoHomeJikan} />
               <Route path="/:sub">
                 <Route path="/" matchFilters={{ sub: "characters", type: ["anime", "manga"] }} component={MediaInfoCharactersJikan} />
-                <Route path="/" matchFilters={{ sub: "staff", type: "anime" }} component={MediaInfoStaffJikan} />
+                <Route path="/" matchFilters={{ sub: "staff", type: ["anime", "manga"] }} component={MediaInfoStaffJikan} />
+                <Route path="/" matchFilters={{ sub: "relations", type: ["anime", "manga"] }} component={MediaInfoRelationsJikan} />
+                <Route path="/" matchFilters={{ sub: "recommendations", type: ["anime", "manga"] }} component={MediaInfoRecommendationsJikan} />
+                <Route path="/" matchFilters={{ sub: "friends", type: ["anime", "manga"] }} component={MediaInfoFriendsJikan} />
+                <Route path="/" matchFilters={{ sub: "episodes", type: "anime" }} component={MediaInfoEpisodesJikan} />
+                <Route path="/" matchFilters={{ sub: "themes", type: "anime" }} component={MediaInfoThemesJikan} />
               </Route>
             </Route>
           </Route>

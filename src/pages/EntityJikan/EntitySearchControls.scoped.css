@@ -1,0 +1,32 @@
+@layer layout {
+  .entity-search-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    margin: 8px auto 16px;
+    width: min(100% - 64px, var(--page-width));
+
+    @media (width < 60em) {
+      width: min(100% - 16px, var(--page-width));
+    }
+
+    @media (width < 40em) {
+      margin-bottom: 8px;
+    }
+  }
+
+  /* The scrolling row reaches the edges of the screen over the side margins of the page */
+  .mobile-active-queries {
+    display: grid;
+    grid-template-columns: 8px minmax(0, 1fr) 8px;
+    margin: 0 -8px 1rem;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  .entity-filters {
+    --select-padding: .35em .5em;
+  }
+}

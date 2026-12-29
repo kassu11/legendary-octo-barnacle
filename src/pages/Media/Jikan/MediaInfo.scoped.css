@@ -1,0 +1,132 @@
+@layer component {
+  [data-scope-root] {
+    display: grid;
+    gap: 8px;
+    align-content: end;
+    min-width: 0;
+    text-shadow: 0 1px 3px var(--shadow);
+
+    h1 {
+      font-size: var(--fs-800);
+      line-height: 1.1;
+
+      @media (width < 50em) {
+        font-size: var(--fs-600);
+      }
+    }
+
+    .title {
+      h1 {
+        display: inline;
+        margin-right: 12px;
+      }
+
+      .adult {
+        display: inline-block;
+        padding: 2px 10px;
+        border-radius: 8px;
+        vertical-align: .3em;
+        background-color: color-mix(in oklab, var(--red-400), transparent 15%);
+        color: white;
+        font-size: var(--fs-500);
+        font-weight: 800;
+        line-height: 1.2;
+        text-decoration: none;
+        text-shadow: none;
+        white-space: nowrap;
+        transition: background-color .15s;
+
+        @media (width < 50em) {
+          font-size: var(--fs-400);
+          vertical-align: .15em;
+        }
+
+        &:is(:hover, :focus-visible) {
+          background-color: var(--red-400);
+        }
+      }
+    }
+
+    .skeleton {
+      color: transparent;
+      text-shadow: none;
+      border-radius: 6px;
+      background-color: var(--bg-light);
+      animation: media-info-skeleton-pulse 1.2s ease-in-out infinite alternate;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px 0;
+      padding: 0;
+      list-style: none;
+      font-size: var(--fs-400);
+
+      @media (width < 50em) {
+        flex-direction: column;
+        gap: 4px;
+        font-size: var(--fs-300);
+      }
+
+      li {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+
+        &:not(:has(.part)) {
+          display: none;
+        }
+
+        & + li::before {
+          content: "·";
+          margin-inline: .5em;
+
+          @media (width < 50em) {
+            content: none;
+          }
+        }
+
+        .part {
+          white-space: nowrap;
+        }
+
+        .part + .part::before {
+          content: "·";
+          margin-inline: .5em;
+        }
+
+        .icon {
+          display: none;
+
+          @media (width < 50em) {
+            display: block;
+            flex: none;
+            width: 1.1em;
+            height: 1.1em;
+            margin-right: 8px;
+            color: var(--text-muted);
+          }
+        }
+      }
+    }
+
+    .next-episode {
+      width: fit-content;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background-color: color-mix(in oklab, var(--lime-400), transparent 85%);
+      color: var(--lime-400);
+      font-size: var(--fs-300);
+      font-weight: 700;
+      text-shadow: none;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  @keyframes media-info-skeleton-pulse {
+    to {
+      opacity: .5;
+    }
+  }
+}

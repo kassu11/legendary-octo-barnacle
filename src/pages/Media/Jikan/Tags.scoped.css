@@ -1,0 +1,56 @@
+@layer component {
+  .media-tags {
+    display: grid;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 8px;
+    background-color: var(--bg);
+
+    @media (width < 50em) {
+      padding: 0;
+      background: none;
+    }
+
+    .group {
+      h2 {
+        margin-bottom: 8px;
+        font-size: var(--fs-500);
+      }
+
+      ul {
+        display: grid;
+        gap: 3px;
+        padding: 0;
+        list-style: none;
+
+        @media (width < 50em) {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+        }
+
+        a {
+          display: block;
+          padding: 6px 8px;
+          border-radius: 6px;
+          background-color: color-mix(in oklab, var(--bg-dark), var(--bg) 50%);
+          color: var(--text);
+          font-size: .9em;
+          overflow-wrap: anywhere;
+          text-decoration: none;
+
+          @media (width < 50em) {
+            padding: 5px 12px;
+            border: 1px solid color-mix(in oklab, var(--text) 16%, transparent);
+            border-radius: 999px;
+            background: none;
+          }
+
+          &:is(:hover, :focus-visible) {
+            background-color: var(--bg-light);
+          }
+        }
+      }
+    }
+  }
+}

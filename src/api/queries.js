@@ -82,6 +82,12 @@ export const myAnimeListMediaCharactersById = ({ id, type }) => `https://api.ten
 export const myAnimeListCharacterById = ({ id }) => `https://api.tenrai.org/v1/characters/${id}/full`;
 export const myAnimeListAnimeStaffById = ({ id }) => `https://api.tenrai.org/v1/anime/${id}/staff`;
 export const myAnimeListStaffById = ({ id }) => `https://api.tenrai.org/v1/people/${id}/full`;
+export const myAnimeListMangaStaffById = ({ id }) => `https://api.tenrai.org/v1/people?manga=${id}&limit=100`;
+export const myAnimeListProducerById = ({ id }) => `https://api.tenrai.org/v1/producers/${id}/full`;
+export const myAnimeListProducerMedia = ({ id, page }) => `https://api.tenrai.org/v1/anime?producers=${id}&limit=100&page=${page}&order_by=start_date&sort=desc`;
+export const myAnimeListMediaRecommendationsById = ({ id, type }) => `https://api.tenrai.org/v1/${type}/${id}/recommendations`;
+export const myAnimeListAnimeEpisodesById = ({ id, page }) => `https://api.tenrai.org/v1/anime/${id}/episodes?page=${page}`;
+export const myAnimeListMediasByIds = ({ type, ids }) => `https://api.tenrai.org/v1/${type}?ids=${ids.join(",")}&limit=100`;
 export const myAnimeListMediaSearch = ({ type, ...rest }) => `https://api.tenrai.org/v1/${type}?${objectToSearchParams(rest)}`;
 
 

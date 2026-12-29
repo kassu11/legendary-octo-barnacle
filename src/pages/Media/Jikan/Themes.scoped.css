@@ -1,0 +1,130 @@
+@layer layout {
+  .themes-preview {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+
+    .grid-reel-auto-fill {
+      --column-width: 13rem;
+      --padding-inline: 0px;
+      --spill-ratio: 0;
+      --gap: 12px;
+      scrollbar-width: none;
+
+      @media (width < 50em) {
+        --padding-inline: .75rem;
+        margin-inline: -.75rem;
+      }
+
+      @media (width < 40em) {
+        --column-width: 10rem;
+        --gap: 8px;
+        --spill-ratio: .5;
+      }
+    }
+
+    .theme-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-rows: auto 1fr;
+      align-content: start;
+      gap: 2px 8px;
+      height: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      background-color: var(--bg);
+      color: var(--text);
+      text-decoration: none;
+      transition: filter .15s;
+
+      &:hover, &:focus-visible {
+        filter: brightness(1.1);
+      }
+
+      &.loader {
+        min-height: 3.8rem;
+      }
+
+      .slug {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        align-self: start;
+        min-width: 2.75rem;
+        padding: 2px 6px;
+        border-radius: 6px;
+        background-color: var(--bg-light);
+        font-size: var(--fs-300);
+        font-weight: 700;
+        text-align: center;
+      }
+
+      .song {
+        font-weight: 600;
+        line-height: 1.3;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+      }
+
+      .artists {
+        color: var(--text-muted);
+        font-size: var(--fs-300);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
+  }
+
+  .themes-page {
+    display: grid;
+    gap: 24px;
+
+    .group {
+      h2 {
+        margin-bottom: 6px;
+      }
+
+      > ol {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+        gap: 8px;
+        padding: 0;
+        list-style: none;
+
+        > li {
+          scroll-margin-top: 4.5rem;
+          border-radius: 8px;
+
+          &:target {
+            outline: 2px solid var(--crimson-400);
+          }
+        }
+      }
+    }
+
+    .theme-texts {
+      display: grid;
+      gap: 6px;
+      padding: 0;
+      list-style: none;
+
+      li {
+        padding: 10px 12px;
+        border-radius: 8px;
+        background-color: var(--bg);
+        overflow-wrap: anywhere;
+      }
+    }
+
+    .source, .empty {
+      color: var(--text-muted);
+      font-size: var(--fs-300);
+    }
+
+    .empty {
+      font-style: italic;
+    }
+  }
+}

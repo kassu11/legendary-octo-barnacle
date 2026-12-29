@@ -21,14 +21,6 @@ export const Japanese = "Japanese";
 
 
 // Media statuses
-export const NotYetAired = "Not yet aired";
-export const FinishedAiring = "Finished Airing";
-export const CurrentlyAiring = "Currently Airing";
-export const Publishing = "Publishing";
-export const Finished = "Finished";
-export const Discontinued = "Discontinued";
-export const OnHiatus = "On Hiatus";
-
 export const CANCELLED = "CANCELLED";
 export const FINISHED = "FINISHED";
 export const HIATUS = "HIATUS";

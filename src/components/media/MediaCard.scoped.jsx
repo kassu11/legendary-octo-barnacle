@@ -1,9 +1,10 @@
 import { A } from "@solidjs/router";
 import { createEffect, createMemo, createSignal, on, Show, splitProps } from "solid-js";
 import { urlUtils } from "@/utils/utils";
+import { malMediaUrl } from "@/utils/malUtils";
 import "./MediaCard.scoped.css";
 import { ImageLoader } from "./ImageLoader.scoped";
-import { globalEdits, mediaEditNewerThan, setMediaPageAnilistData } from "@/state/globalState";
+import { globalEdits, mediaEditNewerThan, setMediaPageAnilistData, setMediaPageMalPreload } from "@/state/globalState";
 import { createHover, HoverPortal } from "@/hooks/createHover";
 import { MediaHoverCard } from "./MediaHoverCard.scoped";
 import { MediaQuickActions } from "./MediaQuickActions.scoped";
@@ -56,21 +57,25 @@ import { CheckIcon } from "@/assets/icons.jsx";
  * @param {string[]} [props.voiceActorLanguages] Languages of the voice actors shown with the character role
  * @param {Object} [props.staffRole] Roles of a staff member in the media, shows the voiced characters and staff roles at the bottom of the cover
  * @param {Object} [props.recommendation] Anilist recommendation node, shows its rating with like and dislike buttons at the bottom of the cover
- * @param {number} [props.recommendationMediaId] Id of the media the recommendation was made for, use with recommendation
+ * @param {number} [props.recommendationMediaId] Id of the media the recommendation was made for, use with recommendation. Without it the rating has no buttons
  * @param {Function} [props.afterRecommendationRating] Called with the saved recommendation after it has been rated
  * @param {string} [props.relationType] Anilist relation type of the media, shown at the bottom of the cover
+ * @param {boolean} [props.malLinks] Links go to the MyAnimeList pages. For media made with malMediaToAnilist
  * @param {boolean} [props.hideTitle] Title is only read by screen readers, for small covers next to other content. The cover still links to the media
  * @param {boolean} [props.selectable] Card is clicked as a whole for selecting it, links and quick actions are disabled
  * @param {boolean} [props.selected] Use with selectable
  */
 export function MediaCard(props) {
-  const [badges, local, scoping] = splitProps(props, ["showAdult", "showRepeats", "showNotes", "showAdvancedScores", "showHaltedStatus"], ["media", "mediaListEntry", "modified", "coverFadeIn", "loading", "cardZoomIn", "rank", "showScore", "showScoreDelta", "showStatus", "showFooter", "hideFooterScore", "footerTotal", "scoreFormat", "progressIncrement", "afterProgressMutation", "onProgressIncrement", "ignoreGlobalEdits", "showEpisodesBehind", "quickActions", "fetchListEntry", "otherUsersEntry", "afterMutation", "afterDelete", "hoverCard", "onHoverOpen", "showDates", "characterRole", "voiceActorLanguages", "staffRole", "recommendation", "recommendationMediaId", "afterRecommendationRating", "relationType", "hideTitle", "selectable", "selected", "children", "class"]);
+  const [badges, local, scoping] = splitProps(props, ["showAdult", "showRepeats", "showNotes", "showAdvancedScores", "showHaltedStatus"], ["media", "mediaListEntry", "modified", "coverFadeIn", "loading", "cardZoomIn", "rank", "showScore", "showScoreDelta", "showStatus", "showFooter", "hideFooterScore", "footerTotal", "scoreFormat", "progressIncrement", "afterProgressMutation", "onProgressIncrement", "ignoreGlobalEdits", "showEpisodesBehind", "quickActions", "fetchListEntry", "otherUsersEntry", "afterMutation", "afterDelete", "hoverCard", "onHoverOpen", "showDates", "characterRole", "voiceActorLanguages", "staffRole", "recommendation", "recommendationMediaId", "afterRecommendationRating", "relationType", "malLinks", "hideTitle", "selectable", "selected", "children", "class"]);
 
   // We don't want these to be reactive, because if they switch between animation, the animation will stop
   const { cardZoomIn } = local;
 
+  const mediaHref = () => local.malLinks ? malMediaUrl(local.media) : urlUtils.anilistMediaUrl(local.media);
+
   const handleClick = () => {
-    setMediaPageAnilistData({ data: { data: { Media: local.media } } });
+    if (local.malLinks) setMediaPageMalPreload(local.media);
+    else setMediaPageAnilistData({ data: { data: { Media: local.media } } });
   };
 
   // A given entry can belong to another user, so session edits only override it when they are for the same entry
@@ -138,7 +143,7 @@ export function MediaCard(props) {
     <div {...scoping} data-scope-root ref={hover?.triggerRef} classList={{ "media-card": !local.class, [local.class]: !!local.class, "zoom-in": cardZoomIn, "loading": local.loading, "hide-title": local.hideTitle, "selectable": local.selectable, "selected": local.selected }} style={{ "--media-background-color": local.media?.coverImage?.color }}>
       <Show when={local.media}>
         <div class="title-container">
-          <A scoped class="title line-clamp" href={urlUtils.anilistMediaUrl(local.media)} data-status={status()} onClick={handleClick}>
+          <A scoped class="title line-clamp" href={mediaHref()} data-status={status()} onClick={handleClick}>
             <span class="text">
               <Show when={local.showStatus}>
                 <MediaStatusIcon scoped class="media-status-icon" status={status()} />
@@ -167,7 +172,7 @@ export function MediaCard(props) {
               <MediaCardCharacterRole edge={local.characterRole} languages={local.voiceActorLanguages} media={local.media} />
             </Show>
             <Show when={local.staffRole}>
-              <MediaCardStaffRole role={local.staffRole} media={local.media} />
+              <MediaCardStaffRole role={local.staffRole} media={local.media} malLinks={local.malLinks} />
             </Show>
             <Show when={local.recommendation}>
               <MediaCardRecommendationRating recommendation={local.recommendation} mediaId={local.recommendationMediaId} afterMutation={local.afterRecommendationRating} />

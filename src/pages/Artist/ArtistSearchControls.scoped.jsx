@@ -86,7 +86,9 @@ export function ArtistSearchControls(props) {
           <ActiveQueries activeQueries={activeQueries()} />
           <ArtistFilters filters={props.filters} counts={props.counts} mediaLoading={props.mediaLoading} setSearchParams={setSearchParams} />
         </MobileFilters>
-        <ActiveQueries activeQueries={activeQueries()} singleRow />
+        <div class="mobile-active-queries">
+          <ActiveQueries activeQueries={activeQueries()} singleRow fullBleed />
+        </div>
       </Show>
     </div>
   );

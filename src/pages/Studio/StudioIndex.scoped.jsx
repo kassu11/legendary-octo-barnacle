@@ -152,7 +152,7 @@ export function Studio() {
 
           <Show when={isMobilLarge()}>
             <div class="mobile-active-queries">
-              <SearchActiveQueries singleRow />
+              <SearchActiveQueries singleRow fullBleed />
             </div>
           </Show>
 

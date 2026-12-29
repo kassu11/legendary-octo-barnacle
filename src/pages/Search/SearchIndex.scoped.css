@@ -25,8 +25,11 @@
       }
     }
 
+    /* The scrolling row reaches the edges of the screen over the side margins of the page */
     .mobile-active-queries {
-      margin-bottom: 1rem;
+      display: grid;
+      grid-template-columns: 8px minmax(0, 1fr) 8px;
+      margin: 0 -8px 1rem;
 
       &:empty {
         display: none;

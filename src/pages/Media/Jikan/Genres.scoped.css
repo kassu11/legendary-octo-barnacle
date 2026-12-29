@@ -1,0 +1,36 @@
+@layer component {
+  [data-scope-root] {
+    display: flex;
+    gap: 6px;
+    min-height: 1.9rem;
+    padding: 0;
+    list-style: none;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    @media (width < 50em) {
+      margin-inline: -.75rem;
+      padding-inline: .75rem;
+    }
+
+    li {
+      flex: none;
+    }
+
+    .genre {
+      display: block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background-color: color-mix(in oklab, var(--bg-light), transparent 20%);
+      color: var(--text);
+      font-size: var(--fs-300);
+      font-weight: 600;
+      text-decoration: none;
+      transition: background-color .15s;
+
+      &:hover, &:focus-visible {
+        background-color: color-mix(in oklab, var(--bg-light), var(--text) 15%);
+      }
+    }
+  }
+}

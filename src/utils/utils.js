@@ -4,7 +4,6 @@ export * as functionUtils from "./functionUtils.js";
 export * as scheduleUtils from "./scheduleUtils.js";
 export * as numberUtils from "./numberUtils.js";
 export * as stringUtils from "./stringUtils.js";
-export * as statusUtils from "./statusUtils.js";
 export * as urlUtils from "./urlUtils.js";
 export * as asserts from "./asserts.js";
 export * as signals from "./signals.js";

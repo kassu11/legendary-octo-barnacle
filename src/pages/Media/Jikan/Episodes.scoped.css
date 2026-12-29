@@ -1,0 +1,188 @@
+@layer layout {
+  .episodes-preview {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+
+    .grid-reel-auto-fill {
+      --column-width: 13rem;
+      --padding-inline: 0px;
+      --spill-ratio: 0;
+      --gap: 12px;
+      scrollbar-width: none;
+
+      @media (width < 50em) {
+        --padding-inline: .75rem;
+        margin-inline: -.75rem;
+      }
+
+      @media (width < 40em) {
+        --column-width: 10rem;
+        --gap: 8px;
+        --spill-ratio: .5;
+      }
+    }
+  }
+
+  .episodes-page {
+    display: grid;
+    gap: 24px;
+
+    h2 {
+      margin-bottom: 6px;
+    }
+
+    .services ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 0;
+      list-style: none;
+
+      a {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 12px 6px 6px;
+        border-radius: 8px;
+        background-color: var(--bg);
+        color: var(--text);
+        font-weight: 600;
+        text-decoration: none;
+        transition: background-color .15s;
+
+        &:hover, &:focus-visible {
+          background-color: var(--bg-light);
+        }
+
+        .icon {
+          display: grid;
+          place-items: center;
+          width: 1.75rem;
+          aspect-ratio: 1;
+          border-radius: 6px;
+          background-color: var(--bg-light);
+
+          svg {
+            width: 1.1rem;
+            aspect-ratio: 1;
+            color: white;
+          }
+        }
+
+        .external-icon {
+          width: .8rem;
+          color: var(--text-muted);
+        }
+      }
+    }
+
+    .episodes {
+      .empty {
+        color: var(--text-muted);
+      }
+
+      ol {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+        gap: 16px 12px;
+        padding: 0;
+        list-style: none;
+
+        @media (width < 40em) {
+          grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+          gap: 12px 8px;
+        }
+      }
+    }
+  }
+}
+
+@layer component {
+  .episode {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    color: var(--text);
+    text-decoration: none;
+
+    .thumbnail {
+      position: relative;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      aspect-ratio: 16 / 9;
+      border-radius: 8px;
+      background-color: var(--bg);
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: filter .2s;
+      }
+
+      .number {
+        color: var(--text-muted);
+        font-size: var(--fs-700);
+        font-weight: 700;
+      }
+
+      .label, .score {
+        position: absolute;
+        top: 6px;
+        padding: 2px 8px;
+        border-radius: 6px;
+        background-color: color-mix(in oklab, black, transparent 30%);
+        color: white;
+        font-size: var(--fs-300);
+        font-weight: 600;
+      }
+
+      .label {
+        left: 6px;
+      }
+
+      .score {
+        right: 6px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+
+        .icon {
+          width: .9em;
+          height: .9em;
+          color: var(--gold-400);
+        }
+      }
+    }
+
+    &:hover, &:focus-visible {
+      img {
+        filter: brightness(1.15);
+      }
+
+      .title {
+        text-decoration: underline;
+      }
+    }
+
+    .title {
+      --line-clamp: 2;
+      font-weight: 500;
+
+      &.loader {
+        min-height: 2lh;
+      }
+
+      @media (width < 40em) {
+        font-size: var(--fs-300);
+      }
+    }
+
+    .aired {
+      color: var(--text-muted);
+      font-size: var(--fs-300);
+    }
+  }
+}

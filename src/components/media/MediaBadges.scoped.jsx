@@ -61,7 +61,7 @@ export function MediaBadges(props) {
       <Show when={local.showScore && local.media?.averageScore}>
         <div class="badge score">
           <StarIcon scoped />
-          {local.media.averageScore / 10}
+          {Number((local.media.averageScore / 10).toFixed(2))}
         </div>
       </Show>
       <Show when={scoreDelta() !== null}>

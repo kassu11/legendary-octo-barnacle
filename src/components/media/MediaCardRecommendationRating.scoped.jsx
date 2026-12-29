@@ -19,7 +19,7 @@ const ratingValue = userRating => {
  * Recommendation rating at the bottom of a media card. Logged in users have like and dislike buttons
  * @param {Object} props
  * @param {Object} props.recommendation Anilist recommendation node with id, rating, userRating and mediaRecommendation
- * @param {number} props.mediaId Id of the media the recommendation was made for
+ * @param {number} [props.mediaId] AniList id of the media the recommendation was made for. Without it the rating has no buttons
  * @param {Function} [props.afterMutation] Called with the saved recommendation after the rating has been saved
  */
 export function MediaCardRecommendationRating(props) {
@@ -52,7 +52,7 @@ export function MediaCardRecommendationRating(props) {
 
   return (
     <div class="media-card-recommendation-rating">
-      <Show when={token2()}>
+      <Show when={token2() && props.mediaId}>
         <div class="buttons">
           <button class="rate-up" classList={{ active: userRating() === "RATE_UP" }} aria-label="Like recommendation" aria-pressed={userRating() === "RATE_UP"} onClick={() => rate("RATE_UP")}>
             <ThumbUpIcon scoped />

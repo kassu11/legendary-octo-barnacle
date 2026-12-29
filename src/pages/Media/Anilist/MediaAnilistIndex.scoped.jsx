@@ -17,6 +17,7 @@ import { ExternalLinks } from "./ExternalLinks.scoped.jsx";
 import "./MediaAnilistIndex.scoped.css";
 import { queries } from "@/api/api.js";
 import { compactNumber, mediaUrl, numberCommas } from "@/utils/formatUtils.js";
+import { malMediaUrl } from "@/utils/malUtils.js";
 import { MediaNavigation } from "./MediaNavigation.scoped.jsx";
 import { MediaBanner } from "./Banner.scoped.jsx";
 import { FavouriteToggle } from "@/components/FavouriteToggle.scoped.jsx";
@@ -312,7 +313,11 @@ export function MediaInfoContent(props) {
                   />
                 </Show>
                 <div class="shortcuts">
-                  <MediaPageApiSwitcher media={shownMediaData().data.data.Media} />
+                  <MediaPageApiSwitcher
+                    selected="anilist"
+                    malHref={shownMediaData().data.data.Media.idMal ? malMediaUrl(shownMediaData().data.data.Media) : undefined}
+                    externalHref={`https://anilist.co/${shownMediaData().data.data.Media.type.toLowerCase()}/${shownMediaData().data.data.Media.id}`}
+                  />
                   <Trailer id={shownMediaData().data.data.Media.trailer?.id} site={shownMediaData().data.data.Media.trailer?.site} />
                 </div>
               </Show>

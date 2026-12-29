@@ -1,0 +1,119 @@
+@layer layout {
+  .entities-page {
+    display: grid;
+    gap: 1rem;
+
+    .empty {
+      padding-block: 2rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .entities-list {
+      --scoped-gap: 16px;
+      display: grid;
+      gap: var(--scoped-gap);
+
+      @media (width <= 48em) {
+        --scoped-gap: 6px;
+      }
+
+      .filters {
+        --select-padding: .35em .5em;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 6px;
+
+        .header {
+          display: flex;
+          justify-content: space-between;
+          align-items: baseline;
+          gap: 12px;
+
+          .count {
+            color: var(--text-muted);
+            font-size: var(--fs-300);
+            white-space: nowrap;
+          }
+        }
+
+        .selects {
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+          gap: 8px;
+        }
+      }
+
+      .loader-circle {
+        left: 50%;
+        transform: translateX(-50%);
+      }
+    }
+  }
+
+  .entity-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    gap: 8px;
+    padding: 0;
+    list-style: none;
+  }
+}
+
+@layer component {
+  .entity {
+    display: flex;
+    gap: .5rem;
+    overflow: clip;
+    overflow-wrap: anywhere;
+    border-radius: 8px;
+    background-color: var(--bg);
+    box-shadow: 0 3px 8px #00000030;
+    color: var(--text);
+    font-size: .9rem;
+    line-height: 120%;
+    text-decoration: none;
+
+    &:is(:hover, :focus-within) {
+      background: var(--bg-light);
+    }
+
+    .entity-left, .entity-right {
+      display: grid;
+      gap: .5rem;
+      width: 100%;
+      color: var(--text);
+      text-decoration: none;
+
+      .entity-image {
+        width: 100%;
+        height: 100%;
+        aspect-ratio: 3.5/5;
+        object-fit: cover;
+      }
+
+      .content {
+        display: flex;
+        flex-direction: column;
+        padding-block: .5rem;
+
+        .voice-actor-language {
+          margin-top: auto;
+        }
+      }
+    }
+
+    .entity-left {
+      grid-template-columns: 4rem 1fr;
+
+      .content {
+        justify-content: space-between;
+      }
+    }
+
+    .entity-right {
+      grid-template-columns: 1fr 4rem;
+      text-align: right;
+    }
+  }
+}
