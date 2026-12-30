@@ -138,13 +138,15 @@ export async function fetcherToFetch(fetcher) {
 const fetchRequests = {};
 async function fetcherToFetchRetry(fetcher) {
   const signal = fetcher?.[1]?.signal;
-  for (let i = 0; i < 3 && !signal?.aborted; i++) {
+  const maxAttempts = 3;
+  for (let i = 0; i < maxAttempts && !signal?.aborted; i++) {
     if (!navigator.onLine) return Response.error();
 
     for (let wait = getRateLimitFromFetcher(fetcher); wait > 0 && !signal?.aborted; wait = getRateLimitFromFetcher(fetcher)) {
       await new Promise(res => setTimeout(res, wait));
     }
 
+    const startedRequest = !fetchRequests[fetcher.cacheKey];
     try {
       const fetchRequest = fetchRequests[fetcher.cacheKey] ??= fetchWrapper(fetcher);
       var response = await fetchRequest;
@@ -172,8 +174,13 @@ async function fetcherToFetchRetry(fetcher) {
     // Response was error, but we don't know how to handle the error, so return response
     if (!delay) break;
 
+    const lastAttempt = i === maxAttempts - 1;
+
     // We can handle the error, but we still want to display a warning to the user
-    if (message) addApplicationNotification({ type: "warning", message, duration: 3_000 });
+    // The last attempt shows only the final error, but onError can't show an error without a response
+    if (message && startedRequest && (!lastAttempt || !response)) addApplicationNotification({ type: "warning", message, duration: 3_000 });
+
+    if (lastAttempt) break;
 
     // Response was error, but we know that the error should be fixed after wayting the delay
     await new Promise(res => setTimeout(res, delay));

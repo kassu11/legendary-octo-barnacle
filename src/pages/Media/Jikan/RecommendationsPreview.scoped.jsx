@@ -21,6 +21,8 @@ const LOADERS = Array(PREVIEW_COUNT).fill(0);
  * @param {string} props.href
  */
 export function RecommendationsPreviewJikan(props) {
+  const id = createMemo(() => props.id);
+  const mediaType = createMemo(() => props.type);
   const [recommendationsData, setRecommendationsData] = createSignal();
   const [recommendationsLoading, setRecommendationsLoading] = createSignal(false);
   createPageLoading(() => recommendationsLoading() && !recommendationsData());
@@ -29,8 +31,8 @@ export function RecommendationsPreviewJikan(props) {
   let fetcher;
   createEffect(() => {
     const signal = controller.abortAndRenew();
-    const type = props.type;
-    const current = fetcher = createJsonGetFetcher(queries.myAnimeListMediaRecommendationsById, { id: props.id, type }, signal);
+    const type = mediaType();
+    const current = fetcher = createJsonGetFetcher(queries.myAnimeListMediaRecommendationsById, { id: id(), type }, signal);
     setRecommendationsData(undefined);
     sendFetcher(fetcher, {
       name: "Tenrai recommendations",

@@ -21,6 +21,8 @@ const LOADERS = Array(PREVIEW_COUNT).fill(0);
  * @param {string} props.href
  */
 export function StaffPreviewJikan(props) {
+  const id = createMemo(() => props.id);
+  const mediaType = createMemo(() => props.type);
   const [staffData, setStaffData] = createSignal();
   const [staffLoading, setStaffLoading] = createSignal(false);
   createPageLoading(() => staffLoading() && !staffData());
@@ -29,8 +31,8 @@ export function StaffPreviewJikan(props) {
   let fetcher;
   createEffect(() => {
     const signal = controller.abortAndRenew();
-    const type = props.type;
-    const current = fetcher = createJsonGetFetcher(type === "anime" ? queries.myAnimeListAnimeStaffById : queries.myAnimeListMangaStaffById, { id: props.id }, signal);
+    const type = mediaType();
+    const current = fetcher = createJsonGetFetcher(type === "anime" ? queries.myAnimeListAnimeStaffById : queries.myAnimeListMangaStaffById, { id: id() }, signal);
     setStaffData(undefined);
     sendFetcher(fetcher, {
       name: "Tenrai staff",

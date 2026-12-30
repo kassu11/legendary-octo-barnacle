@@ -30,6 +30,7 @@ const performerNames = theme => {
  * @param {string} props.href
  */
 export function ThemesPreviewJikan(props) {
+  const id = createMemo(() => props.id);
   const [themeData, setThemeData] = createSignal(undefined, { equals: false });
   const [themeLoading, setThemeLoading] = createSignal(false);
   createPageLoading(() => themeLoading() && themeData() === undefined);
@@ -38,7 +39,7 @@ export function ThemesPreviewJikan(props) {
   let fetcher;
   createEffect(() => {
     const signal = controller.abortAndRenew();
-    fetcher = createAnimeThemesFetcher(queries.animeThemesByExternalSite, { site: "MAL", id: [props.id] }, signal);
+    fetcher = createAnimeThemesFetcher(queries.animeThemesByExternalSite, { site: "MAL", id: [id()] }, signal);
     const current = fetcher;
     setThemeData(undefined);
     sendAnimeThemesFetcher(fetcher, {

@@ -1,5 +1,5 @@
 import { useParams } from "@solidjs/router";
-import { batch, createEffect, createSignal, ErrorBoundary, For, Show } from "solid-js";
+import { batch, createEffect, createMemo, createSignal, ErrorBoundary, For, Show } from "solid-js";
 import { queries } from "@/api/api.js";
 import { createJsonGetFetcher, sendFetcher } from "@/api/fetcherUtils.js";
 import { ExternalLinkIcon, LinkIcon, StarIcon } from "@/assets/icons.jsx";
@@ -23,6 +23,7 @@ const LOADERS = Array(PREVIEW_COUNT).fill(0);
  * @param {string} props.href
  */
 export function EpisodesPreview(props) {
+  const id = createMemo(() => props.id);
   const [episodesData, setEpisodesData] = createSignal();
   const [episodesLoading, setEpisodesLoading] = createSignal(false);
   createPageLoading(() => episodesLoading() && !episodesData());
@@ -31,7 +32,7 @@ export function EpisodesPreview(props) {
   let fetcher;
   createEffect(() => {
     const signal = controller.abortAndRenew();
-    const current = fetcher = createJsonGetFetcher(queries.myAnimeListAnimeEpisodesById, { id: props.id, page: 1 }, signal);
+    const current = fetcher = createJsonGetFetcher(queries.myAnimeListAnimeEpisodesById, { id: id(), page: 1 }, signal);
     setEpisodesData(undefined);
     sendFetcher(fetcher, {
       name: "Tenrai episodes",

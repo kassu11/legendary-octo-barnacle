@@ -20,6 +20,8 @@ const LOADERS = Array(PREVIEW_COUNT).fill(0);
  * @param {string} props.href
  */
 export function CharactersPreview(props) {
+  const id = createMemo(() => props.id);
+  const mediaType = createMemo(() => props.type);
   const [charactersData, setCharactersData] = createSignal();
   const [charactersLoading, setCharactersLoading] = createSignal(false);
   createPageLoading(() => charactersLoading() && !charactersData());
@@ -28,7 +30,7 @@ export function CharactersPreview(props) {
   let fetcher;
   createEffect(() => {
     const signal = controller.abortAndRenew();
-    const current = fetcher = createJsonGetFetcher(queries.myAnimeListMediaCharactersById, { id: props.id, type: props.type }, signal);
+    const current = fetcher = createJsonGetFetcher(queries.myAnimeListMediaCharactersById, { id: id(), type: mediaType() }, signal);
     setCharactersData(undefined);
     sendFetcher(fetcher, {
       name: "Tenrai characters",

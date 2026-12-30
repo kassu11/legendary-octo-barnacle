@@ -22,6 +22,7 @@ const performerNames = theme => {
 };
 
 export function ThemesPreview(props) {
+  const mediaId = createMemo(() => props.mediaId);
   const [themeData, setThemeData] = createSignal(undefined, { equals: false });
   const [themeLoading, setThemeLoading] = createSignal(false);
   createPageLoading(() => themeLoading() && themeData() === undefined);
@@ -30,7 +31,7 @@ export function ThemesPreview(props) {
   let fetcher;
   createEffect(() => {
     const signal = controller.abortAndRenew();
-    fetcher = createAnimeThemesFetcher(queries.animeThemesByExternalSite, { site: "ANILIST", id: [props.mediaId] }, signal);
+    fetcher = createAnimeThemesFetcher(queries.animeThemesByExternalSite, { site: "ANILIST", id: [mediaId()] }, signal);
     sendAnimeThemesFetcher(fetcher, {
       name: "Themes preview",
       onFetch: () => controller.disable(),
