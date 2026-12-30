@@ -140,11 +140,14 @@ async function fetcherToFetchRetry(fetcher) {
   const signal = fetcher?.[1]?.signal;
   const maxAttempts = 3;
   for (let i = 0; i < maxAttempts && !signal?.aborted; i++) {
+    if (signal?.abandoned) return null;
     if (!navigator.onLine) return Response.error();
 
-    for (let wait = getRateLimitFromFetcher(fetcher); wait > 0 && !signal?.aborted; wait = getRateLimitFromFetcher(fetcher)) {
+    for (let wait = getRateLimitFromFetcher(fetcher); wait > 0 && !signal?.aborted && !signal?.abandoned; wait = getRateLimitFromFetcher(fetcher)) {
       await new Promise(res => setTimeout(res, wait));
     }
+
+    if (signal?.abandoned) return null;
 
     const startedRequest = !fetchRequests[fetcher.cacheKey];
     try {
@@ -299,7 +302,7 @@ const baseSettings = {
   onStart: () => { },
   onError: (res, { fetcher }) => {
     if (!res) {
-      if (fetcher[1]?.signal?.aborted || !navigator.onLine) return;
+      if (fetcher[1]?.signal?.aborted || fetcher[1]?.signal?.abandoned || !navigator.onLine) return;
       addApplicationNotification({ type: "error", message: "CORS error", duration: 10_000 });
     } else {
       addApplicationNotification({ type: "error", message: `Error status code: ${res.status}.`, duration: 30_000 });

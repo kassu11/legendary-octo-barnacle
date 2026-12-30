@@ -20,6 +20,9 @@ export function createAbortController(parentController) {
       customController.enabled = false;
     },
     abortAndRenew () {
+      // A disabled controller lets the started fetch finish, so this tells the fetcher that it should not retry
+      if (customController.signal) customController.signal.abandoned = true;
+
       if (customController.enabled) {
         // Prevent event listener abort children and call the function manually
         customController.signal.removeEventListener("aborted", abortChilren);

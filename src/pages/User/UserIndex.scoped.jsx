@@ -45,7 +45,7 @@ export function User(props) {
       name: "Anilist user info",
       onFetch: () => userController.disable(),
       onError: async (res, { fetcher: f }) => {
-        if (f.cacheKey !== userFetcher.cacheKey || f[1].signal.aborted) return;
+        if (f.cacheKey !== userFetcher.cacheKey || f[1].signal.abandoned) return;
         if (!res || Error.isError(res)) {
           if (isOtherProfile()) setUserError({ reason: "error", message: navigator.onLine ? "The request failed." : "You are offline." });
           return;
