@@ -5,7 +5,7 @@ import "./ActivityFeed.scoped.css";
 import { ActivityCard } from "./Activity.scoped.jsx";
 import { LoaderCircle } from "./LoaderCircle.scoped.jsx";
 import { Tooltip } from "./Tooltip.scoped.jsx";
-import { ActivityVirtualList } from "./ActivityVirtualList.scoped.jsx";
+import { PairedVirtualList } from "./PairedVirtualList.scoped.jsx";
 import { createAnilistFetcher, sendAnilistFetcher } from "@/api/fetcherUtils.js";
 import { getFetcherValueFromStorage, setFetcherValueToStorage } from "@/utils/storageUtils.js";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
@@ -279,7 +279,7 @@ export function ActivityFeed(props) {
       <Show when={!pagelessCacheLoading() && !hasNextPage() && !activities().length}>
         <p class="empty">No activities yet</p>
       </Show>
-      <ActivityVirtualList cacheKey={listCacheKey()} each={activities()}>{(activity, index) => (
+      <PairedVirtualList cacheKey={listCacheKey()} each={activities()}>{(activity, index) => (
         <Show when={activity() !== LOADER} fallback={
           <div class="activity-loader" data-fetch-index={freshCount()}>
             <LoaderCircle scoped class="loader-circle new">
@@ -297,7 +297,7 @@ export function ActivityFeed(props) {
             </ErrorBoundary>
           </div>
         </Show>
-      )}</ActivityVirtualList>
+      )}</PairedVirtualList>
     </div>
   );
 }

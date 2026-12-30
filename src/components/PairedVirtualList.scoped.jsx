@@ -1,18 +1,16 @@
 import { createEffect, createMemo, createSignal, For, onCleanup, onMount } from "solid-js";
-import "./ActivityVirtualList.scoped.css";
+import "./PairedVirtualList.scoped.css";
 import { getListHeights } from "@/state/listHeights";
 
-// Two list activities share a row only when each of them gets at least half of this width
+// Two small entries share a row only when each of them gets at least half of this width
 const PAIR_MIN_WIDTH = 600;
-const DEFAULT_HEIGHTS = { text: 160, single: 110, pair: 110, loader: 64 };
+const DEFAULT_HEIGHTS = { text: 160, single: 110, pair: 110, notification: 110, notificationPair: 110, loader: 64 };
 const OVERSCAN = 800;
 
 // Average measured row heights by the row kind, for rows that haven't been rendered yet
-const estimates = { text: { total: 0, count: 0 }, single: { total: 0, count: 0 }, pair: { total: 0, count: 0 }, loader: { total: 0, count: 0 } };
+const estimates = { text: { total: 0, count: 0 }, single: { total: 0, count: 0 }, pair: { total: 0, count: 0 }, notification: { total: 0, count: 0 }, notificationPair: { total: 0, count: 0 }, loader: { total: 0, count: 0 } };
 
 const estimate = kind => estimates[kind].count ? estimates[kind].total / estimates[kind].count : DEFAULT_HEIGHTS[kind];
-const isSmall = entry => entry?.type === "ANIME_LIST" || entry?.type === "MANGA_LIST";
-const entryKey = entry => entry.id ?? "loader";
 
 // Index of the first number from 0 to count that passes the check. The check has to fail for all numbers before it
 function findFirst(count, check) {
@@ -26,13 +24,14 @@ function findFirst(count, check) {
 }
 
 // Only renders the rows near the viewport, the height of the other rows is padding.
-// Each list activity after a text activity starts a run. Inside a run, the activities make pairs that share a row,
-// and when the run has an odd length, its last activity gets a full row.
-// The list keeps the activity at the top of the viewport in place when rows above it change their height.
+// List activities and notifications are small entries, and text activities always get a full row.
+// Each small entry after a full row entry starts a run. Inside a run, the entries make pairs that share a row,
+// and when the run has an odd length, its last entry gets a full row.
+// The list keeps the entry at the top of the viewport in place when rows above it change their height.
 // Children get accessors of the entry and its index, and have to render exactly one element without margins.
 // The rendered elements stay when their entry is replaced with a newer one or moves to another row, so the open hovers inside them stay open.
-// Entries are activities and objects without an id (the loader)
-export function ActivityVirtualList(props) {
+// Entries are activities, or notifications with the notifications prop, and objects without an id (the loader)
+export function PairedVirtualList(props) {
   let ref;
   const [gap, setGap] = createSignal(0);
   const [columns, setColumns] = createSignal(1);
@@ -40,6 +39,22 @@ export function ActivityVirtualList(props) {
   const [viewport, setViewport] = createSignal({ top: 0, bottom: 0 });
 
   const heights = createMemo(() => props.cacheKey == null ? {} : getListHeights(props.cacheKey));
+
+  const isSmall = entry => props.notifications ? entry?.id !== undefined : entry?.type === "ANIME_LIST" || entry?.type === "MANGA_LIST";
+
+  // A pinned entry can be in the list a second time at its original place
+  const entryKeys = createMemo(() => {
+    const keys = new Set();
+    for (const { id = "loader" } of props.each) keys.add(keys.has(id) ? `${id}-repeated` : id);
+    return [...keys];
+  });
+
+  const rowKind = (entry, span) => {
+    if (entry.id === undefined) return "loader";
+    if (props.notifications) return span === 2 ? "notificationPair" : "notification";
+    if (span === 2) return "pair";
+    return isSmall(entry) ? "single" : "text";
+  };
 
   const runStarts = createMemo(() => {
     const starts = [];
@@ -49,7 +64,7 @@ export function ActivityVirtualList(props) {
     return starts;
   });
 
-  // Only gives the right span for the first activity of a row
+  // Only gives the right span for the first entry of a row
   const rowSpan = index => {
     if (columns() === 1 || !isSmall(props.each[index]) || !isSmall(props.each[index + 1])) return 1;
     const starts = runStarts();
@@ -59,17 +74,18 @@ export function ActivityVirtualList(props) {
 
   const rows = createMemo(() => {
     const items = props.each;
+    const itemKeys = entryKeys();
     const starts = [], spans = [], keys = [], kinds = [];
     const indexByKey = new Map();
     for (let i = 0; i < items.length; i += spans.at(-1)) {
       const span = rowSpan(i);
-      const key = span === 2 ? `${entryKey(items[i])}+${entryKey(items[i + 1])}` : `${entryKey(items[i])}`;
-      indexByKey.set(entryKey(items[i]), i);
-      if (span === 2) indexByKey.set(entryKey(items[i + 1]), i + 1);
+      const key = span === 2 ? `${itemKeys[i]}+${itemKeys[i + 1]}` : `${itemKeys[i]}`;
+      indexByKey.set(itemKeys[i], i);
+      if (span === 2) indexByKey.set(itemKeys[i + 1], i + 1);
       starts.push(i);
       spans.push(span);
       keys.push(key);
-      kinds.push(span === 2 ? "pair" : isSmall(items[i]) ? "single" : items[i].id === undefined ? "loader" : "text");
+      kinds.push(rowKind(items[i], span));
     }
     return { starts, spans, keys, kinds, indexByKey };
   });
@@ -93,7 +109,7 @@ export function ActivityVirtualList(props) {
   };
 
   // The page is scrolled by the distance that the anchor moves, but only after the rows have rendered.
-  // Without this, the visible rows would be removed and rendered again when many activities come on top
+  // Without this, the visible rows would be removed and rendered again when many entries come on top
   const upcomingScroll = createMemo(() => {
     const { anchorKey, anchorTop } = viewport();
     return anchorKey === undefined ? 0 : (topOfKey(anchorKey) ?? anchorTop) - anchorTop;
@@ -107,7 +123,7 @@ export function ActivityVirtualList(props) {
   };
   const visibleKeys = createMemo(() => {
     const { starts } = rows();
-    return props.each.slice(starts[firstRow()] ?? props.each.length, starts[endRow()]).map(entryKey);
+    return entryKeys().slice(starts[firstRow()] ?? props.each.length, starts[endRow()]);
   });
 
   const keyByElement = new Map();
@@ -130,7 +146,7 @@ export function ActivityVirtualList(props) {
   });
   onCleanup(() => rowObserver.disconnect());
 
-  // Both activities of a pair are as high as their row, so only the first one is measured.
+  // Both entries of a pair are as high as their row, so only the first one is measured.
   // Observing again when the row changes measures the new row, even when the size of the element stays the same
   const observeRow = (element, rowKey) => {
     createEffect(() => {
@@ -145,7 +161,7 @@ export function ActivityVirtualList(props) {
     });
   };
 
-  // The activity at the top of the viewport and the distance from the viewport top to the top of its row
+  // The entry at the top of the viewport and the distance from the viewport top to the top of its row
   let anchor = null;
 
   const anchorFromViewport = () => {
@@ -153,10 +169,10 @@ export function ActivityVirtualList(props) {
     if (listTop >= 0) return null;
     const row = findFirst(rowCount(), i => listTop + tops()[i + 1] - gap() > 0);
     if (row === rowCount()) return null;
-    return { key: entryKey(props.each[rows().starts[row]]), offset: listTop + tops()[row] };
+    return { key: entryKeys()[rows().starts[row]], offset: listTop + tops()[row] };
   };
 
-  // Rows above the anchor can change their height or new activities can come on top,
+  // Rows above the anchor can change their height or new entries can come on top,
   // so the anchor is moved back to where it was
   createEffect(() => {
     tops();
@@ -199,7 +215,7 @@ export function ActivityVirtualList(props) {
   });
 
   return (
-    <div data-scope-root class="activity-virtual-list" ref={elem => ref = elem} style={{ "padding-top": `${paddingTop()}px`, "padding-bottom": `${paddingBottom()}px` }}>
+    <div data-scope-root class="paired-virtual-list" ref={elem => ref = elem} style={{ "padding-top": `${paddingTop()}px`, "padding-bottom": `${paddingBottom()}px` }}>
       <For each={visibleKeys()}>{key => {
         const index = createMemo(previous => rows().indexByKey.get(key) ?? previous);
         const entry = createMemo(previous => props.each[index()] ?? previous);

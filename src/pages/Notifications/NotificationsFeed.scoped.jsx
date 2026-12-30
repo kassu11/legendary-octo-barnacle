@@ -1,11 +1,11 @@
-import { createEffect, createMemo, createRenderEffect, createSignal, Match, onCleanup, Show, Switch } from "solid-js";
+import { createEffect, createMemo, createRenderEffect, createSignal, onCleanup, Show } from "solid-js";
 import { debounce } from "@solid-primitives/scheduled";
 import "./NotificationsFeed.scoped.css";
 import { NotificationCard } from "@/components/NotificationCard.scoped.jsx";
 import { queries } from "@/api/api.js";
 import { LoaderCircle } from "@/components/LoaderCircle.scoped.jsx";
 import { Tooltip } from "@/components/Tooltip.scoped";
-import { VirtualList } from "@/components/VirtualList.scoped";
+import { PairedVirtualList } from "@/components/PairedVirtualList.scoped";
 import { createAnilistFetcher, sendAnilistFetcher } from "@/api/fetcherUtils";
 import { getFetcherValueFromStorage, setFetcherValueToStorage } from "@/utils/storageUtils";
 import { createCleanUpAbortController } from "@/utils/abortUtils";
@@ -22,7 +22,7 @@ function typeToTypes(type) {
   return null;
 }
 
-const LOADER = 0;
+const LOADER = { type: "LOADER" };
 const REQUESTED_PER_PAGE = 50;
 const MAX_STALE_CHUNKS = 5;
 
@@ -250,22 +250,21 @@ export function NotificationsFeed(props) {
           <Tooltip placements={["bottom", "top"]}>Fetching fresh notifications</Tooltip>
         </LoaderCircle>
       </Show>
-      <VirtualList scoped class="notifications-container" cacheKey={listCacheKey()} each={notifications()}>{(notification, index) => (
-        <Switch>
-          <Match when={notification === LOADER}>
+      <Show when={listCacheKey()} keyed>
+        <PairedVirtualList notifications cacheKey={listCacheKey()} each={notifications()}>{(notification, index) => (
+          <Show when={notification() !== LOADER} fallback={
             <div class="notification-loader" data-fetch-index={freshCount()}>
               <LoaderCircle scoped class="loader-circle new">
                 <Tooltip placements={["bottom", "top"]}>Loading notifications</Tooltip>
               </LoaderCircle>
             </div>
-          </Match>
-          <Match when>
-            <div class="notification" data-fetch-index={fetchIndex(notification, index())}>
-              <NotificationCard notification={notification} type={notification.type} pinned={index() < pinnedCount()} showTime />
+          }>
+            <div class="notification" data-fetch-index={fetchIndex(notification(), index())}>
+              <NotificationCard notification={notification()} type={notification().type} pinned={index() < pinnedCount()} showTime />
             </div>
-          </Match>
-        </Switch>
-      )}</VirtualList>
+          </Show>
+        )}</PairedVirtualList>
+      </Show>
     </div>
   );
 }

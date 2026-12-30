@@ -17,9 +17,9 @@
       }
     }
 
-    .notifications-container {
+    .notification {
+      display: grid;
       container-type: inline-size;
-      gap: 8px;
     }
   }
 }
