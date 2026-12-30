@@ -33,15 +33,19 @@ export default function Notifications() {
           </button>
         </Show>
       </div>
-      <Show when={token2()} fallback={<LoginRequired message="Log in with AniList to see your notifications." />}>
-        <ol class="type-tabs" aria-label="Notification type">
-          <For each={tabs}>{tab => (
-            <li>
-              <A scoped class="tab" href={tab.href} end>{tab.label}</A>
-            </li>
-          )}</For>
-        </ol>
-        <NotificationsFeed type={params.type ?? "all"} fetchesDisabled={isDebug()} />
+      <Show when={token2()} fallback={<div class="content"><LoginRequired message="Log in with AniList to see your notifications." /></div>}>
+        <div class="type-tabs-scroller">
+          <ol class="type-tabs" aria-label="Notification type">
+            <For each={tabs}>{tab => (
+              <li>
+                <A scoped class="tab" href={tab.href} end>{tab.label}</A>
+              </li>
+            )}</For>
+          </ol>
+        </div>
+        <div class="content">
+          <NotificationsFeed type={params.type ?? "all"} fetchesDisabled={isDebug()} />
+        </div>
       </Show>
     </div>
   );
