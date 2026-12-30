@@ -8,7 +8,10 @@ export function DraggableScrollContainerScoped(props) {
   let scrollContainer;
 
   return (
-    <div classList={{ "scroll-line-chart": !props.bars, "scroll-bar-chart": props.bars }} ref={elem => scrollContainer = elem} on:click={e => {
+    <div classList={{ "scroll-line-chart": !props.bars, "scroll-bar-chart": props.bars }} ref={elem => {
+      scrollContainer = elem;
+      props.ref?.(elem);
+    }} on:click={e => {
       if (dragged) e.preventDefault();
     }} onMouseDown={() => dragged = false} onMouseMove={e => {
       if (e.buttons === 1) {

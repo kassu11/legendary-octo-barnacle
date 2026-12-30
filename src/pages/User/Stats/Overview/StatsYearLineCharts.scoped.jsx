@@ -18,7 +18,8 @@ import "./StatsYearLineCharts.scoped.css";
  */
 export function StatsYearLineChartsScoped(props) {
   let container;
-  const containerWidth = useWidth(() => container);
+  let scrollContainer;
+  const containerWidth = useWidth(() => scrollContainer);
   const metric = () => {
     if (props.sort === "progress") return props.type === "anime" ? "minutesWatched" : userStatsMangaUnit();
     return props.sort;
@@ -66,7 +67,7 @@ export function StatsYearLineChartsScoped(props) {
             <SortHeaderButtons type={props.type} mangaUnit={userStatsMangaUnit()} state={props.sort} setState={props.setSort} />
           </div>
         </div>
-        <DraggableScrollContainerScoped>
+        <DraggableScrollContainerScoped ref={elem => scrollContainer = elem}>
           <svg width={getX(props.data.length - 1) + inlinePadding} height={getY(0) + bottomPadding}>
             <path d={pathFill()} stroke="none" stroke-width="0" fill="color-mix(in oklab, var(--user-color), transparent 85%)"/>
             <rect x="0" y={getY(0)} width="100%" height={bottomPadding} fill="none" stroke="none"
