@@ -314,7 +314,7 @@ function Artist() {
           <Switch>
             <Match when={artistData()}>
               <ArtistHeader artist={artistData()} themeCount={themeCounts().total} animeCount={animes().length} activeYears={activeYears()} />
-              <MediaStatusProgress counts={statusCounts()} type="anime" />
+              <MediaStatusProgress counts={statusCounts()} />
               <section class="themes" ref={setThemeList}>
                 <div class="themes-header">
                   <Show when={artistPageCardStyle() === "themes"} fallback={<h2>Anime <span class="count">{mediaAnimes().shown.length}</span></h2>}>

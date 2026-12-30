@@ -144,7 +144,7 @@ export function Character() {
     const ids = [];
     const roles = {};
     const languages = {};
-    const statuses = { listed: 0, total: 0 };
+    const statuses = { listed: 0, total: 0, manga: {} };
     for (const [id, edge] of characterRoles()) {
       if (mediaTypeName && edge.node.type !== mediaTypeName) continue;
       statuses.total++;
@@ -159,6 +159,7 @@ export function Character() {
       const status = edge.node.mediaListEntry?.status;
       if (status) {
         statuses[status] = (statuses[status] || 0) + 1;
+        if (edge.node.type === "MANGA") statuses.manga[status] = (statuses.manga[status] || 0) + 1;
         statuses.listed++;
       }
 
@@ -250,7 +251,7 @@ export function Character() {
           </Show>
 
           <div class="status-progress">
-            <MediaStatusProgress counts={statusCounts()} type="media" />
+            <MediaStatusProgress counts={statusCounts()} />
           </div>
 
           <Show when={isMobilLarge()}>

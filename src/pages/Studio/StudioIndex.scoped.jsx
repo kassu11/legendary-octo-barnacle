@@ -151,7 +151,7 @@ export function Studio() {
           </div>
 
           <div class="status-progress">
-            <MediaStatusProgress counts={statusCounts()} type="anime" />
+            <MediaStatusProgress counts={statusCounts()} />
           </div>
 
           <Show when={isMobilLarge()}>

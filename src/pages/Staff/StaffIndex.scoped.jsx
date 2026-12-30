@@ -182,7 +182,7 @@ export function Staff() {
 
     const ids = [];
     const roles = {};
-    const statuses = { listed: 0, total: 0 };
+    const statuses = { listed: 0, total: 0, manga: {} };
     for (const [id, staffRole] of staffRoles()) {
       if (mediaTypeName && staffRole.node.type !== mediaTypeName) continue;
       statuses.total++;
@@ -192,6 +192,7 @@ export function Staff() {
       const status = staffRole.node.mediaListEntry?.status;
       if (status) {
         statuses[status] = (statuses[status] || 0) + 1;
+        if (staffRole.node.type === "MANGA") statuses.manga[status] = (statuses.manga[status] || 0) + 1;
         statuses.listed++;
       }
 
@@ -292,7 +293,7 @@ export function Staff() {
           </Show>
 
           <div class="status-progress">
-            <MediaStatusProgress counts={statusCounts()} type="media" />
+            <MediaStatusProgress counts={statusCounts()} />
           </div>
 
           <Show when={isMobilLarge()}>

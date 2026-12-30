@@ -104,7 +104,7 @@ export function EntityPage(props) {
 
   createRenderEffect(() => {
     const { q, sort, type, onList, adult, ...values } = filters();
-    const listStatuses = { listed: 0, missing: 0, total: 0 };
+    const listStatuses = { listed: 0, missing: 0, total: 0, manga: {} };
     if (!props.entries) {
       setStatusCounts(listStatuses);
       return;
@@ -139,6 +139,7 @@ export function EntityPage(props) {
       if (listStatus) {
         listStatuses.listed++;
         addCount(listStatuses, listStatus);
+        if (entry.type === "manga") addCount(listStatuses.manga, listStatus);
       } else if (!media.id) {
         listStatuses.missing++;
       }
@@ -232,7 +233,7 @@ export function EntityPage(props) {
         <Show when={token2() && (props.entries || props.loading || props.loaded)}>
           <div class="status-progress">
             <Show when={statusCounts().total} fallback={<div class="status-progress-loader" />}>
-              <MediaStatusProgress alwaysShow counts={statusCounts()} missingLabel={anilistLoading() ? "Loading" : "No AniList data"} type={props.typeSelect ? "media" : "anime"} />
+              <MediaStatusProgress alwaysShow counts={statusCounts()} missingLabel={anilistLoading() ? "Loading" : "No AniList data"} />
             </Show>
           </div>
         </Show>

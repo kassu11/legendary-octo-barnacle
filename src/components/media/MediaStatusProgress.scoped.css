@@ -13,6 +13,10 @@
       .segment {
         background-color: var(--status-color);
 
+        &.divided {
+          border-left: 2px solid var(--bg);
+        }
+
         &.missing {
           background: var(--scoped-missing-pattern);
         }
@@ -44,6 +48,28 @@
         .status-label {
           @media (width < 50em) {
             display: none;
+          }
+        }
+
+        .combined-count {
+          display: none;
+
+          @media (width < 50em) {
+            display: inline;
+          }
+        }
+
+        &.both-types {
+          .count {
+            @media (width < 50em) {
+              display: none;
+            }
+          }
+
+          &.manga {
+            @media (width < 50em) {
+              display: none;
+            }
           }
         }
       }
