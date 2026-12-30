@@ -1,7 +1,7 @@
 {
   "name": "legendary-octo-barnacle",
   "private": true,
-  "version": "v26.17.0",
+  "version": "v26.53.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
