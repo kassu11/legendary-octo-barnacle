@@ -6,6 +6,7 @@ import { createPageLoading } from "@/state/pageHeight";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
 import { malDescription, malMediaKey, malPersonName } from "@/utils/malUtils.js";
 import { EntityPage } from "./EntityPage.scoped.jsx";
+import { setPageTitle } from "@/utils/setPageTitle";
 
 export function CharacterJikan() {
   const params = useParams();
@@ -14,7 +15,7 @@ export function CharacterJikan() {
   createPageLoading(() => characterLoading() && !characterData());
 
   createEffect(() => {
-    document.title = `${characterData() ? malPersonName(characterData().name) : "Character"} - LOB`;
+    setPageTitle(`${characterData() ? malPersonName(characterData().name) : "Character"} - LOB`);
   });
 
   const characterController = createCleanUpAbortController();

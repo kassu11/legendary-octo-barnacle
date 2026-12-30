@@ -6,13 +6,14 @@ import { modes } from "@/constants/constants.js";
 import { SocialUserList } from "./SocialUserList.scoped.jsx";
 import { SOCIAL_TYPES } from "@/constants/pageTypes.js";
 import "./UserSocialsIndex.scoped.css";
+import { setPageTitle } from "@/utils/setPageTitle";
 
 export function Socials() {
   const params = useParams();
   const { user } = useUser();
   const [isDebug, setIsDebug] = signals.debug();
   createEffect(on(user, u => {
-    document.title = `${u.name} socials - LOB`;
+    setPageTitle(`${u.name} socials - LOB`);
   }));
 
   const selected = () => SOCIAL_TYPES.find(social => social.id === params.socialType) || SOCIAL_TYPES[0];

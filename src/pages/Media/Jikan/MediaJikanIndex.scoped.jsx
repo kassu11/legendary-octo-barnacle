@@ -35,6 +35,7 @@ import { TagsJikan } from "./Tags.scoped.jsx";
 import { ThemesPreviewJikan } from "./Themes.scoped.jsx";
 import "./MediaJikanIndex.scoped.css";
 import { PageMessage } from "@/components/PageMessage.scoped.jsx";
+import { setPageTitle } from "@/utils/setPageTitle";
 
 const animeSubPages = new Set(["episodes", "themes"]);
 const SOCIAL_SITES = /twitter\.com|\/\/x\.com|youtube\.com|instagram\.com|facebook\.com|tiktok\.com/;
@@ -186,7 +187,7 @@ export function MediaInfoWrapperJikan(props) {
 
   createRenderEffect(() => {
     if (!jikanMedia()) return;
-    document.title = jikanMedia().title.userPreferred + (params.sub ? ` - ${params.sub}` : "") + " - LOB";
+    setPageTitle(jikanMedia().title.userPreferred + (params.sub ? ` - ${params.sub}` : "") + " - LOB");
   });
 
   const openMedia = media => {

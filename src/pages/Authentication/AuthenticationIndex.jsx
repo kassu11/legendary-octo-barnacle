@@ -1,5 +1,6 @@
 import { Navigate, useLocation } from "@solidjs/router";
 import { storeAccessToken } from "@/state/globalState.js";
+import { setPageTitle } from "@/utils/setPageTitle";
 
 function Authentication() {
   const location = useLocation();
@@ -12,7 +13,7 @@ function Authentication() {
     storeAccessToken(token, expires);
   }
 
-  document.title = "Authentication - LOB";
+  setPageTitle("Authentication - LOB");
 
   return <Navigate href="/" />
 }

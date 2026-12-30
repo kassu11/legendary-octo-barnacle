@@ -19,6 +19,7 @@ import { VirtualGrid } from "@/components/VirtualGrid.scoped.jsx";
 import { VirtualList } from "@/components/VirtualList.scoped.jsx";
 import { CompareSearchControls } from "./CompareSearchControls.scoped.jsx";
 import { createPageLoading } from "@/state/pageHeight";
+import { setPageTitle } from "@/utils/setPageTitle";
 
 const SKELETON_CARDS = Array(20).fill(undefined);
 
@@ -206,7 +207,7 @@ export default function ComparePage() {
     if (worker instanceof Worker) worker.terminate();
   });
 
-  createEffect(() => document.title = `Compare ${params.type} - LOB`);
+  createEffect(() => setPageTitle(`Compare ${params.type} - LOB`));
 
   const mediaList = () => listData()?.entries ?? [];
   const shownMedia = () => !mediaList().length && comparedUsers().length && contentLoading() ? SKELETON_CARDS : mediaList();

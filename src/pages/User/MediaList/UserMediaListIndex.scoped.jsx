@@ -20,6 +20,7 @@ import { createUsersMediaIdsFetch } from "@/hooks/createUsersMediaIdsFetch.js";
 import { createCleanUpAbortController } from "@/utils/abortUtils";
 import { COMBINED_LIST } from "@/constants/mediaLists.js";
 import { createPageLoading } from "@/state/pageHeight";
+import { setPageTitle } from "@/utils/setPageTitle";
 
 // Every entry is its own aliased mutation, so big saves are split into many requests
 const SCORE_SAVE_BATCH_SIZE = 10;
@@ -71,7 +72,7 @@ export function UserMediaList() {
       setValue: (res, { fetcher: f }) => {
         if (f.cacheKey !== userMediaFetcher.cacheKey) return;
         setUserMediaData(res);
-        document.title = `${userName} ${capitalize(type)} - LOB`;
+        setPageTitle(`${userName} ${capitalize(type)} - LOB`);
       }
     });
   });

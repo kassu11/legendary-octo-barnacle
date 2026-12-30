@@ -20,6 +20,7 @@ import { BrowsePage } from "./browse/BrowsePage.scoped";
 import { createQuickSwitch } from "@/hooks/createQuickSwitch";
 import { createPageLoading } from "@/state/pageHeight";
 import { PageMessage } from "@/components/PageMessage.scoped.jsx";
+import { setPageTitle } from "@/utils/setPageTitle";
 
 export function SearchPage() {
   const params = useParams();
@@ -28,7 +29,7 @@ export function SearchPage() {
   const { isMobilLarge } = useResponsive();
 
   createEffect(() => {
-    document.title = `${capitalize(params.type)} search - LOB`;
+    setPageTitle(`${capitalize(params.type)} search - LOB`);
   });
 
   const anilistVariables = createMemo(() => params.mode === "search" ? createAnilistMediaQueryVariables(parsedSearchParams()) : null);

@@ -22,6 +22,7 @@ import { fuse } from "@/utils/stringUtils.js";
 import { ArtistSearchControls } from "./ArtistSearchControls.scoped.jsx";
 import "./ArtistIndex.scoped.css";
 import { PageMessage } from "@/components/PageMessage.scoped.jsx";
+import { setPageTitle } from "@/utils/setPageTitle";
 
 const SEASON_ORDER = { WINTER: 0, SPRING: 1, SUMMER: 2, FALL: 3 };
 const THEME_TYPE_ORDER = { OP: 0, ED: 1, IN: 2 };
@@ -62,7 +63,7 @@ function Artist() {
   createPageLoading(() => artistLoading() && artistData() === undefined);
 
   createEffect(() => {
-    document.title = `${artistData()?.name.main || "Artist"} - LOB`;
+    setPageTitle(`${artistData()?.name.main || "Artist"} - LOB`);
   });
 
   const artistController = createCleanUpAbortController();

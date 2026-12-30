@@ -8,6 +8,7 @@ import { STATS_FILTER_PARAMS } from "@/utils/userStatsUtils.js";
 import { StatsSearchControls } from "./StatsSearchControls.scoped.jsx";
 import { StatsYearsContext } from "./StatsYearsContext.js";
 import "./UserStatsIndex.scoped.css";
+import { setPageTitle } from "@/utils/setPageTitle";
 
 const pageExistsForType = (page, type) => !!page && (!page.animeOnly || type === "anime");
 
@@ -23,7 +24,7 @@ export function Stats(props) {
   const [content, setContent] = createSignal();
   const [startedYears, setStartedYears] = createSignal();
   createEffect(()=> {
-    document.title = `${user().name} stats - LOB`;
+    setPageTitle(`${user().name} stats - LOB`);
   });
 
   const statsPath = useResolvedPath(() => "/user/" + params.name + "/:type/stats/:page");

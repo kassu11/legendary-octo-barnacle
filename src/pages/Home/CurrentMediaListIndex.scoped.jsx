@@ -21,6 +21,7 @@ import { ListIcon, StatusIcon } from "@/assets/icons.jsx";
 import { skipAiredEpisodes } from "@/utils/timeUtils.js";
 import { byNextAiring, currentListsWithEdits } from "./CurrentWatchingMedia.scoped.jsx";
 import { createPageLoading } from "@/state/pageHeight";
+import { setPageTitle } from "@/utils/setPageTitle";
 
 export function CurrentMediaList() {
   const params = useParams();
@@ -87,7 +88,7 @@ export function CurrentMediaList() {
   const title = () => listParam().join(", ") || (params.type === "anime" ? "Watching" : "Reading");
 
   createEffect(() => {
-    document.title = `${title()} - LOB`;
+    setPageTitle(`${title()} - LOB`);
   });
 
   const activeQueries = createMemo(() => [

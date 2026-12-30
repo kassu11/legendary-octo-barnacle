@@ -21,6 +21,7 @@ import { MediaStatusProgress } from "@/components/media/MediaStatusProgress.scop
 import { MEDIA_TYPES } from "@/constants/pageTypes.js";
 import { createPageLoading } from "@/state/pageHeight";
 import { PageMessage } from "@/components/PageMessage.scoped.jsx";
+import { setPageTitle } from "@/utils/setPageTitle";
 
 // Voice actor fields make the pages heavy, so fewer pages fit under the AniList query complexity limit
 const CHARACTER_MEDIA_PAGES_PER_FETCH = 8;
@@ -43,7 +44,7 @@ export function Character() {
   const character = () => characterData()?.data.data.Character;
 
   createEffect(() => {
-    document.title = `${character()?.name.userPreferred || "Character"} - LOB`;
+    setPageTitle(`${character()?.name.userPreferred || "Character"} - LOB`);
   });
 
   const [characterLoading, setCharacterLoading] = createSignal(false);

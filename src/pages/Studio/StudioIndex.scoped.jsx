@@ -16,6 +16,7 @@ import { createAnilistMediaQueryVariables } from "@/components/search/mediaSearc
 import { createParsedSearchParams } from "@/components/search/parsedSearchParams";
 import { MediaStatusProgress } from "@/components/media/MediaStatusProgress.scoped";
 import { PageMessage } from "@/components/PageMessage.scoped.jsx";
+import { setPageTitle } from "@/utils/setPageTitle";
 
 // AniList has no studio filter for the media search, so all the media ids of the studio are fetched first and the search is done inside them.
 // Studio media pages have only 25 entries and their lastPage is capped, so pages are fetched in batches until there is no next page
@@ -35,7 +36,7 @@ export function Studio() {
   const [statusCounts, setStatusCounts] = createSignal({ listed: 0, total: 0 });
 
   createEffect(() => {
-    document.title = `${studioData()?.data.data.Studio.name || "Studio"} - LOB`;
+    setPageTitle(`${studioData()?.data.data.Studio.name || "Studio"} - LOB`);
   });
 
   const studioMediaIdsController = createCleanUpAbortController();

@@ -20,6 +20,7 @@ import { createQuickSwitch } from "@/hooks/createQuickSwitch.js";
 import { UserCheckIcon, UserPlusIcon } from "@/assets/icons.jsx";
 import { createPageLoading } from "@/state/pageHeight";
 import { createSubNavigationScroll } from "@/hooks/createSubNavigationScroll";
+import { setPageTitle } from "@/utils/setPageTitle";
 
 // Translate moves fixed elements with their ancestor, so these and their ancestors don't slide
 const fixedElementsSelector = ".bottom-bar, dialog, .edit-mode-bar";
@@ -71,7 +72,7 @@ export function User(props) {
             const index = profiles.findIndex(visited => visited.id === id);
             return index === -1 ? [...profiles, profile] : profiles.with(index, profile);
           });
-          document.title = `${res.data.data.User.name} profile - LOB`;
+          setPageTitle(`${res.data.data.User.name} profile - LOB`);
         }
       }
     });

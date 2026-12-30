@@ -5,12 +5,13 @@ import { setUserFavouritesType, userFavouritesType } from "@/state/globalState.j
 import { FAVOURITE_TYPES } from "@/constants/pageTypes.js";
 import { FavouriteSectionScoped } from "./FavouriteSection.scoped.jsx";
 import "./UserFavouritesIndex.scoped.css"
+import { setPageTitle } from "@/utils/setPageTitle";
 
 export function IndexFavouriteScoped() {
   const params = useParams();
   const { user } = useUser();
   createEffect(on(user, u => {
-    document.title = `${u.name} favourites - LOB`;
+    setPageTitle(`${u.name} favourites - LOB`);
   }));
 
   const hasFavourites = type => user().favourites[type]?.edges.length > 0;

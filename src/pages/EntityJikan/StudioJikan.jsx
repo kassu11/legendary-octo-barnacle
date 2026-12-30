@@ -7,6 +7,7 @@ import { createCleanUpAbortController } from "@/utils/abortUtils.js";
 import { formatTimeToDate } from "@/utils/formatUtils.js";
 import { malDescription, malMediaKey } from "@/utils/malUtils.js";
 import { EntityPage } from "./EntityPage.scoped.jsx";
+import { setPageTitle } from "@/utils/setPageTitle";
 
 export function StudioJikan() {
   const params = useParams();
@@ -17,7 +18,7 @@ export function StudioJikan() {
   const studioName = () => studioData()?.titles.find(title => title.type === "Default")?.title;
 
   createEffect(() => {
-    document.title = `${studioName() || "Studio"} - LOB`;
+    setPageTitle(`${studioName() || "Studio"} - LOB`);
   });
 
   const studioController = createCleanUpAbortController();

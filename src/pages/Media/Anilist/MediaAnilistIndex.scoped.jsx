@@ -35,6 +35,7 @@ import { createQuickSwitch } from "@/hooks/createQuickSwitch.js";
 import { createPageLoading } from "@/state/pageHeight";
 import { createSubNavigationScroll } from "@/hooks/createSubNavigationScroll";
 import { PageMessage } from "@/components/PageMessage.scoped.jsx";
+import { setPageTitle } from "@/utils/setPageTitle";
 
 const animeSubPages = new Set(["episodes", "themes"]);
 
@@ -144,9 +145,9 @@ export function MediaInfoContent(props) {
   createRenderEffect(() => {
     if (!shownMediaData()) return;
     if (params.sub) {
-      document.title = `${shownMediaData().data.data.Media.title.userPreferred} - ${params.sub} - LOB`;
+      setPageTitle(`${shownMediaData().data.data.Media.title.userPreferred} - ${params.sub} - LOB`);
     } else {
-      document.title = `${shownMediaData().data.data.Media.title.userPreferred} - LOB`;
+      setPageTitle(`${shownMediaData().data.data.Media.title.userPreferred} - LOB`);
     }
   });
 

@@ -6,6 +6,7 @@ import { modes } from "@/constants/constants.js";
 import { LoginRequired } from "@/components/LoginRequired.scoped.jsx";
 import { token2 } from "@/state/globalState.js";
 import { NotificationsFeed } from "./NotificationsFeed.scoped.jsx";
+import { setPageTitle } from "@/utils/setPageTitle";
 
 const tabs = [
   { href: "/notifications", label: "All" },
@@ -20,7 +21,7 @@ export default function Notifications() {
   const params = useParams();
   const [isDebug, setIsDebug] = signals.debug();
 
-  document.title = "Notifications - LOB";
+  setPageTitle("Notifications - LOB");
 
   return (
     <div class="notification-page">

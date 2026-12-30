@@ -10,6 +10,7 @@ import { createCleanUpAbortController } from "@/utils/abortUtils";
 import { authedUserId, fetchLinkedEntries } from "@/state/globalState.js";
 import { deleteFetcherValueFromStorage, setFetcherValueToStorage } from "@/utils/storageUtils.js";
 import { createPageLoading } from "@/state/pageHeight";
+import { setPageTitle } from "@/utils/setPageTitle";
 
 export function ActivityPage() {
   const params = useParams();
@@ -85,7 +86,7 @@ export function ActivityPage() {
     setFetcherValueToStorage(repliesResponse);
   };
 
-  document.title = "Activity - LOB";
+  setPageTitle("Activity - LOB");
 
   return (
     <div class="activity-page">

@@ -21,6 +21,7 @@ import { MediaStatusProgress } from "@/components/media/MediaStatusProgress.scop
 import { MEDIA_TYPES } from "@/constants/pageTypes.js";
 import { createPageLoading } from "@/state/pageHeight";
 import { PageMessage } from "@/components/PageMessage.scoped.jsx";
+import { setPageTitle } from "@/utils/setPageTitle";
 
 // Character fields make the voice acting pages heavier, so fewer pages fit under the AniList query complexity limit
 const VOICE_ACTING_PAGES_PER_FETCH = 8;
@@ -46,7 +47,7 @@ export function Staff() {
   const staff = () => staffData()?.data.data.Staff;
 
   createEffect(() => {
-    document.title = `${staff()?.name.userPreferred || "Staff"} - LOB`;
+    setPageTitle(`${staff()?.name.userPreferred || "Staff"} - LOB`);
   });
 
   const [staffLoading, setStaffLoading] = createSignal(false);

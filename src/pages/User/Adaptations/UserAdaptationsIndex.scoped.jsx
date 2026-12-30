@@ -18,6 +18,7 @@ import { arrayUtils } from "@/utils/utils.js";
 import { AdaptationSearchControls, ANY_LIST_STATUS, LIST_STATUS_DEFAULT, relationTexts } from "./AdaptationSearchControls.scoped.jsx";
 import "./UserAdaptationsIndex.scoped.css";
 import { createPageLoading } from "@/state/pageHeight";
+import { setPageTitle } from "@/utils/setPageTitle";
 
 const requestedMediaIds = new Set();
 const [store, setStore] = createStore({});
@@ -60,7 +61,7 @@ export function UserAdaptations(props) {
       setValue: (res, { fetcher: f }) => {
         if (f.cacheKey !== userRelationsFetcher.cacheKey) return;
         setUserRelationsData(res);
-        document.title = `${userName} ${capitalize(type)} ${title} - LOB`;
+        setPageTitle(`${userName} ${capitalize(type)} ${title} - LOB`);
       }
     });
   });

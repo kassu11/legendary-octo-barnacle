@@ -7,6 +7,7 @@ import { createCleanUpAbortController } from "@/utils/abortUtils.js";
 import { formatTimeToDate } from "@/utils/formatUtils.js";
 import { malDescription, malMediaKey, malPersonName } from "@/utils/malUtils.js";
 import { EntityPage } from "./EntityPage.scoped.jsx";
+import { setPageTitle } from "@/utils/setPageTitle";
 
 const VOICE_ACTING_ROLE = "Voice Acting";
 const POSITION_SEPARATOR = /,\s*(?![^(]*\))/;
@@ -18,7 +19,7 @@ export function StaffJikan() {
   createPageLoading(() => staffLoading() && !staffData());
 
   createEffect(() => {
-    document.title = `${staffData() ? malPersonName(staffData().name) : "Staff"} - LOB`;
+    setPageTitle(`${staffData() ? malPersonName(staffData().name) : "Staff"} - LOB`);
   });
 
   const staffController = createCleanUpAbortController();

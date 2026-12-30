@@ -4,11 +4,12 @@ import "./HomeIndex.scoped.css";
 import { useAuthentication } from "@/state/providers.js";
 import { CurrentWatchingMediaScoped } from "./CurrentWatchingMedia.scoped.jsx";
 import { Activity } from "./Activity.scoped.jsx";
+import { setPageTitle } from "@/utils/setPageTitle";
 
 export function Home() {
   const { accessToken, authUserData } = useAuthentication();
 
-  document.title = "Home - LOB";
+  setPageTitle("Home - LOB");
 
   return (
     <Show when={accessToken()} fallback={<Navigate href="/ani/browse/media" />}>

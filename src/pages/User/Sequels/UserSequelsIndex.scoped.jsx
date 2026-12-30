@@ -18,6 +18,7 @@ import { setUserMediaListCardStyle, userMediaListCardStyle } from "@/state/globa
 import { arrayUtils } from "@/utils/utils.js";
 import { ALL_RELATIONS, ANY_STATUS, PREQUEL_STATUS_DEFAULT, relationListOptions, SEQUEL_STATUS_DEFAULT, SequelSearchControls } from "./SequelSearchControls.scoped.jsx";
 import { createPageLoading } from "@/state/pageHeight";
+import { setPageTitle } from "@/utils/setPageTitle";
 
 const requestedMediaIds = new Set();
 const [store, setStore] = createStore({});
@@ -62,7 +63,7 @@ export function UserSequels() {
       setValue: (res, { fetcher: f }) => {
         if (f.cacheKey !== userSequelsFetcher.cacheKey) return;
         setUserSequelsData(res);
-        document.title = `${userName} ${capitalize(type)} sequels - LOB`;
+        setPageTitle(`${userName} ${capitalize(type)} sequels - LOB`);
       }
     });
   });
