@@ -4,10 +4,11 @@ import { translateToInternalSearchParams } from "@/api/apiTranslations.js";
 import { MediaBadges } from "@/components/media/MediaBadges.scoped.jsx";
 import { MediaCard } from "@/components/media/MediaCard.scoped.jsx";
 import Score from "@/components/media/Score.scoped.jsx";
+import Status from "@/components/media/Status.jsx";
 import { BulletList } from "@/components/ui/BulletList.scoped.jsx";
 import { Link } from "@/components/ui/Link.scoped.jsx";
 import { UserHoverCard } from "@/components/user/UserHoverCard.scoped.jsx";
-import { capitalize, formatMediaFormat, formatUsersMediaStatus, languageFromCountry } from "@/utils/formatUtils.js";
+import { capitalize, formatMediaFormat, languageFromCountry } from "@/utils/formatUtils.js";
 import "./MediaUsersCard.scoped.css";
 
 /**
@@ -48,12 +49,12 @@ export function MediaUsersCard(props) {
                 <li>
                   <A scoped class="user" href={"/user/" + entry.user.name}>
                     <img class="avatar" src={entry.user.avatar.large} alt="" />
-                    <span class="identity">
+                    <div class="identity">
                       <span class="name">{entry.user.name}</span>
                       <Show when={entry.status !== "COMPLETED"}>
-                        <span class="status">{formatUsersMediaStatus(entry.status, local.media.type.toLowerCase())}</span>
+                        <Status scoped class="status" friend={entry} media={local.media} type={local.media.type} />
                       </Show>
-                    </span>
+                    </div>
                     <UserHoverCard user={entry.user} />
                   </A>
                   <MediaBadges {...badges} scoped class="badges" media={local.media} entry={entry} scoreFormat={entry.user.mediaListOptions.scoreFormat} />

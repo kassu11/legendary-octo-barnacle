@@ -126,6 +126,9 @@
                 }
 
                 .status {
+                  overflow: hidden;
+                  text-overflow: ellipsis;
+                  white-space: nowrap;
                   font-size: var(--fs-200);
                   color: var(--text-muted);
                 }

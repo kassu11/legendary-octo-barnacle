@@ -1,6 +1,6 @@
 import { batch, createEffect, createMemo, createSignal, ErrorBoundary, For, on, Show, untrack } from "solid-js";
 import { A, useParams } from "@solidjs/router";
-import Status from "./Status";
+import Status from "@/components/media/Status.jsx";
 import Score from "@/components/media/Score.scoped";
 import { EntryNotesButton } from "@/components/media/EntryNotesButton.scoped.jsx";
 import { SectionHeader } from "@/components/ui/SectionHeader.scoped.jsx";
