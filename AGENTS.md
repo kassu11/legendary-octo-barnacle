@@ -125,6 +125,7 @@ Heavy list processing (user media lists, compare, relations) runs in web workers
 - `src/workers/service-worker.js` is built into `sw.js` by `vite-plugins/service-worker.js`, which adds the list of files, the `index.html` and a version hash of the build to it. Production builds register it (`src/app/registerServiceWorker.js`), the dev server doesn't. Test it with `pnpm run build` and `pnpm run preview`.
 - Every new build is downloaded to its own cache in the background. Page loads use the newest `index.html` from the network, and the cached build when the network fails or is too slow. The previous build is kept for tabs that are still open.
 - Previews under `branches/<name>/` register their own service worker with their own cache. The one of the main site doesn't handle their urls.
+- Files in the root of `public/` are cached for offline use. Folders in it are not. `public/screenshots/` has the images that `manifest.json` gives to the install dialog of the browser.
 - The service worker doesn't cache API responses or images. When `navigator.onLine` is false, `sendFetcher` uses the IndexedDB cache without refetching, and requests without cached data fail right away with `Response.error()`.
 
 ## Style

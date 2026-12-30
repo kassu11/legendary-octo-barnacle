@@ -24,7 +24,10 @@ export default function serviceWorker() {
         if (!indexHtml) return;
 
         const hash = createHash("sha256").update(indexHtml);
-        const publicFiles = readdirSync(config.publicDir).filter(name => name !== "404.html" && !name.startsWith("."));
+        // Folders are left out, they only have the screenshots of the install dialog
+        const publicFiles = readdirSync(config.publicDir, { withFileTypes: true })
+          .filter(entry => entry.isFile() && entry.name !== "404.html" && !entry.name.startsWith("."))
+          .map(entry => entry.name);
         for (const name of publicFiles) hash.update(readFileSync(join(config.publicDir, name)));
 
         const builtFiles = Object.keys(bundle).filter(name => name !== "index.html" && !name.endsWith(".map"));

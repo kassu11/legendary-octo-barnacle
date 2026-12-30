@@ -2,6 +2,7 @@
   "name": "Legendary Octo Barnacle",
   "id": "legendary-octo-barnacle",
   "short_name": "LOB",
+  "description": "Browse anime and manga with data from AniList and MyAnimeList in one app. Keep your lists up to date, find sequels and adaptations, view your stats, compare lists with friends and follow their activity.",
   "start_url": "/legendary-octo-barnacle/",
   "background_color": "#000000",
   "theme_color": "#000000",
@@ -23,6 +24,50 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "./screenshots/narrow-browse.jpg",
+      "sizes": "824x1648",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Trending and popular anime"
+    },
+    {
+      "src": "./screenshots/narrow-media.jpg",
+      "sizes": "824x1648",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Scores, details and trailers from AniList and MyAnimeList"
+    },
+    {
+      "src": "./screenshots/narrow-relations.jpg",
+      "sizes": "824x1648",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Sequels, side stories and source material"
+    },
+    {
+      "src": "./screenshots/wide-browse.jpg",
+      "sizes": "1600x1000",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Trending and popular anime"
+    },
+    {
+      "src": "./screenshots/wide-media.jpg",
+      "sizes": "1600x1000",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Scores, details and trailers from AniList and MyAnimeList"
+    },
+    {
+      "src": "./screenshots/wide-relations.jpg",
+      "sizes": "1600x1000",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Sequels, side stories and source material"
     }
   ]
 }
