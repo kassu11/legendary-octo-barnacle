@@ -42,7 +42,7 @@ const SOCIAL_SITES = /twitter\.com|\/\/x\.com|youtube\.com|instagram\.com|facebo
 const isAnilistMediaOf = (media, malId, type) => !!media && media.idMal == malId && media.type.toLowerCase() === type;
 
 const swipeSlideSelectors = {
-  overview: [":scope > :is(.stats, .description)", ".view > *"],
+  overview: [":scope > :is(.stats, .description)", ":scope > .view > *"],
   relations: [".relations-page > .filters > :not(.bottom-bar, dialog)", ".relations-page > :not(.filters)"],
   characters: [".entities-page > :not(.entities-list)", ".entities-list > .filters > :not(.bottom-bar, dialog)", ".entities-list > :not(.filters)"],
   staff: [".entities-page > :not(.entities-list)", ".entities-list > .filters > :not(.bottom-bar, dialog)", ".entities-list > :not(.filters)"],
@@ -235,7 +235,7 @@ export function MediaInfoWrapperJikan(props) {
   let pageElement;
   let navigationElement;
   const slideElements = sub => {
-    const selectors = swipeSlideSelectors[sub ?? "overview"] ?? [".view > *"];
+    const selectors = swipeSlideSelectors[sub ?? "overview"] ?? [":scope > .view > *"];
     const elements = [...pageElement.querySelectorAll(selectors.join(", "))];
     if (!sub && matchMedia("(width < 50em)").matches) {
       elements.push(...pageElement.querySelectorAll(":scope > .side > :is(.details, .tags, .links), :scope > .side > .actions > :not(.list-entry-quick-edit), .list-entry-quick-edit > :not(.add, .floating)"));
@@ -264,7 +264,7 @@ export function MediaInfoWrapperJikan(props) {
       const quickEditSelector = matchMedia("(width < 50em)").matches
         ? ".list-entry-quick-edit > :not(.add, .floating)"
         : ".list-entry-quick-edit > :not(.floating), .list-entry-quick-edit > .floating > *";
-      const viewSelectors = swipeSlideSelectors[params.sub ?? "overview"] ?? [".view > *"];
+      const viewSelectors = swipeSlideSelectors[params.sub ?? "overview"] ?? [":scope > .view > *"];
       return [...pageElement.querySelectorAll([
         ":scope > :not(.side, .heading, .view)",
         ":scope > .heading > *",
