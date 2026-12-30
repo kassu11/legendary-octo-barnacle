@@ -16,7 +16,7 @@ import { ExtraInfo } from "@/pages/Media/Anilist/ExtraInfo.scoped.jsx";
 import { ExternalLinks } from "./ExternalLinks.scoped.jsx";
 import "./MediaAnilistIndex.scoped.css";
 import { queries } from "@/api/api.js";
-import { compactNumber, mediaUrl, numberCommas } from "@/utils/formatUtils.js";
+import { capitalize, compactNumber, mediaUrl, numberCommas } from "@/utils/formatUtils.js";
 import { malMediaUrl } from "@/utils/malUtils.js";
 import { MediaNavigation } from "./MediaNavigation.scoped.jsx";
 import { MediaBanner } from "./Banner.scoped.jsx";
@@ -143,8 +143,9 @@ export function MediaInfoContent(props) {
   };
 
   createRenderEffect(() => {
-    if (!shownMediaData()) return;
-    if (params.sub) {
+    if (!shownMediaData()) {
+      setPageTitle(`${capitalize(params.type)} - LOB`);
+    } else if (params.sub) {
       setPageTitle(`${shownMediaData().data.data.Media.title.userPreferred} - ${params.sub} - LOB`);
     } else {
       setPageTitle(`${shownMediaData().data.data.Media.title.userPreferred} - LOB`);

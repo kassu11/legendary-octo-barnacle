@@ -72,10 +72,14 @@ export function User(props) {
             const index = profiles.findIndex(visited => visited.id === id);
             return index === -1 ? [...profiles, profile] : profiles.with(index, profile);
           });
-          setPageTitle(`${res.data.data.User.name} profile - LOB`);
         }
       }
     });
+  });
+
+  // The tabs set the title when the profile is shown
+  createEffect(() => {
+    if (userError() || isOtherProfile()) setPageTitle(`${params.name} - LOB`);
   });
 
   const location = useLocation();

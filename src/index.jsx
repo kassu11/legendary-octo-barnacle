@@ -50,6 +50,7 @@ import { UserSequels } from "./pages/User/Sequels/UserSequelsIndex.scoped";
 import { UserAdaptations } from "./pages/User/Adaptations/UserAdaptationsIndex.scoped.jsx";
 import { PageMessage } from "./components/PageMessage.scoped.jsx";
 import { isSearchHeaderForType } from "./utils/searchHeaderUtils";
+import { setPageTitle } from "./utils/setPageTitle";
 
 const root = document.getElementById("root")
 
@@ -62,6 +63,12 @@ const searchFilter = type => ({
   type,
   header: header => isSearchHeaderForType(header, type),
 });
+
+function NotFound() {
+  setPageTitle("Page not found - LOB");
+
+  return <PageMessage>Page not found (404)</PageMessage>;
+}
 
 render(
   () => (
@@ -167,7 +174,7 @@ render(
             <Route path="/socials/:socialType?" component={Socials} />
 
           </Route>
-          <Route path="*404" component={() => <PageMessage>Page not found (404)</PageMessage>} />
+          <Route path="*404" component={NotFound} />
         </Router>
       </ResponsiveProvider>
     </AuthenticationProvider>

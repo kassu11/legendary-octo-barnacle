@@ -38,6 +38,11 @@ export function UserMediaList() {
   const [listData, setListData] = createSignal({});
   const [listFiltering, setListFiltering] = createSignal(false);
   createPageLoading(() => listFiltering() || (userMediaLoading() && !listData().data));
+
+  createEffect(() => {
+    setPageTitle(`${user().name} ${capitalize(params.type)} - LOB`);
+  });
+
   const userMediaController = createCleanUpAbortController();
   let userMediaFetcher;
   createEffect(() => {
@@ -72,7 +77,6 @@ export function UserMediaList() {
       setValue: (res, { fetcher: f }) => {
         if (f.cacheKey !== userMediaFetcher.cacheKey) return;
         setUserMediaData(res);
-        setPageTitle(`${userName} ${capitalize(type)} - LOB`);
       }
     });
   });

@@ -61,6 +61,7 @@ import {
   voiceActorLanguages,
 } from "@/state/globalState";
 import { FAVOURITE_TYPES, MEDIA_TYPES, STATS_PAGES } from "@/constants/pageTypes.js";
+import { setPageTitle } from "@/utils/setPageTitle";
 import "./SettingsIndex.scoped.css";
 
 const CARD_STYLE_OPTIONS = [
@@ -119,6 +120,8 @@ export function SettingsPage() {
   const { authUserData, logoutUser } = useAuthentication();
   const [storageUsage, setStorageUsage] = createSignal();
   const [clearingCache, setClearingCache] = createSignal(false);
+
+  setPageTitle("Settings - LOB");
 
   onMount(async () => {
     const estimate = await navigator.storage?.estimate?.();

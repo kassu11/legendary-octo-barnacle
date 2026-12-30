@@ -1,5 +1,5 @@
 import { useParams, useSearchParams } from "@solidjs/router";
-import { batch, createMemo, createRenderEffect, createSignal, onCleanup, Show } from "solid-js";
+import { batch, createEffect, createMemo, createRenderEffect, createSignal, onCleanup, Show } from "solid-js";
 import { createStore, reconcile } from "solid-js/store";
 import { debounce } from "@solid-primitives/scheduled";
 import { useUser } from "@/state/providers";
@@ -39,6 +39,11 @@ export function UserAdaptations(props) {
 
   const [userRelationsData, setUserRelationsData] = createSignal(undefined, { equals: false });
   const [userRelationsLoading, setUserRelationsLoading] = createSignal(false);
+
+  createEffect(() => {
+    setPageTitle(`${user().name} ${capitalize(params.type)} ${texts().title.toLowerCase()} - LOB`);
+  });
+
   const userRelationsController = createCleanUpAbortController();
   let userRelationsFetcher;
   createRenderEffect(() => {
@@ -46,7 +51,6 @@ export function UserAdaptations(props) {
 
     const userName = name();
     const type = params.type.toUpperCase();
-    const title = texts().title.toLowerCase();
 
     if (!userName || !type) return;
 
@@ -61,7 +65,6 @@ export function UserAdaptations(props) {
       setValue: (res, { fetcher: f }) => {
         if (f.cacheKey !== userRelationsFetcher.cacheKey) return;
         setUserRelationsData(res);
-        setPageTitle(`${userName} ${capitalize(type)} ${title} - LOB`);
       }
     });
   });

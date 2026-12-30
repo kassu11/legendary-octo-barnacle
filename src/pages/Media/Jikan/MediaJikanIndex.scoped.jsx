@@ -18,7 +18,7 @@ import { authUserData, getLastMediaPageAnilistData, mediaEditNewerThan, mediaPag
 import { createPageLoading } from "@/state/pageHeight";
 import { MediaInfoContext, useAuthentication, useEditMediaEntries, useMediaInfo } from "@/state/providers.js";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
-import { compactNumber, mediaUrl, numberCommas } from "@/utils/formatUtils.js";
+import { capitalize, compactNumber, mediaUrl, numberCommas } from "@/utils/formatUtils.js";
 import { isTypeFunction } from "@/utils/functionUtils.js";
 import { malMediaKey, malMediaToAnilist, malMediaUrl, malRelationType } from "@/utils/malUtils.js";
 import { setFetcherValueToStorage } from "@/utils/storageUtils.js";
@@ -186,8 +186,8 @@ export function MediaInfoWrapperJikan(props) {
   };
 
   createRenderEffect(() => {
-    if (!jikanMedia()) return;
-    setPageTitle(jikanMedia().title.userPreferred + (params.sub ? ` - ${params.sub}` : "") + " - LOB");
+    if (!jikanMedia()) setPageTitle(`${capitalize(params.type)} - LOB`);
+    else setPageTitle(jikanMedia().title.userPreferred + (params.sub ? ` - ${params.sub}` : "") + " - LOB");
   });
 
   const openMedia = media => {

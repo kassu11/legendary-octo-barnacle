@@ -1,6 +1,6 @@
 import { useParams, useSearchParams } from "@solidjs/router";
 import { useUser } from "@/state/providers";
-import { batch, createMemo, createRenderEffect, createSignal, For, onCleanup, Show } from "solid-js";
+import { batch, createEffect, createMemo, createRenderEffect, createSignal, For, onCleanup, Show } from "solid-js";
 import { createCleanUpAbortController } from "@/utils/abortUtils";
 import { createAnilistFetcher, sendAnilistFetcher } from "@/api/fetcherUtils";
 import { queries } from "@/api/api";
@@ -42,6 +42,11 @@ export function UserSequels() {
   });
   const showListsDebounced = debounce(showLists, 100);
   createPageLoading(() => listFiltering() || (userSequelsLoading() && !listData.data));
+
+  createEffect(() => {
+    setPageTitle(`${user().name} ${capitalize(params.type)} sequels - LOB`);
+  });
+
   const userSequelsController = createCleanUpAbortController();
   let userSequelsFetcher;
   createRenderEffect(() => {
@@ -63,7 +68,6 @@ export function UserSequels() {
       setValue: (res, { fetcher: f }) => {
         if (f.cacheKey !== userSequelsFetcher.cacheKey) return;
         setUserSequelsData(res);
-        setPageTitle(`${userName} ${capitalize(type)} sequels - LOB`);
       }
     });
   });

@@ -1,5 +1,5 @@
 import { useParams } from "@solidjs/router";
-import { createMemo, Show } from "solid-js";
+import { createEffect, createMemo, Show } from "solid-js";
 import "./UserOverviewIndex.scoped.css";
 import { useUser } from "@/state/providers.js";
 import { ActivityHistoryScoped } from "./ActivityHistory.scoped.jsx";
@@ -10,12 +10,17 @@ import { MediaStatistics } from "./MediaStatistics.scoped.jsx";
 import { GenreOverview } from "./GenreOverview.scoped.jsx";
 import { UserActivityReel } from "./UserActivityReel.scoped.jsx";
 import { UserAbout } from "./UserAbout.scoped.jsx";
+import { setPageTitle } from "@/utils/setPageTitle";
 
 export function Overview() {
   const params = useParams();
   const { user, userModified } = useUser();
   const userId = createMemo(() => user().id);
   const favouritesUrl = () => "/user/" + user().name + "/favourites";
+
+  createEffect(() => {
+    setPageTitle(`${user().name} profile - LOB`);
+  });
 
   return (
     <div class="user-profile-overview-body" classList={{ outdated: user().name.toLowerCase() !== params.name.toLowerCase() }}>
