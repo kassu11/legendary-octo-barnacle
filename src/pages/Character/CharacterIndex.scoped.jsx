@@ -10,7 +10,7 @@ import { setFetcherValueToStorage } from "@/utils/storageUtils.js";
 import { wrapToArray } from "@/utils/arrayUtils.js";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
 import { ParsedSearchParamsContext, useResponsive } from "@/state/providers";
-import { searchPageCardStyle, setSearchPageCardStyle, voiceActorLanguages } from "@/state/globalState";
+import { mediaEditNewerThan, searchPageCardStyle, setSearchPageCardStyle, voiceActorLanguages } from "@/state/globalState";
 import { SearchBar } from "@/components/search/SearchBar.scoped";
 import { SearchActiveQueries } from "@/components/search/SearchActiveQueries.scoped";
 import { CardStyleToggle } from "@/components/search/CardStyleToggle.scoped";
@@ -100,7 +100,7 @@ export function Character() {
             for (const edge of page.edges) edges.push(edge);
             if (!page.pageInfo.hasNextPage) break;
           }
-          batches[batchIndex] = edges;
+          batches[batchIndex] = { edges, modified: res.modified };
 
           if (page.pageInfo.hasNextPage) {
             if (lastBatchIndex <= batchIndex) lastBatchIndex = undefined;
@@ -113,7 +113,8 @@ export function Character() {
           const roles = new Map();
           for (let i = 0; i <= lastBatchIndex; i++) {
             if (!batches[i]) return;
-            for (const edge of batches[i]) roles.set(edge.node.id, edge);
+            const { edges, modified } = batches[i];
+            for (const edge of edges) roles.set(edge.node.id, { ...edge, modified });
           }
           setCharacterRoles(roles);
         }
@@ -156,7 +157,8 @@ export function Character() {
       for (const voiceActorRole of edge.voiceActorRoles) edgeLanguages.add(voiceActorRole.voiceActor.language);
       for (const language of edgeLanguages) languages[language] = (languages[language] || 0) + 1;
 
-      const status = edge.node.mediaListEntry?.status;
+      const edit = mediaEditNewerThan(id, edge.modified);
+      const status = (edit === undefined ? edge.node.mediaListEntry : edit)?.status;
       if (status) {
         statuses[status] = (statuses[status] || 0) + 1;
         if (edge.node.type === "MANGA") statuses.manga[status] = (statuses.manga[status] || 0) + 1;

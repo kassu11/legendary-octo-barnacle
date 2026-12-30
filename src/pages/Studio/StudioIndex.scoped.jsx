@@ -10,7 +10,7 @@ import { ParsedSearchParamsContext, useResponsive } from "@/state/providers";
 import { SearchBar } from "@/components/search/SearchBar.scoped";
 import { SearchActiveQueries } from "@/components/search/SearchActiveQueries.scoped";
 import { CardStyleToggle } from "@/components/search/CardStyleToggle.scoped";
-import { searchPageCardStyle, setSearchPageCardStyle } from "@/state/globalState";
+import { mediaEditNewerThan, searchPageCardStyle, setSearchPageCardStyle } from "@/state/globalState";
 import { MediaSearchResults } from "@/components/search/MediaSearchResults.scoped";
 import { createAnilistMediaQueryVariables } from "@/components/search/mediaSearchVariables";
 import { createParsedSearchParams } from "@/components/search/parsedSearchParams";
@@ -31,9 +31,8 @@ export function Studio() {
   const { isMobilLarge } = useResponsive();
   const [studioData, setStudioData] = createSignal(undefined, { equals: false });
   const [favourite, setFavourite] = createSignal(false);
-  // Sorted ids of all the studio media, undefined until every batch has loaded
-  const [studioMediaIds, setStudioMediaIds] = createSignal(undefined);
-  const [statusCounts, setStatusCounts] = createSignal({ listed: 0, total: 0 });
+  // All the studio media by id, undefined until every batch has loaded
+  const [studioMedia, setStudioMedia] = createSignal(undefined);
 
   createEffect(() => {
     setPageTitle(`${studioData()?.data.data.Studio.name || "Studio"} - LOB`);
@@ -44,8 +43,7 @@ export function Studio() {
   createEffect(() => {
     const signal = studioMediaIdsController.abortAndRenew();
     const studioId = currentStudioId = params.id;
-    setStudioMediaIds(undefined);
-    setStatusCounts({ listed: 0, total: 0 });
+    setStudioMedia(undefined);
 
     // Media nodes of each batch, the cached and the fetched response can both fill the same batch
     const batches = [];
@@ -79,7 +77,7 @@ export function Studio() {
             for (const node of page.nodes) nodes.push(node);
             if (!page.pageInfo.hasNextPage) break;
           }
-          batches[batchIndex] = nodes;
+          batches[batchIndex] = { nodes, modified: res.modified };
 
           if (page.pageInfo.hasNextPage) {
             if (lastBatchIndex <= batchIndex) lastBatchIndex = undefined;
@@ -90,29 +88,48 @@ export function Studio() {
           }
 
           if (lastBatchIndex === undefined) return;
-          const uniqueIds = new Set();
-          const counts = { listed: 0, total: 0 };
+          const mediaById = new Map();
           for (let i = 0; i <= lastBatchIndex; i++) {
             if (!batches[i]) return;
-            for (const node of batches[i]) {
-              if (uniqueIds.has(node.id)) continue;
-              uniqueIds.add(node.id);
-              counts.total++;
-              const status = node.mediaListEntry?.status;
-              if (status) {
-                counts[status] = (counts[status] || 0) + 1;
-                counts.listed++;
-              }
+            const { nodes, modified } = batches[i];
+            for (const node of nodes) {
+              if (!mediaById.has(node.id)) mediaById.set(node.id, { node, modified });
             }
           }
-          setStatusCounts(counts);
-          const ids = [...uniqueIds].sort((a, b) => a - b);
-          setStudioMediaIds(current => sameValues(current, ids) ? current : ids);
+          setStudioMedia(mediaById);
         }
       });
     };
 
     fetchBatch(0);
+  });
+
+  const [studioMediaIds, setStudioMediaIds] = createSignal(undefined);
+  const [statusCounts, setStatusCounts] = createSignal({ listed: 0, total: 0 });
+  createEffect(() => {
+    if (!studioMedia()) {
+      setStudioMediaIds(undefined);
+      setStatusCounts({ listed: 0, total: 0 });
+      return;
+    }
+
+    const ids = [];
+    const statuses = { listed: 0, total: 0 };
+    for (const [id, { node, modified }] of studioMedia()) {
+      ids.push(id);
+      statuses.total++;
+
+      const edit = mediaEditNewerThan(id, modified);
+      const status = (edit === undefined ? node.mediaListEntry : edit)?.status;
+      if (status) {
+        statuses[status] = (statuses[status] || 0) + 1;
+        statuses.listed++;
+      }
+    }
+    ids.sort((a, b) => a - b);
+
+    setStudioMediaIds(current => sameValues(current, ids) ? current : ids);
+    setStatusCounts(statuses);
   });
 
   const anilistVariables = createMemo(() => {

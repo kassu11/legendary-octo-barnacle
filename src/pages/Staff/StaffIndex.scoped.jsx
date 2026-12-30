@@ -13,7 +13,7 @@ import { ParsedSearchParamsContext, useResponsive } from "@/state/providers";
 import { SearchBar } from "@/components/search/SearchBar.scoped";
 import { SearchActiveQueries } from "@/components/search/SearchActiveQueries.scoped";
 import { CardStyleToggle } from "@/components/search/CardStyleToggle.scoped";
-import { searchPageCardStyle, setSearchPageCardStyle } from "@/state/globalState";
+import { mediaEditNewerThan, searchPageCardStyle, setSearchPageCardStyle } from "@/state/globalState";
 import { MediaSearchResults } from "@/components/search/MediaSearchResults.scoped";
 import { createAnilistMediaQueryVariables } from "@/components/search/mediaSearchVariables";
 import { createParsedSearchParams } from "@/components/search/parsedSearchParams";
@@ -106,7 +106,7 @@ export function Staff() {
               for (const edge of page.edges) edges.push(edge);
               if (!page.pageInfo.hasNextPage) break;
             }
-            batches[batchIndex] = edges;
+            batches[batchIndex] = { edges, modified: res.modified };
 
             if (page.pageInfo.hasNextPage) {
               if (lastBatchIndex <= batchIndex) lastBatchIndex = undefined;
@@ -119,7 +119,8 @@ export function Staff() {
             const allEdges = [];
             for (let i = 0; i <= lastBatchIndex; i++) {
               if (!batches[i]) return;
-              for (const edge of batches[i]) allEdges.push(edge);
+              const { edges, modified } = batches[i];
+              for (const edge of edges) allEdges.push({ ...edge, modified });
             }
             setEdges(allEdges);
           }
@@ -137,14 +138,14 @@ export function Staff() {
     if (!voiceActingEdges() || !staffMediaEdges()) return undefined;
 
     const roles = new Map();
-    const roleOf = node => {
-      if (!roles.has(node.id)) roles.set(node.id, { node, characters: [], staffRoles: [], filterRoles: new Set() });
+    const roleOf = ({ node, modified }) => {
+      if (!roles.has(node.id)) roles.set(node.id, { node, modified, characters: [], staffRoles: [], filterRoles: new Set() });
       return roles.get(node.id);
     };
 
     // Characters with a different role in the same media are separate edges
     for (const edge of voiceActingEdges()) {
-      const role = roleOf(edge.node);
+      const role = roleOf(edge);
       role.filterRoles.add(VOICE_ACTING_ROLE);
       if (edge.characterRole) role.filterRoles.add(`${capitalize(edge.characterRole)} Character`);
       for (const character of edge.characters) {
@@ -154,7 +155,7 @@ export function Staff() {
 
     // Every staff role of a media is its own edge
     for (const edge of staffMediaEdges()) {
-      const role = roleOf(edge.node);
+      const role = roleOf(edge);
       if (!edge.staffRole || role.staffRoles.includes(edge.staffRole)) continue;
       role.staffRoles.push(edge.staffRole);
       // Details in parentheses, like "Key Animation (eps 1, 3)", are left out of the filter
@@ -189,7 +190,8 @@ export function Staff() {
 
       for (const role of staffRole.filterRoles) roles[role] = (roles[role] || 0) + 1;
 
-      const status = staffRole.node.mediaListEntry?.status;
+      const edit = mediaEditNewerThan(id, staffRole.modified);
+      const status = (edit === undefined ? staffRole.node.mediaListEntry : edit)?.status;
       if (status) {
         statuses[status] = (statuses[status] || 0) + 1;
         if (staffRole.node.type === "MANGA") statuses.manga[status] = (statuses.manga[status] || 0) + 1;
