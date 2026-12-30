@@ -1,5 +1,6 @@
 import { A } from "@solidjs/router";
 import { Show } from "solid-js";
+import { LogoIcon } from "@/assets/icons.jsx";
 import "./MainFooter.scoped.css";
 import { DeploymentDetails } from "@/components/DeploymentDetails.scoped.jsx";
 import { DevBranchSwitcher } from "@/components/DevBranchSwitcher.scoped.jsx";
@@ -12,6 +13,7 @@ export function MainFooter() {
     <footer class="main-footer">
       <div class="content">
         <div class="about">
+          <LogoIcon scoped class="logo" />
           <p class="name">Legendary Octo Barnacle</p>
           <p>AniList and MyAnimeList combined into one simple site.</p>
         </div>

@@ -15,16 +15,9 @@
     }
 
     .logo {
-      display: grid;
-      place-items: center;
-      height: 32px;
-      padding-inline: 8px;
-      border-radius: 8px;
-      background: var(--nav-accent);
-      color: #fff;
-      font-size: var(--fs-300);
-      font-weight: 800;
-      letter-spacing: .06em;
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
     }
 
     .name {

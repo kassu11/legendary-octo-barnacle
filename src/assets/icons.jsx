@@ -799,3 +799,11 @@ export const ImageIcon = props => (
 export const VideoIcon = props => (
   <OutlineSvg {...props}><rect width="14" height="12" x="2" y="6" rx="2" /><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" /></OutlineSvg>
 );
+
+export const LogoIcon = props => (
+  <Svg viewBox="4 4 56 56" fill="currentColor" {...props}>
+    <path fill-rule="evenodd" d="M7 4H10A2 2 0 0 1 12 6V46A6 6 0 0 0 18 52H34A2 2 0 0 1 36 54V58A2 2 0 0 1 34 60H18A14 14 0 0 1 4 46V7A3 3 0 0 1 7 4Z" />
+    <path fill-rule="evenodd" d="M18 4H32A4 4 0 0 1 36 8V46A4 4 0 0 1 32 50H18A4 4 0 0 1 14 46V8A4 4 0 0 1 18 4ZM23.25 12H26.75A1.25 1.25 0 0 1 28 13.25V40.75A1.25 1.25 0 0 1 26.75 42H23.25A1.25 1.25 0 0 1 22 40.75V13.25A1.25 1.25 0 0 1 23.25 12Z" />
+    <path fill-rule="evenodd" d="M40 4H50A10 10 0 0 1 60 14V26A10 10 0 0 1 58 32A10 10 0 0 1 60 38V50A10 10 0 0 1 50 60H40A2 2 0 0 1 38 58V6A2 2 0 0 1 40 4ZM47.25 12H50A2 2 0 0 1 52 14V26A2 2 0 0 1 50 28H47.25A1.25 1.25 0 0 1 46 26.75V13.25A1.25 1.25 0 0 1 47.25 12ZM47.25 36H50A2 2 0 0 1 52 38V50A2 2 0 0 1 50 52H47.25A1.25 1.25 0 0 1 46 50.75V37.25A1.25 1.25 0 0 1 47.25 36Z" />
+  </Svg>
+);

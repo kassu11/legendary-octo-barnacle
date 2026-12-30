@@ -17,6 +17,14 @@
       grid-column: body;
     }
 
+    .about .logo {
+      display: block;
+      width: 48px;
+      height: 48px;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+
     .name, .title {
       margin-bottom: 8px;
       font-weight: 600;
