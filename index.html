@@ -10,6 +10,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
     <title>LOB</title>
     <script type="text/javascript">
+      // The browser can send this event before the app has loaded. InstallPWAInfoPanel reads the saved event
+      window.addEventListener("beforeinstallprompt", e => {
+        e.preventDefault();
+        window.LOB_INSTALL_PROMPT = e;
+      });
+    </script>
+    <script type="text/javascript">
       // A manual reload starts a new session, so cached data is fetched again. The 404 redirect hides the reload from the app, so it's marked here
       if (performance.getEntriesByType("navigation")[0]?.type === "reload") {
         window.sessionStorage.removeItem("LOB-session-time");
@@ -70,8 +77,8 @@
       })(window.location)
 
     </script>
-    <script type="module" crossorigin src="/legendary-octo-barnacle/assets/index-zQVTUkw7.js"></script>
-    <link rel="stylesheet" crossorigin href="/legendary-octo-barnacle/assets/index-B3jsZsWG.css">
+    <script type="module" crossorigin src="/legendary-octo-barnacle/assets/index-Ct_RJN5d.js"></script>
+    <link rel="stylesheet" crossorigin href="/legendary-octo-barnacle/assets/index-D5C5zYu_.css">
   </head>
   <body>
     <div id="root"></div>
