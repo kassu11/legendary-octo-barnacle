@@ -45,6 +45,10 @@
         gap: 6px;
         margin-left: auto;
 
+        @media (width < 400px) {
+          gap: 0;
+        }
+
         .avatar-placeholder {
           width: 32px;
           height: 32px;

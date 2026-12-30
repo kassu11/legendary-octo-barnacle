@@ -1,4 +1,4 @@
-import { createEffect, Match, onCleanup, Switch } from "solid-js";
+import { createEffect, Match, onCleanup, Show, Switch } from "solid-js";
 import { useMatch, useResolvedPath } from "@solidjs/router";
 import "./MainNavigation.scoped.css";
 import { queries } from "@/api/api";
@@ -9,10 +9,13 @@ import { NavigationBrand } from "./navigation/NavigationBrand.scoped.jsx";
 import { NavigationLink } from "./navigation/NavigationLink.scoped.jsx";
 import { NavigationIconButton } from "./navigation/NavigationIconButton.scoped.jsx";
 import { NotificationsLink } from "./navigation/NotificationsLink.scoped.jsx";
+import { ShareButton } from "./navigation/ShareButton.scoped.jsx";
 import { ProfileMenu } from "./navigation/ProfileMenu.scoped.jsx";
 import { LoginButton } from "@/components/LoginButton.scoped.jsx";
+import { useResponsive } from "@/state/providers";
 
 export function MainNavigation() {
+  const { isPWA } = useResponsive();
   const onBrowseMediaPage = useMatch(useResolvedPath(() => "/ani/browse/media"));
   let lastScrollY = window.scrollY;
 
@@ -53,6 +56,9 @@ export function MainNavigation() {
         </ul>
 
         <div class="actions">
+          <Show when={isPWA()}>
+            <ShareButton />
+          </Show>
           <NavigationIconButton href="/ani/browse/media" state={{ focusSearch: true }} replace={onBrowseMediaPage() || undefined} label="Search" icon={SearchIcon} />
           <Switch>
             <Match when={token2() && authUserData()}>{userData => (
@@ -66,7 +72,7 @@ export function MainNavigation() {
             </Match>
             <Match when={!token2()}>
               <NavigationIconButton href="/settings" label="Settings" icon={SettingsIcon} />
-              <LoginButton />
+              <LoginButton compact />
             </Match>
           </Switch>
         </div>
