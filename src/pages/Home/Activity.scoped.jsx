@@ -39,11 +39,6 @@ export function Activity() {
     <section class="feed">
       <header>
         <h2>Activity</h2>
-        <ButtonGroup label="Activity type">
-          <Button choice aria-pressed={!activityType()} onClick={() => setActivityType(undefined)}>All</Button>
-          <Button choice aria-pressed={activityType() === "TEXT"} onClick={() => setActivityType("TEXT")}>Text status</Button>
-          <Button choice aria-pressed={activityType() === "MEDIA_LIST"} onClick={() => setActivityType("MEDIA_LIST")}>List progress</Button>
-        </ButtonGroup>
         <ButtonGroup label="Feed source">
           <Button choice aria-pressed={isFollowing()} onClick={() => batch(() => {
             setIsFollowing(true);
@@ -53,6 +48,11 @@ export function Activity() {
             setIsFollowing(false);
             setHasReplies(true);
           })}>Global</Button>
+        </ButtonGroup>
+        <ButtonGroup fillOnMobile label="Activity type">
+          <Button choice aria-pressed={!activityType()} onClick={() => setActivityType(undefined)}>All</Button>
+          <Button choice aria-pressed={activityType() === "TEXT"} onClick={() => setActivityType("TEXT")}>Text status</Button>
+          <Button choice aria-pressed={activityType() === "MEDIA_LIST"} onClick={() => setActivityType("MEDIA_LIST")}>List progress</Button>
         </ButtonGroup>
       </header>
       <ActivityEditor label="Write a status" onPublish={activity => setPublishedActivityId(activity.id)} />
