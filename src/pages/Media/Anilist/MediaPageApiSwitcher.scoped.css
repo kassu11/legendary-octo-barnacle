@@ -34,18 +34,20 @@
       white-space: nowrap;
       text-decoration: none;
       transition: background-color .15s, color .15s;
+      cursor: pointer;
 
       @media (width < 50em) {
         border-radius: 999px;
       }
 
       &:is(a):is(:hover, :focus-visible) {
+        filter: brightness(1.2);
         background-color: var(--bg-light);
         color: var(--text);
       }
 
       &.selected {
-        background-color: color-mix(in oklab, var(--light-blue-400), var(--bg) 55%);
+        background-color: var(--bg-light);
         color: white;
       }
 
