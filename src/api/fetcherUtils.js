@@ -90,7 +90,7 @@ function anilistQueryCost(query) {
 export function createAnimeThemesFetcher(query, variables, signal) {
   assertTypeString(query);
 
-  return createFetcher("https://rs.animethemes.moe/graphql", {
+  return createFetcher("https://graphql.animethemes.moe/", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     signal,
@@ -253,7 +253,7 @@ async function retryDelay(fetcher, response, iteration) {
 const requestQueue = [
   { url: "https://graphql.anilist.co", queue: [], timeout: null },
   { url: "https://api.tenrai.org/v1", queue: [], timeout: null },
-  { url: "https://rs.animethemes.moe/graphql", queue: [], timeout: null },
+  { url: "https://graphql.animethemes.moe/", queue: [], timeout: null },
 ]
 
 // const response = await fetch("/legendary-octo-barnacle/offline.json");

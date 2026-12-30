@@ -48,7 +48,7 @@ const baseLimits = {
       return Math.max(now, costFreedTime, only3ReqIn1Sec, only4ReqIn2Sec, only6ReqIn5Sec, tok10ReqIn1Sec, tok5ReqIn2Sec, tok2ReqIn2Sec) - now;
     }
   },
-  "https://rs.animethemes.moe/graphql": {
+  "https://graphql.animethemes.moe/": {
     limit: 90,
     remaining: 90,
     resetTime: 0,
