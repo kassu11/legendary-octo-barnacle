@@ -35,15 +35,15 @@
     color: var(--text-muted);
     font-size: var(--fs-300);
     cursor: pointer;
-    transition: .15s background-color, .15s color;
+    transition: .15s background-color, .15s color, .15s filter;
 
     &[aria-disabled="true"] {
       cursor: default;
     }
 
     &:not([aria-disabled="true"]):is(:hover, :focus-visible) {
-      background-color: var(--bg-light);
-      color: var(--text);
+      background-color: var(--bg);
+      filter: brightness(1.25);
     }
 
     &[aria-pressed="true"] {
