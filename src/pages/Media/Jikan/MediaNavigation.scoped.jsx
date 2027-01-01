@@ -6,6 +6,7 @@ import { Tooltip } from "@/components/Tooltip.scoped.jsx";
 import { scrollToSubNavigationOnOpen } from "@/hooks/createSubNavigationScroll";
 import useMediaQuery from "@/hooks/useMediaQuery.js";
 import { malMediaUrl } from "@/utils/malUtils.js";
+import { goBackToOverview } from "@/pages/Media/mediaHistory.js";
 import "./MediaNavigation.scoped.css";
 
 /**
@@ -43,7 +44,11 @@ export function MediaNavigationJikan(props) {
                 class="navigation-link"
                 classList={{ selected: props.sub === tab.sub }}
                 noScroll
-                onClick={e => scrollToSubNavigationOnOpen(e.currentTarget.pathname)}
+                replace={props.sub ? true : undefined}
+                onClick={e => {
+                  scrollToSubNavigationOnOpen(e.currentTarget.pathname);
+                  if (props.sub && !tab.sub) goBackToOverview(e);
+                }}
                 href={malMediaUrl(props.media) + (tab.sub ? "/" + tab.sub : "")}
               >
                 <Dynamic scoped component={tab.icon} class="icon" />

@@ -1,7 +1,8 @@
-import { A } from "@solidjs/router";
+import { A, useNavigate } from "@solidjs/router";
 import { Match, Show, Switch } from "solid-js";
 import { AnilistIcon, ExternalLinkIcon, MyAnimeListIcon } from "@/assets/icons.jsx";
 import { Tooltip } from "@/components/Tooltip.scoped.jsx";
+import { replaceFromOverview } from "@/pages/Media/mediaHistory.js";
 import "./MediaPageApiSwitcher.scoped.css";
 
 /**
@@ -30,6 +31,14 @@ export function MediaPageApiSwitcher(props) {
 }
 
 function ApiView(props) {
+  const navigate = useNavigate();
+
+  const handleClick = e => {
+    props.onSwitch?.();
+    const href = props.href;
+    replaceFromOverview(e, () => navigate(href, { replace: true }));
+  };
+
   return (
     <Switch fallback={
       <span class="view unavailable">
@@ -46,7 +55,7 @@ function ApiView(props) {
         </span>
       </Match>
       <Match when={props.href}>
-        <A scoped class="view" href={props.href} onClick={() => props.onSwitch?.()}>
+        <A scoped class="view" replace href={props.href} onClick={handleClick}>
           <ApiLogo site={props.site} />
           <Tooltip placements={["bottom", "top"]}>Show this page with {props.site} data</Tooltip>
         </A>

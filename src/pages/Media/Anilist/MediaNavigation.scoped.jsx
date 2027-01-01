@@ -5,6 +5,7 @@ import { mediaUrl } from "@/utils/formatUtils.js";
 import { BriefcaseIcon, GitBranchOutlineIcon, InfoOutlineIcon, MusicIcon, SparklesIcon, TvOutlineIcon, UserHeartIcon, UsersIcon } from "@/assets/icons.jsx";
 import { Tooltip } from "@/components/Tooltip.scoped.jsx";
 import useMediaQuery from "@/hooks/useMediaQuery.js";
+import { goBackToOverview } from "@/pages/Media/mediaHistory.js";
 import "./MediaNavigation.scoped.css";
 import { scrollToSubNavigationOnOpen } from "@/hooks/createSubNavigationScroll";
 
@@ -43,7 +44,11 @@ export function MediaNavigation(props) {
                 class="navigation-link"
                 classList={{ selected: props.sub === tab.sub }}
                 noScroll
-                onClick={e => scrollToSubNavigationOnOpen(e.currentTarget.pathname)}
+                replace={props.sub ? true : undefined}
+                onClick={e => {
+                  scrollToSubNavigationOnOpen(e.currentTarget.pathname);
+                  if (props.sub && !tab.sub) goBackToOverview(e);
+                }}
                 href={mediaUrl(props.media) + (tab.sub ? "/" + tab.sub : "")}
               >
                 <Dynamic scoped component={tab.icon} class="icon" />
