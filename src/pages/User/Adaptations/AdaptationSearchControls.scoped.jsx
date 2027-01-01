@@ -77,7 +77,7 @@ export function AdaptationSearchControls(props) {
     if (type === params.type) return;
     const path = `/user/${params.name}/${type}/${texts().path}`;
     scrollToSubNavigationOnOpen(__BASE__ + path);
-    navigate(path, {}, { scroll: false });
+    navigate(path, {}, { replace: true, scroll: false });
   };
 
   // Selecting the defaults removes the param, and an empty selection shows every status

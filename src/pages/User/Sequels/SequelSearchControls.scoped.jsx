@@ -77,7 +77,7 @@ export function SequelSearchControls(props) {
     if (type === params.type) return;
     const path = `/user/${params.name}/${type}/sequels`;
     scrollToSubNavigationOnOpen(__BASE__ + path);
-    navigate(path, { format: undefined }, { scroll: false });
+    navigate(path, { format: undefined }, { replace: true, scroll: false });
   };
 
   // Selecting the defaults removes the param, and an empty selection shows every status

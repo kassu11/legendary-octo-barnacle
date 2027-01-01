@@ -64,7 +64,7 @@ export function Stats(props) {
         <ul class="types" aria-label="Media type">
           <For each={MEDIA_TYPES}>{mediaType => (
             <li>
-              <A scoped noScroll class="type-link" classList={{ selected: params.type === mediaType.id }} href={typeHref(mediaType.id)}>
+              <A scoped replace noScroll class="type-link" classList={{ selected: params.type === mediaType.id }} href={typeHref(mediaType.id)}>
                 {mediaType.description}
               </A>
             </li>
@@ -73,7 +73,7 @@ export function Stats(props) {
         <ul class="pages" aria-label="Statistics page">
           <For each={STATS_PAGES}>{page => (
             <li>
-              <A scoped noScroll class="page-link" classList={{ selected: selectedPage() === page }} href={pageHref(page)}>
+              <A scoped replace noScroll class="page-link" classList={{ selected: selectedPage() === page }} href={pageHref(page)}>
                 {page.description}
               </A>
             </li>

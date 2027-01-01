@@ -41,6 +41,7 @@ export function IndexFavouriteScoped() {
                 <A
                   scoped
                   class="type-link"
+                  replace
                   noScroll
                   classList={{ selected: selected().id === favourite.id }}
                   href={"/user/" + user().name + "/favourites/" + favourite.id}

@@ -2,7 +2,7 @@ import { A, useNavigate } from "@solidjs/router";
 import { Match, Show, Switch } from "solid-js";
 import { AnilistIcon, ExternalLinkIcon, MyAnimeListIcon } from "@/assets/icons.jsx";
 import { Tooltip } from "@/components/Tooltip.scoped.jsx";
-import { replaceFromOverview } from "@/pages/Media/mediaHistory.js";
+import { MEDIA_OVERVIEW_PATH, replaceFromOverview } from "@/utils/navigationHistory.js";
 import "./MediaPageApiSwitcher.scoped.css";
 
 /**
@@ -36,7 +36,7 @@ function ApiView(props) {
   const handleClick = e => {
     props.onSwitch?.();
     const href = props.href;
-    replaceFromOverview(e, () => navigate(href, { replace: true }));
+    replaceFromOverview(e, MEDIA_OVERVIEW_PATH, () => navigate(href, { replace: true }));
   };
 
   return (

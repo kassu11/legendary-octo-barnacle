@@ -27,6 +27,7 @@ export function Socials() {
               <A
                 scoped
                 class="type-link"
+                replace
                 noScroll
                 classList={{ selected: selected().id === social.id }}
                 href={"/user/" + user().name + "/socials/" + social.id}

@@ -6,7 +6,7 @@ import { Tooltip } from "@/components/Tooltip.scoped.jsx";
 import { scrollToSubNavigationOnOpen } from "@/hooks/createSubNavigationScroll";
 import useMediaQuery from "@/hooks/useMediaQuery.js";
 import { malMediaUrl } from "@/utils/malUtils.js";
-import { goBackToOverview } from "@/pages/Media/mediaHistory.js";
+import { goBackToOverview, MEDIA_OVERVIEW_PATH } from "@/utils/navigationHistory.js";
 import "./MediaNavigation.scoped.css";
 
 /**
@@ -47,7 +47,7 @@ export function MediaNavigationJikan(props) {
                 replace={props.sub ? true : undefined}
                 onClick={e => {
                   scrollToSubNavigationOnOpen(e.currentTarget.pathname);
-                  if (props.sub && !tab.sub) goBackToOverview(e);
+                  if (props.sub && !tab.sub) goBackToOverview(e, MEDIA_OVERVIEW_PATH);
                 }}
                 href={malMediaUrl(props.media) + (tab.sub ? "/" + tab.sub : "")}
               >
