@@ -208,11 +208,11 @@ export function UserSequels() {
             <Show when={listData.data}>
               <Show when={userMediaListCardStyle() === "rows"} fallback={
                 <VirtualGrid each={listData.data[relationList.id]}>{media => (
-                  <MediaCard showScore showStatus quickActions fetchListEntry hoverCard media={store[media.id]?.data ?? media} modified={store[media.id]?.modified ?? userSequelsData()?.modified} onHoverOpen={() => fetchMediaAround(listData.data[relationList.id], media.id)} />
+                  <MediaCard showScore quickActions fetchListEntry hoverCard media={store[media.id]?.data ?? media} modified={store[media.id]?.modified ?? userSequelsData()?.modified} onHoverOpen={() => fetchMediaAround(listData.data[relationList.id], media.id)} />
                 )}</VirtualGrid>
               }>
                 <VirtualList cacheKey={`sequels-${name()}-${params.type}-${relationList.id}`} each={listData.data[relationList.id]}>{media => (
-                  <MediaRowCard fetchListEntry type={params.type} showStatus media={store[media.id]?.data ?? media} modified={store[media.id]?.modified ?? userSequelsData()?.modified} onHoverOpen={() => fetchMediaAround(listData.data[relationList.id], media.id)} />
+                  <MediaRowCard fetchListEntry type={params.type} media={store[media.id]?.data ?? media} modified={store[media.id]?.modified ?? userSequelsData()?.modified} onHoverOpen={() => fetchMediaAround(listData.data[relationList.id], media.id)} />
                 )}</VirtualList>
               </Show>
             </Show>

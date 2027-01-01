@@ -230,11 +230,11 @@ export function UserAdaptations(props) {
         <Show when={listData.data}>
           <Show when={userMediaListCardStyle() === "rows"} fallback={
             <VirtualGrid each={listData.data.ALL}>{media => (
-              <MediaCard showScore showStatus quickActions fetchListEntry hoverCard media={store[media.id]?.data ?? media} modified={store[media.id]?.modified ?? userRelationsData()?.modified} onHoverOpen={() => fetchMediaAround(media.id)} />
+              <MediaCard showScore quickActions fetchListEntry hoverCard media={store[media.id]?.data ?? media} modified={store[media.id]?.modified ?? userRelationsData()?.modified} onHoverOpen={() => fetchMediaAround(media.id)} />
             )}</VirtualGrid>
           }>
             <VirtualList cacheKey={`adaptations-${name()}-${params.type}-${props.relationType}`} each={listData.data.ALL}>{media => (
-              <MediaRowCard fetchListEntry showStatus media={store[media.id]?.data ?? media} modified={store[media.id]?.modified ?? userRelationsData()?.modified} onHoverOpen={() => fetchMediaAround(media.id)} />
+              <MediaRowCard fetchListEntry media={store[media.id]?.data ?? media} modified={store[media.id]?.modified ?? userRelationsData()?.modified} onHoverOpen={() => fetchMediaAround(media.id)} />
             )}</VirtualList>
           </Show>
         </Show>
