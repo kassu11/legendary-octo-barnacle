@@ -14,6 +14,7 @@ import { localizations } from "@/constants/constants.js";
 import { createCleanUpAbortController } from "@/utils/abortUtils.js";
 import { Tooltip } from "@/components/Tooltip.scoped.jsx";
 import { LoaderCircle } from "@/components/LoaderCircle.scoped.jsx";
+import { applyMediaListEdits } from "@/state/mediaListEdits.js";
 import { createPageLoading } from "@/state/pageHeight";
 import { createDelayedLoading } from "@/hooks/createDelayedLoading.js";
 import { arrayUtils } from "@/utils/utils.js";
@@ -74,7 +75,7 @@ export function StatsMediaOverview() {
       },
       setValue: (res, { fetcher: f }) => {
         if (f.cacheKey !== userListFetcher.cacheKey) return;
-        setUserListData({ collection: res.data.data.MediaListCollection, userName, userColor: statsUserColor(user()), type, cacheKey: f.cacheKey });
+        setUserListData({ collection: res.data.data.MediaListCollection, modified: res.modified, userName, userColor: statsUserColor(user()), type, cacheKey: f.cacheKey });
       }
     });
   });
@@ -82,10 +83,14 @@ export function StatsMediaOverview() {
   // The router creates new arrays for the params on every url change, and the string keeps a search from changing the filters
   const filtersJson = createMemo(() => JSON.stringify(Object.fromEntries(STATS_FILTER_PARAMS.map(name => [name, arrayUtils.wrapToArray(searchParams[name]).filter(Boolean)]))));
   const filters = createMemo(() => JSON.parse(filtersJson()));
+  const editedListData = createMemo(() => {
+    const data = userListData();
+    return data && { ...data, collection: applyMediaListEdits(data.collection, data.modified, data.type) };
+  });
   let sentCollection;
   createEffect(() => {
-    if (!userListData()) return;
-    const { collection, ...request } = userListData();
+    if (!editedListData()) return;
+    const { collection, ...request } = editedListData();
     const message = { ...request, filters: filters(), includeRepeats: userStatsIncludeRepeats() };
     if (collection !== sentCollection) message.data = sentCollection = collection;
     setStatsCalculating(true);

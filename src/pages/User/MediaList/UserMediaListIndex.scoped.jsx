@@ -13,12 +13,13 @@ import { createAnilistFetcher, fetcherToFetch, sendAnilistFetcher } from "@/api/
 import { addApplicationNotification } from "@/state/notifications.js";
 import { createTimer } from "@/hooks/createTimer.js";
 import { formatMSToString } from "@/utils/timeUtils.js";
-import { asserts, arrayUtils } from "@/utils/utils.js";
+import { arrayUtils } from "@/utils/utils.js";
 import { unwrap } from "solid-js/store";
 import { authedUserId, authUserData, globalEdits, mediaEditNewerThan, setUserMediaListAutoSave, storeGlobalEditedMedia, userMediaListAutoSave, usersMediaIds } from "@/state/globalState";
 import { createUsersMediaIdsFetch } from "@/hooks/createUsersMediaIdsFetch.js";
 import { createCleanUpAbortController } from "@/utils/abortUtils";
 import { COMBINED_LIST } from "@/constants/mediaLists.js";
+import { applyMediaListEdits } from "@/state/mediaListEdits.js";
 import { createPageLoading } from "@/state/pageHeight";
 import { setPageTitle } from "@/utils/setPageTitle";
 
@@ -81,58 +82,19 @@ export function UserMediaList() {
     });
   });
 
-  const isInList = (entry, list) => list.isCustomList
-    ? !!entry.customLists?.[list.name]
-    : !entry.hiddenFromStatusLists && list.name === converStatusToListName(entry.status, params.type);
-
   // Progress increases and auto saved scores pause the list updates, so the edited cards don't move under the pointer. Scrolling resumes them
   const [listUpdatesPaused, setListUpdatesPaused] = createSignal(false);
   const resumeListUpdates = () => setListUpdatesPaused(false);
   window.addEventListener("scroll", resumeListUpdates, { passive: true });
   onCleanup(() => window.removeEventListener("scroll", resumeListUpdates));
 
-  // The session edits of the viewer are applied on top of the cached list, so the list doesn't need a refetch after an edit.
-  // Edited entries stay in place in the lists they still belong to, so the indexes of the other entries don't change
   let editedCollectionSource;
   const mediaListCollection = createMemo(previous => {
     const collection = userMediaData()?.data.data.MediaListCollection;
     const modified = userMediaData()?.modified;
     if (listUpdatesPaused() && collection === editedCollectionSource) return previous;
     editedCollectionSource = collection;
-    if (!collection || collection.user.id !== authedUserId()) return collection;
-
-    const lists = collection.lists.map(list => ({ ...list, entries: [] }));
-    const editedEntries = new Map();
-    collection.lists.forEach((list, listIndex) => {
-      for (const entry of list.entries) {
-        const edit = mediaEditNewerThan(entry.media.id, modified);
-        if (edit === undefined) {
-          lists[listIndex].entries.push(entry);
-          continue;
-        }
-        if (!editedEntries.has(entry.media.id)) editedEntries.set(entry.media.id, edit && { ...entry, ...unwrap(edit), media: entry.media });
-        const editedEntry = editedEntries.get(entry.media.id);
-        if (editedEntry && isInList(editedEntry, list)) lists[listIndex].entries.push(editedEntry);
-      }
-    });
-
-    const addToList = (entry, name, isCustomList) => {
-      let list = lists.find(list => list.name === name && list.isCustomList === isCustomList);
-      if (!list) lists.push(list = { name, isCustomList, isCompletedList: false, entries: [] });
-      if (!list.entries.includes(entry)) list.entries.push(entry);
-    };
-    const type = params.type.toUpperCase();
-    for (const mediaId in globalEdits.media) {
-      const edit = mediaEditNewerThan(mediaId, modified);
-      const editedEntry = editedEntries.has(+mediaId) ? editedEntries.get(+mediaId) : edit?.media?.type === type && { ...unwrap(edit) };
-      if (!editedEntry) continue;
-      if (!editedEntry.hiddenFromStatusLists) addToList(editedEntry, converStatusToListName(editedEntry.status, params.type), false);
-      for (const [name, enabled] of Object.entries(editedEntry.customLists ?? {})) {
-        if (enabled) addToList(editedEntry, name, true);
-      }
-    }
-
-    return { ...collection, lists };
+    return applyMediaListEdits(collection, modified, params.type);
   });
 
   const [searchParams, _setSearchParams] = useSearchParams();
@@ -506,17 +468,3 @@ export function UserMediaList() {
     </UserMediaListContext.Provider>
   );
 }
-
-export function converStatusToListName(status, type) {
-  switch (status) {
-    case "COMPLETED": case "DROPPED": case "PAUSED": case "PLANNING":
-      return capitalize(status)
-    case "CURRENT":
-      return type === "anime" ? "Watching" : "Reading";
-    case "REPEATING":
-      return type === "anime" ? "Rewatching" : "Rereading";
-    default:
-      asserts.throwAssert("Unkown status: " + status);
-  }
-}
-

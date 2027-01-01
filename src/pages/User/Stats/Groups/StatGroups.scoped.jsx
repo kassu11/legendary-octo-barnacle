@@ -13,6 +13,7 @@ import { arrayUtils } from "@/utils/utils.js";
 import { STATS_FILTER_PARAMS, statsUserColor } from "@/utils/userStatsUtils.js";
 import UserMediaStatGroupsWorker from "@/workers/user-media-stat-groups.js?worker";
 import "./StatGroups.scoped.css";
+import { applyMediaListEdits } from "@/state/mediaListEdits.js";
 import { createPageLoading } from "@/state/pageHeight";
 import { createDelayedLoading } from "@/hooks/createDelayedLoading.js";
 
@@ -86,10 +87,14 @@ export function StatGroups(props) {
   // The router creates new arrays for the params on every url change, and the string keeps a search from changing the filters
   const filtersJson = createMemo(() => JSON.stringify(Object.fromEntries(STATS_FILTER_PARAMS.map(name => [name, arrayUtils.wrapToArray(searchParams[name]).filter(Boolean)]))));
   const filters = createMemo(() => JSON.parse(filtersJson()));
+  const editedListData = createMemo(() => {
+    const data = userListData();
+    return data && { ...data, collection: applyMediaListEdits(data.collection, data.modified, data.type) };
+  });
   let sentCollection;
   createEffect(() => {
-    if (!userListData()) return;
-    const { collection, ...request } = userListData();
+    if (!editedListData()) return;
+    const { collection, ...request } = editedListData();
     const message = { ...request, group: props.group, filters: filters(), includeRepeats: userStatsIncludeRepeats(), search: untrack(search), requestId: ++requestId };
     if (collection !== sentCollection) {
       message.data = sentCollection = collection;
