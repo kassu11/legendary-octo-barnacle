@@ -28,8 +28,14 @@ export function MainNavigation() {
     setMainNavigationHidden(keep ? mainNavigationHidden() : window.scrollY > lastScrollY);
     lastScrollY = window.scrollY;
   };
+  // The browser restores the scroll position after back and forward navigation, which is not a scroll by the user
+  const keepOnRestoredScroll = () => mainNavigationScroll.keepOnNextScroll = true;
   window.addEventListener("scroll", onScroll, { passive: true });
-  onCleanup(() => window.removeEventListener("scroll", onScroll));
+  window.addEventListener("popstate", keepOnRestoredScroll);
+  onCleanup(() => {
+    window.removeEventListener("scroll", onScroll);
+    window.removeEventListener("popstate", keepOnRestoredScroll);
+  });
 
   createEffect(() => {
     const t = token2();
